@@ -1,0 +1,629 @@
+[
+  {
+    "name": "Violet Ampersand", "genres": ["Dream Pop", "Shoegaze"], "from": "Dublin",
+    "near": ["Virelle", "Aster Bloom", "Cinder Halo", "Iris Quarry", "Meridian Wolde", "Novaeu"],
+    "albums": [
+      {"title": "Overhead, the Swallows", "days": -21, "score": 92, "known": 98, "type": "quiet", "ink": "#ffffff", "hero": true,
+       "about": "Overhead, the Swallows is the third studio album by the Irish band Violet Ampersand, written in the summer the four of them moved back in with their parents.",
+       "picture": "Flock of swallows over crossing telephone wires against a glowing pink and lilac evening sky, soft focus 35mm film photograph, dreamy, lots of empty sky"},
+      {"title": "Soft Machinery for Sleep", "year": 2022, "score": 86, "known": 75, "type": "lines", "ink": "#c9b8ff",
+       "about": "Soft Machinery for Sleep is the second studio album by Violet Ampersand, recorded between midnight and six so as not to wake the neighbours.",
+       "picture": "Old sewing machine wrapped in translucent lavender fabric floating in the air, surreal soft studio photograph, pastel violet background, delicate light"}
+    ]
+  },
+  {
+    "name": "Cinder Halo", "genres": ["Shoegaze", "Alternative Rock"], "from": "Reading",
+    "near": ["Violet Ampersand", "The Hollowmen", "Virelle", "Dusty Telephones", "Moth & Rust", "Aster Bloom"],
+    "albums": [
+      {"title": "Slow Cathode", "year": 1992, "score": 94, "known": 96, "type": "bare", "hero": true,
+       "about": "Slow Cathode is the second studio album by the English band Cinder Halo. It took two years, four studios and most of the label's money, and has been in print ever since.",
+       "picture": "Extreme close up of an electric guitar dissolving into hot magenta and crimson motion blur, overexposed, abstract, early nineties analogue video texture"},
+      {"title": "Everything at Half Speed", "born": 30, "score": 84, "known": 71, "type": "quiet", "ink": "#ffffff",
+       "about": "Everything at Half Speed is the third and last studio album by Cinder Halo, made with the tape machine running slow because it was broken.",
+       "picture": "Underwater photograph of a sinking bouquet of white flowers trailing bubbles in cyan water, blurred, slow, ethereal"}
+    ]
+  },
+  {
+    "name": "Glass Cartel", "genres": ["Post-Punk", "New Wave"], "from": "Sheffield",
+    "near": ["The Wednesday Cathedral", "Static Nuns", "Novaeu", "The Slow Commute", "Juno Marchetti"],
+    "albums": [
+      {"title": "Concrete Weather", "born": 45, "score": 92, "known": 87, "type": "stack", "ink": "#e63b2e", "foot": "#ffffff",
+       "about": "Concrete Weather is the debut album by the English band Glass Cartel, eleven nervous songs about tower blocks, buses and rain, recorded in six days.",
+       "picture": "Brutalist concrete housing block photographed from below against a flat white sky, high contrast black and white, harsh geometry, photocopy texture"},
+      {"title": "Exit Interviews", "year": 1983, "score": 83, "known": 60, "type": "loud-top", "ink": "#111111",
+       "about": "Exit Interviews is the second studio album by Glass Cartel, whose words were taken from real letters of resignation.",
+       "picture": "Single red office chair in an empty yellow room, constructivist composition, flat hard light, minimal colour photograph from the early eighties"}
+    ]
+  },
+  {
+    "name": "The Wednesday Cathedral", "genres": ["Gothic Rock", "Post-Punk"], "from": "Leeds",
+    "near": ["Glass Cartel", "The Hollowmen", "Ashen Choir", "Cinder Halo"],
+    "albums": [
+      {"title": "Vespers for the Motorway", "year": 1984, "score": 88, "known": 68, "type": "black", "ink": "#f4f0e6",
+       "about": "Vespers for the Motorway is the debut album by the Wednesday Cathedral, organ and drum machine under a voice that never hurries.",
+       "picture": "Ruined gothic cathedral arch with car headlight trails passing through it at night, black and white long exposure photograph, fog, dramatic"}
+    ]
+  },
+  {
+    "name": "The Slow Commute", "genres": ["Indie Rock", "Jangle Pop"], "from": "Melbourne",
+    "near": ["Novaeu", "Fenwick Lyle", "Paper Lantern Club", "Dusty Telephones", "The Parlour Astronauts"],
+    "albums": [
+      {"title": "Last Bus, First Light", "days": -34, "score": 87, "known": 81, "type": "quiet", "ink": "#ffe9b0",
+       "about": "Last Bus, First Light is the second studio album by the Australian band the Slow Commute, all of it set between two in the morning and breakfast.",
+       "picture": "Empty city bus at dawn with one sleeping passenger by the window, orange sunrise through fogged glass, warm 35mm film photograph, tender"},
+      {"title": "Season Ticket", "year": 2018, "score": 82, "known": 54, "type": "quiet", "ink": "#ffffff",
+       "about": "Season Ticket is the debut album by the Slow Commute, one song for every stop on the line to the coast.",
+       "picture": "Suburban railway platform with a single bench and a lemon tree, bright Australian midday sun, saturated turquoise sky, deadpan square photograph"}
+    ]
+  },
+  {
+    "name": "Paper Lantern Club", "genres": ["Indie Pop", "Jangle Pop"], "from": "Malmö",
+    "near": ["Novaeu", "Aster Bloom", "The Slow Commute", "Iris Quarry", "The Parlour Astronauts"],
+    "albums": [
+      {"title": "Small Weather", "days": -6, "score": 83, "known": 79, "type": "hand", "ink": "#243a73",
+       "about": "Small Weather is the second studio album by the Swedish band Paper Lantern Club, ten songs of under three minutes about clouds and other passing things.",
+       "picture": "Naive crayon and cut paper illustration of tiny clouds, umbrellas and a yellow sun on pale blue paper, childlike, charming, lots of white space, no lettering"},
+      {"title": "Postcards We Never Sent", "born": 10, "score": 85, "known": 46, "type": "frame", "paper": "#f6d7c9", "ink": "#8a2c3a",
+       "about": "Postcards We Never Sent is the debut album by Paper Lantern Club, finished in one summer and kept in a drawer for two years.",
+       "picture": "Faded seventies holiday photograph of a couple on a pedal boat on a green lake, light leaks, washed out colours, seen from far away"}
+    ]
+  },
+  {
+    "name": "Ida Fennimore", "solo": true, "genres": ["Singer-Songwriter", "Indie Folk"], "from": "Cork",
+    "near": ["Ashgrove", "Solveig", "Marram Grass", "Selkie", "Fenwick Lyle", "Oren Tamsin", "Fable & Finch"],
+    "albums": [
+      {"title": "What the Tide Kept", "year": 2024, "score": 95, "known": 93, "type": "quiet", "ink": "#ffffff", "hero": true,
+       "about": "What the Tide Kept is the second studio album by the Irish singer-songwriter Ida Fennimore, a record about grief that keeps finding something to laugh at.",
+       "picture": "Woman in a yellow raincoat sitting at an upright piano standing on a wide wet beach at low tide, dusk, reflections in the sand, grey blue sky, cinematic film photograph"},
+      {"title": "Kitchen Songs", "year": 2020, "score": 86, "known": 62, "type": "serif", "ink": "#3b2a1c",
+       "about": "Kitchen Songs is the debut album by Ida Fennimore, recorded at the table with the kettle left in.",
+       "picture": "Still life of a blue enamel teapot, two pears and a folded letter on a worn wooden table, morning window light, painterly photograph, muted warm tones, plain pale wall above"}
+    ]
+  },
+  {
+    "name": "Marram Grass", "genres": ["Indie Folk", "Folk"], "from": "Norwich",
+    "near": ["Ashgrove", "Selkie", "Corvid and Crane", "Ida Fennimore", "Fable & Finch"],
+    "albums": [
+      {"title": "The Boatbuilder's Almanac", "days": -48, "score": 89, "known": 74, "type": "frame", "paper": "#1f3a3d", "ink": "#f0e3c4",
+       "about": "The Boatbuilder's Almanac is the third studio album by Marram Grass, twelve months in twelve songs, with tools for percussion.",
+       "picture": "Woodcut style illustration of a wooden boat hull under construction on a shingle beach with gulls, teal, cream and rust, intricate lines, folk print"},
+      {"title": "Saltglass", "year": 2019, "score": 88, "known": 58, "type": "serif", "ink": "#2d3b32",
+       "about": "Saltglass is the second studio album by Marram Grass, made in a hut on the marshes that can only be reached at low water.",
+       "picture": "Tall pale marsh grass bending in wind under a huge soft cream sky, minimal, delicate, desaturated film photograph, horizon very low"}
+    ]
+  },
+  {
+    "name": "Fable & Finch", "genres": ["Folk", "Americana"], "from": "Asheville",
+    "near": ["Ashgrove", "Ida Fennimore", "Marram Grass", "The Thistle Sisters", "Magnolia Reyes", "Corvid and Crane"],
+    "albums": [
+      {"title": "Barley Moon", "born": 20, "score": 84, "known": 53, "type": "groovy", "ink": "#fff1cf",
+       "about": "Barley Moon is the debut album by the American duo Fable & Finch, two voices around one microphone.",
+       "picture": "Huge golden full moon rising behind a barley field with two small silhouettes holding hands, warm painterly illustration, deep blue and gold"},
+      {"title": "Two Chairs", "days": 31, "known": 57, "type": "serif-low", "ink": "#f3ead8",
+       "about": "Two Chairs is the forthcoming fifth studio album by Fable & Finch.",
+       "picture": "Two empty wooden chairs facing each other on a porch at dusk with fireflies, soft green and brown, quiet film photograph"}
+    ]
+  },
+  {
+    "name": "Dusty Telephones", "genres": ["Alternative Rock", "Indie Rock"], "from": "Stockton",
+    "near": ["Novaeu", "Fenwick Lyle", "The Slow Commute", "The Parlour Astronauts", "Cinder Halo", "Moth & Rust"],
+    "albums": [
+      {"title": "Answering Machine Heart", "year": 1994, "score": 89, "known": 80, "type": "hand", "ink": "#ffe14d",
+       "about": "Answering Machine Heart is the second studio album by the American band Dusty Telephones, recorded on a four-track in a garage with the door open.",
+       "picture": "Collage of torn magazine paper, an old beige telephone and a cartoon heart drawn in ballpoint, messy nineties zine aesthetic, teal, mustard and pink"}
+    ]
+  },
+  {
+    "name": "The Parlour Astronauts", "genres": ["Britpop", "Indie Rock"], "from": "Colchester",
+    "near": ["Novaeu", "Fenwick Lyle", "Paper Lantern Club", "Dusty Telephones", "The Slow Commute"],
+    "albums": [
+      {"title": "Tea with the Satellites", "year": 1995, "score": 87, "known": 86, "type": "wide", "ink": "#ffffff",
+       "about": "Tea with the Satellites is the second studio album by the English band the Parlour Astronauts. Its first single was on every radio in the country for a summer.",
+       "picture": "Astronaut in a vintage space suit sitting in a floral English living room holding a teacup, bright saturated nineties photograph, humorous, symmetrical"}
+    ]
+  },
+  {
+    "name": "Little Observatories", "genres": ["Post-Rock", "Ambient"], "from": "Aarhus",
+    "near": ["Meridian Wolde", "The Hollowmen", "Kestrel Vale", "Pale Meridian", "Violet Ampersand"],
+    "albums": [
+      {"title": "A Map of the Quiet Zone", "year": 2011, "score": 91, "known": 44, "type": "quiet", "ink": "#f5f2ea",
+       "about": "A Map of the Quiet Zone is the second studio album by the Danish band Little Observatories, named after the valley where radio is forbidden so that telescopes can listen.",
+       "picture": "Giant white radio telescope dish in a dark pine valley under the Milky Way, long exposure photograph, small lit cabin window, awe, deep blue"},
+      {"title": "First Light at Station Nine", "days": 52, "known": 49, "type": "quiet", "ink": "#16202e",
+       "about": "First Light at Station Nine is the forthcoming fourth studio album by Little Observatories.",
+       "picture": "Small round observatory dome on a snowy hill at sunrise, pale pink and mint sky, simple flat minimal illustration, risograph grain, no lettering"}
+    ]
+  },
+  {
+    "name": "Nightjar Parade", "genres": ["Progressive Rock", "Psychedelic Rock"], "from": "Canterbury",
+    "near": ["Meridian Wolde", "The Velvet Turbines", "Pale Meridian", "Modul Nord", "Hollow Regent"],
+    "albums": [
+      {"title": "The Long Way Round the Moon", "born": 55, "score": 94, "known": 99, "type": "groovy", "ink": "#ffe9b8", "hero": true,
+       "about": "The Long Way Round the Moon is the third studio album by the English band Nightjar Parade: one piece of music over two sides, and the record most people mean when they say progressive rock.",
+       "picture": "Surreal seventies airbrush painting of a tiny marching band walking along the rim of a giant moon over a purple desert, fantasy art, intricate, dreamlike"},
+      {"title": "Clockwork Orchard", "year": 1973, "score": 86, "known": 76, "type": "frame", "ink": "#2a1c10",
+       "about": "Clockwork Orchard is the fourth studio album by Nightjar Parade, shorter songs with more parts.",
+       "picture": "Orchard of brass clockwork trees with gears for leaves, detailed fantasy ink and watercolour illustration, pale yellow sky, seventies fantasy art"}
+    ]
+  },
+  {
+    "name": "The Velvet Turbines", "genres": ["Psychedelic Rock", "Garage Rock"], "from": "San Francisco",
+    "near": ["Nightjar Parade", "Meridian Wolde", "Copper Canyon Revival", "Oren Tamsin"],
+    "albums": [
+      {"title": "Kaleidoscope Street", "born": 60, "score": 90, "known": 88, "type": "groovy", "ink": "#fff200",
+       "about": "Kaleidoscope Street is the debut album by the American band the Velvet Turbines, two guitars, one organ and a great many mirrors.",
+       "picture": "Psychedelic sixties poster art of a city street melting into swirling rainbow kaleidoscope patterns, hot pink, orange and turquoise, flat ink, no lettering"},
+      {"title": "Tangerine Telegraph", "year": 1968, "score": 87, "known": 69, "type": "stack", "ink": "#fff1cf",
+       "about": "Tangerine Telegraph is the third studio album by the Velvet Turbines, and the last with all five of them.",
+       "picture": "Solarised photograph of five men in a park in 1968 seen from far away, orange and green false colours, fisheye lens, psychedelic"}
+    ]
+  },
+  {
+    "name": "Copper Canyon Revival", "genres": ["Country Rock", "Roots Rock"], "from": "Flagstaff",
+    "near": ["Oren Tamsin", "Magnolia Reyes", "The Velvet Turbines", "Otis Larkspur"],
+    "albums": [
+      {"title": "Dust on the Dial", "year": 1972, "score": 89, "known": 83, "type": "groovy", "ink": "#fbe5c0",
+       "about": "Dust on the Dial is the second studio album by the American band Copper Canyon Revival, written on the road between two radio stations.",
+       "picture": "Old pickup truck parked by a desert highway diner at golden hour, 1970s Kodachrome photograph, red rocks, long shadows, warm grain"},
+      {"title": "Highway Psalms", "year": 1975, "score": 80, "known": 55, "type": "script", "ink": "#ffffff",
+       "about": "Highway Psalms is the fourth studio album by Copper Canyon Revival, with a gospel choir on every other song.",
+       "picture": "Endless straight desert road at sunset with a tiny roadside chapel, seventies film photograph, orange and dusty blue"}
+    ]
+  },
+  {
+    "name": "Hollow Regent", "genres": ["Hard Rock", "Heavy Metal"], "from": "Birmingham",
+    "near": ["Ironwood Vigil", "Moth & Rust", "Nightjar Parade", "Static Nuns"],
+    "albums": [
+      {"title": "Thunder in the Parlour", "year": 1980, "score": 86, "known": 82, "type": "black", "ink": "#ffcf40",
+       "about": "Thunder in the Parlour is the third studio album by the English band Hollow Regent, thirty-six minutes with no ballads.",
+       "picture": "Lightning striking a grand piano in a Victorian parlour, dramatic fantasy oil painting, deep reds and electric blue"},
+      {"title": "Kings of the Ring Road", "born": 40, "score": 79, "known": 67, "type": "loud", "ink": "#f2f2f2",
+       "about": "Kings of the Ring Road is the sixth studio album by Hollow Regent, with synthesisers the band later apologised for.",
+       "picture": "Chrome motorcycle on wet asphalt under neon lights with smoke, glossy eighties airbrush illustration, purple and teal"}
+    ]
+  },
+  {
+    "name": "Juno Marchetti", "solo": true, "genres": ["Synth-Pop", "Pop"], "from": "Milan",
+    "near": ["Sister Cassette", "Novaeu", "Studio Paradiso", "Lumi Aalto", "Coral Avenue", "Midori Avenue"],
+    "albums": [
+      {"title": "Neon Etiquette", "year": 1985, "score": 88, "known": 91, "type": "lines", "ink": "#00f0ff",
+       "about": "Neon Etiquette is the second studio album by the Italian singer Juno Marchetti, a book of manners for nightclubs set to drum machines.",
+       "picture": "Fashion portrait of a woman with sharp short hair and geometric sunglasses, hard pink and cyan light, black background, 1985 magazine photograph, graphic"},
+      {"title": "Room Service", "year": 1988, "score": 77, "known": 63, "type": "script", "ink": "#e01245", "foot": "#ffffff",
+       "about": "Room Service is the third studio album by Juno Marchetti, written in eleven hotels.",
+       "picture": "Silver room service cloche on a pastel pink hotel bed with a corded telephone, glossy late eighties still life photograph, soft light"}
+    ]
+  },
+  {
+    "name": "Lumi Aalto", "solo": true, "genres": ["Electropop", "Dance-Pop"], "from": "Tampere",
+    "near": ["Cobalt Fields", "Solveig", "Sister Cassette", "Juno Marchetti", "LUMEN5", "Marcel Duvray"],
+    "albums": [
+      {"title": "Glitterfrost", "days": -13, "score": 86, "known": 100, "type": "wide", "ink": "#ffffff", "hero": true,
+       "about": "Glitterfrost is the third studio album by the Finnish singer Lumi Aalto, a dance record for the coldest week of the year.",
+       "picture": "Close up of a young adult woman's closed eyes with silver glitter and tiny ice crystals on her lashes, icy blue and iridescent pink light, beauty photograph, dreamy"},
+      {"title": "Paper Plane Season", "year": 2023, "score": 80, "known": 72, "type": "stack", "ink": "#ff3d8b",
+       "about": "Paper Plane Season is the second studio album by Lumi Aalto, eleven songs that were all begun at airports.",
+       "picture": "Hundreds of white paper planes flying in formation over a flat bright yellow background, clean studio photograph, graphic pattern, playful"}
+    ]
+  },
+  {
+    "name": "Coral Avenue", "genres": ["Pop", "R&B"], "from": "Manchester",
+    "near": ["Marisol Vane", "LUMEN5", "Juno Marchetti", "Joaquin West"],
+    "albums": [
+      {"title": "Rollerskate Summer", "year": 1997, "score": 74, "known": 78, "type": "groovy", "ink": "#ff4fa3",
+       "about": "Rollerskate Summer is the debut album by the English group Coral Avenue. Four of its songs reached the top five.",
+       "picture": "Pair of glossy coral pink roller skates on a sunny pastel boardwalk, late nineties pop aesthetic, bright flash photograph, turquoise sky"}
+    ]
+  },
+  {
+    "name": "Telemetry Choir", "genres": ["IDM", "Techno"], "from": "Sheffield",
+    "near": ["Cobalt Fields", "Ptolemy Sound", "Modul Nord", "Low Orbit Society", "Meridian Wolde", "Marcel Duvray"],
+    "albums": [
+      {"title": "Cathedral of Small Machines", "year": 1999, "score": 93, "known": 85, "type": "quiet", "ink": "#ffffff", "hero": true,
+       "about": "Cathedral of Small Machines is the second studio album by the English duo Telemetry Choir, made with devices built for hospitals, lifts and weather balloons.",
+       "picture": "Tiny circuit boards, resistors and capacitors arranged like the nave of a gothic cathedral, macro photograph, golden light from the far end, extraordinary depth"},
+      {"title": "Packet Loss", "born": 25, "score": 84, "known": 59, "type": "bare",
+       "about": "Packet Loss is the third studio album by Telemetry Choir, built around the parts of a telephone call that go missing.",
+       "picture": "Glitched grid of tiny coloured squares breaking apart into white space on the right side, digital abstract, orange, black and pale grey, crisp"}
+    ]
+  },
+  {
+    "name": "Low Orbit Society", "genres": ["Trip Hop", "Downtempo"], "from": "Bristol",
+    "near": ["Kestrel Vale", "Cobalt Fields", "Ptolemy Sound", "Ellis Fontaine", "Telemetry Choir", "Halden Reef"],
+    "albums": [
+      {"title": "Slow Elevators", "born": 30, "score": 92, "known": 94, "type": "quiet", "ink": "#e9d8b4",
+       "about": "Slow Elevators is the debut album by the English group Low Orbit Society, dusty drums and a voice that sounds like four in the morning.",
+       "picture": "Lonely hotel corridor with a glowing elevator at the end, green and amber fluorescent light, cinematic nineties film still, moody, grain"},
+      {"title": "After the Static", "year": 2001, "score": 81, "known": 57, "type": "typed", "ink": "#ffffff",
+       "about": "After the Static is the second studio album by Low Orbit Society, with a different singer on every song.",
+       "picture": "Old television set glowing in an empty dark apartment with rain on the window, teal and orange, film photograph"}
+    ]
+  },
+  {
+    "name": "Modul Nord", "genres": ["Berlin School", "Krautrock"], "from": "Hamburg",
+    "near": ["Kestrel Vale", "Ptolemy Sound", "Telemetry Choir", "Meridian Wolde", "Halden Reef", "Nightjar Parade"],
+    "albums": [
+      {"title": "Nachtfahrt", "born": 50, "score": 92, "known": 79, "type": "wide", "ink": "#f4e8c8", "hero": true,
+       "about": "Nachtfahrt is the third studio album by the German group Modul Nord, two long pieces for sequencer that follow a night train from Hamburg to the south.",
+       "picture": "Minimal graphic illustration of a night train as a single white line of windows crossing dark blue hills under a huge pale moon, 1976 modernist poster style, no lettering"}
+    ]
+  },
+  {
+    "name": "Studio Paradiso", "genres": ["Disco", "Italo Disco"], "from": "Rimini",
+    "near": ["Cobalt Fields", "Marcel Duvray", "Juno Marchetti", "Golden Hour Assembly"],
+    "albums": [
+      {"title": "Mirrorball Republic", "year": 1979, "score": 86, "known": 77, "type": "groovy", "ink": "#ffffff",
+       "about": "Mirrorball Republic is the debut album by the Italian studio group Studio Paradiso, thirty-eight minutes without a break.",
+       "picture": "Giant mirror ball rising over the sea like a sun with beach umbrellas below, glamorous late seventies collage, pink and gold, sparkle"}
+    ]
+  },
+  {
+    "name": "Marcel Duvray", "solo": true, "genres": ["House", "Disco"], "from": "Marseille",
+    "near": ["Cobalt Fields", "Studio Paradiso", "Telemetry Choir", "Ptolemy Sound", "Lumi Aalto"],
+    "albums": [
+      {"title": "Rue des Ondes", "year": 1998, "score": 88, "known": 81, "type": "quiet", "ink": "#ffffff",
+       "about": "Rue des Ondes is the debut album by the French producer Marcel Duvray, disco records cut into very small pieces and put back with care.",
+       "picture": "Sunlit Mediterranean street corner with a cobalt blue door and a moped, strong diagonal shadows, saturated film photograph, chic, simple"},
+      {"title": "Lumière Basse", "days": 38, "known": 60, "type": "loud-top", "ink": "#fff4e0",
+       "about": "Lumière Basse is the forthcoming fourth studio album by Marcel Duvray.",
+       "picture": "Orange sun setting behind white modernist apartment balconies, repeating curves, strong geometry, clean architectural photograph"}
+    ]
+  },
+  {
+    "name": "Sister Cassette", "genres": ["Synthwave", "Electropop"], "from": "Phoenix",
+    "near": ["Cobalt Fields", "Juno Marchetti", "Virelle", "Lumi Aalto", "Midori Avenue", "Novaeu"],
+    "albums": [
+      {"title": "Chrome Valentine", "days": -27, "score": 84, "known": 83, "type": "lines", "ink": "#ff7ad9",
+       "about": "Chrome Valentine is the third studio album by the American duo Sister Cassette, love songs addressed to a car.",
+       "picture": "Shiny chrome heart sculpture reflecting a neon pink and purple sunset grid, retro 3D render, glossy, eighties futurism"},
+      {"title": "Rewind Season", "born": 5, "score": 80, "known": 51, "type": "script", "ink": "#ffe45c",
+       "about": "Rewind Season is the second studio album by Sister Cassette, mixed entirely to tape.",
+       "picture": "Loose cassette tape ribbon forming a wave over a teal background with a yellow plastic cassette, bright studio still life, playful"}
+    ]
+  },
+  {
+    "name": "Yuna Hoshikawa", "solo": true, "genres": ["Ambient", "Minimalism"], "from": "Kanazawa",
+    "near": ["Kestrel Vale", "Halden Reef", "Emil Varga-Lindt", "Northern Ledger", "Midori Avenue", "Orchestra of the Nine Lanterns"],
+    "albums": [
+      {"title": "Water Clock", "year": 1983, "score": 94, "known": 45, "type": "obi", "obi": ["水時計", "星川ユナ"], "paper": "#f4f1ea", "ink": "#24333a",
+       "about": "Water Clock is the debut album by the Japanese composer Yuna Hoshikawa, music for a museum lobby that visitors kept coming back to hear.",
+       "picture": "Single drop falling into a dark stone water basin with maple leaves, concentric ripples, serene Japanese garden macro photograph, soft green light"},
+      {"title": "Rooms with Rain", "born": 40, "score": 91, "known": 43, "type": "obi", "obi": ["雨の部屋", "星川ユナ"], "paper": "#d9e4e8", "ink": "#1d2b33",
+       "about": "Rooms with Rain is the third studio album by Yuna Hoshikawa, nine rooms in one house, each with its own rain.",
+       "picture": "Rain on a paper screen window with the soft shadow of bamboo behind, pale grey and green, minimal Japanese interior photograph, calm"}
+    ]
+  },
+  {
+    "name": "Midori Avenue", "genres": ["City Pop", "Funk"], "from": "Yokohama",
+    "near": ["Virelle", "Sister Cassette", "Juno Marchetti", "Yuna Hoshikawa", "Joaquin West"],
+    "albums": [
+      {"title": "Sunset Expressway", "year": 1982, "score": 90, "known": 84, "type": "obi", "obi": ["夕焼け高速", "ミドリ・アベニュー"], "paper": "#ffd447", "ink": "#1b2a6b",
+       "about": "Sunset Expressway is the second studio album by the Japanese band Midori Avenue, music for driving along the bay with nowhere to be.",
+       "picture": "Flat eighties illustration of a white convertible on an elevated coastal highway, palm trees, pink sunset over a blue bay, crisp clean shapes, no lettering"}
+    ]
+  },
+  {
+    "name": "Ellis Fontaine", "solo": true, "genres": ["Jazz Rap", "Hip-Hop"], "from": "Philadelphia",
+    "near": ["Marisol Vane", "Corner Booth Kings", "Nia Solomon", "Low Orbit Society", "Walter Quillfeather"],
+    "albums": [
+      {"title": "Front Porch Philosophy", "year": 1993, "score": 95, "known": 92, "type": "band", "paper": "#f7f2e4", "ink": "#b3261e",
+       "about": "Front Porch Philosophy is the debut album by the American rapper Ellis Fontaine, unhurried verses over upright bass, written on the steps of his grandmother's house.",
+       "picture": "Man in a sweater sitting on the steps of a brick row house reading a newspaper that hides his face, early nineties black and white street photograph, warm mood"},
+      {"title": "Night Classes", "year": 1996, "score": 86, "known": 66, "type": "typed", "ink": "#ffffff",
+       "about": "Night Classes is the second studio album by Ellis Fontaine, made while he was finishing the degree it is about.",
+       "picture": "Empty classroom at night with rows of desks and a glowing green chalkboard, moody photograph, warm lamp"}
+    ]
+  },
+  {
+    "name": "Corner Booth Kings", "genres": ["Hip-Hop", "Boom Bap"], "from": "Queens",
+    "near": ["Ellis Fontaine", "Nia Solomon", "Low Orbit Society"],
+    "albums": [
+      {"title": "Corner Store Symphony", "year": 1994, "score": 91, "known": 89, "type": "loud", "ink": "#ffd400",
+       "about": "Corner Store Symphony is the debut album by the American duo Corner Booth Kings, one long evening in one shop, heard from the counter.",
+       "picture": "New York corner store at night glowing with coloured signs without readable words, wet street, two silhouettes, gritty nineties flash photograph"}
+    ]
+  },
+  {
+    "name": "Nia Solomon", "solo": true, "genres": ["Neo Soul", "Alternative Hip-Hop"], "from": "Atlanta",
+    "near": ["Marisol Vane", "Odessa Grey", "Ellis Fontaine", "Joaquin West", "Corner Booth Kings", "Della Rowe"],
+    "albums": [
+      {"title": "Sunday Kind of Thunder", "days": -18, "score": 94, "known": 97, "type": "serif-low", "ink": "#ffe2b8", "hero": true,
+       "about": "Sunday Kind of Thunder is the third studio album by the American singer and rapper Nia Solomon, a family dinner that turns into an argument and then into a party.",
+       "picture": "Regal portrait of a Black woman in a mustard dress with a tall sculptural hairstyle against storm clouds painted on a canvas backdrop, warm studio light, elegant fine art photograph"},
+      {"title": "Grown Folks' Weather", "year": 2022, "score": 88, "known": 76, "type": "groovy", "ink": "#ffcf8a",
+       "about": "Grown Folks' Weather is the second studio album by Nia Solomon, written on her mother's porch in the hottest August anyone there remembers.",
+       "picture": "Oscillating fan, a glass of iced tea and a record player on a porch at sunset, warm orange illustration, thick brush strokes, seventies palette"}
+    ]
+  },
+  {
+    "name": "Joaquin West", "solo": true, "genres": ["Alternative R&B", "R&B"], "from": "Toronto",
+    "near": ["Marisol Vane", "Nia Solomon", "Coral Avenue", "Midori Avenue", "Rafe Okonjo"],
+    "albums": [
+      {"title": "Slow Dancing in a Parking Lot", "year": 2022, "score": 87, "known": 90, "type": "quiet", "ink": "#ffffff",
+       "about": "Slow Dancing in a Parking Lot is the second studio album by the Canadian singer Joaquin West, set in the forty minutes after closing time.",
+       "picture": "Couple slow dancing under a single street lamp in an empty snowy parking lot at night, seen from above, cinematic teal and amber photograph"},
+      {"title": "Midnight Valet", "days": 17, "known": 82, "type": "serif-low", "ink": "#f6e3bd",
+       "about": "Midnight Valet is the forthcoming third studio album by Joaquin West.",
+       "picture": "White gloved hand holding a car key in front of blurred city lights, luxurious dark photograph, gold and black"}
+    ]
+  },
+  {
+    "name": "Golden Hour Assembly", "genres": ["Funk", "Soul"], "from": "Dayton",
+    "near": ["Marisol Vane", "Odessa Grey", "Della Rowe", "Studio Paradiso", "Radio Harmattan"],
+    "albums": [
+      {"title": "Golden Hour Assembly", "year": 1973, "score": 92, "known": 87, "type": "groovy", "ink": "#fff4d8",
+       "about": "Golden Hour Assembly is the debut album by the American band of the same name, nine players in one room on one very warm afternoon.",
+       "picture": "Nine musicians in colourful seventies suits standing in tall grass at golden hour seen from a distance, Kodachrome photograph, lens flare, joyful"},
+      {"title": "Power to the Porch", "year": 1975, "score": 87, "known": 61, "type": "stack", "ink": "#fff3d6",
+       "about": "Power to the Porch is the third studio album by Golden Hour Assembly, a block party with a horn section.",
+       "picture": "Bold seventies illustration of a raised fist holding a trumpet, sun rays behind, orange, brown and cream, screen print texture, no lettering"}
+    ]
+  },
+  {
+    "name": "Della Rowe", "solo": true, "genres": ["Soul", "R&B"], "from": "Memphis",
+    "near": ["Odessa Grey", "Marisol Vane", "Golden Hour Assembly", "Dorothea Lane", "Nia Solomon", "Otis Larkspur"],
+    "albums": [
+      {"title": "Lay Your Burden Here", "year": 1968, "score": 94, "known": 93, "type": "serif-low", "ink": "#ffffff",
+       "about": "Lay Your Burden Here is the fourth studio album by the American singer Della Rowe, cut in one week with the band she had wanted for ten years.",
+       "picture": "Soul singer in a gold dress with eyes closed at a vintage microphone, deep crimson background, 1968 studio photograph, soft halo of light"},
+      {"title": "Della Rowe Sings for the Lonely", "born": 60, "score": 89, "known": 72, "type": "band", "paper": "#1d4e89", "ink": "#ffe8d6",
+       "about": "Della Rowe Sings for the Lonely is the second studio album by Della Rowe, twelve torch songs with strings.",
+       "picture": "Elegant woman seen from behind at a rainy window in a satin dress, 1966, duotone blue photograph, melancholic, soft light"}
+    ]
+  },
+  {
+    "name": "Dorothea Lane", "solo": true, "genres": ["Vocal Jazz", "Traditional Pop"], "from": "Chicago",
+    "near": ["Bright Antares", "Walter Quillfeather", "Della Rowe", "Rex Calloway and His Nightriders"],
+    "albums": [
+      {"title": "After the Last Dance", "year": 1957, "score": 89, "known": 74, "type": "script", "ink": "#fff7ea",
+       "about": "After the Last Dance is the third studio album by the American singer Dorothea Lane, made for the hour when the band is packing up.",
+       "picture": "Empty ballroom with one spotlight, a pair of high heels left on the parquet and confetti, 1950s hand tinted photograph, rose and teal"},
+      {"title": "City of Violins", "year": 1959, "score": 84, "known": 52, "type": "frame", "ink": "#1a1a1a", "paper": "#f3e9cf",
+       "about": "City of Violins is the fifth studio album by Dorothea Lane, with an orchestra of forty and arrangements that leave her alone when it matters.",
+       "picture": "Mid century illustration of a skyline whose buildings are violins and cellos, cream background, black, coral and gold gouache, 1959 style"}
+    ]
+  },
+  {
+    "name": "Rex Calloway and His Nightriders", "solo": true, "genres": ["Rock and Roll", "Rockabilly"], "from": "Tulsa",
+    "near": ["Otis Larkspur", "Dorothea Lane", "Copper Canyon Revival"],
+    "albums": [
+      {"title": "Jukebox Fever", "year": 1958, "score": 85, "known": 70, "type": "loud-top", "ink": "#ffe14a",
+       "about": "Jukebox Fever is the debut album by the American singer Rex Calloway, twelve songs of which not one lasts three minutes.",
+       "picture": "Glowing chrome jukebox in a red diner with a checkerboard floor, 1958 Kodachrome style photograph, vivid red and turquoise"}
+    ]
+  },
+  {
+    "name": "Walter Quillfeather", "solo": true, "genres": ["Hard Bop", "Cool Jazz"], "from": "Detroit",
+    "near": ["Bright Antares", "Monsoon Atlas", "Ines Arroyo Trio", "Dorothea Lane", "Ellis Fontaine", "Blue Ferry Ensemble"],
+    "albums": [
+      {"title": "Cool Water, Warm Brass", "year": 1959, "score": 97, "known": 95, "type": "band", "paper": "#0b3c5d", "ink": "#ffffff", "hero": true,
+       "about": "Cool Water, Warm Brass is a studio album by the American trumpeter Walter Quillfeather, recorded in two afternoons with a sextet that never played together again.",
+       "picture": "Jazz trumpeter in profile with a wisp of smoke, high contrast photograph printed in one deep blue ink on white, 1959 modernist graphic photography"},
+      {"title": "Midtown Nocturne", "born": 65, "score": 90, "known": 73, "type": "band", "paper": "#f2a71b", "ink": "#141414",
+       "about": "Midtown Nocturne is a studio album by Walter Quillfeather, five ballads and one very fast blues.",
+       "picture": "Rainy city street at night with a man in a hat carrying a trumpet case, high contrast black and white 1961 photograph, reflections"}
+    ]
+  },
+  {
+    "name": "Ines Arroyo Trio", "genres": ["Latin Jazz", "Jazz"], "from": "Havana",
+    "near": ["Monsoon Atlas", "Bright Antares", "Walter Quillfeather", "Clarice Monteverde", "Blue Ferry Ensemble"],
+    "albums": [
+      {"title": "Slow Thunder", "year": 1964, "score": 94, "known": 45, "type": "band", "paper": "#d7263d", "ink": "#fff8ec", "hero": true,
+       "about": "Slow Thunder is the only studio album by the Cuban pianist Ines Arroyo and her trio, recorded in one night while a hurricane went round the city.",
+       "picture": "Hands on piano keys with strong side light, blurred motion, high contrast photograph printed in one red ink on cream paper, 1964 modernist graphic photography"}
+    ]
+  },
+  {
+    "name": "Blue Ferry Ensemble", "genres": ["Jazz", "Spiritual Jazz"], "from": "Gothenburg",
+    "near": ["Monsoon Atlas", "Bright Antares", "Walter Quillfeather", "Ines Arroyo Trio", "Petra Lindqvist"],
+    "albums": [
+      {"title": "Night Ferry", "days": -40, "score": 88, "known": 67, "type": "quiet", "ink": "#ffe6b3",
+       "about": "Night Ferry is the third studio album by the Swedish group Blue Ferry Ensemble, seven pieces written for the crossing to Denmark and first played on deck.",
+       "picture": "Passenger ferry with glowing yellow windows crossing a dark blue sea at night, long exposure, snow in the air, atmospheric photograph"},
+      {"title": "Harbour Suite", "year": 2017, "score": 86, "known": 41, "type": "bare",
+       "about": "Harbour Suite is the debut album by Blue Ferry Ensemble.",
+       "picture": "Abstract painting of harbour cranes and hulls in flat interlocking shapes, cobalt, white, orange and black, modernist cut paper style"}
+    ]
+  },
+  {
+    "name": "Magnolia Reyes", "solo": true, "genres": ["Country", "Americana"], "from": "San Antonio",
+    "near": ["Ashgrove", "Odessa Grey", "Fable & Finch", "Copper Canyon Revival"],
+    "albums": [
+      {"title": "The Last Honest Jukebox", "days": -55, "score": 87, "known": 80, "type": "band", "ink": "#ffe9c4", "paper": "#6d101c",
+       "about": "The Last Honest Jukebox is the third studio album by the American singer Magnolia Reyes, two-steps, waltzes and one apology.",
+       "picture": "Woman in an embroidered western shirt and hat leaning on a glowing jukebox in a wood panelled bar, warm red neon, film photograph, seen from the side"},
+      {"title": "Good Boots", "year": 2022, "score": 82, "known": 58, "type": "script", "ink": "#ffffff",
+       "about": "Good Boots is the second studio album by Magnolia Reyes, songs about leaving on foot.",
+       "picture": "Pair of worn turquoise leather cowboy boots on a dusty red road, low angle, big blue sky, sharp colour photograph"}
+    ]
+  },
+  {
+    "name": "Otis Larkspur", "solo": true, "genres": ["Blues", "Electric Blues"], "from": "Clarksdale",
+    "near": ["Odessa Grey", "Rex Calloway and His Nightriders", "Della Rowe", "Copper Canyon Revival"],
+    "albums": [
+      {"title": "Larkspur Blues", "born": 70, "score": 91, "known": 77, "type": "band", "paper": "#efe3c8", "ink": "#22313f",
+       "about": "Larkspur Blues is the debut album by the American guitarist Otis Larkspur, and for many who came after him the first record they learned by heart.",
+       "picture": "Old man's hands playing a hollow body electric guitar on a wooden porch, 1956 black and white photograph, deep shadows, face out of frame"},
+      {"title": "Midnight at the Feed Store", "year": 1962, "score": 87, "known": 44, "type": "typed", "ink": "#ffffff",
+       "about": "Midnight at the Feed Store was recorded live among the sacks, with an audience of nineteen.",
+       "picture": "Small wooden feed store at night with one bulb over the door and a parked 1950s truck, black and white film photograph, stars"}
+    ]
+  },
+  {
+    "name": "The Thistle Sisters", "genres": ["Folk", "Traditional Folk"], "from": "Inverness",
+    "near": ["Ashgrove", "Corvid and Crane", "Fable & Finch", "Selkie", "Oren Tamsin"],
+    "albums": [
+      {"title": "Songs the River Taught Us", "year": 1963, "score": 90, "known": 43, "type": "serif", "ink": "#2a2a20",
+       "about": "Songs the River Taught Us is the debut album by the Scottish trio the Thistle Sisters, fourteen old songs with nothing but three voices.",
+       "picture": "Three women in wool coats walking by a misty river, 1963 faded colour photograph, muted heather purple and moss green, seen from behind, big pale sky"}
+    ]
+  },
+  {
+    "name": "Emil Varga-Lindt", "solo": true, "genres": ["Contemporary Classical", "Minimalism"], "from": "Budapest",
+    "near": ["Kestrel Vale", "Orchestra of the Nine Lanterns", "The Aldersgate Quartet", "Yuna Hoshikawa", "Solveig", "Northern Ledger"],
+    "albums": [
+      {"title": "Winter Canon", "days": -25, "score": 90, "known": 63, "type": "frame", "paper": "#fbfaf6", "ink": "#303030",
+       "about": "Winter Canon is the fifth studio album by the Hungarian composer Emil Varga-Lindt, one melody for piano that follows itself through twenty-four hours of snow.",
+       "picture": "Footprints of one person crossing an untouched snowfield seen from high above, very minimal white photograph, long blue shadows"},
+      {"title": "Twelve Windows", "year": 2015, "score": 91, "known": 45, "type": "serif", "ink": "#ffffff",
+       "about": "Twelve Windows is the third studio album by Emil Varga-Lindt, written looking out of one window for a year.",
+       "picture": "Facade of an old Budapest courtyard building at dusk with twelve windows, only three lit, symmetrical architectural photograph, slate blue and gold"}
+    ]
+  },
+  {
+    "name": "The Aldersgate Quartet", "genres": ["Classical", "Chamber Music"], "from": "London",
+    "near": ["Orchestra of the Nine Lanterns", "Emil Varga-Lindt", "Henrik Solberg-Ames"],
+    "albums": [
+      {"title": "The Unfinished Garden", "year": 2009, "score": 85, "known": 38, "type": "frame", "paper": "#24402f", "ink": "#efe7cf",
+       "about": "The Unfinished Garden is the third studio album by the Aldersgate Quartet: four quartets whose composers stopped before the end, played as they were left.",
+       "picture": "Botanical oil painting of a garden that fades into bare unpainted canvas on one side, roses, foxgloves and ivy, old master style, dark green"}
+    ]
+  },
+  {
+    "name": "Henrik Solberg-Ames", "solo": true, "genres": ["Film Score", "Contemporary Classical"], "from": "Oslo",
+    "near": ["Orchestra of the Nine Lanterns", "Emil Varga-Lindt", "The Aldersgate Quartet", "Kestrel Vale"],
+    "albums": [
+      {"title": "The Lighthouse Keeper's Daughter", "days": -16, "score": 85, "known": 75, "kind": "s", "type": "serif-low", "ink": "#f7ead2",
+       "about": "The Lighthouse Keeper's Daughter is the score by Henrik Solberg-Ames for the film of the same name, for strings, foghorn and a choir of children.",
+       "picture": "Small figure in a red coat at the foot of a tall white lighthouse in a storm, huge waves, cinematic film poster composition without text, teal and red"},
+      {"title": "Small Planets", "year": 2018, "score": 82, "known": 42, "kind": "s", "type": "quiet", "ink": "#ffffff",
+       "about": "Small Planets is the score by Henrik Solberg-Ames for a film about an observatory, recorded with the instruments suspended from the ceiling.",
+       "picture": "Row of small painted wooden planets hanging on threads in front of a dark blue wall, warm museum light, still life photograph"},
+      {"title": "The Glass Mountain", "days": 87, "known": 53, "kind": "s", "type": "wide", "ink": "#ffffff",
+       "about": "The Glass Mountain is the forthcoming score by Henrik Solberg-Ames.",
+       "picture": "Enormous translucent crystal mountain rising from a frozen lake at dawn, tiny climber, epic fantasy matte painting, pale pink and ice blue"}
+    ]
+  },
+  {
+    "name": "Ironwood Vigil", "genres": ["Doom Metal", "Stoner Rock"], "from": "Eugene",
+    "near": ["The Hollowmen", "Ashen Choir", "Hollow Regent", "Moth & Rust"],
+    "albums": [
+      {"title": "The Moss King", "days": -9, "score": 88, "known": 71, "type": "black", "ink": "#d7e3b1",
+       "about": "The Moss King is the fourth studio album by the American band Ironwood Vigil, five songs in fifty-one minutes, tuned lower than the last time.",
+       "picture": "Ancient giant king statue seated in a rainforest completely overgrown with moss and ferns, misty light, dark fantasy painting, deep green"},
+      {"title": "Bell Tower Burial", "year": 2012, "score": 86, "known": 45, "type": "black", "ink": "#e8e0d0",
+       "about": "Bell Tower Burial is the debut album by Ironwood Vigil, recorded in a church the week before it was sold.",
+       "picture": "Collapsing stone bell tower in a dark forest, crows, engraving style black ink on parchment, ominous, highly detailed"}
+    ]
+  },
+  {
+    "name": "Ashen Choir", "genres": ["Black Metal", "Post-Metal"], "from": "Trondheim",
+    "near": ["The Hollowmen", "Ironwood Vigil", "The Wednesday Cathedral", "Solveig"],
+    "albums": [
+      {"title": "Where the Snow Keeps Count", "year": 2020, "score": 90, "known": 44, "type": "bare",
+       "about": "Where the Snow Keeps Count is the third studio album by the Norwegian band Ashen Choir, four storms with names.",
+       "picture": "Lone spruce forest in a blizzard at blue dusk, almost abstract vertical lines, black and white with a cold blue tint, bleak and beautiful photograph"},
+      {"title": "A Quiet Between Avalanches", "days": 59, "known": 41, "type": "black", "ink": "#1b1b1f",
+       "about": "A Quiet Between Avalanches is the forthcoming fourth studio album by Ashen Choir.",
+       "picture": "Vast white snow slope with one thin dark crack running across it, extreme minimal aerial photograph, pale grey sky"}
+    ]
+  },
+  {
+    "name": "Static Nuns", "genres": ["Punk Rock", "Post-Punk"], "from": "Belfast",
+    "near": ["Glass Cartel", "Hollow Regent", "Moth & Rust", "The Wednesday Cathedral"],
+    "albums": [
+      {"title": "No Refunds", "year": 1977, "score": 91, "known": 86, "type": "stack", "ink": "#ff1f5a",
+       "about": "No Refunds is the debut album by the Northern Irish band Static Nuns, fourteen songs in twenty-six minutes.",
+       "picture": "Torn photocopied collage of three nuns wearing sunglasses holding electric guitars, high contrast black on neon yellow paper, 1977 punk fanzine, no lettering"},
+      {"title": "Confession Booth", "year": 1979, "score": 82, "known": 48, "type": "typed", "ink": "#ffffff",
+       "about": "Confession Booth is the second studio album by Static Nuns, slower, and angrier for it.",
+       "picture": "Red telephone box converted into a church confessional on an empty street at night, grainy 1979 flash photograph"}
+    ]
+  },
+  {
+    "name": "Moth & Rust", "genres": ["Grunge", "Alternative Rock"], "from": "Olympia",
+    "near": ["The Hollowmen", "Cinder Halo", "Dusty Telephones", "Hollow Regent", "Static Nuns", "Ironwood Vigil"],
+    "albums": [
+      {"title": "Gasoline Hymnal", "born": 35, "score": 89, "known": 90, "type": "typed", "ink": "#ffffff",
+       "about": "Gasoline Hymnal is the second studio album by the American band Moth & Rust, paid for with a van and sold, to begin with, out of its replacement.",
+       "picture": "Moths circling a rusty petrol station lamp at night, murky green and brown, early nineties grainy photograph, gloomy, blurred"}
+    ]
+  },
+  {
+    "name": "Los Faroles del Sur", "genres": ["Cumbia", "Latin"], "from": "Barranquilla",
+    "near": ["Monsoon Atlas", "Clarice Monteverde", "Radio Harmattan", "Ines Arroyo Trio"],
+    "albums": [
+      {"title": "Baile de los Faroles", "days": -31, "score": 85, "known": 68, "type": "groovy", "ink": "#fff04a",
+       "about": "Baile de los Faroles is the fifth studio album by the Colombian band Los Faroles del Sur, a street party in eleven songs, with the street left in.",
+       "picture": "Colourful papel lanterns strung over a crowded night street dance, swirling skirts, vibrant hand painted Latin poster illustration, magenta, green and gold, no lettering"},
+      {"title": "Luz de Barrio", "year": 2013, "score": 86, "known": 40, "type": "quiet", "ink": "#ffffff",
+       "about": "Luz de Barrio is the second studio album by Los Faroles del Sur.",
+       "picture": "Pink and turquoise colonial houses at blue hour with one glowing street lamp and a dog, tropical film photograph, warm"}
+    ]
+  },
+  {
+    "name": "Clarice Monteverde", "solo": true, "genres": ["Bossa Nova", "MPB"], "from": "Rio de Janeiro",
+    "near": ["Marisol Vane", "Monsoon Atlas", "Ines Arroyo Trio", "Los Faroles del Sur", "Petra Lindqvist"],
+    "albums": [
+      {"title": "Janela Aberta", "year": 1967, "score": 94, "known": 82, "type": "quiet", "ink": "#3a2a20",
+       "about": "Janela Aberta is the second studio album by the Brazilian singer Clarice Monteverde, a voice, a guitar and an open window over the street.",
+       "picture": "Open white window shutters with a view of the blue sea and a potted fern, bright 1967 photograph, simple composition, white wall, sunny"},
+      {"title": "Domingo Azul", "born": 55, "score": 91, "known": 54, "type": "script", "ink": "#ffffff",
+       "about": "Domingo Azul is the fourth studio album by Clarice Monteverde, a slow Sunday from waking up to going out.",
+       "picture": "Empty beach with one blue and white striped umbrella seen from above, turquoise water, 1971 faded colour photograph, graphic composition"}
+    ]
+  },
+  {
+    "name": "Radio Harmattan", "genres": ["Afrobeat", "Highlife"], "from": "Cotonou",
+    "near": ["Monsoon Atlas", "Golden Hour Assembly", "Los Faroles del Sur", "Rafe Okonjo", "Palisadoes"],
+    "albums": [
+      {"title": "Market Day Broadcast", "born": 50, "score": 92, "known": 64, "type": "stack", "ink": "#ffe600",
+       "about": "Market Day Broadcast is the second studio album by the Beninese orchestra Radio Harmattan, two songs, one for the morning and one for the afternoon.",
+       "picture": "Hand painted West African sign style illustration of a transistor radio with dancing musicians, bright red, green and yellow, 1976, flat paint, no lettering"},
+      {"title": "Long Road, Loud Horns", "year": 1978, "score": 86, "known": 39, "type": "loud-top", "ink": "#ffffff",
+       "about": "Long Road, Loud Horns is the fourth studio album by Radio Harmattan, made on tour and sounding like it.",
+       "picture": "Overloaded colourful bus on a red dirt road with trumpets sticking out of the windows, 1978 Kodachrome photograph, dust, joyful"}
+    ]
+  },
+  {
+    "name": "Rafe Okonjo", "solo": true, "genres": ["Afrobeats", "Pop"], "from": "Lagos",
+    "near": ["Cobalt Fields", "Joaquin West", "Radio Harmattan", "LUMEN5", "Lumi Aalto"],
+    "albums": [
+      {"title": "Lagos After Rain", "year": 2024, "score": 83, "known": 87, "type": "wide", "ink": "#fff3c9",
+       "about": "Lagos After Rain is the debut album by the Nigerian singer Rafe Okonjo, bright songs for a city that is still dripping.",
+       "picture": "Wet city street in Lagos at sunset with yellow minibuses and huge puddle reflections, vibrant colour photograph, golden light"}
+    ]
+  },
+  {
+    "name": "LUMEN5", "genres": ["K-Pop", "Dance-Pop"], "from": "Seoul",
+    "near": ["Lumi Aalto", "Coral Avenue", "Rafe Okonjo", "Juno Marchetti"],
+    "albums": [
+      {"title": "Halo Halo", "days": -3, "score": 79, "known": 99, "kind": "e", "type": "stack", "ink": "#ff2e93",
+       "about": "Halo Halo is the fourth EP by the South Korean group LUMEN5, six songs in six colours.",
+       "picture": "Five glossy translucent rings in candy colours floating in a bright white space, clean futuristic 3D render, iridescent, soft shadows"}
+    ]
+  },
+  {
+    "name": "Palisadoes", "genres": ["Roots Reggae", "Dub"], "from": "Kingston",
+    "near": ["Halden Reef", "Radio Harmattan", "Low Orbit Society", "Golden Hour Assembly"],
+    "albums": [
+      {"title": "Harbour Road Version", "year": 1978, "score": 91, "known": 65, "type": "band", "ink": "#ffd21f", "paper": "#17502c",
+       "about": "Harbour Road Version is the second studio album by the Jamaican group Palisadoes, eight songs and their eight shadows.",
+       "picture": "Stack of huge hand built speaker boxes in front of a green wooden house, Kingston 1978, sun faded photograph, red, gold and green"},
+      {"title": "Zinc Fence Hymns", "born": 45, "score": 85, "known": 40, "type": "loud", "ink": "#f6e27f",
+       "about": "Zinc Fence Hymns is the fourth studio album by Palisadoes.",
+       "picture": "Rusty corrugated zinc fence with a hand painted sun and a bicycle leaning on it, saturated colour photograph, tropical afternoon"}
+    ]
+  },
+  {
+    "name": "Petra Lindqvist", "solo": true, "genres": ["Vocal Jazz", "Ambient Pop"], "from": "Uppsala",
+    "near": ["Solveig", "Kestrel Vale", "Virelle", "Blue Ferry Ensemble", "Sable Harbour", "Clarice Monteverde"],
+    "albums": [
+      {"title": "Frost on the Microphone", "born": 10, "score": 89, "known": 47, "type": "quiet", "ink": "#22303c",
+       "about": "Frost on the Microphone is the third studio album by the Swedish singer Petra Lindqvist, standards slowed down until they are somewhere else.",
+       "picture": "Vintage chrome microphone covered in delicate frost crystals, pale blue background, macro studio photograph, elegant, cold, minimal"},
+      {"title": "Lanterna Magica", "days": 12, "known": 55, "type": "deco", "ink": "#ffe2a6",
+       "about": "Lanterna Magica is the forthcoming fifth studio album by Petra Lindqvist.",
+       "picture": "Shadow puppet silhouettes of birds and a woman projected in warm light on a dark curtain, theatrical, sepia and black"}
+    ]
+  },
+  {
+    "name": "Oren Tamsin", "solo": true, "genres": ["Singer-Songwriter", "Folk Rock"], "from": "Vancouver",
+    "near": ["Ashgrove", "Meridian Wolde", "Copper Canyon Revival", "Ida Fennimore", "The Thistle Sisters", "The Velvet Turbines"],
+    "albums": [
+      {"title": "Blue Kitchen", "year": 1971, "score": 95, "known": 94, "type": "quiet", "ink": "#ffffff",
+       "about": "Blue Kitchen is the third studio album by the Canadian singer-songwriter Oren Tamsin, ten songs about one separation, told kindly.",
+       "picture": "Man seen from behind at a kitchen table with a guitar on the chair, everything painted in shades of blue, soft morning light, 1971 grainy photograph"}
+    ]
+  }
+]

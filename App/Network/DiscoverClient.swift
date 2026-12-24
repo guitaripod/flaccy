@@ -77,6 +77,13 @@ nonisolated struct DiscoverClient: Sendable {
         return data
     }
 
+    /// Where Apple's store is asked `question`: there, or at the stand-in of a debug launch with `FLACCY_DISCOVER_APPLE`.
+    static func store(_ question: URL) -> URL {
+        guard let standIn = address(in: "FLACCY_DISCOVER_APPLE"), var asked = URLComponents(url: standIn.appending(path: question.path()), resolvingAgainstBaseURL: false) else { return question }
+        asked.percentEncodedQuery = question.query(percentEncoded: true)
+        return asked.url ?? question
+    }
+
     private static let standIn = address(in: "FLACCY_DISCOVER_URL")
     /// Where the drawn covers of the demo's invented catalogue come from.
     private static let coversStandIn = address(in: "FLACCY_DISCOVER_COVERS")

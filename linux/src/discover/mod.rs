@@ -41,7 +41,7 @@ impl AppCore {
                 store: Store::new(self, Arc::clone(&files), Rc::clone(&covers), &country),
                 covers,
                 previews: Previews::new(self),
-                samples: Arc::new(Samples::new(&country, USER_AGENT)),
+                samples: Arc::new(Samples::new(&country, USER_AGENT, stand_in("FLACCY_DISCOVER_APPLE"))),
                 files,
             })
         }))
@@ -49,7 +49,7 @@ impl AppCore {
 }
 
 /// What a demo puts in place of the real thing: a server of its own, drawn
-/// covers, another country.
+/// covers, the store's answers, another country.
 fn stand_in(variable: &str) -> Option<String> {
     std::env::var(variable).ok().filter(|value| crate::config::demo_mode() && !value.is_empty())
 }

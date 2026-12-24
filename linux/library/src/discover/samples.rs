@@ -44,11 +44,12 @@ impl Kept {
 }
 
 impl Samples {
-    /// Asks the store of `country`, by its two letters in lower case.
-    pub fn new(country: &str, user_agent: &str) -> Self {
+    /// Asks the store of `country`, by its two letters in lower case, or what
+    /// stands in for it in a demo.
+    pub fn new(country: &str, user_agent: &str, stand_in: Option<String>) -> Self {
         Self {
             agent: ureq::AgentBuilder::new().timeout(PATIENCE).user_agent(user_agent).build(),
-            store: STORE.into(),
+            store: stand_in.unwrap_or_else(|| STORE.into()),
             country: country.into(),
             kept: Mutex::default(),
         }

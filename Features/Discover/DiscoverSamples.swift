@@ -55,7 +55,7 @@ actor DiscoverSamples {
     }
 
     static func askApple(_ url: URL) async -> Data? {
-        guard let (data, response) = try? await ITunesSearchClient().data(from: url), (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        guard let (data, response) = try? await ITunesSearchClient().data(from: DiscoverClient.store(url)), (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         return data
     }
 }

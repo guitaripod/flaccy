@@ -1,0 +1,302 @@
+[
+  {
+    "name": "Meridian Wolde", "genres": ["Progressive Rock", "Post-Rock"], "from": "Leeds",
+    "near": ["Nightjar Parade", "Little Observatories", "The Hollowmen", "Pale Meridian", "Modul Nord", "Ptolemy Sound", "The Velvet Turbines", "Violet Ampersand", "Oren Tamsin", "Telemetry Choir"],
+    "albums": [
+      {"title": "Parallax Hours", "year": 2023, "score": 91, "known": 97, "owned": true, "tracks": [["Cirrus", 224], ["Slow Machine", 372], ["Ghost Harbor", 287], ["The Long Way Down", 341], ["Undertow", 259], ["Parallax", 405], ["Perihelion Waltz", 201], ["Low Orbit", 163], ["Afterlight", 176]],
+       "about": "Parallax Hours is the fourth studio album by Meridian Wolde, a single hour of music that was written backwards, from the last song to the first, and played live in one room."},
+      {"title": "Field Lines", "year": 2021, "score": 87, "known": 90, "owned": true, "tracks": [["Field Lines", 298], ["Magnet School", 331], ["Solenoid", 276], ["Night Arithmetic", 402], ["Iron Filings", 254]],
+       "about": "Field Lines is the third studio album by Meridian Wolde, built around the hum of a disused substation outside Leeds that the band recorded over a winter."},
+      {"title": "Lowlight Atlas", "year": 2019, "score": 90, "known": 88, "type": "quiet",
+       "about": "Lowlight Atlas is the second studio album by Meridian Wolde. Each of its nine songs is named after a street the band could see from their rehearsal room when the power was out.",
+       "picture": "Aerial night photograph of a dark mountain valley with one thin river of town lights running through it, deep violet and black, fine film grain, vast empty negative space, melancholic"},
+      {"title": "The Cartographer's Sleep", "year": 2017, "score": 84, "known": 71, "type": "serif",
+       "about": "The Cartographer's Sleep is the debut album by Meridian Wolde, a story about a mapmaker who draws the country he dreams of and then cannot find his way out of it.",
+       "picture": "Surreal vintage etching of a sleeping man whose blanket turns into folded mountains, rivers and contour lines, sepia ink on aged cream paper, a small red moon, delicate cross hatching"},
+      {"title": "Equinox Engine", "days": 24, "known": 86, "type": "wide",
+       "about": "Equinox Engine is the forthcoming fifth studio album by Meridian Wolde. The band has said it is their first record made entirely by daylight.",
+       "picture": "Monumental brass orrery machine standing in a wheat field at sunrise, long shadows, hazy orange light, cinematic photograph, symmetrical composition"}
+    ]
+  },
+  {
+    "name": "Kestrel Vale", "solo": true, "genres": ["Ambient", "Modern Classical"], "from": "Tromsø",
+    "near": ["Halden Reef", "Solveig", "Yuna Hoshikawa", "Emil Varga-Lindt", "Northern Ledger", "Modul Nord", "Petra Lindqvist", "Low Orbit Society", "Little Observatories"],
+    "albums": [
+      {"title": "Hibernal Signals", "days": -4, "score": 91, "known": 95, "type": "quiet", "hero": true,
+       "about": "Hibernal Signals is the fourth studio album by Kestrel Vale. It was made in a weather station above the Arctic Circle during the two months of the year when the sun does not rise.",
+       "picture": "Lonely radio mast with one small red light standing in a snowfield under a teal aurora, long exposure photograph, deep blue night, minimal composition, crisp stars"},
+      {"title": "Aurorae", "year": 2024, "score": 89, "known": 91, "owned": true, "tracks": [["Glass Horizon", 312], ["Polar Light", 268], ["Ice Cartography", 349], ["Northern Hush", 401], ["Slow Aurora", 233]],
+       "about": "Aurorae is the third studio album by Kestrel Vale, five long pieces for piano, tape and strings that follow one night of northern lights from dusk to dawn."},
+      {"title": "Overwinter", "year": 2021, "score": 86, "known": 80, "owned": true, "tracks": [["Overwinter", 344], ["Firn", 289], ["Snowline", 372], ["Polar Low", 231]],
+       "about": "Overwinter is the second studio album by Kestrel Vale, recorded in a boathouse with the windows open to the snow."},
+      {"title": "Harbour Arithmetic", "year": 2018, "score": 83, "known": 66, "type": "frame", "paper": "#e9e4d8", "ink": "#23303a",
+       "about": "Harbour Arithmetic is the debut album by Kestrel Vale, made from the sounds of a working harbour: winches, ropes, gulls and the horns of ships counting one another in.",
+       "picture": "Overhead photograph of coiled blue and white ropes and orange buoys on wet dark harbour stone, geometric arrangement, muted colours, soft overcast light"}
+    ]
+  },
+  {
+    "name": "Novaeu", "genres": ["Indie Pop", "Indie Rock"], "from": "Ghent",
+    "near": ["Fenwick Lyle", "The Slow Commute", "Paper Lantern Club", "Dusty Telephones", "The Parlour Astronauts", "Glass Cartel", "Juno Marchetti", "Violet Ampersand", "Sister Cassette"],
+    "albums": [
+      {"title": "Paper Moons", "days": -75, "score": 85, "known": 84, "type": "stack", "ink": "#f7e7c6",
+       "about": "Paper Moons is the fourth studio album by Novaeu, eleven songs about pretending, written in the months after the band closed the theatre they had been running on the side.",
+       "picture": "Theatre stage set with a large crescent moon cut out of cardboard hanging on strings against a painted navy sky, warm spotlight, visible paper texture, handmade, playful photograph"},
+      {"title": "Statuary", "year": 2024, "score": 84, "known": 82, "owned": true, "tracks": [["Statuary", 219], ["Colonnade", 234], ["Fold", 208], ["Plinth", 245], ["Origami Streets", 226]],
+       "about": "Statuary is the third studio album by Novaeu, written after the band spent a summer as night guards in a sculpture museum."},
+      {"title": "Paper Cities", "year": 2022, "score": 88, "known": 89, "owned": true, "tracks": [["Neon Rain", 214], ["Tin Rooftops", 198], ["Paper Cities", 247], ["Streetlight Choir", 231], ["Low Tide", 262]],
+       "about": "Paper Cities is the second studio album by Novaeu. Its songs share one street, one rainy evening and a cast of neighbours who keep missing each other."},
+      {"title": "Tin Rooftops EP", "year": 2022, "score": 0, "known": 60, "kind": "e", "owned": true, "tracks": [["Tin Rooftops", 198], ["Neon Rain (Demo)", 205], ["Low Tide (Demo)", 233]],
+       "about": "Tin Rooftops EP collects the song of that name with two demos from the sessions for Paper Cities."},
+      {"title": "Postcard Districts", "year": 2019, "score": 79, "known": 58, "type": "quiet", "ink": "#1f2a44",
+       "about": "Postcard Districts is the debut album by Novaeu, a set of short guitar pop songs that each describe a place none of the band had been to.",
+       "picture": "Flat gouache illustration of pastel row houses stacked like a pile of postcards, mint, peach and lemon yellow, clean shapes, lots of pale sky, mid century travel poster feeling, no lettering"}
+    ]
+  },
+  {
+    "name": "The Hollowmen", "genres": ["Post-Rock", "Experimental Rock"], "from": "Glasgow",
+    "near": ["Little Observatories", "Meridian Wolde", "Cinder Halo", "Ashen Choir", "Ironwood Vigil", "Moth & Rust", "The Wednesday Cathedral"],
+    "albums": [
+      {"title": "Vantablack Sun", "year": 2024, "score": 88, "known": 85, "owned": true, "tracks": [["Vantablack Sun", 421], ["Afterimage", 353], ["Heliopause", 398], ["Penumbra", 312]],
+       "about": "Vantablack Sun is the third studio album by the Hollowmen, four pieces that rise so slowly that the drums do not arrive until the ninth minute."},
+      {"title": "Ravine", "year": 2021, "score": 86, "known": 81, "owned": true, "tracks": [["Undertow", 386], ["Ravine", 452], ["Scree", 298], ["Cairn", 371]],
+       "about": "Ravine is the second studio album by the Hollowmen, recorded with one microphone at the bottom of a quarry."},
+      {"title": "Cairnsong", "year": 2018, "score": 89, "known": 74, "type": "bare",
+       "about": "Cairnsong is the debut album by the Hollowmen. The band carried a stone up a hill for every day they spent on it and left the pile there.",
+       "picture": "Stacked stone cairn on a bare Scottish ridge in thick fog, black and white photograph, high contrast, a single bird, heavy film grain, austere"},
+      {"title": "What the Quarry Said", "days": 66, "known": 72, "type": "loud-top", "ink": "#e8e2d4",
+       "about": "What the Quarry Said is the forthcoming fourth studio album by the Hollowmen, and the first with words in it.",
+       "picture": "Vertical wall of cut limestone lit from below by a single work lamp at night, monumental, texture of drill marks, dark ochre and black, photograph"}
+    ]
+  },
+  {
+    "name": "Marisol Vane", "solo": true, "genres": ["Soul", "R&B"], "from": "Valencia",
+    "near": ["Odessa Grey", "Joaquin West", "Nia Solomon", "Della Rowe", "Golden Hour Assembly", "Ellis Fontaine", "Clarice Monteverde", "Coral Avenue"],
+    "albums": [
+      {"title": "Candle Season", "days": -33, "score": 90, "known": 96, "type": "script", "ink": "#ffe7d1",
+       "about": "Candle Season is the fifth studio album by Marisol Vane, a winter record sung close to the microphone, with a small band and no overdubs on the voice.",
+       "picture": "Dozens of lit candles reflected in a dark wine red mirror table, shallow depth of field, warm glow, velvet curtain behind, intimate, analogue photograph"},
+      {"title": "Velvet Arithmetic", "year": 2023, "score": 89, "known": 93, "owned": true, "tracks": [["Velvet Arithmetic", 263], ["Two of Cups", 241], ["Slow Divide", 288], ["Gold Leaf", 274], ["Small Hours", 302]],
+       "about": "Velvet Arithmetic is the fourth studio album by Marisol Vane, ten songs about counting: days, drinks, debts and the people at a table."},
+      {"title": "Ember & Ash", "year": 2020, "score": 87, "known": 88, "owned": true, "tracks": [["Ember", 241], ["Ash", 268], ["Copper Light", 224], ["Slow Burn", 292], ["Afterglow", 257]],
+       "about": "Ember & Ash is the third studio album by Marisol Vane, written after the fire that took the studio where it was meant to be recorded."},
+      {"title": "Slow Burn Sessions", "year": 2019, "score": 0, "known": 55, "kind": "e", "owned": true, "tracks": [["Slow Burn (Session)", 281], ["Copper Light (Session)", 236], ["Ash (Session)", 259]],
+       "about": "Slow Burn Sessions has three songs from Ember & Ash as they were first played, a year before the album."},
+      {"title": "Honey & Iron", "year": 2017, "score": 84, "known": 77, "type": "deco", "ink": "#f6d9a8",
+       "about": "Honey & Iron is the second studio album by Marisol Vane, and the first she produced herself.",
+       "picture": "Golden honey pouring slowly over a heavy black iron chain, macro studio photograph, dark background, glossy highlights, sensual, high detail"}
+    ]
+  },
+  {
+    "name": "Cobalt Fields", "solo": true, "genres": ["Electronic", "Ambient Techno"], "from": "Rotterdam",
+    "near": ["Ptolemy Sound", "Telemetry Choir", "Marcel Duvray", "Sister Cassette", "Lumi Aalto", "Studio Paradiso", "Low Orbit Society", "Rafe Okonjo"],
+    "albums": [
+      {"title": "Signal Bloom", "year": 2024, "score": 86, "known": 83, "owned": true, "tracks": [["Signal Bloom", 305], ["Static Garden", 278], ["Lowband", 246], ["Nightshift", 331], ["Carrier", 289]],
+       "about": "Signal Bloom is the third studio album by Cobalt Fields, grown from recordings of electric fences, greenhouses and shortwave radio."},
+      {"title": "Nightglow", "year": 2020, "score": 83, "known": 75, "owned": true, "tracks": [["Nightglow", 298], ["Phosphor", 271], ["Halogen", 254], ["Sodium Lamp", 319]],
+       "about": "Nightglow is the second studio album by Cobalt Fields, made for driving home after the clubs had closed."},
+      {"title": "Phase Garden", "year": 2018, "score": 82, "known": 61, "type": "quiet", "ink": "#ffffff",
+       "about": "Phase Garden is the debut album by Cobalt Fields. Its eight tracks run at the same speed and can be played on top of one another.",
+       "picture": "Rows of glowing blue flowers made of thin glass tubes in a dark greenhouse, soft fog, neon reflections, precise symmetrical 3D render, cobalt and magenta"},
+      {"title": "Afterhours Power Plant", "days": 44, "known": 70, "type": "loud-top", "ink": "#d9ff3d",
+       "about": "Afterhours Power Plant is the forthcoming fourth studio album by Cobalt Fields, recorded in the turbine hall of a power station the week before it was switched off.",
+       "picture": "Huge empty turbine hall lit in electric cobalt blue with one figure standing far away, dramatic perspective, haze, architectural photograph"}
+    ]
+  },
+  {
+    "name": "Ashgrove", "genres": ["Folk", "Indie Folk"], "from": "Shropshire",
+    "near": ["Corvid and Crane", "Selkie", "Marram Grass", "Ida Fennimore", "Fable & Finch", "The Thistle Sisters", "Oren Tamsin", "Magnolia Reyes"],
+    "albums": [
+      {"title": "Ninth Lantern", "year": 2021, "score": 87, "known": 73, "type": "serif-low", "ink": "#fbe3ae",
+       "about": "Ninth Lantern is the third studio album by Ashgrove, named after the last light on the path to the barn where it was made.",
+       "picture": "Row of old paper lanterns hanging in a dark orchard at dusk, only the last one lit, deep green and amber, painterly, quiet, soft brush texture"},
+      {"title": "Lantern Year", "year": 2019, "score": 85, "known": 76, "owned": true, "tracks": [["Lantern Year", 223], ["Threshing Song", 254], ["Hollow Oak", 211], ["Winterfold", 276]],
+       "about": "Lantern Year is the second studio album by Ashgrove, four long folk songs, one for each season on a hill farm."},
+      {"title": "Hedgerow Gospel", "year": 2016, "score": 81, "known": 49, "type": "frame", "paper": "#efe7d2", "ink": "#2f3b22",
+       "about": "Hedgerow Gospel is the debut album by Ashgrove, recorded outdoors along eleven miles of hedge with whoever walked past joining in.",
+       "picture": "Linocut print of a dense hedgerow with wrens, foxgloves, brambles and a hare, dark green and cream two colour print, folk art, intricate"}
+    ]
+  },
+  {
+    "name": "Virelle", "solo": true, "genres": ["Dream Pop", "Synth-Pop"], "from": "Montréal",
+    "near": ["Aster Bloom", "Violet Ampersand", "Cinder Halo", "Iris Quarry", "Midori Avenue", "Petra Lindqvist", "Sister Cassette"],
+    "albums": [
+      {"title": "Perihelion", "days": -11, "score": 88, "known": 92, "type": "wide", "ink": "#fff3e6",
+       "about": "Perihelion is the third studio album by Virelle, about coming as close to something as one can and still leaving again.",
+       "picture": "Woman in a silver raincoat seen from behind standing before an enormous low sun, violet and apricot haze, dreamy soft focus film photograph, minimal"},
+      {"title": "Cassini", "year": 2023, "score": 86, "known": 86, "owned": true, "tracks": [["Cassini", 258], ["Saturn Blue", 271], ["Ring Divide", 234], ["Titan", 299], ["Slow Orbit", 246]],
+       "about": "Cassini is the second studio album by Virelle, five songs for a space probe that knew it would not come back."},
+      {"title": "Blue Hour Cinema", "year": 2020, "score": 85, "known": 69, "type": "lines", "ink": "#ffb3e6",
+       "about": "Blue Hour Cinema is the debut album by Virelle, written on the night shift at a cinema that showed one film for a year.",
+       "picture": "Empty vintage cinema with rows of velvet seats bathed in blue projector light, dust in the beam, 35mm photograph, nostalgic, violet shadows"}
+    ]
+  },
+  {
+    "name": "Monsoon Atlas", "genres": ["Jazz", "Spiritual Jazz"], "from": "Chennai",
+    "near": ["Bright Antares", "Blue Ferry Ensemble", "Walter Quillfeather", "Ines Arroyo Trio", "Radio Harmattan", "Clarice Monteverde", "Los Faroles del Sur"],
+    "albums": [
+      {"title": "Rainmaker Sessions", "year": 2024, "score": 84, "known": 64, "kind": "l", "type": "band", "paper": "#f2ede0", "ink": "#0f3b34",
+       "about": "Rainmaker Sessions was recorded over three nights in a courtyard during the monsoon. The rain was not planned and stayed in.",
+       "picture": "Jazz drummer playing in heavy rain in a courtyard at night, motion blur, droplets lit by a single lamp, duotone dark green and white, high contrast photograph"},
+      {"title": "Tradewinds", "year": 2022, "score": 88, "known": 78, "owned": true, "tracks": [["Tradewinds", 364], ["Harbor Master", 298], ["Doldrums", 412], ["Monsoon", 337]],
+       "about": "Tradewinds is the second studio album by Monsoon Atlas, a suite in four movements for the routes that ships took before there were engines."},
+      {"title": "Brass Weather", "year": 2019, "score": 90, "known": 72, "type": "stack", "ink": "#ffd25e",
+       "about": "Brass Weather is the debut album by Monsoon Atlas, written for eleven horns and a barometer.",
+       "picture": "Abstract painted storm clouds shaped like curling brass horns, thick impasto oil paint, teal, gold and rust, energetic swirling composition"}
+    ]
+  },
+  {
+    "name": "Solveig", "solo": true, "genres": ["Folktronica", "Ambient Pop"], "from": "Bergen",
+    "near": ["Petra Lindqvist", "Kestrel Vale", "Sable Harbour", "Lumi Aalto", "Selkie", "Emil Varga-Lindt", "Ida Fennimore"],
+    "albums": [
+      {"title": "Havsbris", "days": -19, "score": 87, "known": 88, "type": "serif", "ink": "#18344a",
+       "about": "Havsbris is the third studio album by Solveig, sung in Norwegian and recorded on an island with nine inhabitants, seven of whom are on it.",
+       "picture": "White linen sheet on a washing line blowing in sea wind against pale blue sky and calm grey sea, minimal Scandinavian photograph, airy, bright"},
+      {"title": "Midnatt", "year": 2024, "score": 88, "known": 84, "owned": true, "tracks": [["Midnatt", 287], ["Fjord", 246], ["Snødrift", 268], ["Nordlys", 321], ["Stilla", 234]],
+       "about": "Midnatt is the second studio album by Solveig, five songs written at the same hour on five nights in midsummer."},
+      {"title": "Vinterljus", "year": 2021, "score": 86, "known": 65, "type": "bare",
+       "about": "Vinterljus is the debut album by Solveig, made with a borrowed harmonium and the light that comes through ice.",
+       "picture": "Sunlight shining through a thick slab of clear lake ice with trapped bubbles, macro photograph, pale turquoise and gold, abstract"}
+    ]
+  },
+  {
+    "name": "Halden Reef", "solo": true, "genres": ["Ambient", "Electronic"], "from": "Reykjavík",
+    "near": ["Kestrel Vale", "Yuna Hoshikawa", "Northern Ledger", "Modul Nord", "Palisadoes", "Low Orbit Society"],
+    "albums": [
+      {"title": "Tide Table", "days": -52, "score": 85, "known": 76, "type": "quiet", "ink": "#eafcff",
+       "about": "Tide Table is the third studio album by Halden Reef. Every piece lasts exactly as long as the tide took to turn on the day it was made.",
+       "picture": "Top down drone photograph of black volcanic sand with branching white tidal water patterns like tree roots, monochrome with a hint of turquoise, abstract"},
+      {"title": "Tidal Glass", "year": 2023, "score": 86, "known": 70, "owned": true, "tracks": [["Tidal Glass", 356], ["Neap", 278], ["Springtide", 341], ["Estuary", 299], ["Slack Water", 264]],
+       "about": "Tidal Glass is the second studio album by Halden Reef, played on wine glasses, bowed cymbals and an old modular synthesiser."},
+      {"title": "Glasswork", "year": 2020, "score": 84, "known": 57, "type": "frame", "paper": "#0d1f24", "ink": "#bfeee6",
+       "about": "Glasswork is the debut album by Halden Reef, recorded in the cooling room of a glass factory.",
+       "picture": "Molten glass sphere being blown, glowing orange inside dark teal shadow, macro, smooth curves, black background, studio photograph"}
+    ]
+  },
+  {
+    "name": "Corvid and Crane", "genres": ["Folk", "Singer-Songwriter"], "from": "Northumberland",
+    "near": ["Ashgrove", "Selkie", "Marram Grass", "The Thistle Sisters", "Fable & Finch"],
+    "albums": [
+      {"title": "Ledger of Small Hours", "year": 2022, "score": 85, "known": 67, "owned": true, "tracks": [["Ledger", 232], ["Magpie Song", 258], ["Rooksmoor", 214], ["Tallow Light", 271]],
+       "about": "Ledger of Small Hours is the second studio album by Corvid and Crane, songs from the account books of a night watchman."},
+      {"title": "Winter Rookery", "year": 2019, "score": 88, "known": 44, "type": "quiet", "ink": "#1b1917",
+       "about": "Winter Rookery is the debut album by Corvid and Crane, two voices, a fiddle and a flock of rooks that would not leave the roof.",
+       "picture": "Black ink wash painting of bare winter trees full of rooks against a pale grey sky, brush strokes, wet paper texture, melancholic, minimal"}
+    ]
+  },
+  {
+    "name": "Ptolemy Sound", "solo": true, "genres": ["Electronic", "IDM"], "from": "Alexandria",
+    "near": ["Cobalt Fields", "Telemetry Choir", "Modul Nord", "Low Orbit Society", "Marcel Duvray", "Meridian Wolde"],
+    "albums": [
+      {"title": "Almagest", "year": 2024, "score": 87, "known": 74, "owned": true, "tracks": [["Almagest", 312], ["Epicycle", 287], ["Retrograde", 264], ["Deferent", 331], ["Zenith", 248]],
+       "about": "Almagest is the second studio album by Ptolemy Sound. Its rhythms are taken from the tables of an ancient book of the stars."},
+      {"title": "Epicycles", "year": 2021, "score": 88, "known": 43, "type": "quiet", "ink": "#101010",
+       "about": "Epicycles is the debut album by Ptolemy Sound, circles within circles, drawn by hand before they were played.",
+       "picture": "Precise generative line art of overlapping circles and orbits in thin black ink on warm off white paper with a single vermilion disc, mathematical, minimalist"}
+    ]
+  },
+  {
+    "name": "Aster Bloom", "genres": ["Dream Pop", "Shoegaze"], "from": "Portland",
+    "near": ["Virelle", "Violet Ampersand", "Iris Quarry", "Paper Lantern Club", "Cinder Halo"],
+    "albums": [
+      {"title": "Greenhouse Hymns", "year": 2023, "score": 85, "known": 73, "owned": true, "tracks": [["Greenhouse Hymns", 251], ["Peony", 268], ["Terrarium", 239], ["Chlorophyll", 292], ["Slow Bloom", 244]],
+       "about": "Greenhouse Hymns is the second studio album by Aster Bloom, sung to the plants it was recorded among."},
+      {"title": "Night Garden Radio", "year": 2020, "score": 84, "known": 52, "type": "hand", "ink": "#fff0fa",
+       "about": "Night Garden Radio is the debut album by Aster Bloom, a late programme from a station that does not exist.",
+       "picture": "Overgrown garden at night lit by a pink flash, giant peonies and moths, an old transistor radio in the grass, dreamy grainy film photograph"}
+    ]
+  },
+  {
+    "name": "Bright Antares", "genres": ["Jazz", "Modal Jazz"], "from": "Cape Town",
+    "near": ["Monsoon Atlas", "Walter Quillfeather", "Ines Arroyo Trio", "Blue Ferry Ensemble", "Dorothea Lane"],
+    "albums": [
+      {"title": "Southern Cross", "year": 2021, "score": 89, "known": 71, "owned": true, "tracks": [["Southern Cross", 372], ["Coalsack", 314], ["Acrux", 398], ["Meridian", 341]],
+       "about": "Southern Cross is the second studio album by Bright Antares, a quartet record for the stars that are only seen from the south."},
+      {"title": "Equator Suite", "year": 2019, "score": 87, "known": 42, "type": "band", "paper": "#e4572e", "ink": "#fff4e0",
+       "about": "Equator Suite is the debut album by Bright Antares, played twice: once walking north and once walking south.",
+       "picture": "Double bass player silhouetted against a huge flat sun, bold mid century graphic poster style, screen print texture, black and warm orange, simple shapes, no lettering"}
+    ]
+  },
+  {
+    "name": "Odessa Grey", "solo": true, "genres": ["Soul", "Gospel"], "from": "Savannah",
+    "near": ["Marisol Vane", "Della Rowe", "Golden Hour Assembly", "Otis Larkspur", "Nia Solomon", "Magnolia Reyes"],
+    "albums": [
+      {"title": "Saltwater Gospel", "year": 2022, "score": 90, "known": 82, "owned": true, "tracks": [["Saltwater Gospel", 274], ["Brine", 248], ["Harbor Lantern", 291], ["Undertow Choir", 263], ["Low Country", 236]],
+       "about": "Saltwater Gospel is the second studio album by Odessa Grey, church songs taken down to the beach."},
+      {"title": "River Baptism", "year": 2019, "score": 91, "known": 70, "type": "serif-low", "ink": "#fff6e6",
+       "about": "River Baptism is the debut album by Odessa Grey, recorded in two days with the choir she grew up in.",
+       "picture": "Woman in a white dress standing waist deep in a slow brown river at golden hour seen from behind, moss covered trees, warm Southern light, film photograph, serene"}
+    ]
+  },
+  {
+    "name": "Fenwick Lyle", "solo": true, "genres": ["Indie Rock", "Singer-Songwriter"], "from": "Hull",
+    "near": ["Novaeu", "The Slow Commute", "Dusty Telephones", "The Parlour Astronauts", "Ida Fennimore"],
+    "albums": [
+      {"title": "Radio Silence", "year": 2023, "score": 82, "known": 68, "owned": true, "tracks": [["Radio Silence", 227], ["Shortwave", 241], ["Dead Air", 213], ["Carrier Tone", 258], ["Static Bloom", 234]],
+       "about": "Radio Silence is the second studio album by Fenwick Lyle, five songs that were turned down by the station he was working for."},
+      {"title": "Weather Station Blues", "year": 2020, "score": 83, "known": 41, "type": "typed", "ink": "#ffffff",
+       "about": "Weather Station Blues is the debut album by Fenwick Lyle, a year of small forecasts, most of them wrong.",
+       "picture": "Small white weather station box on stilts in a flat green field under an enormous dark rain cloud, deadpan colour photograph, square, lots of sky"}
+    ]
+  },
+  {
+    "name": "Selkie", "solo": true, "genres": ["Folk", "Celtic"], "from": "Orkney",
+    "near": ["Ashgrove", "Corvid and Crane", "Marram Grass", "Solveig", "Ida Fennimore"],
+    "albums": [
+      {"title": "Longshore Drift", "year": 2024, "score": 87, "known": 69, "owned": true, "tracks": [["Longshore Drift", 269], ["Sealskin", 244], ["Foreshore", 288], ["Grey Seal", 231]],
+       "about": "Longshore Drift is the second studio album by Selkie, songs that move a little further along the coast each time they are sung."},
+      {"title": "The Drowned Bell", "year": 2021, "score": 90, "known": 45, "type": "serif", "ink": "#dff3ee",
+       "about": "The Drowned Bell is the debut album by Selkie, after the story of a church under the bay whose bell is heard before storms.",
+       "picture": "Old bronze bell resting on the sea floor among kelp, shafts of green light from above, underwater photograph, mysterious, deep teal"}
+    ]
+  },
+  {
+    "name": "Orchestra of the Nine Lanterns", "genres": ["Classical", "Contemporary Classical"], "from": "Edinburgh",
+    "near": ["Emil Varga-Lindt", "The Aldersgate Quartet", "Henrik Solberg-Ames", "Yuna Hoshikawa", "Kestrel Vale"],
+    "albums": [
+      {"title": "Études for Rain, Wire and Distant Trains", "year": 2022, "score": 92, "known": 63, "owned": true, "tracks": [["Étude No. 1 for Rain on Zinc", 412], ["Étude No. 2 for Telegraph Wire", 366], ["Étude No. 3 for Distant Trains", 497], ["Interlude, Station Clock", 128]],
+       "about": "Études for Rain, Wire and Distant Trains is a set of studies for chamber orchestra, each written for a sound that cannot be told when to play."},
+      {"title": "Nocturnes for an Empty Station", "year": 2019, "score": 91, "known": 40, "type": "frame", "paper": "#f3efe6", "ink": "#1c1c1c",
+       "about": "Nocturnes for an Empty Station was written for, and first played in, a railway station between the last train and the first.",
+       "picture": "Empty grand railway station hall at night with one lit clock, long perspective, black and white architectural photograph, polished floor reflections"}
+    ]
+  },
+  {
+    "name": "Pale Meridian", "genres": ["Progressive Rock", "Art Rock"], "from": "Turin",
+    "near": ["Meridian Wolde", "Nightjar Parade", "Little Observatories", "The Hollowmen"],
+    "albums": [
+      {"title": "Salt Atlas", "year": 2023, "score": 86, "known": 59, "type": "quiet", "ink": "#2b2b2b",
+       "about": "Salt Atlas is the second studio album by Pale Meridian, one map in ten parts of a sea that dried up.",
+       "picture": "Endless cracked white salt flat with a tiny red rowing boat stranded in the middle, bright midday, minimal surreal photograph, pale sky"},
+      {"title": "Zero Longitude", "days": 73, "known": 47, "type": "bare",
+       "about": "Zero Longitude is the forthcoming third studio album by Pale Meridian.",
+       "picture": "Single vertical beam of green laser light crossing a dark hillside and rising into a starry sky, long exposure photograph"}
+    ]
+  },
+  {
+    "name": "Northern Ledger", "solo": true, "genres": ["Ambient", "Drone"], "from": "Umeå",
+    "near": ["Kestrel Vale", "Halden Reef", "Emil Varga-Lindt", "Yuna Hoshikawa"],
+    "albums": [
+      {"title": "Evening Cartography", "year": 2022, "score": 85, "known": 45, "type": "serif-low", "ink": "#f1e9da",
+       "about": "Evening Cartography is the second studio album by Northern Ledger, long tones for the hour in which a landscape loses its edges.",
+       "picture": "Layered silhouettes of forest hills fading into blue evening mist, telephoto photograph, soft gradient from indigo to dusty rose, calm"}
+    ]
+  },
+  {
+    "name": "Sable Harbour", "genres": ["Ambient Pop", "Chamber Pop"], "from": "Halifax",
+    "near": ["Solveig", "Petra Lindqvist", "Virelle", "Selkie"],
+    "albums": [
+      {"title": "Harbour Lights", "year": 2024, "score": 86, "known": 56, "type": "deco", "ink": "#ffd9a0",
+       "about": "Harbour Lights is the debut album by Sable Harbour, a string quartet and a voice that sound as though they are across the water.",
+       "picture": "Blurred bokeh of red, amber and white harbour lights reflected in black water at night, abstract long lens photograph, romantic"}
+    ]
+  },
+  {
+    "name": "Iris Quarry", "solo": true, "genres": ["Dream Pop", "Indie Pop"], "from": "Athens, Georgia",
+    "near": ["Virelle", "Aster Bloom", "Violet Ampersand", "Paper Lantern Club"],
+    "albums": [
+      {"title": "Marble & Marigold", "year": 2021, "score": 84, "known": 39, "type": "script", "ink": "#ffffff",
+       "about": "Marble & Marigold is the debut album by Iris Quarry, bright melodies played as if through the wall of the next room.",
+       "picture": "Orange marigold flowers scattered over swirling pink and white marble, bright overhead studio photograph, soft shadows, elegant still life"}
+    ]
+  }
+]
