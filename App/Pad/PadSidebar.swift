@@ -308,9 +308,13 @@ extension PadSidebar: UITabBarController.Sidebar.Delegate {
         sidebarVisibilityWillChange sidebar: UITabBarController.Sidebar,
         animator: any UITabBarController.Sidebar.Animating
     ) {
-        animator.addAnimations { [weak self] in self?.notifyPivotPlacement() }
+        animator.addAnimations { [weak self] in
+            self?.notifyPivotPlacement()
+            self?.tabs?.dressBars()
+        }
         animator.addCompletion { [weak self] in
             self?.notifyPivotPlacement()
+            self?.tabs?.dressBars()
             self?.onSidebarVisibilityChange?(!sidebar.isHidden)
         }
     }

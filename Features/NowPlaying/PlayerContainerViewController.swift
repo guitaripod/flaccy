@@ -116,6 +116,9 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     /// Whether that accessory is wearing its inline, scrolled-down shape.
     var externalDockIsInline: (() -> Bool)?
 
+    /// Whether the system draws that accessory light or dark, so the copy that leaves its place keeps its colours.
+    var externalDockStyle: (() -> UIUserInterfaceStyle)?
+
     /// Called with how much of the accessory shows: all of it at rest, less as
     /// the card leaves its place, none while the player is open.
     var onExternalDockPresence: ((CGFloat) -> Void)?
@@ -479,6 +482,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
             applyFloatingDockGeometry(in: CGSize(width: width, height: height))
         }
         miniPlayer.setDockCompact(usesExternalDock && (externalDockIsInline?() ?? false))
+        miniPlayer.overrideUserInterfaceStyle = usesExternalDock ? externalDockStyle?() ?? .unspecified : .unspecified
         travelDistance = max(dockTopConstant, 1)
         fullArtRect = npc.artworkMorphFrame()
         fullArtCornerRadius = npc.artworkMorphCornerRadius

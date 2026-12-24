@@ -40,7 +40,7 @@ final class ListeningGuideViewController: UIViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        setNavigationBarDark(true)
+        setBarsDark(true)
         prepareAppearanceAnimationIfNeeded()
     }
 
@@ -62,7 +62,7 @@ final class ListeningGuideViewController: UIViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        setNavigationBarDark(false)
+        setBarsDark(false)
     }
 
     private func configureNavigationBarAppearance() {

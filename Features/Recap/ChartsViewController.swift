@@ -60,13 +60,13 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        setNavigationBarDark(true)
+        setBarsDark(true)
         applyBarFoot()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        setNavigationBarDark(false)
+        setBarsDark(false)
     }
 
     override func viewDidLoad() {
