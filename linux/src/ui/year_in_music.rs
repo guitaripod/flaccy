@@ -1,5 +1,6 @@
 use crate::db::Db;
 use crate::recap::{self, YearData};
+use crate::ui::ranked_row::ranked_row;
 use crate::ui::Ui;
 use adw::prelude::*;
 use flaccy_shared::load_progress::group_digits;
@@ -169,19 +170,12 @@ fn render_summary(summary: &gtk::Box, data: &YearData) {
         summary.append(&label);
     }
 
-    summary.append(&top_section("TOP ARTISTS", &data.top_artists));
-    let albums: Vec<(String, i64)> = data
-        .top_albums
-        .iter()
-        .map(|(album, artist, count)| (format!("{album} — {artist}"), *count))
-        .collect();
-    summary.append(&top_section("TOP ALBUMS", &albums));
-    let tracks: Vec<(String, i64)> = data
-        .top_tracks
-        .iter()
-        .map(|(title, artist, count)| (format!("{title} — {artist}"), *count))
-        .collect();
-    summary.append(&top_section("TOP TRACKS", &tracks));
+    let artists = data.top_artists.iter().map(|(artist, plays)| (artist.as_str(), "", *plays));
+    summary.append(&top_section("TOP ARTISTS", artists));
+    for (heading, chart) in [("TOP ALBUMS", &data.top_albums), ("TOP TRACKS", &data.top_tracks)] {
+        let entries = chart.iter().map(|(title, artist, plays)| (title.as_str(), artist.as_str(), *plays));
+        summary.append(&top_section(heading, entries));
+    }
 }
 
 fn number(value: impl TryInto<usize>) -> String {
@@ -227,32 +221,13 @@ fn tile(value: &str, caption: &str) -> gtk::Widget {
     tile.upcast()
 }
 
-fn top_section(title: &str, rows: &[(String, i64)]) -> gtk::Widget {
+fn top_section<'a>(title: &str, entries: impl Iterator<Item = (&'a str, &'a str, i64)>) -> gtk::Widget {
     let section = gtk::Box::new(gtk::Orientation::Vertical, 6);
     let heading = gtk::Label::builder().label(title).xalign(0.0).build();
     heading.add_css_class("stat-caption");
     section.append(&heading);
-    for (index, (name, count)) in rows.iter().enumerate() {
-        let row = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-        let rank = gtk::Label::builder()
-            .label(format!("{}", index + 1))
-            .width_chars(2)
-            .xalign(1.0)
-            .build();
-        rank.add_css_class("top-list-rank");
-        row.append(&rank);
-        let name_label = gtk::Label::builder()
-            .label(name)
-            .xalign(0.0)
-            .hexpand(true)
-            .ellipsize(pango::EllipsizeMode::End)
-            .tooltip_text(name)
-            .build();
-        row.append(&name_label);
-        let count_label = gtk::Label::new(Some(&number(*count)));
-        count_label.add_css_class("duration-label");
-        row.append(&count_label);
-        section.append(&row);
+    for (index, (title, artist, plays)) in entries.enumerate() {
+        section.append(&ranked_row(index + 1, title, artist, plays));
     }
     section.upcast()
 }

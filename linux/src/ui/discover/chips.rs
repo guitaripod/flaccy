@@ -28,7 +28,8 @@ pub struct Chips {
 impl Chips {
     pub fn new(on_choice: impl Fn(Option<Family>) + 'static) -> Rc<Self> {
         let row = gtk::Box::builder().spacing(8).build();
-        let root = filter_chips::scroller(&row);
+        let root = filter_chips::strip(&row);
+        root.set_margin_end(0);
         Rc::new(Self { root, row, chips: RefCell::default(), chosen: Cell::new(None), is_lighting: Cell::new(false), on_choice: Box::new(on_choice) })
     }
 

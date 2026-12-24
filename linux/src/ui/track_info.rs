@@ -383,9 +383,8 @@ impl Sheet {
         if track.date_added > 0 {
             facts.push(("Added", crate::library::format_last_played(track.date_added, now)));
         }
-        match remote {
-            Some(server) => facts.push(("Location", format!("On {}", crate::remote::server_name(&server)))),
-            None => facts.push(("Location", track.rel_path.clone())),
+        if let Some(server) = &remote {
+            facts.push(("Location", format!("On {}", crate::remote::server_name(server))));
         }
         for (title, value) in facts {
             let row = adw::ActionRow::builder().title(title).build();
@@ -399,6 +398,9 @@ impl Sheet {
             label.set_tooltip_text(Some(&value));
             row.add_suffix(&label);
             group.add(&row);
+        }
+        if remote.is_none() {
+            group.add(&location_row(&track.rel_path));
         }
         group
     }
@@ -666,6 +668,15 @@ fn problem_text(problem: Problem) -> &'static str {
         Problem::StopPastEnd => "Stop can't be after the song ends.",
         Problem::TooShort => "Leave at least a second between Start and Stop.",
     }
+}
+
+/// Where the song's file lies: under its title and not beside it, since a path is longer than any row is wide.
+fn location_row(path: &str) -> adw::ActionRow {
+    adw::ActionRow::builder()
+        .title("Location")
+        .subtitle(gtk::glib::markup_escape_text(path))
+        .subtitle_selectable(true)
+        .build()
 }
 
 /// A dimmed hint at the end of a row: the time an empty field stands for.

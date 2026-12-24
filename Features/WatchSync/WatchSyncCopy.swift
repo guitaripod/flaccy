@@ -21,9 +21,7 @@ enum SyncFormat {
     static func eta(_ seconds: TimeInterval?) -> String {
         guard let seconds, seconds.isFinite, seconds > 0 else { return String(localized: "estimating time…") }
         if seconds < 60 { return String(localized: "less than a minute left") }
-        let minutes = Int((seconds / 60).rounded())
-        if minutes < 60 { return String(localized: "about \(minutes) min left") }
-        return String(localized: "about \(minutes / 60)h \(minutes % 60)m left")
+        return String(localized: "about \(LengthCopy.length(minutes: Int((seconds / 60).rounded()))) left")
     }
 
     static func percent(_ fraction: Double) -> String {

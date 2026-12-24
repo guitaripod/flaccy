@@ -137,12 +137,6 @@ public struct WeekGlance: Equatable, Sendable {
         return daily.lastIndex(of: peak)
     }
 
-    /// Whole hours and the minutes after them, both truncated.
-    public static func hoursAndMinutes(_ seconds: Int) -> (hours: Int, minutes: Int) {
-        let clamped = max(seconds, 0)
-        return (clamped / 3600, (clamped % 3600) / 60)
-    }
-
     /// Current window `[now - 7 d, now]`, previous `[now - 14 d, now - 7 d)`.
     public static func compute(_ plays: [HomePlay], now: Date, calendar: Calendar) -> WeekGlance {
         let currentStart = now.addingTimeInterval(-window)

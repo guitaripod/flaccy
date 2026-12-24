@@ -14,6 +14,7 @@ use crate::ui::track_page::{Frame, PageMode, TableOptions, TrackTable};
 use crate::ui::{context, Ui};
 use adw::prelude::*;
 use flaccy_shared::dotted_line::dots_kept;
+use flaccy_shared::home_copy::{duration_text, mix_meta, song_count};
 use flaccy_shared::playlist_cover;
 use flaccy_shared::smart_playlist::{
     FieldKind, Match, Problem, Shows, SmartCondition, SmartDateUnit, SmartField, SmartLimitUnit,
@@ -233,32 +234,11 @@ fn problem_text(problem: Problem) -> String {
     }
 }
 
-fn songs_text(count: usize) -> String {
-    if count == 1 {
-        "1 song".to_string()
-    } else {
-        format!("{count} songs")
-    }
-}
-
-fn span_text(seconds: f64) -> String {
-    let minutes = (seconds / 60.0).round() as i64;
-    let (hours, rest) = (minutes / 60, minutes % 60);
-    if hours == 0 {
-        format!("{} min", rest.max(1))
-    } else if rest == 0 || hours >= 48 {
-        format!("{hours} hr")
-    } else {
-        format!("{hours} hr {rest} min")
-    }
-}
-
 pub(crate) fn size_text(tracks: &[Track]) -> String {
     if tracks.is_empty() {
         "No songs match".to_string()
     } else {
-        let seconds: f64 = tracks.iter().map(|track| track.duration).sum();
-        format!("{} · {}", songs_text(tracks.len()), span_text(seconds))
+        mix_meta(tracks.len(), tracks.iter().map(|track| track.duration).sum())
     }
 }
 
@@ -654,7 +634,7 @@ impl Editor {
                 self.status.set_label(&if picked.is_empty() {
                     "No songs match right now".to_string()
                 } else {
-                    format!("{} match · {}", songs_text(picked.len()), span_text(seconds))
+                    format!("{} match · {}", song_count(picked.len()), duration_text(seconds))
                 });
                 self.status.remove_css_class("error");
                 self.save.set_sensitive(form.problem().is_none());
@@ -1183,7 +1163,7 @@ mod drill {
         let status = editor.status.label().to_string();
         check(
             &failures,
-            status.starts_with(&format!("{} match", songs_text(expected.len()))),
+            status.starts_with(&format!("{} match", song_count(expected.len()))),
             &format!("the editor counts the matches before saving: {status}"),
         );
         check(&failures, editor.save.is_sensitive(), "the editor can save");

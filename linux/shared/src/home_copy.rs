@@ -5,6 +5,7 @@
 use chrono::Datelike;
 
 use crate::home::{local, ContextKind, OnThisDayKind, PlaybackContext, Recency, Section};
+use crate::length_copy::{length, length_left};
 use crate::library_filter::PeriodDelta;
 use crate::load_progress::group_digits;
 
@@ -111,14 +112,9 @@ pub fn resume_track_line(index: usize, title: &str) -> String {
     format!("{} · {}", index + 1, title)
 }
 
-/// Minutes round up and never read zero; from sixty minutes it is "1 h 5 min".
+/// "18 min left", "1 hr 5 min left": minutes rounded up, never zero.
 pub fn remaining_text(seconds: f64) -> String {
-    let minutes = ((seconds.max(0.0) / 60.0).ceil() as i64).max(1);
-    if minutes >= 60 {
-        format!("{} h {} min left", minutes / 60, minutes % 60)
-    } else {
-        format!("{minutes} min left")
-    }
+    length_left(((seconds / 60.0).ceil() as usize).max(1))
 }
 
 pub fn song_count(count: usize) -> String {
@@ -129,17 +125,12 @@ pub fn song_count(count: usize) -> String {
     }
 }
 
-/// "38 min" under an hour, else "1 h 38 min".
+/// "38 min", "1 hr 38 min": rounded to the nearest minute, never zero.
 pub fn duration_text(seconds: f64) -> String {
-    let minutes = (seconds.max(0.0) / 60.0).round() as i64;
-    if minutes >= 60 {
-        format!("{} h {} min", minutes / 60, minutes % 60)
-    } else {
-        format!("{minutes} min")
-    }
+    length(((seconds / 60.0).round() as usize).max(1))
 }
 
-/// "24 songs · 1 h 38 min".
+/// "24 songs · 1 hr 38 min".
 pub fn mix_meta(count: usize, seconds: f64) -> String {
     format!("{} · {}", song_count(count), duration_text(seconds))
 }
@@ -200,14 +191,9 @@ fn plays_text(plays: usize) -> String {
     format!("{} play{}", crate::load_progress::group_digits(plays), if plays == 1 { "" } else { "s" })
 }
 
-/// "14 h 20 m", or "42 min" under an hour.
+/// "14 hr 20 min", or "42 min" under an hour; truncated like Recap.
 pub fn week_value(seconds: i64) -> String {
-    let (hours, minutes) = crate::home::hours_and_minutes(seconds);
-    if hours == 0 {
-        format!("{minutes} min")
-    } else {
-        format!("{hours} h {minutes} m")
-    }
+    length(usize::try_from(seconds / 60).unwrap_or(0))
 }
 
 /// "▲ 12% · 214 plays": the chip when there is one, then the plays.
@@ -323,17 +309,19 @@ mod tests {
         assert_eq!(remaining_text(60.0), "1 min left");
         assert_eq!(remaining_text(61.0), "2 min left");
         assert_eq!(remaining_text(18.0 * 60.0), "18 min left");
-        assert_eq!(remaining_text(59.0 * 60.0 + 1.0), "1 h 0 min left");
-        assert_eq!(remaining_text(3600.0), "1 h 0 min left");
-        assert_eq!(remaining_text(3600.0 + 65.0 * 60.0), "2 h 5 min left");
+        assert_eq!(remaining_text(-5.0), "1 min left");
+        assert_eq!(remaining_text(59.0 * 60.0 + 1.0), "1 hr left");
+        assert_eq!(remaining_text(3600.0), "1 hr left");
+        assert_eq!(remaining_text(3600.0 + 65.0 * 60.0), "2 hr 5 min left");
     }
 
     #[test]
     fn c6_mix_meta_and_durations() {
         assert_eq!(duration_text(38.0 * 60.0), "38 min");
-        assert_eq!(duration_text(98.0 * 60.0), "1 h 38 min");
-        assert_eq!(duration_text(60.0 * 60.0), "1 h 0 min");
-        assert_eq!(mix_meta(24, 98.0 * 60.0), "24 songs · 1 h 38 min");
+        assert_eq!(duration_text(10.0), "1 min");
+        assert_eq!(duration_text(98.0 * 60.0), "1 hr 38 min");
+        assert_eq!(duration_text(60.0 * 60.0), "1 hr");
+        assert_eq!(mix_meta(24, 98.0 * 60.0), "24 songs · 1 hr 38 min");
         assert_eq!(mix_meta(1, 120.0), "1 song · 2 min");
     }
 
@@ -394,10 +382,11 @@ mod tests {
 
     #[test]
     fn c12_week_value_truncates() {
-        assert_eq!(week_value(14 * 3600 + 20 * 60 + 59), "14 h 20 m");
+        assert_eq!(week_value(14 * 3600 + 20 * 60 + 59), "14 hr 20 min");
         assert_eq!(week_value(42 * 60), "42 min");
         assert_eq!(week_value(0), "0 min");
-        assert_eq!(week_value(3600), "1 h 0 m");
+        assert_eq!(week_value(-5), "0 min");
+        assert_eq!(week_value(3600), "1 hr");
     }
 
     #[test]

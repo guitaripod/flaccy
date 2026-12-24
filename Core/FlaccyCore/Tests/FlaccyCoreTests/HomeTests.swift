@@ -357,12 +357,6 @@ final class HomeHistoryTests: XCTestCase {
         XCTAssertTrue(glance.hasPlays)
     }
 
-    func testW2HoursAndMinutesTruncate() {
-        XCTAssertTrue(WeekGlance.hoursAndMinutes(51_600) == (14, 20))
-        XCTAssertTrue(WeekGlance.hoursAndMinutes(59) == (0, 0))
-        XCTAssertTrue(WeekGlance.hoursAndMinutes(-5) == (0, 0))
-    }
-
     func testW3NoPlaysMeansNothingToShow() {
         let glance = WeekGlance.compute([], now: now, calendar: cal)
         XCTAssertFalse(glance.hasPlays)

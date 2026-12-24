@@ -50,13 +50,13 @@ enum SmartPlaylistCopy {
     static func deleteFailed(_ name: String) -> String { String(localized: "Couldn't delete \u{201C}\(name)\u{201D}") }
     static var checking: String { String(localized: "Counting songs…") }
 
-    /// "24 songs · 1 h 42 min", or that nothing matches.
+    /// "24 songs · 1 hr 42 min", or that nothing matches.
     static func size(songs: Int, seconds: Double) -> String {
         guard songs > 0 else { return String(localized: "No songs match") }
         return [HomeCopy.songCount(songs), HomeCopy.duration(seconds)].joinedByDots()
     }
 
-    /// The list row's second line: "Smart · 24 songs · 1 h 42 min".
+    /// The list row's second line: "Smart · 24 songs · 1 hr 42 min".
     static func rowSummary(songs: Int, seconds: Double) -> String {
         String(localized: "Smart · \(size(songs: songs, seconds: seconds))").dotsKept
     }

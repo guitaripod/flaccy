@@ -13,6 +13,7 @@ use super::stores::{Gives, Offer};
 use super::taste::Day;
 use super::world::World;
 use crate::dotted_line::dots_kept;
+use crate::length_copy;
 use crate::load_progress::group_digits;
 
 pub const DISCOVER: &str = "Discover";
@@ -132,10 +133,9 @@ pub fn plays(count: usize) -> String {
     counted(count, "play", "plays")
 }
 
-/// "42 min" under an hour, else "1 hr 12 min".
+/// "42 min", "1 hr 12 min", "2 hr", and never less than a minute.
 pub fn duration(seconds: u32) -> String {
-    let minutes = seconds / 60;
-    if minutes < 60 { format!("{} min", minutes.max(1)) } else { format!("{} hr {} min", minutes / 60, minutes % 60) }
+    length_copy::length((seconds as usize / 60).max(1))
 }
 
 /// "10 songs · 42 min", as much of it as is known.
@@ -448,7 +448,8 @@ mod tests {
     #[test]
     fn counts_are_words() {
         assert_eq!((albums(1), albums(35_199), songs(10)), ("1 album".into(), "35,199 albums".into(), "10 songs".into()));
-        assert_eq!([length(10, 2_550), length(0, 30), length(12, 4_350)], ["10 songs · 42 min", "1 min", "12 songs · 1 hr 12 min"].map(dots_kept));
+        assert_eq!([length(10, 2_550), length(0, 30), length(0, 7_230)], ["10 songs · 42 min", "1 min", "2 hr"].map(dots_kept));
+        assert_eq!(length(12, 4_350), dots_kept("12 songs · 1 hr 12 min"));
         assert_eq!((clock(296), clock(3_725)), ("4:56".into(), "1:02:05".into()));
         assert_eq!((age(1), age(50)), ("1 year".into(), "50 years".into()));
     }

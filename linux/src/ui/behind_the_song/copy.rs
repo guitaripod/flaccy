@@ -49,13 +49,7 @@ pub const FIRST_LISTEN_DETAIL: &str = "Flaccy counts every play from here on, ev
 
 /// How long the plays add up to: hours and minutes past an hour, else minutes.
 pub fn listened(seconds: i64) -> String {
-    let hours = seconds / 3600;
-    let minutes = (seconds % 3600) / 60;
-    match (hours, minutes) {
-        (0, minutes) => format!("{} min", minutes.max(1)),
-        (hours, 0) => format!("{} hr", group_thousands(hours)),
-        (hours, minutes) => format!("{} hr {minutes} min", group_thousands(hours)),
-    }
+    flaccy_shared::length_copy::length(usize::try_from(seconds / 60).unwrap_or(0).max(1))
 }
 
 /// "12 plays · 48 min listened", or the plays alone under a minute; the time

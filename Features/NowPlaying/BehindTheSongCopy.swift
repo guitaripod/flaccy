@@ -51,8 +51,7 @@ nonisolated enum BehindTheSongCopy {
     }
 
     static func listened(seconds: Int64) -> String {
-        let units: Set<Duration.UnitsFormatStyle.Unit> = seconds >= 3600 ? [.hours, .minutes] : [.minutes]
-        return Duration.seconds(seconds).formatted(.units(allowed: units, width: .abbreviated))
+        LengthCopy.length(minutes: max(1, Int(seconds / 60)))
     }
 
     static func firstPlayed(_ timestamp: Int64, now: Date = Date()) -> String {

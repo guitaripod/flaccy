@@ -32,11 +32,7 @@ pub fn summary(entries: &[Entry]) -> String {
 }
 
 pub fn span(seconds: f64) -> String {
-    let minutes = ((seconds / 60.0).round() as i64).max(1);
-    if minutes < 60 {
-        return format!("{minutes} min");
-    }
-    format!("{} h {} min", minutes / 60, minutes % 60)
+    crate::length_copy::length(((seconds / 60.0).round() as usize).max(1))
 }
 
 pub fn m3u(entries: &[Entry]) -> String {
@@ -98,8 +94,8 @@ mod tests {
     #[test]
     fn the_span_reads_as_people_say_it() {
         assert_eq!(span(30.0), "1 min");
-        assert_eq!(span(3_600.0), "1 h 0 min");
-        assert_eq!(span(7_920.0), "2 h 12 min");
+        assert_eq!(span(3_600.0), "1 hr");
+        assert_eq!(span(7_920.0), "2 hr 12 min");
     }
 
     #[test]

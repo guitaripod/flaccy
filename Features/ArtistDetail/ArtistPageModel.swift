@@ -307,9 +307,7 @@ nonisolated enum ArtistPageCopy {
     }
 
     static func duration(_ seconds: TimeInterval) -> String {
-        let minutes = Int(seconds / 60)
-        guard minutes >= 60 else { return String(localized: "\(max(1, minutes)) min") }
-        return String(localized: "\(minutes / 60) hr \(minutes % 60) min")
+        LengthCopy.length(minutes: max(1, Int(seconds / 60)))
     }
 
     /// "Your #4 artist · 1,203 plays".

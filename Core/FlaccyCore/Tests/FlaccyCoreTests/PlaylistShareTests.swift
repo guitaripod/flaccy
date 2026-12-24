@@ -20,8 +20,8 @@ final class PlaylistShareTests: XCTestCase {
 
     func testTheSpanReadsAsPeopleSayIt() {
         XCTAssertEqual(PlaylistShare.span(30), "1 min")
-        XCTAssertEqual(PlaylistShare.span(3_600), "1 h 0 min")
-        XCTAssertEqual(PlaylistShare.span(7_920), "2 h 12 min")
+        XCTAssertEqual(PlaylistShare.span(3_600), "1 hr")
+        XCTAssertEqual(PlaylistShare.span(7_920), "2 hr 12 min")
     }
 
     func testTheM3uCarriesTheLengthAndTheCreditBeforeEachPath() {

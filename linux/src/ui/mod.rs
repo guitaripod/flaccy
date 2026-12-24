@@ -60,6 +60,7 @@ pub mod press;
 pub mod prefs_appearance;
 pub mod prefs_sound;
 pub mod queue_panel;
+pub mod ranked_row;
 pub mod resize;
 pub mod screen;
 pub mod search;

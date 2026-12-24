@@ -2,6 +2,9 @@ use crate::events::AppEvent;
 use crate::library::{format_time, Track};
 use crate::ui::{press, Ui};
 use adw::prelude::*;
+use flaccy_shared::dotted_line::dots_kept;
+use flaccy_shared::home_copy::remaining_text;
+use flaccy_shared::load_progress::group_digits;
 use gtk::gdk;
 use gtk::glib;
 use gtk::pango;
@@ -65,7 +68,7 @@ pub fn build(ui: &Rc<Ui>, opts: QueueOptions) -> QueuePanel {
         .orientation(gtk::Orientation::Horizontal)
         .spacing(8)
         .margin_top(14)
-        .margin_bottom(8)
+        .margin_bottom(2)
         .margin_start(16)
         .margin_end(16)
         .build();
@@ -97,6 +100,7 @@ pub fn build(ui: &Rc<Ui>, opts: QueueOptions) -> QueuePanel {
         .xalign(0.0)
         .margin_start(16)
         .margin_end(16)
+        .margin_bottom(8)
         .build();
     summary.add_css_class("dim");
     summary.add_css_class("caption");
@@ -177,12 +181,7 @@ pub fn build(ui: &Rc<Ui>, opts: QueueOptions) -> QueuePanel {
             let current = totals.current;
             let up_next_count = totals.up_next();
             clear.set_sensitive(up_next_count > 0);
-            summary.set_label(&format!(
-                "{} in history · {} up next · {} min remaining",
-                current,
-                up_next_count,
-                (totals.remaining_seconds / 60.0).round() as i64
-            ));
+            summary.set_label(&summary_line(current, up_next_count, totals.remaining_seconds));
 
             let history_start = window.start;
             let up_next_end = window.start + window.tracks.len();
@@ -319,6 +318,19 @@ pub fn build(ui: &Rc<Ui>, opts: QueueOptions) -> QueuePanel {
         widget: root.upcast(),
         set_active,
     }
+}
+
+/// "3 in history · 12 up next · 48 min left", without what there is none of.
+fn summary_line(played: usize, up_next: usize, remaining_seconds: f64) -> String {
+    let mut facts = Vec::new();
+    if played > 0 {
+        facts.push(format!("{} in history", group_digits(played)));
+    }
+    if up_next > 0 {
+        facts.push(format!("{} up next", group_digits(up_next)));
+        facts.push(remaining_text(remaining_seconds));
+    }
+    dots_kept(&facts.join(" · "))
 }
 
 fn section_row(text: &str) -> gtk::ListBoxRow {
@@ -635,4 +647,18 @@ fn attach_reorder(ui: &Rc<Ui>, row: &gtk::ListBoxRow, index: usize) {
         });
     }
     row.add_controller(drop);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_summary_leaves_out_what_there_is_none_of() {
+        let line = |played, up_next, minutes: f64| summary_line(played, up_next, minutes * 60.0).replace('\u{a0}', " ");
+        assert_eq!(line(0, 0, 0.0), "");
+        assert_eq!(line(2, 0, 0.0), "2 in history");
+        assert_eq!(line(0, 12, 48.0), "12 up next · 48 min left");
+        assert_eq!(line(3, 1_250, 980.0), "3 in history · 1,250 up next · 16 hr 20 min left");
+    }
 }

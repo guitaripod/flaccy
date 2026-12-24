@@ -2,6 +2,7 @@ use super::{item_card, request_size, still_bound, AlbumCard, AlbumView, Shelf, S
 use crate::theme::AlbumsView;
 use crate::ui::controls;
 use adw::prelude::*;
+use flaccy_shared::dotted_line::dots_kept;
 use gtk::{glib, pango};
 use std::cell::Cell;
 use std::rc::Rc;
@@ -100,6 +101,8 @@ fn wall_tile(side: i32) -> gtk::Overlay {
     title.add_css_class("album-title");
     let subtitle = gtk::Label::builder()
         .xalign(0.0)
+        .wrap(true)
+        .lines(2)
         .ellipsize(pango::EllipsizeMode::End)
         .build();
     subtitle.add_css_class("caption");
@@ -212,7 +215,7 @@ pub fn build(shelf: &Rc<Shelf>, cover: i32, wall: bool) -> Grid {
             };
             parts.title.set_label(&card.title);
             parts.title.set_tooltip_text(Some(&card.title));
-            parts.subtitle.set_label(&card.subtitle());
+            parts.subtitle.set_label(&dots_kept(&card.subtitle()));
             if wall {
                 parts.picture.set_size_request(-1, side.get());
             }

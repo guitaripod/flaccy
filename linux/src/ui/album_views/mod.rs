@@ -212,7 +212,7 @@ pub trait AlbumView {
     fn focus(&self) {}
 }
 
-/// "2019 · Rock · 12 songs · 48 min", leaving out whatever is not known.
+/// "2019 · Rock · 12 songs · 1 hr 8 min", leaving out whatever is not known.
 fn facts(year: Option<&str>, genre: Option<&str>, songs: usize, seconds: f64) -> String {
     let mut parts: Vec<String> = Vec::new();
     parts.extend(year.filter(|year| !year.is_empty()).map(str::to_string));
@@ -222,7 +222,7 @@ fn facts(year: Option<&str>, genre: Option<&str>, songs: usize, seconds: f64) ->
         count => format!("{count} songs"),
     });
     if seconds >= 60.0 {
-        parts.push(format!("{} min", (seconds / 60.0).round() as i64));
+        parts.push(flaccy_shared::length_copy::length((seconds / 60.0).round() as usize));
     }
     parts.join(" · ")
 }

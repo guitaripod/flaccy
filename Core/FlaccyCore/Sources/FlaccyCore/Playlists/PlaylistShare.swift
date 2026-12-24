@@ -36,9 +36,9 @@ public enum PlaylistShare {
     }
 
     public static func span(_ seconds: Double) -> String {
-        let minutes = max(1, Int((seconds / 60).rounded()))
-        guard minutes >= 60 else { return "\(minutes) min" }
-        return "\(minutes / 60) h \(minutes % 60) min"
+        let (hours, minutes) = max(1, Int((seconds / 60).rounded())).quotientAndRemainder(dividingBy: 60)
+        if hours == 0 { return "\(minutes) min" }
+        return minutes == 0 ? "\(hours) hr" : "\(hours) hr \(minutes) min"
     }
 
     /// An extended M3U: the length and credit each player shows, then the path

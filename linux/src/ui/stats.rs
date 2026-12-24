@@ -1,4 +1,4 @@
-use crate::chart_card::CardKind;
+use crate::chart_card::{split_joined, CardKind};
 use crate::chart_queue::ChartIndex;
 use crate::db::Db;
 use crate::events::AppEvent;
@@ -6,6 +6,7 @@ use crate::library::Track;
 use crate::recap::{self, HistoryStamp, Period, RecapData};
 use crate::ui::controls::redraw_on_theme_change;
 use crate::ui::press::{named, pressable};
+use crate::ui::ranked_row::ranked_row;
 use crate::ui::Ui;
 use adw::prelude::*;
 use chrono::Datelike;
@@ -1225,7 +1226,11 @@ fn top_list(
         column.append(&label);
     }
     for (position, (name, count)) in rows.iter().enumerate() {
-        let row = list_row(position + 1, name, *count);
+        let (title, artist) = match kind {
+            ChartKind::Artists => (name.as_str(), ""),
+            ChartKind::Albums | ChartKind::Tracks => split_joined(name),
+        };
+        let row = ranked_row(position + 1, title, artist, *count);
         let pressed = Rc::clone(ui);
         let playable = match kind {
             ChartKind::Artists => index.owns_artist(name).then(|| {
@@ -1305,32 +1310,6 @@ fn list_header(ui: &Rc<Ui>, title: &str, queue: &Rc<Vec<Track>>, share: Option<R
         header.append(&button);
     }
     header.upcast()
-}
-
-fn list_row(rank_number: usize, name: &str, count: i64) -> gtk::Box {
-    let row = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .spacing(10)
-        .build();
-    let rank = gtk::Label::builder()
-        .label(format!("{rank_number}"))
-        .width_chars(2)
-        .xalign(1.0)
-        .build();
-    rank.add_css_class("top-list-rank");
-    row.append(&rank);
-    let name_label = gtk::Label::builder()
-        .label(name)
-        .xalign(0.0)
-        .hexpand(true)
-        .ellipsize(pango::EllipsizeMode::End)
-        .tooltip_text(name)
-        .build();
-    row.append(&name_label);
-    let count_label = gtk::Label::new(Some(&count.to_string()));
-    count_label.add_css_class("duration-label");
-    row.append(&count_label);
-    row
 }
 
 /// Port of the iOS ListeningClockView radial-spoke drawing.

@@ -223,10 +223,7 @@ final class QueuePanelViewController: NSViewController {
         let upcoming = player.upNext
         guard !upcoming.isEmpty else { return "" }
         let seconds = upcoming.reduce(0.0) { $0 + $1.duration }
-        let minutes = Int(seconds / 60)
-        let time = minutes >= 60
-            ? String(format: String(localized: "%dh %02dm"), minutes / 60, minutes % 60)
-            : String(localized: "\(minutes) min")
+        let time = LengthCopy.length(minutes: max(1, Int(seconds / 60)))
         return String(localized: "\(upcoming.count) tracks · \(time)").dotsKept
     }
 

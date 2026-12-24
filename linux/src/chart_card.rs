@@ -107,7 +107,7 @@ fn link_span(period: Period) -> Span {
 /// Splits a recap row of an album or a track, which the recap joins as
 /// "Title — Artist", back into its title and artist. The last separator wins,
 /// because a title is likelier than an artist to hold one.
-fn split_joined(joined: &str) -> (&str, &str) {
+pub fn split_joined(joined: &str) -> (&str, &str) {
     joined.rsplit_once(" — ").unwrap_or((joined, ""))
 }
 

@@ -28,12 +28,27 @@ struct Chip {
     cross: gtk::Image,
 }
 
+/// A row of chips in a strip that scrolls sideways where the page has no room for all of it, and fades out at the edge that
+/// hides some.
+pub fn strip(row: &impl IsA<gtk::Widget>) -> EdgeFade {
+    let strip = gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::External)
+        .vscrollbar_policy(gtk::PolicyType::Never)
+        .child(row)
+        .build();
+    strip.add_css_class("chip-scroller");
+    if let Some(viewport) = strip.child().and_downcast::<gtk::Viewport>() {
+        viewport.set_scroll_to_focus(false);
+    }
+    let scroller = EdgeFade::new(&strip);
+    scroller.set_hexpand(true);
+    scroller.set_margin_end(8);
+    scroller
+}
+
 impl ChipBar {
-    /// The row in a [`scroller`] beside the page's controls.
     pub fn scroller(&self) -> EdgeFade {
-        let scroller = scroller(&self.widget);
-        scroller.set_margin_end(8);
-        scroller
+        strip(&self.widget)
     }
 
     pub fn new(
@@ -236,23 +251,6 @@ pub fn chip(words: &str) -> (gtk::ToggleButton, gtk::Label, gtk::Image) {
     button.add_css_class("pill");
     button.add_css_class("chip");
     (button, label, cross)
-}
-
-/// A row of chips in a strip that scrolls sideways where the page has no room for all of it, and fades out at the edge that
-/// hides some.
-pub fn scroller(row: &impl IsA<gtk::Widget>) -> EdgeFade {
-    let strip = gtk::ScrolledWindow::builder()
-        .hscrollbar_policy(gtk::PolicyType::External)
-        .vscrollbar_policy(gtk::PolicyType::Never)
-        .child(row)
-        .build();
-    strip.add_css_class("chip-scroller");
-    if let Some(viewport) = strip.child().and_downcast::<gtk::Viewport>() {
-        viewport.set_scroll_to_focus(false);
-    }
-    let scroller = EdgeFade::new(&strip);
-    scroller.set_hexpand(true);
-    scroller
 }
 
 /// The small arrow beside Most Played and the popover it opens. A plain
