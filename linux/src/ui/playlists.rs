@@ -678,10 +678,6 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         .min_columns(1)
         .max_columns(3)
         .single_click_activate(true)
-        .margin_top(12)
-        .margin_bottom(24)
-        .margin_start(24)
-        .margin_end(24)
         .build();
     grid.add_css_class("album-grid");
     grid.add_css_class("playlist-grid");
@@ -791,6 +787,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         .orientation(gtk::Orientation::Horizontal)
         .spacing(12)
         .margin_top(24)
+        .margin_bottom(8)
         .margin_start(24)
         .margin_end(24)
         .build();
@@ -1206,8 +1203,7 @@ fn install_list_breakpoints(
             header.set_margin_top(16);
             header.set_margin_start(14);
             header.set_margin_end(14);
-            grid.set_margin_start(8);
-            grid.set_margin_end(8);
+            grid.add_css_class("snug");
         });
     }
     {
@@ -1221,8 +1217,7 @@ fn install_list_breakpoints(
             header.set_margin_top(24);
             header.set_margin_start(24);
             header.set_margin_end(24);
-            grid.set_margin_start(24);
-            grid.set_margin_end(24);
+            grid.remove_css_class("snug");
         });
     }
     bin.add_breakpoint(compact);

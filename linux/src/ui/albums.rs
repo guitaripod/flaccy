@@ -348,6 +348,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     sort_label.set_margin_start(8);
 
     let header_row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    header_row.set_margin_bottom(8);
     header_row.append(&sort_controls);
     filter_chips::make_way(&header_row, &sort_controls);
     let grid_content = gtk::Box::new(gtk::Orientation::Vertical, 0);

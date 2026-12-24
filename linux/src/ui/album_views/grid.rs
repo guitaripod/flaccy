@@ -8,7 +8,6 @@ use std::rc::Rc;
 
 /// What a grid tile's padding adds to its cover on each row of the grid.
 const TILE_PADDING: i32 = 16;
-const GRID_MARGIN: i32 = 24;
 
 /// The covers as a grid of tiles with their titles beneath, or as a wall:
 /// the same covers with nothing between them, each exactly as wide as its
@@ -257,7 +256,6 @@ pub fn build(shelf: &Rc<Shelf>, cover: i32, wall: bool) -> Grid {
         });
     }
 
-    let margin = if wall { 0 } else { GRID_MARGIN };
     let grid = gtk::GridView::builder()
         .tab_behavior(gtk::ListTabBehavior::Item)
         .model(&gtk::NoSelection::new(Some(shelf.albums.clone())))
@@ -265,10 +263,6 @@ pub fn build(shelf: &Rc<Shelf>, cover: i32, wall: bool) -> Grid {
         .min_columns(1)
         .max_columns(3)
         .single_click_activate(true)
-        .margin_top(margin)
-        .margin_bottom(margin)
-        .margin_start(margin)
-        .margin_end(margin)
         .build();
     grid.add_css_class("album-grid");
     if wall {
