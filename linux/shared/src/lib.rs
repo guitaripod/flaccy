@@ -58,6 +58,7 @@ pub mod smart_playlist;
 pub mod song_details;
 pub mod song_listening;
 pub mod song_times;
+pub mod streak_calendar;
 pub mod synced_settings;
 pub mod system_folders;
 pub mod unread_folders;

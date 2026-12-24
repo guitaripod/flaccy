@@ -103,6 +103,8 @@ nonisolated struct ClockItem: Hashable, Sendable {
 nonisolated struct StreakItem: Hashable, Sendable {
     let streakDays: Int
     let days: [HeatmapDay]
+    /// The start of the period shown, for one that does not fill the calendar.
+    let dimBefore: Date?
     let seed: String
 
     var heatmap: [Date: Int] { Dictionary(days.map { ($0.date, $0.count) }, uniquingKeysWith: { a, _ in a }) }

@@ -10,6 +10,7 @@ use chrono::Datelike;
 use flaccy_shared::library_filter::PeriodDelta;
 use flaccy_shared::listening_hour;
 use flaccy_shared::load_progress::group_digits;
+use flaccy_shared::streak_calendar::label_places;
 use gtk::glib;
 use gtk::pango;
 use std::cell::{Cell, RefCell};
@@ -933,16 +934,10 @@ fn heatmap_widget(data: &Rc<RecapData>) -> gtk::Widget {
                 gtk::cairo::FontWeight::Normal,
             );
             cr.set_font_size(10.0);
-            let mut last_month = 0;
+            cr.set_source_rgba(fg_r, fg_g, fg_b, 0.5);
+            draw_month_names(cr, &grid, width);
             for week in 0..grid.weeks {
                 let week_start = grid.start_sunday + chrono::Duration::days(week as i64 * 7);
-                if week_start.month() != last_month {
-                    last_month = week_start.month();
-                    cr.set_source_rgba(fg_r, fg_g, fg_b, 0.5);
-                    let x = week as f64 * (HEATMAP_CELL + HEATMAP_GAP);
-                    cr.move_to(x, 11.0);
-                    let _ = cr.show_text(month_label(last_month));
-                }
                 for day in 0..7 {
                     let date = week_start + chrono::Duration::days(day as i64);
                     if date > today {
@@ -1019,10 +1014,32 @@ fn redraw_on_theme_change(area: &gtk::DrawingArea) {
             area.queue_draw();
         }
     });
-    let handler = RefCell::new(Some(handler));
-    area.connect_destroy(move |_| {
-        if let Some(handler) = handler.borrow_mut().take() {
-            adw::StyleManager::default().disconnect(handler);
+}
+
+/// Writes each month above the first week that begins in it, where the name
+/// has room before the next one.
+fn draw_month_names(cr: &gtk::cairo::Context, grid: &recap::HeatmapGrid, room: f64) {
+    let mut months: Vec<(f64, &'static str)> = Vec::new();
+    let mut last_month = 0;
+    for week in 0..grid.weeks {
+        let month = (grid.start_sunday + chrono::Duration::days(week as i64 * 7)).month();
+        if month != last_month {
+            last_month = month;
+            months.push((
+                week as f64 * (HEATMAP_CELL + HEATMAP_GAP),
+                month_label(month),
+            ));
+        }
+    }
+    let starts: Vec<f64> = months.iter().map(|(x, _)| *x).collect();
+    let widths: Vec<f64> = months
+        .iter()
+        .map(|(_, name)| cr.text_extents(name).map_or(0.0, |extents| extents.x_advance()))
+        .collect();
+    for ((_, name), place) in months.iter().zip(label_places(&starts, &widths, room)) {
+        if let Some(x) = place {
+            cr.move_to(x, 11.0);
+            let _ = cr.show_text(name);
         }
     });
     if let Some(controller) = crate::theme::ThemeController::current() {

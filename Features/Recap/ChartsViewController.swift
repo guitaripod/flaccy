@@ -474,7 +474,7 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
             artists: artists,
             albums: albums,
             tracks: tracks,
-            heatmapDays: data.heatmap.map { HeatmapDay(date: $0.key, count: $0.value) }.sorted { $0.date < $1.date },
+            heatmapDays: (data.calendarHeatmap ?? data.heatmap).map { HeatmapDay(date: $0.key, count: $0.value) }.sorted { $0.date < $1.date },
             playQueues: [
                 .artists: index.queue(forArtists: data.topArtists),
                 .albums: index.queue(forAlbums: data.topAlbums),
@@ -531,7 +531,10 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
 
             snapshot.appendSections([.streak])
             snapshot.appendItems(
-                [.streak(StreakItem(streakDays: data.streak, days: plan.heatmapDays, seed: paletteSeed(for: data)))],
+                [.streak(StreakItem(
+                    streakDays: data.streak, days: plan.heatmapDays,
+                    dimBefore: data.period.calendarFadesBefore.map { Calendar.current.startOfDay(for: $0) }, seed: paletteSeed(for: data)
+                ))],
                 toSection: .streak
             )
 

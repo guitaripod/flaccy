@@ -17,6 +17,15 @@ nonisolated extension ChartPeriod {
 
     /// The earliest instant included in this period, measured back from now.
     var cutoffDate: Date { cutoff(now: Date()) }
+
+    /// Before which day the streak calendar fades: where the period begins, or nowhere for one of a year or more, which fills the
+    /// calendar by itself.
+    var calendarFadesBefore: Date? {
+        switch self {
+        case .week, .month, .threeMonths, .sixMonths: cutoffDate
+        case .year, .allTime: nil
+        }
+    }
 }
 
 nonisolated struct RecapMetrics: Sendable {

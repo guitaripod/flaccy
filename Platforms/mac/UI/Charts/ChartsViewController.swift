@@ -395,7 +395,6 @@ final class ChartsViewController: NSViewController {
         streakLabel.font = .systemFont(ofSize: 13, weight: .semibold)
         streakLabel.textColor = MacColors.primaryLabel
         heatmapView.translatesAutoresizingMaskIntoConstraints = false
-        heatmapView.heightAnchor.constraint(equalToConstant: 130).isActive = true
         let stack = NSStackView(views: [streakLabel, heatmapView])
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -487,7 +486,7 @@ final class ChartsViewController: NSViewController {
 
         clockView.configure(buckets: data.listeningClock, tint: accent)
         heatmapView.configure(
-            counts: data.calendarHeatmap ?? data.heatmap, tint: accent, dimBefore: Self.dimmingStart(for: data.period)
+            counts: data.calendarHeatmap ?? data.heatmap, tint: accent, dimBefore: data.period.calendarFadesBefore
         )
         streakLabel.stringValue = data.streak > 0
             ? String(localized: "\(data.streak) days in a row and counting")
@@ -497,15 +496,6 @@ final class ChartsViewController: NSViewController {
         personaBlurbLabel.stringValue = RecapPersona.blurb(for: data.persona)
         personaIcon.image = NSImage(systemSymbolName: RecapPersona.symbol(for: data.persona), accessibilityDescription: nil)
         personaIcon.contentTintColor = accent
-    }
-
-    /// Where dimming starts on the heatmap: a period of a year or more fills
-    /// the calendar, so only the shorter ones leave earlier days faded.
-    private static func dimmingStart(for period: ChartPeriod) -> Date? {
-        switch period {
-        case .week, .month, .threeMonths, .sixMonths: period.cutoffDate
-        case .year, .allTime: nil
-        }
     }
 
     private func renderStats(_ data: RecapData) {
