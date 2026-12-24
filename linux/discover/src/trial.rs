@@ -99,7 +99,7 @@ pub fn show(folder: &Path, database: Option<&Path>, days: i64, family: Option<&s
         println!("page in {:.0?}", started.elapsed());
         if ahead == 0 {
             let lacking = taste::missing(&world, &person, &day, usize::MAX);
-            println!("{} of their artists are there without their best album", lacking.len());
+            println!("{} of their artists have an album they lack", lacking.len());
         }
         for shelf in page.shelves.iter().filter(|shelf| ahead == 0 || shelf.kind == ShelfKind::ForYou) {
             let name = match shelf.kind {
