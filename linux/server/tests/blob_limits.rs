@@ -67,25 +67,34 @@ async fn a_picture_inside_the_limits_is_stored_and_an_unreadable_header_is_not()
     harness.stop().await;
 }
 
+/// Records a stored blob as `bytes` large, so the quota is reached without sending half a gigabyte.
+fn weigh_as(harness: &Harness, hash: &str, bytes: usize) -> usize {
+    let state = rusqlite::Connection::open(harness.dir.file("data").join("state.sqlite")).unwrap();
+    state.busy_timeout(std::time::Duration::from_secs(5)).unwrap();
+    assert_eq!(state.execute("UPDATE blobs SET size = ?1 WHERE hash = ?2", (bytes as i64, hash)).unwrap(), 1);
+    bytes
+}
+
 #[tokio::test(flavor = "multi_thread")]
-async fn a_user_may_keep_fifty_megabytes_of_blobs_and_others_are_unaffected() {
+async fn a_user_may_keep_half_a_gigabyte_of_blobs_and_others_are_unaffected() {
     let harness = Harness::start().await;
     let alice = harness.enroll("alice", Role::Member).await;
     let bob = harness.enroll("bob", Role::Member).await;
     let size = flaccy_server::sync::MAX_BLOB_BYTES;
     let blob = |number: u8| padded_to(png(4, 4), size, number);
-    let mut stored = 0;
+    assert_eq!(upload(&harness, &alice, &png(5, 5), "image/png").await.status, 201);
+    let mut stored = weigh_as(&harness, &hash_of(&png(5, 5)), 460_000_000);
     for number in 0..40u8 {
         let reply = upload(&harness, &alice, &blob(number), "image/png").await;
         if reply.status == 413 {
             assert_eq!(reply.code(), "too_large");
-            assert!(reply.json()["error"]["message"].as_str().unwrap().contains("50 MB"));
+            assert!(reply.json()["error"]["message"].as_str().unwrap().contains("500 MB"));
             break;
         }
         assert_eq!(reply.status, 201);
         stored += size;
     }
-    assert!(stored > 40_000_000 && stored <= 50_000_000, "alice stored {stored} bytes");
+    assert!(stored > 490_000_000 && stored <= 500_000_000, "alice stored {stored} bytes");
     assert_eq!(upload(&harness, &bob, &blob(200), "image/png").await.status, 201);
     assert_eq!(upload(&harness, &alice, &blob(0), "image/png").await.status, 200);
     harness.stop().await;

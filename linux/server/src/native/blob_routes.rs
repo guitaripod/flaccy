@@ -13,7 +13,7 @@ use crate::state::AppState;
 
 const IMMUTABLE: &str = "private, max-age=31536000, immutable";
 
-/// `PUT /blobs/{sha256}`: stores an image of at most 2 MiB and 16 megapixels under the SHA-256 of its bytes, within the caller's 50 MB quota.
+/// `PUT /blobs/{sha256}`: stores an image of at most 2 MiB and 16 megapixels under the SHA-256 of its bytes, within the caller's 500 MB quota.
 pub async fn put_blob(
     State(state): State<AppState>,
     caller: Authed,

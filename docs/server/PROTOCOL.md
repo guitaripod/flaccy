@@ -40,11 +40,11 @@ The server keeps `server_hlc: i64`, persisted in `server_meta`, never decreasing
 ### 3.1 `GET /hello` (no token)
 ```
 { "protocol": [1], "server": {"name": "arch", "version": "1.0.0", "schema": 1},
-  "features": ["sync", "live", "playon", "lastfm.history"], "mode": "easy",
+  "features": ["sync", "live", "playon", "album.covers", "lastfm.history"], "mode": "easy",
   "serverTimeMs": 1790000000000, "incarnation": "<uuid>",
   "caller": null | {"user": "<id>", "role": "admin|member|guest|pending", "device": "<id or null>"} }
 ```
-`features` lists only what this build implements. `lookups` means the server looks up covers, years, genres, artist photos and lyrics for its songs (section 6.5): a client leaves those to the server for that server's songs instead of asking the sources itself.
+`features` lists only what this build implements. `album.covers` (1.8.0) means the server keeps the pictures `pref/cover/…` keys name (section 6): a client sends no album cover to a server without it, which would delete the picture after a week. `lookups` means the server looks up covers, years, genres, artist photos and lyrics for its songs (section 6.5): a client leaves those to the server for that server's songs instead of asking the sources itself.
 
 ### 3.2 `POST /devices` (no token; a code)
 Request: `{ "enroll": "<code>", "name": "iPhone", "platform": "ios|macos|linux|windows|other", "instance": "<uuid>" }`.
@@ -83,11 +83,12 @@ Library edits ride on the same keys, so every server release carries them:
 
 - `meta/<songKey>` is a song's Get Info edit, keyed by the song key of the title and artist in the song's own tags (so every library holding the song finds it whatever it was renamed to): `{v: 1, title?, artist?, album?, albumArtist?, track?, disc?}`, only the fields the person set; `albumArtist` and `disc` may be null (set to nothing). A cleared key means the song was reverted. Clients apply it to every song whose tags carry that key and never record what they apply.
 - `pref/album/<key>` is an album's year and genre, keyed by the song key of the album's title and artist as the album page shows them: `{v: 1, title, artist, year, genre}`. Text is what the album carries on the device that wrote the document, set by the person or found by a lookup there. Empty text is a detail the person cleared, which hides the one in the songs' own tags. Null is a detail that device does not know, so the reader keeps its own; apps before 2.4.1 wrote null for a cleared one too, and read it as one, so both details are always sent.
+- `pref/cover/<key>` is the picture the person chose for an album, keyed like `pref/album/`: `{v: 1, title, artist, names, blob}`. `blob` is the SHA-256 the picture is stored under (`PUT /blobs/{sha256}`, uploaded before the key is set), or null when the device could not upload it, which readers ignore. `names` lists the other `[album title, performer]` pairs the album's songs carry, up to 2,400 bytes, so a compilation's songs show the picture too. A cleared key means the original artwork is back. A client fetches the picture only while its library holds songs of the album, and never clears a cover the server did not hold.
 - `pref/smart/<sync id>` is a smart playlist: `{v: 1, name, rules, createdAt}`, `rules` being the rules' JSON as text (so a 64-bit seed survives) and `createdAt` Unix milliseconds. A cleared key means it was deleted. One over the 4 KiB `pref/` limit stays on its device.
 
 - `pref/times/<songKey>` is where a song starts and stops playing, keyed like `gain/` by the song key of the title and artist the song shows (a retitled song carries it to its new key): `{v: 1, start, stop}` in milliseconds, `stop` null to play to the end, the stop at least a second after the start. A cleared key plays the song whole. Clients ignore a time past the end of their copy of the song.
 
-A client queues its existing edits, smart playlists and start and stop times once per link, stamped at the import floor, so a value another device already sent wins.
+A client queues its existing edits, smart playlists, start and stop times and album covers once per link, stamped at the import floor, so a value another device already sent wins. Covers wait for the first complete pull and for `album.covers`. A playlist's own cover is offered after that pull too, with a stamp of the moment and only when nobody has chosen or removed one: `playlist.create` stamps the cover as well, so one at the floor would lose to it.
 
 ## 5. Mutations
 
@@ -164,7 +165,7 @@ A client retires a pending mutation only from a response with `more = false`, an
 `GET /listens?before=<unix ts>&limit=<n>` newest first (n ≤ 5000), `GET /listens?after=<seq>&limit=<n>` ascending by `seq`. Each item is a `listen` value plus `seq`. NDJSON when `Accept: application/x-ndjson`, else `{"listens": […], "more": <bool>, "head": <int>}`.
 
 ### 6.4 Other
-`GET /sync/entity?kind=&id=` returns one entity. `PUT /blobs/{sha256}` stores an image up to 2 MiB (`image/jpeg`, `image/png`, `image/webp`; the hash is checked) whose header declares at most 16 megapixels and 8192 pixels on a side, and at most 50 MB per user in all (`413 too_large` otherwise); `GET /blobs/{sha256}` returns it. The daily tidy deletes blobs that no playlist names as its cover once their newest upload is a week old.
+`GET /sync/entity?kind=&id=` returns one entity. `PUT /blobs/{sha256}` stores an image up to 2 MiB (`image/jpeg`, `image/png`, `image/webp`; the hash is checked) whose header declares at most 16 megapixels and 8192 pixels on a side, and at most 500 MB per user in all (`413 too_large` otherwise); `GET /blobs/{sha256}` returns it. The daily tidy deletes blobs that no playlist and no `pref/cover/…` scalar names as a cover once their newest upload is a week old.
 
 ### 6.5 Library lookups
 `GET /library/lyrics?song=<song id>` (any active device): the lyrics of one song, `{"status": "found|missing|pending|off", "synced"?, "plain"?, "lyricsfile"?, "instrumental": bool}`. `synced` is LRC text, `lyricsfile` LRCLIB's word-timed document, both kept as found. `missing`: looked up, there are none; asked again after about a month. `pending`: not looked up yet or the source did not answer; ask again later. `off`: the server does not look lyrics up and none are kept beside the song. A song the server has not looked up is looked up during the call (one LRCLIB request, a few seconds at most). Unknown song: `404 not_found`. The song id is the OpenSubsonic one (`s<row>`).
@@ -296,7 +297,7 @@ rest_progress(key_id TEXT PRIMARY KEY, last_mutation_id INTEGER NOT NULL)
 
 ## 11. Limits
 
-Mutation batch ≤ 500; request body ≤ 1 MiB (blobs ≤ 2 MiB); a scalar value ≤ 64 KiB; a playlist ≤ 20,000 alive entries and 40,000 in all, dead ones included; a `state.reseed` ≤ 1,000 entities and 400 KB; a picture ≤ 16 megapixels and 8192 pixels a side; blobs ≤ 50 MB per user; at most 512 connections, 64 per source address, a request head within 10 s and 75 s idle between requests; `limit` ≤ 5000; WebSocket frame ≤ 64 KiB. Over a limit: `413 too_large` or `429 rate_limited` with `Retry-After`.
+Mutation batch ≤ 500; request body ≤ 1 MiB (blobs ≤ 2 MiB); a scalar value ≤ 64 KiB; a playlist ≤ 20,000 alive entries and 40,000 in all, dead ones included; a `state.reseed` ≤ 1,000 entities and 400 KB; a picture ≤ 16 megapixels and 8192 pixels a side; blobs ≤ 500 MB per user; at most 512 connections, 64 per source address, a request head within 10 s and 75 s idle between requests; `limit` ≤ 5000; WebSocket frame ≤ 64 KiB. Over a limit: `413 too_large` or `429 rate_limited` with `Retry-After`.
 
 Refusals that wait on the server, not on the client, both carrying `Retry-After` and leaving all state untouched: `503 clock_behind` (section 1.1) when the wall clock is more than an hour behind `server_hlc`, and `507 insufficient_storage` when SQLite reports the disk full on a write (`SQLITE_FULL`) in any database, including enrollment and device changes. A client keeps its queue, shows the server's state to the person ("The clock on arch is wrong" or "arch is out of disk space", `docs/server/UX.md` section 4) and tries again by itself; it never treats either as a reason to drop mutations or reset.
 

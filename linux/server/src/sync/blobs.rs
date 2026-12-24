@@ -1,4 +1,4 @@
-//! Content-addressed images: playlist covers.
+//! Content-addressed images: the covers people chose for their playlists and albums.
 
 use std::fmt;
 
@@ -10,9 +10,11 @@ use crate::{cover, ids};
 
 /// The largest blob the server stores.
 pub const MAX_BLOB_BYTES: usize = 2 * 1024 * 1024;
-/// The most bytes of blobs one user may have uploaded at a time: 50 MB.
-pub const USER_BLOB_QUOTA_BYTES: i64 = 50_000_000;
-/// Blobs that no playlist cover names are deleted once they are this many days old.
+/// The most bytes of blobs one user may have uploaded at a time: 500 MB, about a thousand covers.
+pub const USER_BLOB_QUOTA_BYTES: i64 = 500_000_000;
+/// The scalar keys whose value names the picture chosen for an album in its `blob`.
+const ALBUM_COVER_KEYS: &str = "pref/cover/*";
+/// Blobs that no playlist or album cover names are deleted once they are this many days old.
 pub const ORPHAN_BLOB_DAYS: i64 = 7;
 const MILLIS_PER_DAY: i64 = 24 * 60 * 60 * 1000;
 const HASH_CHARS: usize = 64;
@@ -94,7 +96,7 @@ impl fmt::Display for BlobError {
             ),
             BlobError::QuotaExceeded => write!(
                 formatter,
-                "Each user may keep {} MB of cover images on the server and this one would pass that. Replace or remove a playlist cover, wait for the daily tidy to free unused images, then upload again.",
+                "Each user may keep {} MB of cover images on the server and this one would pass that. Remove a cover you chose, wait for the daily tidy to free unused images, then upload again.",
                 USER_BLOB_QUOTA_BYTES / 1_000_000
             ),
             BlobError::Storage(source) => write!(formatter, "{source}"),
@@ -185,14 +187,20 @@ fn store_blob(connection: &mut Connection, owner: &str, hash: &str, mime: &str, 
     Ok(BlobStored { created: added == 1, size })
 }
 
-/// Deletes the blobs no playlist names as its cover whose newest upload is older than the cutoff.
+/// Deletes the blobs no playlist or album names as its cover whose newest upload is older than the cutoff.
 pub(super) fn delete_orphan_blobs(connection: &Connection, now_ms: i64) -> Result<usize, SyncError> {
     let cutoff = now_ms - ORPHAN_BLOB_DAYS * MILLIS_PER_DAY;
     let deleted = connection.execute(
-        "DELETE FROM blobs
-         WHERE hash NOT IN (SELECT cover_blob FROM playlists WHERE cover_blob IS NOT NULL)
+        "WITH named(hash) AS (
+             SELECT cover_blob FROM playlists WHERE cover_blob IS NOT NULL
+             UNION
+             SELECT json_extract(value_json, '$.blob') FROM scalars
+             WHERE key GLOB ?2 AND deleted = 0 AND json_extract(value_json, '$.blob') IS NOT NULL
+         )
+         DELETE FROM blobs
+         WHERE hash NOT IN (SELECT hash FROM named)
            AND COALESCE((SELECT MAX(uploaded_at) FROM blob_uploads WHERE blob_uploads.hash = blobs.hash), 0) < ?1",
-        [cutoff],
+        (cutoff, ALBUM_COVER_KEYS),
     )?;
     connection.execute("DELETE FROM blob_uploads WHERE hash NOT IN (SELECT hash FROM blobs)", [])?;
     Ok(deleted)
