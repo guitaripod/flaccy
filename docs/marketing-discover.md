@@ -46,6 +46,11 @@ Every picture shows the invented world (`docs/DISCOVER.md`, section 10). Get It 
 5. The daily job has run for a week without a gap: `ops-health` lists it as `flaccy-discover`.
 6. What's New ends with Play Here, which reached master after 2.4.1's builds 138 and 76. If a later build of 2.4.1 ships it, take that last paragraph out of all 42 files, and its sentence out of both review notes.
 7. The build for review is made with `midgar ship flaccy --version 2.5.0`. The nightly TestFlight job counts one patch above the newest version in App Store Connect, so its builds of master carry Discover as 2.4.1 until a 2.5.0 can be edited there. A 2.4.1 for the store, should one be needed first, is cut from `6731c958b`, the last commit before Discover.
+8. Linux goes out beside it as 2.5.0 (`linux/Cargo.toml`, `linux/packaging/PKGBUILD`, tag `linux-v2.5.0`), and `linux/RELEASE_NOTES.md`, which the About window shows, begins with:
+
+   > **Discover.** The music you don't have yet: one album a day, what is new and what is coming, what the critics said, and what fits the music you already play. It is worked out on your computer from your own library and plays, with no account, and all of it is free on Linux.
+   >
+   > **A page for every album.** Its reviews, its songs with half a minute of each, who made it, its story and its charts. Get It shows who sells the files, and the Wantlist keeps what you want until it is in your library.
 
 ## Baseline
 
