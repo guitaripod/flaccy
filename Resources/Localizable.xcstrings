@@ -262406,29 +262406,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Maksa kerran, käytä elinikäisesti. Alle %1$#@years@ vuosittaista tilausta."
-          },
-          "substitutions": {
-            "years": {
-              "argNum": 1,
-              "formatSpecifier": "lld",
-              "variations": {
-                "plural": {
-                  "one": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "Maksa kerran, käytä elinikäisesti. Alle %arg vuoden vuosittaista tilausta."
-                    }
-                  },
-                  "other": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "Maksa kerran, käytä elinikäisesti. Alle %arg vuotta vuosittaista tilausta."
-                    }
-                  }
-                }
-              }
-            }
+            "value": "Maksa kerran, käytä elinikäisesti. Halvempi kuin %lld vuoden tilaus."
           }
         },
         "fr": {
