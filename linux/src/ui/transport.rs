@@ -216,6 +216,7 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
     let quality = gtk::Label::new(None);
     quality.add_css_class("quality-badge");
     quality.add_css_class("transport-wide-only");
+    quality.set_valign(gtk::Align::Center);
     quality.set_visible(false);
 
     let lyrics_toggle = panel_toggle(ui, "flaccy-lyrics-symbolic", "Lyrics", "Ctrl+Shift+L", AppEvent::LyricsToggled);
@@ -469,7 +470,7 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
                         sleep_button.add_css_class("accent-toggle");
                     }
                     (None, true) => {
-                        sleep_label.set_label("EOT");
+                        sleep_label.set_label("End");
                         if !bar_ref.has_css_class("transport-compact")
                             && !bar_ref.has_css_class("transport-slim")
                         {

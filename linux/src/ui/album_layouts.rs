@@ -627,6 +627,7 @@ fn append_track_rows(
         if let Some(badge_text) = track.quality_badge() {
             let badge = gtk::Label::new(Some(&badge_text));
             badge.add_css_class("quality-badge");
+            badge.set_valign(gtk::Align::Center);
             row_box.append(&badge);
         }
         let duration = gtk::Label::new(Some(&format_time(track.duration)));
