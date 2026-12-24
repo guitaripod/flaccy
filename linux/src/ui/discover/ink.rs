@@ -85,10 +85,16 @@ pub fn spaced(widget: &impl IsA<gtk::Widget>, words: &str, font: Font) -> pango:
 }
 
 /// `words` set in `width` pixels and on as many whole lines as fit in `height`,
-/// none when not one does.
+/// none when not one does or when they would break off in the first.
 pub fn poured(widget: &impl IsA<gtk::Widget>, words: &str, font: Font, width: i32, height: i32) -> Option<pango::Layout> {
     let lines = height / font.height(widget).max(1);
-    (lines > 0 && !words.is_empty()).then(|| set(widget, &words.replace('\n', " "), font, width, lines))
+    let poured = (lines > 0 && !words.is_empty()).then(|| set(widget, &words.replace('\n', " "), font, width, lines))?;
+    (lines > 1 || !poured.is_ellipsized()).then_some(poured)
+}
+
+/// Facts on a line that may go on in another, none of them broken in two.
+pub fn unbroken(facts: &str) -> String {
+    facts.split(" \u{b7} ").map(|fact| fact.replace(' ', "\u{a0}")).collect::<Vec<_>>().join(" \u{b7} ")
 }
 
 /// `words` set in `width` pixels and on `lines` lines at most, the last of them

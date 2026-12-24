@@ -6,7 +6,7 @@ use super::art::Art;
 use super::buttons::{Actions, HEIGHT};
 use super::canvas::Canvas;
 use super::deeds::Deeds;
-use super::ink::px;
+use super::ink::{px, unbroken};
 use super::marks;
 use super::states::paragraph;
 use flaccy_shared::discover::album::Album;
@@ -83,7 +83,7 @@ impl Header {
     /// Shows what is known by now: `album` as the catalogue has it, once there
     /// is one.
     pub fn show(&self, album: &Album, genres: &str, details: Option<&AlbumDetails>, place: Place) {
-        self.facts.set_label(&copy::facts(album, details));
+        self.facts.set_label(&unbroken(&copy::facts(album, details)));
         self.genres.set_label(genres);
         self.genres.set_visible(!genres.is_empty());
         let standing = copy::standing(place, album.songs);

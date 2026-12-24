@@ -245,7 +245,7 @@ pub fn feature_card(ui: &Rc<Ui>, album: &Album, eyebrow: &str, detail: &str) -> 
         .valign(gtk::Align::Center)
         .hexpand(true)
         .build();
-    let eyebrow_label = gtk::Label::builder().label(eyebrow).xalign(0.0).build();
+    let eyebrow_label = gtk::Label::builder().label(eyebrow).xalign(0.0).wrap(true).build();
     eyebrow_label.add_css_class("stat-caption");
     eyebrow_label.add_css_class("artist-feature-eyebrow");
     words.append(&eyebrow_label);

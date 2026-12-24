@@ -337,10 +337,15 @@ pub fn under(song: &Song, names_writers: bool) -> String {
     if !song.credit.is_empty() {
         song.credit.clone()
     } else if names_writers && !song.writers.is_empty() {
-        format!("Written by {}", song.writers.join(", "))
+        format!("Written by {}", song.writers.iter().map(|name| whole(name)).collect::<Vec<_>>().join(", "))
     } else {
         String::new()
     }
+}
+
+/// A name that does not break between its words, unless it is so long that it has to.
+fn whole(name: &str) -> String {
+    if name.chars().count() > 28 { name.into() } else { name.replace(' ', "\u{a0}") }
 }
 
 pub fn story_part(kind: StoryKind) -> &'static str {

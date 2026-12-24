@@ -437,7 +437,7 @@ impl TodayCard {
 
 /// "2007 · Art Rock" over "10 songs · 42 min".
 fn facts(words: &TodayWords) -> String {
-    [words.facts.as_str(), words.length.as_str()].into_iter().filter(|part| !part.is_empty()).collect::<Vec<_>>().join("\n")
+    [&words.facts, &words.length].into_iter().filter(|part| !part.is_empty()).map(|part| ink::unbroken(part)).collect::<Vec<_>>().join("\n")
 }
 
 /// Sets one part of the card under the other.

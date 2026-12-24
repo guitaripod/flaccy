@@ -18,7 +18,7 @@ use adw::prelude::*;
 use flaccy_shared::discover::album::{Album, Family};
 use flaccy_shared::discover::shelves::Page;
 use flaccy_shared::discover::wall::Wall;
-use gtk::glib;
+use gtk::{glib, graphene};
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -238,11 +238,26 @@ impl Demo {
         logger::error("discover", &format!("no picture of {name}"));
     }
 
-    /// What the window shows, `None` between two frames, when it is waiting to be laid out again.
+    /// What the window shows and the popovers open over it, `None` between two frames, when it is waiting to be laid out
+    /// again.
     fn picture(&self) -> Option<gtk::gdk::Texture> {
         let window = &self.ui().window;
-        let (paintable, snapshot) = (gtk::WidgetPaintable::new(Some(window)), gtk::Snapshot::new());
-        paintable.snapshot(&snapshot, f64::from(window.width()), f64::from(window.height()));
+        let snapshot = gtk::Snapshot::new();
+        lay(window, &snapshot);
+        self.each(window.upcast_ref(), &|widget| {
+            let Some(popover) = widget.downcast_ref::<gtk::Popover>() else { return };
+            let Some(place) = popover.surface().and_downcast::<gtk::gdk::Popup>() else { return };
+            let (own, over) = (popover.surface_transform(), window.surface_transform());
+            snapshot.save();
+            snapshot.translate(&graphene::Point::new((f64::from(place.position_x()) + own.0 - over.0) as f32, (f64::from(place.position_y()) + own.1 - over.1) as f32));
+            lay(popover, &snapshot);
+            snapshot.restore();
+        });
         Some(window.native()?.renderer()?.render_texture(snapshot.to_node()?, None))
     }
+}
+
+/// Paints a window or a popover as it stands.
+fn lay(surface: &impl IsA<gtk::Widget>, snapshot: &gtk::Snapshot) {
+    gtk::WidgetPaintable::new(Some(surface)).snapshot(snapshot, f64::from(surface.width()), f64::from(surface.height()));
 }

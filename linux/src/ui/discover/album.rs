@@ -32,7 +32,7 @@ use flaccy_shared::discover::wall::Wall;
 use flaccy_shared::discover::world::World;
 use flaccy_shared::discover::{copy, taste, words};
 use gtk::{gio, glib};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -98,6 +98,7 @@ struct Page {
     deeds: Rc<Deeds>,
     album: Rc<Album>,
     root: gtk::Overlay,
+    back: Rc<Back>,
     frame: gtk::Box,
     columns: gtk::Box,
     header: Rc<Header>,
@@ -123,7 +124,8 @@ impl Page {
         frame.append(&columns);
         let root = gtk::Overlay::builder().child(wash.widget()).build();
         root.add_overlay(&frame);
-        root.add_overlay(&back(ui));
+        let back = Rc::new(Back::new(ui));
+        root.add_overlay(&back.button);
         let page = Rc::new(Self {
             header: Header::new(&deeds, album),
             status: Status::new(),
@@ -139,6 +141,7 @@ impl Page {
             deeds,
             album: Rc::clone(album),
             root,
+            back,
             frame,
             columns,
         });
@@ -304,6 +307,7 @@ impl Page {
     fn build(self: &Rc<Self>, sheet: &Sheet) {
         self.clear();
         self.wash.scrolled(0.0);
+        self.back.scrolled(0.0);
         let is_one = sheet.columns.len() == 1;
         if !is_one {
             self.frame.prepend(self.header.widget());
@@ -314,8 +318,11 @@ impl Page {
             self.deeds.ui.register_scroller(&scroll);
             if is_one {
                 body.append(self.header.widget());
-                let wash = self.wash.clone();
-                scroll.vadjustment().connect_value_changed(move |place| wash.scrolled(place.value()));
+                let (wash, back) = (self.wash.clone(), Rc::clone(&self.back));
+                scroll.vadjustment().connect_value_changed(move |place| {
+                    wash.scrolled(place.value());
+                    back.scrolled(place.value());
+                });
             }
             if at == 0 {
                 body.append(&self.status.root);
@@ -496,15 +503,30 @@ fn genres(album: &Album, world: &World) -> String {
 }
 
 /// The way back, over the page's upper corner: the window's own header is the
-/// same on every page and has none.
-fn back(ui: &Rc<Ui>) -> gtk::Button {
-    let back = super::shelf::back(ui);
-    back.add_css_class("osd");
-    back.set_halign(gtk::Align::Start);
-    back.set_valign(gtk::Align::Start);
-    back.set_margin_top(px(10.0));
-    back.set_margin_start(px(16.0));
-    back
+/// same on every page and has none. Where the page scrolls under it, it goes
+/// while the reader goes on and comes when they turn back.
+struct Back {
+    button: gtk::Button,
+    place: Cell<f64>,
+}
+
+impl Back {
+    fn new(ui: &Rc<Ui>) -> Self {
+        let button = super::shelf::back(ui);
+        button.add_css_class("osd");
+        button.set_halign(gtk::Align::Start);
+        button.set_valign(gtk::Align::Start);
+        button.set_margin_top(px(10.0));
+        button.set_margin_start(px(16.0));
+        Self { button, place: Cell::default() }
+    }
+
+    fn scrolled(&self, place: f64) {
+        let way = place - self.place.replace(place);
+        let is_away = place > TOP && (way > 0.0 || way == 0.0 && self.button.has_css_class("away"));
+        if is_away { self.button.add_css_class("away") } else { self.button.remove_css_class("away") }
+        self.button.set_can_target(!is_away);
+    }
 }
 
 /// Says that the reviews, the songs and the credits are on their way, or why

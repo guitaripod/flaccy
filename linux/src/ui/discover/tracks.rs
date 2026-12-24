@@ -100,12 +100,10 @@ impl Songs {
         let song = &line.song;
         let number = gtk::Label::builder().label((if song.number > 0 { song.number as usize } else { at + 1 }).to_string()).width_request(px(26.0)).css_classes(["discover-number"]).build();
         let names = gtk::Box::builder().orientation(gtk::Orientation::Vertical).hexpand(true).valign(gtk::Align::Center).build();
-        let name = |words: &str, class: &str| gtk::Label::builder().label(words).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes([class]).build();
-        names.append(&name(&song.title, "discover-song-title"));
+        let name = |words: &str, class: &str| gtk::Label::builder().label(words).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes([class]);
+        names.append(&name(&song.title, "discover-song-title").build());
         if !line.under.is_empty() {
-            let under = name(&line.under, "discover-under");
-            under.set_tooltip_text(Some(&line.under));
-            names.append(&under);
+            names.append(&name(&line.under, "discover-under").wrap(true).lines(3).tooltip_text(&line.under).build());
         }
         let row = gtk::Box::builder().spacing(px(12.0)).build();
         row.append(&number);

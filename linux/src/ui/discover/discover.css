@@ -208,6 +208,11 @@ button.discover-back {
   min-width: 36px;
   min-height: 36px;
   padding: 0;
+  transition: opacity 180ms ease;
+}
+
+button.discover-back.away:not(:focus-visible) {
+  opacity: 0;
 }
 
 .discover-column {
