@@ -393,6 +393,8 @@ final class PaywallViewController: NSViewController {
         let titleLabel = NSTextField(labelWithString: feature.title)
         titleLabel.font = .systemFont(ofSize: 13, weight: .semibold)
         titleLabel.textColor = MacColors.primaryLabel
+        titleLabel.wrap(atMost: 2)
+        titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         let detailLabel = NSTextField(wrappingLabelWithString: feature.detail)
         detailLabel.font = .systemFont(ofSize: 11)
         detailLabel.textColor = MacColors.secondaryLabel
