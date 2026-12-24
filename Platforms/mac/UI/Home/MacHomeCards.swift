@@ -56,10 +56,12 @@ final class MacHomeCard: MacHomeInteractiveView {
         titleLabel.font = .systemFont(ofSize: 13, weight: .semibold)
         titleLabel.textColor = .labelColor
         titleLabel.lineBreakMode = .byTruncatingTail
+        titleLabel.toolTip = title
         let subtitleLabel = NSTextField(labelWithString: subtitle)
         subtitleLabel.font = .systemFont(ofSize: 12)
         subtitleLabel.textColor = .secondaryLabelColor
         subtitleLabel.wrap(atMost: subtitleLines)
+        subtitleLabel.toolTip = subtitle
         subtitleLabel.isHidden = subtitle.isEmpty
         let text = NSStackView(views: [titleLabel, subtitleLabel])
         text.orientation = .vertical

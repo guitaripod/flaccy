@@ -416,6 +416,7 @@ private final class ArtistBubbleView: NSView {
         tile.showPlaceholder(seed: name, shimmering: false)
 
         label.stringValue = name
+        label.toolTip = name
         label.font = .systemFont(ofSize: 11, weight: .medium)
         label.textColor = MacColors.primaryLabel
         label.alignment = .center

@@ -106,6 +106,7 @@ final class MacHomeJumpRow: MacHomeInteractiveView {
         subtitle.font = .systemFont(ofSize: 12)
         subtitle.textColor = .secondaryLabelColor
         subtitle.lineBreakMode = .byTruncatingTail
+        for label in [title, subtitle] { label.toolTip = label.stringValue }
         let text = NSStackView(views: [title, subtitle])
         text.orientation = .vertical
         text.alignment = .leading

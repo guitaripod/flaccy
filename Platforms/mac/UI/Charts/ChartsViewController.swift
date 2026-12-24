@@ -664,6 +664,7 @@ final class ChartsViewController: NSViewController {
         titleLabel.font = .systemFont(ofSize: 13, weight: .semibold)
         titleLabel.textColor = MacColors.primaryLabel
         titleLabel.lineBreakMode = .byTruncatingTail
+        titleLabel.toolTip = title
         let text = NSStackView(views: [titleLabel])
         text.orientation = .vertical
         text.alignment = .leading
@@ -673,6 +674,7 @@ final class ChartsViewController: NSViewController {
             subtitleLabel.font = .systemFont(ofSize: 11)
             subtitleLabel.textColor = MacColors.secondaryLabel
             subtitleLabel.lineBreakMode = .byTruncatingTail
+            subtitleLabel.toolTip = subtitle
             text.addArrangedSubview(subtitleLabel)
         }
 

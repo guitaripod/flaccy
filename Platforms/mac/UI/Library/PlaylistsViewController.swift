@@ -734,6 +734,7 @@ final class PlaylistFolderHeaderCellView: NSTableCellView {
     func configure(name: String, count: Int, isRoot: Bool) {
         iconView.image = MacSymbolImage.image(isRoot ? "tray" : "folder", accessibilityDescription: name)
         nameLabel.stringValue = name
+        nameLabel.toolTip = name
         countLabel.stringValue = count == 1
             ? String(localized: "1 playlist")
             : String(localized: "\(count) playlists")
@@ -789,6 +790,7 @@ final class PlaylistCellView: NSTableCellView {
 
     func configure(name: String, trackCount: Int, tracks: [Track], playlistId: Int64?, hasCustomCover: Bool, smart: Bool = false) {
         nameLabel.stringValue = name
+        nameLabel.toolTip = name
         let songs = String(localized: "\(trackCount) songs")
         countLabel.stringValue = smart ? String(localized: "Smart · \(songs)") : songs
         if let playlistId {
