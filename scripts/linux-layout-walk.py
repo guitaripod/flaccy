@@ -3,7 +3,7 @@
 fit: words that end in dots, controls squeezed below their size or hanging out of the window, rows that go on below their
 edge, and controls only a mouse can reach. The client finds them itself (`linux/src/ui/cut_labels.rs`).
 
-    scripts/linux-layout-walk.py CLIENT OUT [--sizes 420x800,1280x900] [--screens home,albums] [--jobs 4] [--settle 7]
+    scripts/linux-layout-walk.py CLIENT OUT [--sizes 420x800,1280x900] [--screens home,albums] [--jobs 4] [--settle 7] [--kept]
 
 CLIENT is a built `flaccy`. OUT gets a picture of each page in OUT/<size>/, all pages of a size on one sheet beside that
 folder, and report.json. The first run seeds a library of invented music in OUT/home, which the next ones use again.
@@ -211,8 +211,9 @@ def is_a_long_name(finding, names):
     return bool(cut) and cut[1] in names and int(cut[2]) >= FAIR_WIDTH
 
 
-def look(client, home, out, size, name, settle):
-    """One page at one window size: its picture, and what the client says does not fit."""
+def look(client, home, out, size, name, settle, kept):
+    """One page at one window size: its picture, and what the client says does not fit. With kept, the dialogs it opens are
+    closed again and those that stay in memory are what it finds."""
     wanted = dict(SCREENS[name])
     settle = max(settle, wanted.pop("settle", 0))
     wishes = {key: wanted.pop(key) for key in [key for key in wanted if key.islower()]}
@@ -226,7 +227,7 @@ def look(client, home, out, size, name, settle):
         settings = own / "config/flaccy/config.toml"
         settings.write_text(dressed(settings.read_text(), wishes))
         log = own / "client.log"
-        demo = {"CUT": "1", "SIZE": size, **wanted}
+        demo = {"KEPT" if kept else "CUT": "1", "SIZE": size, **wanted}
         with hidden_screen(max(2 * width + 100, 2200), max(2 * height + 100, 1700)) as display, running(client, own, display, demo, log) as process:
             time.sleep(settle)
             ended = process.poll() is not None
@@ -256,7 +257,9 @@ def main():
     parser.add_argument("--screens", default=",".join(SCREENS))
     parser.add_argument("--jobs", type=int, default=4, help="clients open at a time, about 300 MB each")
     parser.add_argument("--settle", type=float, default=7, help="seconds a page gets before it is judged")
+    parser.add_argument("--kept", action="store_true", help="close every dialog instead and name those that stay in memory")
     wanted = parser.parse_args()
+    settle = max(wanted.settle, 12) if wanted.kept else wanted.settle
     names, sizes = wanted.screens.split(","), wanted.sizes.split(",")
     if unknown := [name for name in names if name not in SCREENS]:
         parser.error(f"no screen called {', '.join(unknown)}; there are {', '.join(SCREENS)}")
@@ -268,7 +271,7 @@ def main():
     home = seeded_home(client, out)
     report = []
     with concurrent.futures.ThreadPoolExecutor(wanted.jobs) as pool:
-        looks = [(size, name, pool.submit(look, client, home, out, size, name, wanted.settle)) for size in sizes for name in names]
+        looks = [(size, name, pool.submit(look, client, home, out, size, name, settle, wanted.kept)) for size in sizes for name in names]
         for size, name, answer in looks:
             found = answer.result()
             report.append({"size": size, "screen": name, "found": found})

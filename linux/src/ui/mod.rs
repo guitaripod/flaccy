@@ -36,6 +36,7 @@ pub mod home_parts;
 pub mod home_wait;
 pub mod behind_the_song;
 pub mod keep;
+pub mod kept_dialogs;
 pub mod keyboard;
 pub mod look;
 pub mod lyric_captions;

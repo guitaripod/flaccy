@@ -69,15 +69,17 @@ pub fn present_for_playing(ui: &Rc<Ui>) {
     }
 }
 
+/// What stands behind the dialog. Its fields and buttons hold the sheet for as long as the dialog is open, so the sheet
+/// holds none of them: together they would never be let go.
 struct Sheet {
     ui: Rc<Ui>,
-    dialog: adw::Dialog,
+    dialog: glib::WeakRef<adw::Dialog>,
     tracks: Vec<Track>,
     album: Option<Album>,
     form: RefCell<Form>,
-    save: gtk::Button,
-    problem: gtk::Label,
-    mixed_marks: RefCell<Vec<(Field, gtk::Label)>>,
+    save: glib::WeakRef<gtk::Button>,
+    problem: glib::WeakRef<gtk::Label>,
+    mixed_marks: RefCell<Vec<(Field, glib::WeakRef<gtk::Label>)>>,
     /// Whether a change is on its way into the songs' files.
     is_saving: Cell<bool>,
 }
@@ -143,12 +145,12 @@ fn present(ui: &Rc<Ui>, tracks: Vec<Track>, album: Option<Album>, is_album: bool
 
     let sheet = Rc::new(Sheet {
         ui: Rc::clone(ui),
-        dialog: dialog.clone(),
+        dialog: dialog.downgrade(),
         tracks,
         album,
         form: RefCell::new(form),
-        save: save.clone(),
-        problem: problem.clone(),
+        save: save.downgrade(),
+        problem: problem.downgrade(),
         mixed_marks: RefCell::new(Vec::new()),
         is_saving: Cell::new(false),
     });
@@ -169,9 +171,11 @@ fn present(ui: &Rc<Ui>, tracks: Vec<Track>, album: Option<Album>, is_album: bool
     dialog.set_child(Some(&toolbar));
 
     {
-        let sheet = Rc::clone(&sheet);
+        let dialog = dialog.downgrade();
         cancel.connect_clicked(move |_| {
-            sheet.dialog.close();
+            if let Some(dialog) = dialog.upgrade() {
+                dialog.close();
+            }
         });
     }
     {
@@ -353,7 +357,7 @@ impl Sheet {
             let mark = gtk::Label::new(Some("Mixed"));
             mark.add_css_class("dim-label");
             row.add_suffix(&mark);
-            self.mixed_marks.borrow_mut().push((field, mark));
+            self.mixed_marks.borrow_mut().push((field, mark.downgrade()));
         }
         let sheet = Rc::clone(self);
         row.connect_changed(move |row| {
@@ -430,26 +434,39 @@ impl Sheet {
 
     /// Keeps Save, the problem line, the «Mixed» marks and closing in step with the form.
     fn refresh(&self) {
+        let (Some(dialog), Some(save), Some(line)) =
+            (self.dialog.upgrade(), self.save.upgrade(), self.problem.upgrade())
+        else {
+            return;
+        };
         let form = self.form.borrow();
-        self.save.set_sensitive(form.can_save() && !self.is_saving.get());
+        save.set_sensitive(form.can_save() && !self.is_saving.get());
         match form.problem() {
             Some(problem) => {
-                self.problem.set_label(problem_text(problem));
-                self.problem.set_visible(true);
+                line.set_label(problem_text(problem));
+                line.set_visible(true);
             }
-            None => self.problem.set_visible(false),
+            None => line.set_visible(false),
         }
         for (field, mark) in self.mixed_marks.borrow().iter() {
-            mark.set_visible(form.text(*field).is_empty());
+            if let Some(mark) = mark.upgrade() {
+                mark.set_visible(form.text(*field).is_empty());
+            }
         }
-        self.dialog.set_can_close(!form.has_changes());
+        dialog.set_can_close(!form.has_changes());
+    }
+
+    fn close(&self) {
+        if let Some(dialog) = self.dialog.upgrade() {
+            dialog.force_close();
+        }
     }
 
     /// Asks before typed changes go. Once they are on their way into the files there is nothing left to ask, and a drive
     /// that takes its time holds nobody in the dialog.
     fn close_attempted(self: &Rc<Self>) {
         if self.is_saving.get() {
-            self.dialog.force_close();
+            self.close();
         } else {
             self.confirm_discard();
         }
@@ -466,10 +483,10 @@ impl Sheet {
         let sheet = Rc::clone(self);
         alert.connect_response(None, move |_, response| {
             if response == "discard" {
-                sheet.dialog.force_close();
+                sheet.close();
             }
         });
-        alert.present(Some(&self.dialog));
+        alert.present(self.dialog.upgrade().as_ref());
     }
 
     fn confirm_revert(self: &Rc<Self>) {
@@ -498,7 +515,7 @@ impl Sheet {
                 sheet.revert();
             }
         });
-        alert.present(Some(&self.dialog));
+        alert.present(self.dialog.upgrade().as_ref());
     }
 
     fn ids(&self) -> Vec<i64> {
@@ -617,8 +634,8 @@ impl Sheet {
             crate::logger::info("library", &format!("get info: {done}, tag failures {}", failures.len()));
             sheet.apply(paths);
             sheet.ui.core.toast(&outcome_message(said, &failures));
-            if sheet.dialog.root().is_some() {
-                sheet.dialog.force_close();
+            if sheet.dialog.upgrade().is_some_and(|dialog| dialog.root().is_some()) {
+                sheet.close();
             }
         });
     }
@@ -775,6 +792,7 @@ mod drill {
     pub fn run(ui: &Rc<Ui>, album: Album) {
         let failures = Rc::new(Cell::new(0));
         let song = album.tracks[0].clone();
+        open_and_close(ui, &failures, &song.rel_path);
         ui.core.player.play_queue(album.tracks.clone(), 0);
         let renamed = format!("{} (Get Info)", song.title);
         let edit = Edit {
@@ -849,6 +867,22 @@ mod drill {
         };
         watch_details(ui, &failures);
         ui.core.apply_track_info(paths, check);
+    }
+
+    /// Opens Get Info and closes it again, and checks that nothing of the dialog is still there afterwards.
+    fn open_and_close(ui: &Rc<Ui>, failures: &Rc<Cell<i32>>, rel_path: &str) {
+        present_for_track(ui, rel_path);
+        let dialog = ui.window.visible_dialog();
+        report(failures, "Get Info opens", dialog.is_some());
+        let Some(dialog) = dialog else {
+            return;
+        };
+        dialog.force_close();
+        let dialog = dialog.downgrade();
+        let failures = Rc::clone(failures);
+        glib::timeout_add_local_once(std::time::Duration::from_secs(2), move || {
+            report(&failures, "a closed Get Info leaves nothing behind", dialog.upgrade().is_none());
+        });
     }
 
     /// Counts `PlayingDetailsChanged` so the drill knows the title surfaces were told.
