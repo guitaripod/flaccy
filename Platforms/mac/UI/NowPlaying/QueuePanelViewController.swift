@@ -23,7 +23,7 @@ final class QueuePanelViewController: NSViewController {
     private var pinPending = false
     private let tableView = QueueTableView()
     private let scrollView = NSScrollView()
-    private let emptyLabel = NSTextField(labelWithString: String(localized: "Nothing queued — play an album to fill Up Next."))
+    private let emptyLabel = NSTextField(wrappingLabelWithString: String(localized: "Nothing queued — play an album to fill Up Next."))
     private static let dragType = NSPasteboard.PasteboardType("com.midgarcorp.flaccy.mac.queue-row")
 
     override func loadView() {
@@ -61,7 +61,7 @@ final class QueuePanelViewController: NSViewController {
         emptyLabel.font = .systemFont(ofSize: 12)
         emptyLabel.textColor = .secondaryLabelColor
         emptyLabel.alignment = .center
-        emptyLabel.maximumNumberOfLines = 0
+        emptyLabel.isSelectable = false
         emptyLabel.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(emptyLabel)
 
