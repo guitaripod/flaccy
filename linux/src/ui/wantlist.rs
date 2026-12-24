@@ -1,7 +1,7 @@
 use crate::db::{NewReleaseRow, WantlistItemRow};
 use crate::events::AppEvent;
 use crate::ui::discover::{Deeds, Leads};
-use crate::ui::Ui;
+use crate::ui::{filter_chips, Ui};
 use adw::prelude::*;
 use flaccy_shared::discover::wall::Wall;
 use gtk::glib;
@@ -244,7 +244,6 @@ fn toolbar_row(ui: &Rc<Ui>, filter: &Rc<Cell<Filter>>) -> gtk::Widget {
     let chips = gtk::Box::builder()
         .orientation(gtk::Orientation::Horizontal)
         .spacing(6)
-        .hexpand(true)
         .build();
     chips.add_css_class("linked");
     for (value, label) in FILTERS {
@@ -262,8 +261,12 @@ fn toolbar_row(ui: &Rc<Ui>, filter: &Rc<Cell<Filter>>) -> gtk::Widget {
             ui.core.hub.emit(&AppEvent::WantlistChanged);
         });
         chips.append(&chip);
+        filter_chips::show_when_focused(&chip);
+        if chip.is_active() {
+            filter_chips::show(chip.upcast_ref());
+        }
     }
-    row.append(&chips);
+    row.append(&filter_chips::scroller(&chips));
 
     let add = gtk::Button::from_icon_name("flaccy-add-symbolic");
     add.set_tooltip_text(Some("Add to wantlist manually"));
@@ -405,6 +408,8 @@ fn row_shell(
     let subtitle_label = gtk::Label::builder()
         .label(subtitle)
         .xalign(0.0)
+        .wrap(true)
+        .lines(2)
         .ellipsize(pango::EllipsizeMode::End)
         .build();
     subtitle_label.add_css_class("dim");
