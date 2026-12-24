@@ -2,21 +2,9 @@ import AppKit
 import FlaccyCore
 
 /// A tile on a shelf or on a wall, or a line of a list: it can be clicked, and reached, walked and opened with the keys.
-class MacDiscoverTile: MacHomeInteractiveView {
+class MacDiscoverTile: MacKeyedView {
 
-    enum Step {
-        case back
-        case on
-        case up
-        case down
-    }
-
-    /// Moves the keys to a tile beside this one.
-    var onStep: ((Step) -> Void)?
-
-    /// What the ring of the keys goes around, and how round its corners are.
-    var ring: NSRect { bounds }
-    var ringRadius: CGFloat { 10 }
+    override var ringRadius: CGFloat { 10 }
 
     /// Puts a view into the tile, mirrored for a page that is read from the right.
     func put(_ view: NSView, _ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) {
@@ -39,29 +27,7 @@ class MacDiscoverTile: MacHomeInteractiveView {
     func reset() {
         onClick = nil
         menuProvider = nil
-        onStep = nil
         setHovered(false)
-    }
-
-    /// A click opens a tile and leaves the keys where they are.
-    override var acceptsFirstResponder: Bool { NSApp.currentEvent?.type != .leftMouseDown }
-
-    override var focusRingMaskBounds: NSRect { ring }
-
-    override func drawFocusRingMask() {
-        NSBezierPath(roundedRect: ring, xRadius: ringRadius, yRadius: ringRadius).fill()
-    }
-
-    override func keyDown(with event: NSEvent) {
-        let isReversed = userInterfaceLayoutDirection == .rightToLeft
-        switch event.specialKey {
-        case .carriageReturn?, .enter?: onClick?()
-        case .leftArrow?: onStep?(isReversed ? .on : .back)
-        case .rightArrow?: onStep?(isReversed ? .back : .on)
-        case .upArrow?: onStep?(.up)
-        case .downArrow?: onStep?(.down)
-        default: super.keyDown(with: event)
-        }
     }
 
     /// Says the album, and offers what the pointer finds in its corner and over its cover: VoiceOver takes the tile for one
@@ -93,7 +59,7 @@ class MacDiscoverTile: MacHomeInteractiveView {
 
 /// Tiles of one size on one line or in a grid, of which only those in sight are there, so a wall of every album costs what
 /// a screenful does. They stand from the right where the language is read from there.
-final class MacDiscoverTiles: NSView {
+final class MacDiscoverTiles: MacKeyGroup, MacKeyTarget {
 
     struct Plan: Equatable {
         /// How many stand on a line, 0 for one line as long as it takes.
@@ -122,14 +88,17 @@ final class MacDiscoverTiles: NSView {
     private var shown: [Int: MacDiscoverTile] = [:]
     private var spare: [MacDiscoverTile] = []
     private var lit = 0..<0
+    /// The one that has the keys or had them last.
+    private var keyed: Int?
+    /// Whether the keys wait here for a tile that is out of sight.
+    private var isKeeping = false
+    /// What is to be seen as a whole when the keys come to a tile, the shelf with its name.
+    weak var scene: NSView?
 
     /// Where a scroll under way will end, so its tiles are there before it is.
     var destination: NSRect? {
         didSet { update() }
     }
-
-    /// Called when the keys leave upwards or downwards, with where the tile they leave stands.
-    var onLeave: ((MacDiscoverTile.Step, NSRect) -> Void)?
 
     init(make: @escaping () -> MacDiscoverTile, fill: @escaping (MacDiscoverTile, Int) -> Void) {
         self.make = make
@@ -140,8 +109,6 @@ final class MacDiscoverTiles: NSView {
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    override var isFlipped: Bool { true }
 
     private var isReversed: Bool { userInterfaceLayoutDirection == .rightToLeft }
 
@@ -208,7 +175,10 @@ final class MacDiscoverTiles: NSView {
         update()
     }
 
-    @objc private func sightMoved() { update() }
+    @objc private func sightMoved() {
+        update()
+        takeKeysBack()
+    }
 
     /// What can be seen of this view and a little more, through every view that clips it.
     private var sight: NSRect {
@@ -258,11 +228,11 @@ final class MacDiscoverTiles: NSView {
             tile.frame = frame(of: index)
             shown[index] = tile
             fill(tile, index)
-            tile.onStep = { [weak self, weak tile] step in tile.map { self?.walk(step, from: $0) } }
         }
     }
 
     private func putAway(_ tile: MacDiscoverTile, at index: Int) {
+        if tile === window?.firstResponder { keepKeys() }
         shown[index] = nil
         tile.reset()
         if spare.count < Self.mostSpare, window != nil {
@@ -273,32 +243,111 @@ final class MacDiscoverTiles: NSView {
         }
     }
 
-    private func walk(_ step: MacDiscoverTile.Step, from tile: MacDiscoverTile) {
-        guard let index = shown.first(where: { $0.value === tile })?.key else { return }
+    var takesKeys: Bool { count > 0 }
+
+    /// A line counts as wide as the shelf that scrolls it.
+    override var windowPlace: NSRect {
+        guard plan.columns == 0, let scroll = enclosingScrollView else { return super.windowPlace }
+        return scroll.convert(scroll.bounds, to: nil)
+    }
+
+    override var acceptsFirstResponder: Bool { takesKeys && !isHidden && NSApp.currentEvent?.type != .leftMouseDown }
+
+    override func handOn() {
+        guard !isKeeping else { return }
+        focus(entrance)
+    }
+
+    override func keysCame(to view: MacKeyedView) {
+        keyed = shown.first { $0.value === view }?.key ?? keyed
+    }
+
+    override func keyDown(with event: NSEvent) {
+        guard window?.firstResponder === self else { return super.keyDown(with: event) }
+        if let step = KeyWalk.Step(event) {
+            if !walk(step, from: keyed ?? 0) { leave(step) }
+        } else if !event.isBackTab || !giveKeysBack() {
+            super.keyDown(with: event)
+        }
+    }
+
+    override func walk(_ step: KeyWalk.Step, from view: MacKeyedView) -> Bool {
+        shown.first { $0.value === view }.map { walk(step, from: $0.key) } ?? false
+    }
+
+    func takeKeys(near place: NSRect) { focus(index(nearest: place)) }
+}
+
+/// The keys on a shelf or a wall. They go by the number of an album, since the next one may not have a tile yet.
+private extension MacDiscoverTiles {
+
+    /// Goes to the next one on that side. At the edge of a wall it leaves for what stands beside it, if anything does, before
+    /// it goes on to the next line.
+    func walk(_ step: KeyWalk.Step, from index: Int) -> Bool {
+        let columns = plan.columns
         let next = switch step {
-        case .back: index - 1
-        case .on: index + 1
-        case .up: plan.columns == 0 ? -1 : index - plan.columns
-        case .down: plan.columns == 0 ? -1 : index + plan.columns
+        case .left: index + (isReversed ? 1 : -1)
+        case .right: index + (isReversed ? -1 : 1)
+        case .up: columns == 0 ? -1 : index - columns
+        case .down: columns == 0 ? count : index + columns
         }
-        guard (0..<count).contains(next) else {
-            if step == .up || step == .down { onLeave?(step, tile.frame) }
-            return
+        if columns > 0, step == .left || step == .right, next < 0 || next / columns != index / columns, leave(step, from: index) { return true }
+        if (0..<count).contains(next) {
+            focus(next)
+        } else if step == .down, columns > 0, index / columns < (count - 1) / columns {
+            focus(count - 1)
+        } else {
+            return false
         }
-        focus(next)
+        return true
+    }
+
+    @discardableResult
+    func leave(_ step: KeyWalk.Step, from index: Int? = nil) -> Bool {
+        guard let index = index ?? keyed else { return false }
+        return nearest(MacKeysGround.self)?.walk(step, from: self, at: convert(frame(of: index), to: nil)) ?? false
     }
 
     /// Moves the keys to a tile, bringing it into sight first.
     func focus(_ index: Int) {
         guard (0..<count).contains(index) else { return }
+        keyed = index
+        scene.map { _ = $0.scrollToVisible($0.bounds) }
         scrollToVisible(frame(of: index).insetBy(dx: -plan.gap, dy: -max(plan.lineGap, 16)))
         update()
-        shown[index].map { _ = window?.makeFirstResponder($0) }
+        if let tile = shown[index] { window?.makeFirstResponder(tile) }
     }
 
-    /// Moves the keys to the tile nearest to where another shelf's was, `x` being in the window.
-    func focus(nearest x: CGFloat) {
-        let near = convert(NSPoint(x: x, y: 0), from: nil).x
-        lit.min { abs(frame(of: $0).midX - near) < abs(frame(of: $1).midX - near) }.map(focus)
+    /// Where Tab comes in: at the one that had the keys last while it is in sight, and else at the first that is.
+    var entrance: Int {
+        let seen = visibleRect
+        if let keyed, keyed < count, seen.isEmpty || seen.intersects(frame(of: keyed)) { return keyed }
+        return lit.first { seen.contains(frame(of: $0)) } ?? lit.first { seen.intersects(frame(of: $0)) } ?? 0
+    }
+
+    /// The one nearest to a place in the window, of those in sight sideways.
+    func index(nearest place: NSRect) -> Int {
+        let at = convert(NSPoint(x: place.midX, y: place.midY), from: nil)
+        let seen = visibleRect.isEmpty ? bounds : visibleRect
+        let half = plan.tile.width / 2
+        let x = min(max(at.x, seen.minX + half), seen.maxX - half)
+        let across = ((isReversed ? bounds.width - x : x) - plan.sides.leading - half) / (plan.tile.width + plan.gap)
+        let column = max(Int(across.rounded()), 0)
+        guard plan.columns > 0 else { return min(column, count - 1) }
+        let line = max(Int(((at.y - plan.ends.top - plan.tile.height / 2) / (plan.tile.height + plan.lineGap)).rounded()), 0)
+        return min(min(line, (count - 1) / plan.columns) * plan.columns + min(column, plan.columns - 1), count - 1)
+    }
+
+    /// Holds the keys of a tile that is put away, until it is in sight again or an arrow goes on from it.
+    func keepKeys() {
+        isKeeping = true
+        window?.makeFirstResponder(self)
+        DispatchQueue.main.async { [weak self] in self?.isKeeping = false }
+    }
+
+    /// Gives the keys back to the tile they were kept for once it can be seen.
+    func takeKeysBack() {
+        guard window?.firstResponder === self, let keyed, let tile = shown[keyed], visibleRect.contains(tile.frame) else { return }
+        window?.makeFirstResponder(tile)
     }
 }

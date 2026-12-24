@@ -21,14 +21,13 @@ final class MacDiscoverFiltersView: NSScrollView {
         let choices: [Choice]
     }
 
-    private let document = FlippedView()
+    private let document = MacKeyGroup()
     private let clear = MacHomeLinkButton(title: String(localized: "Clear Filters"))
     private let ownedLabel = MacDiscoverText.label(13, .regular)
     private let ownedSwitch = NSSwitch()
     private var headings: [String: NSTextField] = [:]
     private var folds: [String: MacHomeLinkButton] = [:]
     private var rows: [String: MacDiscoverChoiceRow] = [:]
-    private var order: [String] = []
     private var groups: [Group] = []
     private var opened: Set<String> = []
     private var filter = Discover.Filter()
@@ -125,7 +124,6 @@ final class MacDiscoverFiltersView: NSScrollView {
         put(ownedSwitch, laid - toggle.width - 4, y + (Self.switchHeight - toggle.height) / 2, toggle)
         y += Self.switchHeight
         var kept: [String: MacDiscoverChoiceRow] = [:]
-        order = []
         var named: Set<String> = []
         for group in groups { y = lay(group, from: y + 18, &kept, &named) }
         for (key, row) in rows where kept[key] == nil { row.removeFromSuperview() }
@@ -150,10 +148,8 @@ final class MacDiscoverFiltersView: NSScrollView {
             let row = rows[choice.key] ?? makeRow()
             row.show(choice.name, choice.count, isOn: choice.isOn)
             row.onClick = { [weak self] in self?.change(choice.change) }
-            row.onStep = { [weak self] step in self?.walk(step, from: choice.key) }
             put(row, 0, y, CGSize(width: laid, height: Self.rowHeight))
             kept[choice.key] = row
-            order.append(choice.key)
             y += Self.rowHeight
         }
         guard !isOpen else { return y }
@@ -187,14 +183,6 @@ final class MacDiscoverFiltersView: NSScrollView {
         } else {
             view.frame = NSRect(x: x, y: y, width: size.width, height: size.height)
         }
-    }
-
-    private func walk(_ step: MacDiscoverTile.Step, from key: String) {
-        guard step == .up || step == .down, let place = order.firstIndex(of: key) else { return }
-        let next = place + (step == .up ? -1 : 1)
-        guard order.indices.contains(next), let row = rows[order[next]] else { return }
-        row.scrollToVisible(row.bounds.insetBy(dx: 0, dy: -8))
-        window?.makeFirstResponder(row)
     }
 }
 
@@ -262,6 +250,7 @@ final class MacDiscoverFiltersViewController: NSViewController {
 
     private static let size: (width: CGFloat, most: CGFloat) = (272, 560)
     private let model: DiscoverWallModel
+    private let ground = MacKeysGround(frame: NSRect(x: 0, y: 0, width: MacDiscoverFiltersViewController.size.width, height: MacDiscoverFiltersViewController.size.most))
     private let filters = MacDiscoverFiltersView()
     var onChoose: ((Discover.Filter) -> Void)? {
         get { filters.onChoose }
@@ -276,8 +265,13 @@ final class MacDiscoverFiltersViewController: NSViewController {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     override func loadView() {
-        view = FlippedView(frame: NSRect(x: 0, y: 0, width: Self.size.width, height: Self.size.most))
+        view = ground
         view.addSubview(filters)
+    }
+
+    override func viewDidAppear() {
+        super.viewDidAppear()
+        ground.takeKeysOfPopover()
     }
 
     override func viewDidLoad() {

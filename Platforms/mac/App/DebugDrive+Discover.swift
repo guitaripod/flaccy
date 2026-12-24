@@ -9,9 +9,11 @@ extension DebugDrive {
     /// semicolons: `page[:family]`, `album[:title]`, `wall:<wall>`, `filters:<wall>`, `search:<words>` and `get[:title]`,
     /// each with `@0.5` after it to stand halfway down, `home` for Today's Album on Home, `artist:<name>` for what the
     /// library lacks of theirs, `find:<words>` for a search of the albums, `find-discover:<words>` for the same words taken
-    /// to Discover, and `wantlist[:<title>]`, which presses the line of that name. `--shot-discover-sizes 1000x640,1440x900`
-    /// captures them all at each size, and `--shot-discover-look light` or `dark` in that look. A window wider than its
-    /// display is captured as far as the display goes and drawn whole beside it.
+    /// to Discover, and `wantlist[:<title>]`, which presses the line of that name. `section:<albums|songs|…>` goes to
+    /// another section, and `keys:<key> <key> …` presses keys on the screen before it, `down`, `return`, `tab`, `back-tab`,
+    /// `cmd-f`, a letter and their like, and logs what had them after each. `--shot-discover-sizes 1000x640,1440x900` captures
+    /// them all at each size, and `--shot-discover-look light` or `dark` in that look. A window wider than its display is
+    /// captured as far as the display goes and drawn whole beside it.
     static func shootDiscover(_ screens: String, window: NSWindow?) async {
         if let look = value(after: "--shot-discover-look") { NSApp.appearance = NSAppearance(named: look == "light" ? .aqua : .darkAqua) }
         show(.discover)
@@ -23,12 +25,14 @@ extension DebugDrive {
         for size in value(after: "--shot-discover-sizes")?.split(separator: ",").map(String.init) ?? [""] {
             if !size.isEmpty { resize(window, to: size) }
             standInSight(window)
-            for (place, screen) in screens.split(separator: ";").map(String.init).enumerated() {
+            let screens = screens.split(separator: ";").map(String.init)
+            for (place, screen) in screens.enumerated() {
                 let popover = await showDiscover(screen, in: window)
                 let slug = screen.lowercased().map { $0.isLetter || $0.isNumber ? String($0) : "-" }.joined()
                 let name = "flaccy-shot-discover-\(size.isEmpty ? "window" : size)-\(place)-\(slug)"
                 if popover { capture(window: window, popover: window?.childWindows?.last, name: name) } else { capture(window: window, name: name) }
-                window?.childWindows?.forEach { $0.close() }
+                let staysOpen = screens.dropFirst(place + 1).first?.hasPrefix("keys:") == true
+                if !staysOpen { window?.childWindows?.forEach { $0.close() } }
                 drawWhole(window, name: "\(name)-whole")
             }
         }
@@ -56,6 +60,11 @@ extension DebugDrive {
         case "artist": return await showLacking(of: value, in: window)
         case "find", "find-discover": return await find(value, inDiscover: kind == "find-discover", in: window)
         case "wantlist": return await showWantlist(value, in: window)
+        case "keys": return await press(value, in: window)
+        case "section":
+            SidebarSection.allCases.first { String(describing: $0) == value }.map(show)
+            try? await Task.sleep(for: .seconds(2))
+            return false
         case "home":
             show(.home)
             return await showHome(in: window)
@@ -97,6 +106,42 @@ extension DebugDrive {
         try? await Task.sleep(for: .seconds(1.5))
         MidgarLog.info("DebugDrive: Discover shows \(screen)", category: .general)
         return hasPopover
+    }
+
+    /// Presses keys one after another, each as if it had come from the keyboard.
+    private static func press(_ keys: String, in window: NSWindow?) async -> Bool {
+        let codes: [String: (code: UInt16, words: String)] = [
+            "down": (125, "\u{F701}"), "up": (126, "\u{F700}"), "left": (123, "\u{F702}"), "right": (124, "\u{F703}"), "return": (36, "\r"),
+            "tab": (48, "\t"), "back-tab": (48, "\u{19}"), "escape": (53, "\u{1B}"), "space": (49, " "), "cmd-f": (3, "f"), "page-down": (121, "\u{F72D}"),
+        ]
+        NSApp.activate(ignoringOtherApps: true)
+        window?.makeKeyAndOrderFront(nil)
+        try? await Task.sleep(for: .milliseconds(400))
+        for name in keys.split(separator: " ").map(String.init) {
+            guard let key = codes[name] ?? (name.count == 1 ? (0, name) : nil) else { return miss("keys:\(name)") }
+            let front = NSApp.keyWindow
+            for kind in [NSEvent.EventType.keyDown, .keyUp] {
+                let event = NSEvent.keyEvent(
+                    with: kind, location: .zero, modifierFlags: name.hasPrefix("cmd-") ? .command : name.hasPrefix("back-") ? .shift : [],
+                    timestamp: ProcessInfo.processInfo.systemUptime,
+                    windowNumber: front?.windowNumber ?? 0, context: nil, characters: key.words, charactersIgnoringModifiers: key.words,
+                    isARepeat: false, keyCode: key.code
+                )
+                event.map { NSApp.postEvent($0, atStart: false) }
+            }
+            try? await Task.sleep(for: .milliseconds(450))
+            let keyed = NSApp.keyWindow.map { held($0.firstResponder) + ($0 === window ? "" : ", in a popover") }
+            MidgarLog.info("DebugDrive: \(name) leaves the keys with \(keyed ?? "another app")", category: .general)
+        }
+        try? await Task.sleep(for: .seconds(1.5))
+        return window?.childWindows?.isEmpty == false
+    }
+
+    /// What has the keys, by its kind and by what it says.
+    private static func held(_ responder: NSResponder?) -> String {
+        guard let responder else { return "nothing" }
+        let words = (responder as? NSView)?.accessibilityLabel() ?? ""
+        return words.isEmpty ? "\(type(of: responder))" : "\(type(of: responder)) “\(words.prefix(60))”"
     }
 
     private static func show(_ section: SidebarSection) {

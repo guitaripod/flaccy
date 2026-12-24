@@ -9,6 +9,8 @@ final class MacDiscoverAlbumViewController: NSViewController {
     private static let top: CGFloat = 56
     /// The narrowest page whose lists stand in two columns.
     private static let leastForLanes = 660.0
+    /// How far a column of a big page reaches past what stands in it, for the light under a row and the ring of the keys.
+    private static let reach: CGFloat = 12
 
     private let model: DiscoverAlbumModel
     private let pages: MacDiscoverPages
@@ -36,7 +38,7 @@ final class MacDiscoverAlbumViewController: NSViewController {
     isolated deinit { observer.map(NotificationCenter.default.removeObserver) }
 
     override func loadView() {
-        view = FlippedView()
+        view = MacKeysGround()
         view.appearance = NSAppearance(named: .darkAqua)
         view.addSubview(backdrop)
         view.addSubview(clear)
@@ -129,7 +131,7 @@ final class MacDiscoverAlbumViewController: NSViewController {
             let parts = column.sections.compactMap { self.parts[$0] }
             for part in parts { part.isRoomy = !isOnePage }
             let head: [MacDiscoverPart] = isOnePage ? [header, status] : place == 0 ? [status] : []
-            return MacDiscoverColumn(head + parts, sources: place == sheet.columns.count - 1 ? sources : nil, margin: isOnePage ? sheet.margin : 0)
+            return MacDiscoverColumn(head + parts, sources: place == sheet.columns.count - 1 ? sources : nil, margin: isOnePage ? sheet.margin : Self.reach)
         }
         columns.forEach { view.addSubview($0) }
         show()
@@ -160,7 +162,8 @@ final class MacDiscoverAlbumViewController: NSViewController {
             for section in column.sections {
                 (parts[section] as? MacDiscoverOthersPart)?.tall = column.isWall ? max(size.height - below, 1) / CGFloat(column.sections.count) : 0
             }
-            columns[place].frame = NSRect(x: isReversed ? size.width - x - column.width : x, y: below, width: column.width, height: max(size.height - below, 0))
+            let start = isReversed ? size.width - x - column.width : x
+            columns[place].frame = NSRect(x: start - Self.reach, y: below, width: column.width + 2 * Self.reach, height: max(size.height - below, 0))
             columns[place].lay()
             x += column.width + sheet.gap
         }

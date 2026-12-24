@@ -36,6 +36,7 @@ final class MacDiscoverDoorView: MacDiscoverTile {
         side + gapUnderCover + 2 * MacDiscoverText.height(.systemFont(ofSize: 13, weight: .semibold)) + 2 + MacDiscoverText.height(.systemFont(ofSize: 12))
     }
 
+    override var isButton: Bool { false }
     override var ring: NSRect { mosaic.frame }
 
     override func layout() {

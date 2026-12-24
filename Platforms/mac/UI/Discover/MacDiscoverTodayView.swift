@@ -98,6 +98,7 @@ final class MacDiscoverTodayView: MacDiscoverTile {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     override var isFlipped: Bool { true }
+    override var isButton: Bool { false }
     override var ringRadius: CGFloat { Self.radius }
 
     /// The card answers for itself as one button, and the buttons on it stand beside it.

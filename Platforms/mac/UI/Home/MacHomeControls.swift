@@ -110,7 +110,7 @@ class MacHomeInteractiveView: NSView {
 
 /// A round button carrying one symbol: glass in the hero, a white disc or a
 /// dark scrim over artwork. Clicking runs `onClick`, or pops its menu.
-final class MacHomeCircleButton: MacHomeInteractiveView {
+final class MacHomeCircleButton: MacKeyedView {
 
     enum Style {
         case glass
@@ -201,6 +201,10 @@ final class MacHomeCircleButton: MacHomeInteractiveView {
     }
 
     override var takesPresses: Bool { onClick != nil || menuOnClick != nil }
+
+    /// The keys come to it among other buttons. On a cover it only shows under the pointer.
+    override var takesKeys: Bool { super.takesKeys && nearest(MacKeyGroup.self) != nil }
+    override var ringRadius: CGFloat { diameter / 2 }
 
     override func activate() {
         if let menu = menuOnClick?() {
@@ -302,7 +306,7 @@ final class MacHomeFilledButton: MacHomeInteractiveView {
 }
 
 /// A text-only button, accent-coloured for "See All" and "Open Recap".
-final class MacHomeLinkButton: MacHomeInteractiveView {
+final class MacHomeLinkButton: MacKeyedView {
 
     private let row = NSStackView()
 

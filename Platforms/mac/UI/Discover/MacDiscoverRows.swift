@@ -46,6 +46,7 @@ final class MacDiscoverRowView: MacDiscoverTile {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
+    override var isButton: Bool { false }
     override var ring: NSRect { bounds.insetBy(dx: -6, dy: 2) }
 
     override func layout() {
@@ -146,7 +147,7 @@ final class MacDiscoverRowView: MacDiscoverTile {
 }
 
 /// A list beside today's album on a stage: exactly as many lines as the stage is tall, so it never scrolls.
-final class MacDiscoverListView: NSView {
+final class MacDiscoverListView: MacKeyGroup {
 
     static let headingHeight: CGFloat = 44
     private static let titleSize: CGFloat = 20
@@ -170,7 +171,7 @@ final class MacDiscoverListView: NSView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    override var isFlipped: Bool { true }
+    override var first: (any MacKeyTarget)? { rows.first }
 
     override func layout() {
         super.layout()
@@ -218,7 +219,6 @@ final class MacDiscoverListView: NSView {
             row.onCorner = { [weak self] in self?.delegate?.pressCorner(of: card.album) }
             row.onHear = { [weak self] in self?.delegate?.hear(card.album) }
             row.menuProvider = { [weak self, weak row] in row.flatMap { self?.delegate?.menu(for: card.album, from: $0) } }
-            row.onStep = { [weak self] step in self?.walk(step, from: place) }
         }
         needsLayout = true
     }
@@ -226,11 +226,5 @@ final class MacDiscoverListView: NSView {
     func followPreview() {
         guard let shelf else { return }
         for (row, card) in zip(rows, shelf.cards) { row.isHeard = delegate?.isHeard(card.album) == true }
-    }
-
-    private func walk(_ step: MacDiscoverTile.Step, from place: Int) {
-        let next = step == .up || step == .back ? place - 1 : place + 1
-        guard rows.indices.contains(next) else { return }
-        window?.makeFirstResponder(rows[next])
     }
 }

@@ -17,6 +17,7 @@ final class MacDiscoverSearchView: NSView {
     private let storeLabel = MacDiscoverText.label(20, .bold)
     private let spinner = NSProgressIndicator()
     private let nothing = MacDiscoverText.label(20, .bold)
+    private let names = MacKeyGroup()
     private var artists: [MacDiscoverNameButton] = []
     private lazy var albums = MacDiscoverTiles(make: { MacDiscoverCardView() }, fill: { [weak self] in self?.fillAlbum($0, $1) })
     private lazy var elsewhere = MacDiscoverTiles(make: { MacDiscoverCardView() }, fill: { [weak self] in self?.fillElsewhere($0, $1) })
@@ -39,13 +40,8 @@ final class MacDiscoverSearchView: NSView {
         spinner.style = .spinning
         spinner.controlSize = .small
         spinner.isDisplayedWhenStopped = false
-        for view in [artistsLabel, albumsLabel, storeLabel, albums, elsewhere] { document.addSubview(view) }
+        for view in [artistsLabel, albumsLabel, storeLabel, names, albums, elsewhere] { document.addSubview(view) }
         for view in [spinner, nothing] { addSubview(view) }
-        albums.onLeave = { [weak self] step, _ in if step == .down { self?.elsewhere.focus(0) } }
-        elsewhere.onLeave = { [weak self] step, _ in
-            guard let self, step == .up, albums.count > 0 else { return }
-            albums.focus(albums.count - 1)
-        }
         model.onChange = { [weak self] in self?.render() }
         observer = NotificationCenter.default.addObserver(forName: DiscoverStore.didChange, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.followPreview() }
@@ -67,11 +63,6 @@ final class MacDiscoverSearchView: NSView {
         render()
     }
 
-    /// Takes the keys to the first album there is.
-    func enter() {
-        albums.count > 0 ? albums.focus(0) : elsewhere.focus(0)
-    }
-
     /// Shows again what a preview or the person's own library changed.
     func followPreview() {
         guard !isHidden else { return }
@@ -85,7 +76,7 @@ final class MacDiscoverSearchView: NSView {
             model.found.artists.map { place in
                 let button = MacDiscoverNameButton(world.catalog.artists[place].name, DiscoverCopy.albums(world.albums(of: place).count))
                 button.onClick = { [weak self] in self?.actions.open(.artist(place)) }
-                document.addSubview(button)
+                names.addSubview(button)
                 return button
             }
         } ?? []
@@ -118,17 +109,19 @@ final class MacDiscoverSearchView: NSView {
 
     private func layArtists(from top: CGFloat, _ width: CGFloat, _ grid: Discover.Grid) -> CGFloat {
         artistsLabel.isHidden = artists.isEmpty
+        names.isHidden = artists.isEmpty
         guard !artists.isEmpty else { return top }
         heading(artistsLabel, at: top, width, grid)
         let room = width - 2 * grid.margin
-        var (x, y) = (CGFloat.zero, top + Self.headingHeight + 10)
+        var (x, y) = (CGFloat.zero, CGFloat.zero)
         for button in artists {
             let wide = min(button.width, room)
             if x > 0, x + wide > room { (x, y) = (0, y + MacDiscoverNameButton.height + 8) }
-            button.frame = NSRect(x: isReversed ? width - grid.margin - x - wide : grid.margin + x, y: y, width: wide, height: MacDiscoverNameButton.height)
+            button.frame = NSRect(x: isReversed ? room - x - wide : x, y: y, width: wide, height: MacDiscoverNameButton.height)
             x += wide + 8
         }
-        return y + MacDiscoverNameButton.height + 26
+        names.frame = NSRect(x: grid.margin, y: top + Self.headingHeight + 10, width: room, height: y + MacDiscoverNameButton.height)
+        return names.frame.maxY + 26
     }
 
     private func lay(_ tiles: MacDiscoverTiles, _ count: Int, under label: NSTextField, from top: CGFloat, _ width: CGFloat, _ grid: Discover.Grid) -> CGFloat {

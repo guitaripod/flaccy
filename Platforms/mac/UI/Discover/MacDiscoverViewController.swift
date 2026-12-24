@@ -44,8 +44,7 @@ final class MacDiscoverViewController: NSViewController {
     isolated deinit { observers.forEach(NotificationCenter.default.removeObserver) }
 
     override func loadView() {
-        let root = MacDiscoverRootView()
-        root.onEnter = { [weak self] in self?.enter() }
+        let root = MacKeysGround()
         view = root
         scroll.documentView = document
         scroll.hasVerticalScroller = true
@@ -233,7 +232,6 @@ extension MacDiscoverViewController {
     private func makeShelf(_ kind: Discover.ShelfKind) -> MacDiscoverShelfView {
         let view = MacDiscoverShelfView()
         view.delegate = actions
-        view.onLeave = { [weak self] step, x in self?.walk(step, from: kind, at: x) }
         document.addSubview(view)
         return view
     }
@@ -324,7 +322,7 @@ extension MacDiscoverViewController {
     }
 }
 
-/// The search and the keys.
+/// The search.
 extension MacDiscoverViewController {
 
     /// Shows what the words in the toolbar find, over whatever page of Discover was open.
@@ -336,29 +334,6 @@ extension MacDiscoverViewController {
         results.isHidden = words.isEmpty
         if !words.isEmpty, let stack = parent as? ContentStackController, stack.topViewController !== self { stack.popToRoot() }
         showState()
-    }
-
-    /// Takes the keys to the first albums there are.
-    private func enter() {
-        guard results.isHidden else { return results.enter() }
-        lines.lazy.compactMap { line in self.shelf(in: line, at: 0) }.first?.focus(nearest: 0)
-    }
-
-    private func shelf(in line: [DiscoverPageModel.Block], at x: CGFloat) -> MacDiscoverShelfView? {
-        let found = line.compactMap { block in
-            if case .shelf(let kind) = block { shelves[kind] } else { nil }
-        }
-        let here = document.convert(NSPoint(x: x, y: 0), from: nil).x
-        return found.first { $0.frame.minX <= here && here < $0.frame.maxX } ?? found.first
-    }
-
-    /// Takes the keys from one shelf to the next line's, to the album nearest to where they were.
-    private func walk(_ step: MacDiscoverTile.Step, from kind: Discover.ShelfKind, at x: CGFloat) {
-        guard let line = lines.firstIndex(where: { $0.contains(.shelf(kind)) }) else { return }
-        let others = step == .up ? Array(lines[..<line].reversed()) : Array(lines[(line + 1)...])
-        guard let next = others.lazy.compactMap({ self.shelf(in: $0, at: x) }).first else { return }
-        next.scrollToVisible(next.bounds)
-        next.focus(nearest: x)
     }
 
     #if DEBUG
@@ -402,18 +377,5 @@ final class MacDiscoverClearToolbarView: NSScrollView {
         documentView?.setFrameSize(room)
         contentView.scroll(to: NSPoint(x: 0, y: -contentInsets.top))
         reflectScrolledClipView(contentView)
-    }
-}
-
-/// The page's own ground, which takes the keys when nothing on it has them and hands them to the first albums.
-final class MacDiscoverRootView: NSView {
-
-    var onEnter: (() -> Void)?
-
-    override var isFlipped: Bool { true }
-    override var acceptsFirstResponder: Bool { true }
-
-    override func keyDown(with event: NSEvent) {
-        if event.specialKey == .downArrow || event.specialKey == .tab { onEnter?() } else { super.keyDown(with: event) }
     }
 }

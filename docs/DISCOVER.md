@@ -160,7 +160,7 @@ Each place of the stage takes the next best shelf when a chip leaves too little 
 
 In a narrow Linux window (from 360) the facts wrap between facts and never inside one, and the way back leaves the corner while the page is read on.
 
-Pointer and keyboard: hovering a card shows its actions, arrows move between cards and columns, Return opens, Escape goes back, a right click opens the menu.
+Pointer and keyboard, on the Mac and on Linux: hovering a card shows its actions and a right click opens the menu. Tab stops once at each shelf, list, wall and row of buttons, at what had the keys last there; the arrows go to the nearest album or link on that side, from one shelf to the next and between the columns; Return opens, and Escape goes back to the album the keys were on. Down in the search field goes to what it found. Space plays and pauses, except on a button, which it presses.
 
 Behind the words stands the cover's own color, and how strong it may be is one rule (`Wash.strength`, `covers::strength`): the lighter the cover, the thinner its wash, so white words keep their contrast on a white cover.
 

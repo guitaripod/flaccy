@@ -48,6 +48,7 @@ final class MacDiscoverCardView: MacDiscoverTile {
         side + gapUnderCover + lineHeights.reduce(0, +) + 2
     }
 
+    override var isButton: Bool { false }
     override var ring: NSRect { cover.frame.offsetBy(dx: lifted.frame.minX, dy: lifted.frame.minY) }
 
     override func layout() {

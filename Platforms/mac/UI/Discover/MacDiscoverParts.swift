@@ -3,7 +3,7 @@ import FlaccyCore
 
 /// A part of an album's page on the Mac: its name over what it holds. It puts what it holds in place for a width and says
 /// how tall that is, so a page is laid out before anything is drawn. One with nothing in it is no height at all.
-class MacDiscoverPart: NSView {
+class MacDiscoverPart: MacKeyGroup {
 
     let section: Discover.Section?
     let heading = MacDiscoverText.label(20, .bold, .white, lines: 2)
@@ -26,8 +26,6 @@ class MacDiscoverPart: NSView {
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    override var isFlipped: Bool { true }
 
     /// Shows what the page knows of it by now.
     func show(_ model: DiscoverAlbumModel) {
@@ -224,7 +222,7 @@ private final class MacDiscoverReviewLine: MacDiscoverTile, MacDiscoverLine {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     override var isFlipped: Bool { true }
-    override var acceptsFirstResponder: Bool { onClick != nil && super.acceptsFirstResponder }
+    override var ring: NSRect { bounds.insetBy(dx: -8, dy: 0) }
 
     override func resetCursorRects() {
         if onClick != nil { super.resetCursorRects() }
@@ -306,7 +304,7 @@ private final class MacDiscoverFactLine: MacDiscoverTile, MacDiscoverLine {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     override var isFlipped: Bool { true }
-    override var acceptsFirstResponder: Bool { onClick != nil && super.acceptsFirstResponder }
+    override var ring: NSRect { bounds.insetBy(dx: -8, dy: -4) }
 
     override func resetCursorRects() {
         if onClick != nil { super.resetCursorRects() }
@@ -419,6 +417,9 @@ final class MacDiscoverStoryPart: MacDiscoverPart {
 /// Other albums on an album's page: those by its artist, or those heard with it. They stand on a shelf, and in a grid where
 /// the biggest displays give them a column of their own.
 final class MacDiscoverOthersPart: MacDiscoverPart {
+
+    /// Tab stops at its albums, which are a group of their own.
+    override var acceptsFirstResponder: Bool { false }
 
     private static let cover: CGFloat = 156
     private let shelf = MacDiscoverShelfView()

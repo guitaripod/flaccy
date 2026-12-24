@@ -10,10 +10,12 @@ final class MacDiscoverOffersViewController: NSViewController {
     private static let pad: CGFloat = 16
 
     private let model: DiscoverAlbumModel
+    private let ground = MacKeysGround(frame: NSRect(x: 0, y: 0, width: MacDiscoverOffersViewController.width, height: 100))
     private let cover = MacDiscoverCoverView(radius: 8)
     private let titleLabel = MacDiscoverText.label(14.5, .semibold, lines: 2)
     private let artistLabel = MacDiscoverText.label(12.5, .regular, .secondaryLabelColor)
     private let note = MacDiscoverText.label(11.5, .regular, .secondaryLabelColor, lines: 6)
+    private let stores = MacKeyGroup()
     private var made: [(view: NSView, height: CGFloat, gap: CGFloat)] = []
     private var shown: [Discover.Offer] = []
 
@@ -32,12 +34,12 @@ final class MacDiscoverOffersViewController: NSViewController {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     override func loadView() {
-        view = FlippedView(frame: NSRect(x: 0, y: 0, width: Self.width, height: 100))
+        view = ground
         cover.show(model.album, side: 52)
         titleLabel.stringValue = model.album.title
         artistLabel.stringValue = model.album.credit
         note.stringValue = DiscoverCopy.offersNote
-        for part in [cover, titleLabel, artistLabel, note] { view.addSubview(part) }
+        for part in [cover, titleLabel, artistLabel, note, stores] { view.addSubview(part) }
     }
 
     override func viewDidLoad() {
@@ -45,6 +47,11 @@ final class MacDiscoverOffersViewController: NSViewController {
         model.onChange = { [weak self] in self?.arrange() }
         arrange()
         model.read()
+    }
+
+    override func viewDidAppear() {
+        super.viewDidAppear()
+        ground.takeKeysOfPopover()
     }
 
     private func arrange() {
@@ -69,7 +76,7 @@ final class MacDiscoverOffersViewController: NSViewController {
     }
 
     private func add(_ part: NSView, _ height: CGFloat, gap: CGFloat) {
-        view.addSubview(part)
+        stores.addSubview(part)
         made.append((part, height, gap))
     }
 
@@ -92,6 +99,7 @@ final class MacDiscoverOffersViewController: NSViewController {
             }
             y += part.height + part.gap
         }
+        stores.frame = NSRect(x: 0, y: 0, width: Self.width, height: y)
         let foot = MacDiscoverText.height(of: note, in: inner)
         note.place(x: Self.pad, y: y, width: inner, height: foot)
         preferredContentSize = NSSize(width: Self.width, height: y + foot + Self.pad)

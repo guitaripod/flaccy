@@ -44,6 +44,9 @@ final class MacDiscoverAlbumHeader: MacDiscoverPart {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
+    /// Tab comes to what there is to do with the album, and the artist is an arrow away.
+    override var first: (any MacKeyTarget)? { MacKeysGround.targets(on: actions).first }
+
     #if DEBUG
     /// Presses Get It, for a capture.
     func demoGet() { actions.demoGet() }

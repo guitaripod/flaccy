@@ -624,7 +624,8 @@ extension AlbumGridViewController: NSCollectionViewDelegate {
 }
 
 /// Collection view adding type-select and pinch-zoom hooks over the diffable
-/// grid; unhandled keys still bubble to the controller for Return-to-play.
+/// grid. It hands Return to its controller, to play or open what is selected:
+/// AppKit's collection view keeps that key to itself.
 final class TypeSelectCollectionView: NSCollectionView {
 
     var onTypeAhead: ((String) -> Void)?
@@ -674,6 +675,11 @@ final class TypeSelectCollectionView: NSCollectionView {
             onStep?(event.keyCode == Self.leftArrow ? -1 : 1)
             return
         }
+        if event.isReturn {
+            nextResponder?.keyDown(with: event)
+            return
+        }
+        if KeyWalk.Step(event) != nil, selectFirstInSight() { return }
         if let characters = event.charactersIgnoringModifiers,
            !characters.isEmpty,
            event.modifierFlags.intersection([.command, .control, .option]).isEmpty,

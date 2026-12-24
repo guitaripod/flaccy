@@ -143,8 +143,8 @@ private final class MacDiscoverSongLine: MacDiscoverTile, MacDiscoverLine {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     override var isFlipped: Bool { true }
+    override var isButton: Bool { false }
     override var ring: NSRect { bounds.insetBy(dx: -8, dy: 1) }
-    override var acceptsFirstResponder: Bool { onClick != nil && super.acceptsFirstResponder }
 
     override func resetCursorRects() {
         if onClick != nil { super.resetCursorRects() }

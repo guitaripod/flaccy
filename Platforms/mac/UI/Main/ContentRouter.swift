@@ -89,6 +89,7 @@ final class ContentRouter: NSViewController {
         currentSection = section
 
         let next = controller(for: section)
+        let hadKeys = currentChild.map { (view.window?.firstResponder as? NSView)?.isDescendant(of: $0.view) == true } ?? false
         if let currentChild {
             currentChild.view.removeFromSuperview()
             currentChild.removeFromParent()
@@ -96,6 +97,7 @@ final class ContentRouter: NSViewController {
         addChild(next)
         next.view.alphaValue = onboardingView?.isPresentingDebut == true ? Self.debutContentAlpha : 1
         fill(with: next.view, below: onboardingView)
+        if hadKeys, next.view.acceptsFirstResponder { view.window?.makeFirstResponder(next.view) }
         currentChild = next
         ActiveSection.current = section
         NotificationCenter.default.post(name: .flaccySectionDidChange, object: nil)

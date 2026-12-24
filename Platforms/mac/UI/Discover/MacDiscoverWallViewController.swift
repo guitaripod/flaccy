@@ -40,8 +40,7 @@ final class MacDiscoverWallViewController: NSViewController {
     isolated deinit { observer.map(NotificationCenter.default.removeObserver) }
 
     override func loadView() {
-        let root = MacDiscoverRootView()
-        root.onEnter = { [weak self] in self?.tiles.focus(0) }
+        let root = MacKeysGround()
         view = root
         scroll.documentView = tiles
         scroll.hasVerticalScroller = true

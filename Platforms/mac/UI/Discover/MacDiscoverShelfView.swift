@@ -51,8 +51,6 @@ final class MacDiscoverShelfView: NSView {
     private var isPlaced = false
 
     weak var delegate: MacDiscoverShelfDelegate?
-    /// Called when the keys leave the shelf, with where they were in the window.
-    var onLeave: ((MacDiscoverTile.Step, CGFloat) -> Void)?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -72,10 +70,7 @@ final class MacDiscoverShelfView: NSView {
         }
         back.onClick = { [weak self] in self?.page(by: -1) }
         on.onClick = { [weak self] in self?.page(by: 1) }
-        tiles.onLeave = { [weak self] step, frame in
-            guard let self else { return }
-            onLeave?(step, tiles.convert(NSPoint(x: frame.midX, y: 0), to: nil).x)
-        }
+        tiles.scene = self
         scroll.contentView.postsBoundsChangedNotifications = true
         NotificationCenter.default.addObserver(self, selector: #selector(moved), name: NSView.boundsDidChangeNotification, object: scroll.contentView)
     }
@@ -195,9 +190,6 @@ final class MacDiscoverShelfView: NSView {
 
     /// Shows again what a preview that began or ended changed.
     func followPreview() { tiles.refresh() }
-
-    /// Takes the keys to the album nearest to `x` in the window.
-    func focus(nearest x: CGFloat) { tiles.focus(nearest: x) }
 
     private func make() -> MacDiscoverTile {
         holdsDoors ? MacDiscoverDoorView() : MacDiscoverCardView()

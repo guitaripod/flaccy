@@ -32,6 +32,7 @@ final class MainWindowController: NSWindowController {
             window.setFrameAutosaveName("FlaccyMainWindow")
         }
         window.isReleasedWhenClosed = false
+        window.autorecalculatesKeyViewLoop = true
 
         self.init(window: window)
 
@@ -178,7 +179,20 @@ final class MainWindowController: NSWindowController {
     /// Whether Space belongs to what has the keyboard: a text being typed, or a button, switch or slider someone went to
     /// with Tab, which Space presses. In a list of songs it plays and pauses.
     private static func keepsSpace(_ responder: NSResponder?) -> Bool {
-        responder is NSText || (responder is NSControl && !(responder is NSTableView))
+        responder is NSText || (responder is NSControl && !(responder is NSTableView)) || (responder as? MacKeyedView)?.isButton == true
+    }
+}
+
+extension MainWindowController: NSSearchFieldDelegate {
+
+    /// Down in the search field takes the keys to what the words found.
+    func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+        guard selector == #selector(NSResponder.moveDown(_:)), let window,
+              let pages = (contentViewController as? RootContainerViewController)?.splitViewController.contentRouter.view else { return false }
+        window.recalculateKeyViewLoop()
+        guard let found = pages.nextValidKeyView, found.isDescendant(of: pages), window.makeFirstResponder(found) else { return false }
+        _ = (found as? NSCollectionView)?.selectFirstInSight()
+        return true
     }
 }
 
@@ -218,6 +232,7 @@ extension MainWindowController: NSToolbarDelegate {
         item.searchField.sendsSearchStringImmediately = true
         item.searchField.target = self
         item.searchField.action = #selector(searchFieldChanged(_:))
+        item.searchField.delegate = self
         item.preferredWidthForSearchField = 220
         item.resignsFirstResponderWithCancel = true
         searchItem = item
