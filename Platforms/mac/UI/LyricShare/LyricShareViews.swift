@@ -9,7 +9,8 @@ final class LyricShareRootView: NSView {
 
 /// The dark well the preview sits in. It keeps the preview image at the
 /// format's aspect, as large as fits, with the play button over the image's
-/// bottom-right corner.
+/// bottom-left corner: the Flaccy mark stands in the other one, in every
+/// language.
 final class LyricSharePreviewWell: NSView {
 
     let imageView = NSImageView()
@@ -85,7 +86,7 @@ final class LyricSharePreviewWell: NSView {
         let resized = imageView.frame.size != frame.size
         imageView.frame = frame
         let button = NSRect(
-            x: frame.maxX - Self.buttonInset - Self.buttonSide, y: frame.minY + Self.buttonInset,
+            x: frame.minX + Self.buttonInset, y: frame.minY + Self.buttonInset,
             width: Self.buttonSide, height: Self.buttonSide)
         playButton.frame = button
         spinner.frame = button.insetBy(dx: 8, dy: 8)

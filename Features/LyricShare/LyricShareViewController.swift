@@ -163,7 +163,7 @@ final class LyricShareViewController: UIViewController {
             previewImage.topAnchor.constraint(equalTo: previewFrame.topAnchor),
             previewImage.bottomAnchor.constraint(equalTo: previewFrame.bottomAnchor),
             previewImage.widthAnchor.constraint(lessThanOrEqualTo: previewFrame.widthAnchor),
-            playButton.trailingAnchor.constraint(equalTo: previewImage.trailingAnchor, constant: -10),
+            playButton.leftAnchor.constraint(equalTo: previewImage.leftAnchor, constant: 10),
             playButton.bottomAnchor.constraint(equalTo: previewImage.bottomAnchor, constant: -10),
             audioSpinner.centerXAnchor.constraint(equalTo: playButton.centerXAnchor),
             audioSpinner.centerYAnchor.constraint(equalTo: playButton.centerYAnchor),
