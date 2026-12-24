@@ -206,6 +206,18 @@ pub enum Block {
 pub const JUMP_BACK_IN_LIMIT: usize = 6;
 pub const MINIMUM_JUMP_BACK_IN: usize = 2;
 pub const RECENTLY_ADDED_LIMIT: usize = 12;
+/// The space between two columns of Jump Back In.
+pub const JUMP_COLUMN_GAP: i32 = 16;
+/// The least width of a row that has other rows beside it: a title needs some room between its cover and its button.
+const JUMP_ROW_LEAST: i32 = 300;
+
+/// How many columns Jump Back In stands in where `width` pixels of a page are its own: one, two or three.
+pub fn jump_columns(width: i32) -> usize {
+    [3, 2]
+        .into_iter()
+        .find(|columns| (width - JUMP_COLUMN_GAP * (columns - 1)) / columns >= JUMP_ROW_LEAST)
+        .unwrap_or(1) as usize
+}
 
 /// The suggested-playlist identifiers in the order the hero prefers them.
 pub const HERO_MIX_PREFERENCE: [&str; 5] = [
@@ -762,6 +774,12 @@ pub fn hours_and_minutes(seconds: i64) -> (i64, i64) {
 mod tests {
     use super::*;
     use chrono::Utc;
+
+    #[test]
+    fn jump_back_in_takes_as_many_columns_as_leave_a_title_room() {
+        let columns: Vec<usize> = [-20, 328, 615, 616, 931, 932, 1176].map(jump_columns).into();
+        assert_eq!(columns, [1, 1, 1, 2, 2, 3, 3]);
+    }
 
     fn date(y: i32, m: u32, d: u32, h: u32, min: u32) -> i64 {
         Utc.with_ymd_and_hms(y, m, d, h, min, 0).unwrap().timestamp()

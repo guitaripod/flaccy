@@ -32,8 +32,9 @@ final class MacHomeTopRow: NSView {
 
     /// Arranges the row for a page `width` points wide between its margins.
     func fit(in width: CGFloat, wide: Bool) {
-        let panelRoom = wide && panel != nil ? MacHomeJumpBackInPanel.width + Self.gap : 0
-        (hero as? MacHomeHeroView)?.fit(in: width - panelRoom)
+        let sideBySide = wide && hero != nil && panel != nil
+        (hero as? MacHomeHeroView)?.fit(in: sideBySide ? width - MacHomeJumpBackInPanel.width - Self.gap : width)
+        panel?.fit(in: sideBySide ? MacHomeJumpBackInPanel.width : width)
         guard wide != isWide else { return }
         isWide = wide
         NSLayoutConstraint.deactivate(modeConstraints)
@@ -90,7 +91,7 @@ final class MacHomeTopRow: NSView {
                 hero.bottomAnchor.constraint(equalTo: bottomAnchor),
             ]
         case let (nil, panel?):
-            return panelAlone(panel) + [panel.trailingAnchor.constraint(equalTo: trailingAnchor)]
+            return panelAlone(panel)
         case (nil, nil):
             return [heightAnchor.constraint(equalToConstant: 0)]
         }
@@ -100,8 +101,8 @@ final class MacHomeTopRow: NSView {
         [
             panel.topAnchor.constraint(equalTo: topAnchor),
             panel.leadingAnchor.constraint(equalTo: leadingAnchor),
+            panel.trailingAnchor.constraint(equalTo: trailingAnchor),
             panel.bottomAnchor.constraint(equalTo: bottomAnchor),
-            panel.widthAnchor.constraint(equalToConstant: MacHomeJumpBackInPanel.width),
         ]
     }
 }

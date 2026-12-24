@@ -8,7 +8,7 @@
 //! nothing at all.
 
 use crate::events::AppEvent;
-use crate::home_data::{self, AlbumIndex, Fetched, HeroModel, HomeModel, Inputs};
+use crate::home_data::{self, AlbumIndex, Fetched, HeroModel, HomeModel, Inputs, JumpItem};
 use crate::library::Library;
 use crate::ui::home_backdrop::HomeBackdrop;
 use crate::ui::home_parts as parts;
@@ -16,7 +16,7 @@ use crate::ui::home_wait::{HomeWait, CROSSFADE_MS};
 use crate::ui::mosaic::AlbumRef;
 use crate::ui::{albums, controls, playlists, resize, Ui};
 use adw::prelude::*;
-use flaccy_shared::home::{Block, Layout, Section};
+use flaccy_shared::home::{jump_columns, Block, Layout, Section, JUMP_COLUMN_GAP};
 use flaccy_shared::home_copy;
 use flaccy_shared::track_page_layout::{page_mode, PageMode};
 use gtk::glib;
@@ -30,6 +30,15 @@ const CONTENT_MAX_WIDTH: i32 = 1240;
 const FEED_PAGE: &str = "feed";
 const WAIT_PAGE: &str = "wait";
 
+/// The page's margin at either side.
+fn page_edge(mode: PageMode) -> i32 {
+    if mode == PageMode::Compact {
+        16
+    } else {
+        32
+    }
+}
+
 struct State {
     ui: Rc<Ui>,
     scroll: gtk::ScrolledWindow,
@@ -38,6 +47,7 @@ struct State {
     wait: RefCell<Option<HomeWait>>,
     backdrop: HomeBackdrop,
     mode: Cell<Option<PageMode>>,
+    jump_columns: Cell<usize>,
     fetched: RefCell<Fetched>,
     has_fetched: Cell<bool>,
     built_at: std::time::Instant,
@@ -112,6 +122,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         wait: RefCell::new(wait),
         backdrop,
         mode: Cell::new(None),
+        jump_columns: Cell::new(1),
         fetched: RefCell::new(Fetched::default()),
         has_fetched: Cell::new(false),
         built_at: std::time::Instant::now(),
@@ -132,8 +143,12 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         let state = Rc::clone(&state);
         resize::watch_width(&scroll, move |width, _| {
             let mode = page_mode(width);
-            if state.mode.replace(Some(mode)) != Some(mode) {
+            let columns = jump_columns(width.min(CONTENT_MAX_WIDTH) - 2 * page_edge(mode));
+            let is_new_mode = state.mode.replace(Some(mode)) != Some(mode);
+            if is_new_mode {
                 state.arrange_wait(mode);
+            }
+            if state.jump_columns.replace(columns) != columns || is_new_mode {
                 state.render();
             }
         });
@@ -308,7 +323,8 @@ impl State {
         let layout = self.layout();
         let model = self.compose(&layout);
         let fingerprint = format!(
-            "{mode:?}|{}|{}|{}",
+            "{mode:?}|{}|{}|{}|{}",
+            self.jump_columns.get(),
             layout.encoded(),
             self.jump_expanded.get(),
             model.fingerprint()
@@ -346,10 +362,11 @@ impl State {
             self.body.remove(&child);
         }
         self.downloads_live.borrow_mut().take();
-        let (edge, gap) = match mode {
-            PageMode::Compact => (16, 22),
-            PageMode::Regular => (32, 26),
-            PageMode::Wide => (32, 28),
+        let edge = page_edge(mode);
+        let gap = match mode {
+            PageMode::Compact => 22,
+            PageMode::Regular => 26,
+            PageMode::Wide => 28,
         };
         self.body.set_margin_start(edge);
         self.body.set_margin_end(edge);
@@ -480,11 +497,11 @@ impl State {
         }
     }
 
-    fn jump_widget(self: &Rc<Self>, model: &HomeModel, mode: PageMode) -> gtk::Widget {
+    fn jump_widget(self: &Rc<Self>, items: &[JumpItem], mode: PageMode) -> gtk::Widget {
         let state = Rc::clone(self);
         parts::jump_list(
             &self.ui,
-            &model.jump,
+            items,
             mode,
             self.jump_expanded.get(),
             Rc::new(move || {
@@ -494,11 +511,26 @@ impl State {
         )
     }
 
-    fn jump_section(self: &Rc<Self>, model: &HomeModel, mode: PageMode) -> gtk::Widget {
-        let column = gtk::Box::new(gtk::Orientation::Vertical, 12);
-        column.append(&parts::section_heading(home_copy::JUMP_BACK_IN, None));
-        column.append(&self.jump_widget(model, mode));
-        column.upcast()
+    /// Jump Back In in `columns` lists side by side, each read to its end before the next.
+    fn jump_section(
+        self: &Rc<Self>,
+        model: &HomeModel,
+        mode: PageMode,
+        columns: usize,
+    ) -> gtk::Widget {
+        let section = gtk::Box::new(gtk::Orientation::Vertical, 12);
+        section.append(&parts::section_heading(home_copy::JUMP_BACK_IN, None));
+        let lists = gtk::Box::builder()
+            .spacing(JUMP_COLUMN_GAP)
+            .homogeneous(true)
+            .build();
+        for items in model.jump.chunks(model.jump.len().div_ceil(columns).max(1)) {
+            let list = self.jump_widget(items, mode);
+            list.set_valign(gtk::Align::Start);
+            lists.append(&list);
+        }
+        section.append(&lists);
+        section.upcast()
     }
 
     /// The page as a list of sections in the person's order: the hero (with
@@ -524,7 +556,7 @@ impl State {
                         hero.set_hexpand(true);
                         hero.set_valign(gtk::Align::Start);
                         row.append(&hero);
-                        let jump = self.jump_section(model, mode);
+                        let jump = self.jump_section(model, mode, 1);
                         jump.set_size_request(parts::JUMP_BACK_IN_WIDTH, -1);
                         jump.set_hexpand(false);
                         jump.set_valign(gtk::Align::Start);
@@ -535,7 +567,8 @@ impl State {
                     }
                 }
                 Block::Single(Section::JumpBackIn) => {
-                    sections.push(Slot::widget(self.jump_section(model, mode)));
+                    let columns = self.jump_columns.get();
+                    sections.push(Slot::widget(self.jump_section(model, mode, columns)));
                 }
                 Block::Single(Section::MadeForYou) => {
                     sections.push(Slot::widget(self.made_for_you(model, mode)));
