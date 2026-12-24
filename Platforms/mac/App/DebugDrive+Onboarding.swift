@@ -137,8 +137,8 @@ extension DebugDrive {
         }
         await watch(for: .seconds(15), closelyFor: .seconds(2))
         for (index, frame) in frames.enumerated() {
-            let path = NSTemporaryDirectory() + "flaccy-shot-first-folder-\(String(format: "%02d", index)).png"
-            try? NSBitmapImageRep(cgImage: frame.image).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+            let picture = pictureURL("flaccy-shot-first-folder-\(String(format: "%02d", index))")
+            try? NSBitmapImageRep(cgImage: frame.image).representation(using: .png, properties: [:])?.write(to: picture)
             MidgarLog.info("First folder \(index) \(frame.note)", category: .general)
         }
         if CommandLine.arguments.contains("--then-listen"), let failure = await followListenLink(in: window) {
@@ -251,10 +251,10 @@ extension DebugDrive {
             MidgarLog.error("DebugDrive: sheet capture failed for \(name)", category: .general)
             return
         }
-        let path = NSTemporaryDirectory() + name + ".png"
+        let picture = pictureURL(name)
         do {
-            try data.write(to: URL(fileURLWithPath: path))
-            MidgarLog.info("DebugDrive: captured sheet to \(path)", category: .general)
+            try data.write(to: picture)
+            MidgarLog.info("DebugDrive: captured sheet to \(picture.path)", category: .general)
         } catch {
             MidgarLog.error("DebugDrive: sheet capture write failed: \(error.localizedDescription)", category: .general)
         }

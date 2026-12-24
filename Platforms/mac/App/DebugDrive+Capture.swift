@@ -67,13 +67,20 @@ extension DebugDrive {
             MidgarLog.error("DebugDrive: no capture path produced an image", category: .general)
             return
         }
-        let path = NSTemporaryDirectory() + name + ".png"
+        let picture = pictureURL(name)
         do {
-            try data.write(to: URL(fileURLWithPath: path))
-            MidgarLog.info("DebugDrive: captured window to \(path)", category: .general)
+            try data.write(to: picture)
+            MidgarLog.info("DebugDrive: captured window to \(picture.path)", category: .general)
         } catch {
             MidgarLog.error("DebugDrive: window capture failed: \(error.localizedDescription)", category: .general)
         }
+    }
+
+    /// Where a picture goes: into the folder `FLACCY_SHOTS` names, so that two runs on one Mac do not take each other's
+    /// pictures, otherwise into the temporary folder every app of this person shares.
+    static func pictureURL(_ name: String) -> URL {
+        let folder = ProcessInfo.processInfo.environment["FLACCY_SHOTS"] ?? NSTemporaryDirectory()
+        return URL(fileURLWithPath: folder, isDirectory: true).appendingPathComponent(name + ".png")
     }
 
     typealias SLSMainConnectionIDFunc = @convention(c) () -> Int32
@@ -137,10 +144,10 @@ extension DebugDrive {
         ))
         guard let image = context.makeImage(),
               let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { return }
-        let path = NSTemporaryDirectory() + name + ".png"
+        let picture = pictureURL(name)
         do {
-            try data.write(to: URL(fileURLWithPath: path))
-            MidgarLog.info("DebugDrive: captured window to \(path)", category: .general)
+            try data.write(to: picture)
+            MidgarLog.info("DebugDrive: captured window to \(picture.path)", category: .general)
         } catch {
             MidgarLog.error("DebugDrive: window capture failed: \(error.localizedDescription)", category: .general)
         }

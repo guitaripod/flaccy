@@ -44,7 +44,7 @@ extension DebugDrive {
             MidgarLog.error("DebugDrive: no sheet to capture for \(name)", category: .general)
             return
         }
-        let url = URL(fileURLWithPath: NSTemporaryDirectory() + name + ".png")
+        let url = pictureURL(name)
         do {
             try data.write(to: url)
             MidgarLog.info("DebugDrive: captured sheet to \(url.path)", category: .general)

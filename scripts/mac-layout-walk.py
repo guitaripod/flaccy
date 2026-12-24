@@ -12,8 +12,9 @@ or more what has too much room. Without --screens it takes all of them, without 
 OUT gets a folder of pictures and LANGUAGE.json with the findings for each language, and sheets/ with four captioned
 windows on a page. The findings are printed by place, over all languages, and the exit code is 1 when there are any.
 
-Only one walk runs at a time, since the app leaves its pictures in the one temporary folder a person has. It comes to the
-front for each of them, so nobody can work on the Mac meanwhile.
+The app leaves its pictures in a folder of the walk's own (FLACCY_SHOTS), apart from those of any other Flaccy somebody is
+photographing on the Mac. Only one walk runs at a time all the same, since they share one domain of settings. The app comes
+to the front for each picture, so nobody can work on the Mac meanwhile.
 """
 import argparse
 import fcntl
@@ -130,15 +131,21 @@ def wants_own_home(screen):
     return screen in WITHOUT_MUSIC or "--no-history" in SCREENS[screen]
 
 
-def look(a, library, home, language, region, screen, pictures):
+def look(a, library, home, language, region, screen):
     """Starts the app on one screen and gives back what the helper found there, once no further picture has come."""
+    shots = home.parent / "shots"
+    shots.mkdir(exist_ok=True)
+
+    def pictures():
+        return list(shots.glob("*.png"))
+
     result = a.out / f"{language}.part.json"
     result.unlink(missing_ok=True)
     for old in pictures():
         old.unlink()
     asked = WITHOUT_MUSIC.get(screen) or DEMO + SCREENS[screen]
     told = {"DYLD_INSERT_LIBRARIES": library, "CFFIXED_USER_HOME": home, "LAYOUT_OUT": result, "LAYOUT_SCREEN": screen,
-            "LAYOUT_POST": OPEN_QUEUE if a.queue else "", "LAYOUT_DEFAULTS": SETTINGS}
+            "LAYOUT_POST": OPEN_QUEUE if a.queue else "", "LAYOUT_DEFAULTS": SETTINGS, "FLACCY_SHOTS": shots}
     process = subprocess.Popen(
         [a.app / "Contents/MacOS/Flaccy", "--skip-keychain", "--window-size", a.size, "-AppleLanguages", f"({language})",
          "-AppleLocale", region, *MIRRORED.get(language, []), *(LIGHT if a.light else []),
@@ -162,14 +169,14 @@ def look(a, library, home, language, region, screen, pictures):
     return rows
 
 
-def walk(a, library, language, region, pictures):
+def walk(a, library, language, region):
     (a.out / language).mkdir(parents=True, exist_ok=True)
     rows = []
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as shared:
         home = make_home(pathlib.Path(shared) / "home")
         for screen in a.screens:
             own = make_home(pathlib.Path(shared) / screen) if wants_own_home(screen) else home
-            rows += look(a, library, own, language, region, screen, pictures)
+            rows += look(a, library, own, language, region, screen)
     (a.out / f"{language}.json").write_text(json.dumps(rows, ensure_ascii=False))
     sheets(a, language, columns=2, rows=2, height=1180)
     print(time.strftime("%H:%M:%S"), language, len(rows), "screens", flush=True)
@@ -199,7 +206,7 @@ def main():
         library, findings = compile_helper(a.out), {}
         for pair in a.languages or LANGUAGES:
             language, region = pair.split(":")
-            findings[language] = walk(a, library, language, region, lambda: list(temporary.glob("flaccy-shot-*.png")))
+            findings[language] = walk(a, library, language, region)
         subprocess.run(["defaults", "delete", SETTINGS], capture_output=True)
     sys.exit(1 if summary(findings) else 0)
 
