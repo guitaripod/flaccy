@@ -36,7 +36,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "\n\nLes fichiers en double sont placés dans la corbeille : rien n'est supprimé définitivement."
+            "value": "\n\nLes fichiers en double sont placés dans la corbeille : rien n'est supprimé définitivement."
           }
         },
         "id": {
@@ -1464,13 +1464,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "En file d’attente : %arg morceau. Il s’envoie tout seul."
+                      "value": "En file d’attente : %arg morceau. Il s’envoie tout seul."
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "En file d’attente : %arg morceaux. Ils s’envoient tout seuls."
+                      "value": "En file d’attente : %arg morceaux. Ils s’envoient tout seuls."
                     }
                   }
                 }
@@ -4232,7 +4232,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ n’accepte pas la connexion par mot de passe depuis des apps. Utilisez plutôt une clé d’API : créez-en une dans les réglages du serveur et saisissez-la ici."
+            "value": "%@ n’accepte pas la connexion par mot de passe depuis des apps. Utilisez plutôt une clé d’API : créez-en une dans les réglages du serveur et saisissez-la ici."
           }
         },
         "id": {
@@ -11054,7 +11054,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Source : %@"
+            "value": "Source : %@"
           }
         },
         "id": {
@@ -17771,7 +17771,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld fichiers %@ n’ont pas été ajoutés : Flaccy ne peut pas les lire."
+            "value": "%lld fichiers %@ n’ont pas été ajoutés : Flaccy ne peut pas les lire."
           }
         },
         "id": {
@@ -29183,7 +29183,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non conservés : %#@arg1@. Un profil en contient jusqu'à 10 et Flaccy a gardé les plus marquants."
+            "value": "Non conservés : %#@arg1@. Un profil en contient jusqu'à 10 et Flaccy a gardé les plus marquants."
           },
           "substitutions": {
             "arg1": {
@@ -37679,7 +37679,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld d’entre eux sont aussi sur %2$@. Lisez-les d’abord depuis %3$@ : ils gardent leurs écoutes, leurs j’aime et leur place dans les playlists."
+            "value": "%1$lld d’entre eux sont aussi sur %2$@. Lisez-les d’abord depuis %3$@ : ils gardent leurs écoutes, leurs j’aime et leur place dans les playlists."
           }
         },
         "id": {
@@ -63482,7 +63482,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld archives ZIP n’ont pas été ouvertes : décompressez-les d’abord."
+            "value": "%lld archives ZIP n’ont pas été ouvertes : décompressez-les d’abord."
           }
         },
         "id": {
@@ -64468,7 +64468,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 fichier %@ n’a pas été ajouté : Flaccy ne peut pas le lire."
+            "value": "1 fichier %@ n’a pas été ajouté : Flaccy ne peut pas le lire."
           }
         },
         "id": {
@@ -66164,7 +66164,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 d’entre eux est aussi sur %@. Lisez-le d’abord depuis %@ : il garde ses écoutes, son j’aime et sa place dans les playlists."
+            "value": "1 d’entre eux est aussi sur %@. Lisez-le d’abord depuis %@ : il garde ses écoutes, son j’aime et sa place dans les playlists."
           }
         },
         "id": {
@@ -69940,7 +69940,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 archive ZIP n’a pas été ouverte : décompressez-la d’abord."
+            "value": "1 archive ZIP n’a pas été ouverte : décompressez-la d’abord."
           }
         },
         "id": {
@@ -72816,7 +72816,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un bon compromis : nettement plus de musique dans le même espace."
+            "value": "Un bon compromis : nettement plus de musique dans le même espace."
           }
         },
         "id": {
@@ -73076,7 +73076,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une source de métadonnées a refusé la demande pour « %@ ». Réessayez plus tard."
+            "value": "Une source de métadonnées a refusé la demande pour « %@ ». Réessayez plus tard."
           }
         },
         "id": {
@@ -74246,7 +74246,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le tableau est une vue de la playlist : passez à Liste pour réordonner · clic droit pour supprimer"
+            "value": "Le tableau est une vue de la playlist : passez à Liste pour réordonner · clic droit pour supprimer"
           }
         },
         "id": {
@@ -74506,7 +74506,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une vidéo, un jeu ou un appel met votre musique en pause. Avec Reprendre, Flaccy rejoue dès que l’autre app se tait. En arrière-plan, iOS laisse Flaccy écouter pendant environ une demi-minute ; ensuite, la musique reprend quand vous revenez dans Flaccy."
+            "value": "Une vidéo, un jeu ou un appel met votre musique en pause. Avec Reprendre, Flaccy rejoue dès que l’autre app se tait. En arrière-plan, iOS laisse Flaccy écouter pendant environ une demi-minute ; ensuite, la musique reprend quand vous revenez dans Flaccy."
           }
         },
         "id": {
@@ -82855,7 +82855,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoutez des morceaux ou des dossiers entiers depuis iCloud Drive, un disque USB ou un partage réseau que vous avez connecté dans l'app « Fichiers »."
+            "value": "Ajoutez des morceaux ou des dossiers entiers depuis iCloud Drive, un disque USB ou un partage réseau que vous avez connecté dans l'app « Fichiers »."
           }
         },
         "id": {
@@ -84544,7 +84544,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouté à %2$@ : %1$#@arg1@ · %3$lld déjà présent(s)"
+            "value": "Ajouté à %2$@ : %1$#@arg1@ · %3$lld déjà présent(s)"
           },
           "substitutions": {
             "arg1": {
@@ -86048,7 +86048,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« %@ » ajouté à la file"
+            "value": "« %@ » ajouté à la file"
           }
         },
         "id": {
@@ -89040,7 +89040,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les AirPods reçoivent l'audio en Bluetooth via le codec AAC d'Apple, à environ 256 kbit/s au maximum. Le débit est adaptatif : il peut chuter quand la liaison sans fil se dégrade."
+            "value": "Les AirPods reçoivent l'audio en Bluetooth via le codec AAC d'Apple, à environ 256 kbit/s au maximum. Le débit est adaptatif : il peut chuter quand la liaison sans fil se dégrade."
           }
         },
         "id": {
@@ -92408,7 +92408,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autorisez Flaccy à accéder à Apple Music pour trouver les liens de « %@ »."
+            "value": "Autorisez Flaccy à accéder à Apple Music pour trouver les liens de « %@ »."
           }
         },
         "id": {
@@ -92538,7 +92538,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autorisez Flaccy à accéder à Apple Music pour rechercher « %@ »."
+            "value": "Autorisez Flaccy à accéder à Apple Music pour rechercher « %@ »."
           }
         },
         "id": {
@@ -92934,7 +92934,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déjà dans « %@ »"
+            "value": "Déjà dans « %@ »"
           }
         },
         "id": {
@@ -95452,7 +95452,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple le confirme : les connexions Bluetooth ne sont pas lossless. Un fichier FLAC ou ALAC arrive au mieux en AAC ~256 kbit/s dans vos AirPods. La fiche technique des AirPods Pro 3 indique « No Lossless Audio »."
+            "value": "Apple le confirme : les connexions Bluetooth ne sont pas lossless. Un fichier FLAC ou ALAC arrive au mieux en AAC ~256 kbit/s dans vos AirPods. La fiche technique des AirPods Pro 3 indique « No Lossless Audio »."
           }
         },
         "id": {
@@ -98349,7 +98349,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Loin de chez vous ?"
+            "value": "Loin de chez vous ?"
           }
         },
         "id": {
@@ -100285,7 +100285,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meilleur jour : %1$@ — %2$#@arg2@"
+            "value": "Meilleur jour : %1$@ — %2$#@arg2@"
           },
           "substitutions": {
             "arg2": {
@@ -103593,7 +103593,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entendez-vous la différence ?"
+            "value": "Entendez-vous la différence ?"
           }
         },
         "id": {
@@ -103723,7 +103723,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous ne trouvez pas votre musique ?"
+            "value": "Vous ne trouvez pas votre musique ?"
           }
         },
         "id": {
@@ -104261,7 +104261,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de joindre %@ pour lister ses appareils. Même Wi-Fi, ou Tailscale activé ?"
+            "value": "Impossible de joindre %@ pour lister ses appareils. Même Wi-Fi, ou Tailscale activé ?"
           }
         },
         "id": {
@@ -104397,7 +104397,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de joindre %@. Même Wi-Fi, ou Tailscale activé ?"
+            "value": "Impossible de joindre %@. Même Wi-Fi, ou Tailscale activé ?"
           }
         },
         "id": {
@@ -105326,7 +105326,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de lire « %@ »"
+            "value": "Impossible de lire « %@ »"
           }
         },
         "id": {
@@ -112400,7 +112400,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vider le cache ?"
+            "value": "Vider le cache ?"
           }
         },
         "id": {
@@ -119197,7 +119197,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contrôlez la lecture depuis la barre des menus ; les nouveaux fichiers apparaissent instantanément dans votre bibliothèque."
+            "value": "Contrôlez la lecture depuis la barre des menus ; les nouveaux fichiers apparaissent instantanément dans votre bibliothèque."
           }
         },
         "id": {
@@ -122454,7 +122454,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d’ajouter %lld des fichiers déposés : l’app d’où ils viennent ne les a pas transmis, ou l’espace libre est insuffisant. Libérez de l’espace ou ajoutez-les avec « Ajouter de la musique »."
+            "value": "Impossible d’ajouter %lld des fichiers déposés : l’app d’où ils viennent ne les a pas transmis, ou l’espace libre est insuffisant. Libérez de l’espace ou ajoutez-les avec « Ajouter de la musique »."
           }
         },
         "id": {
@@ -122714,7 +122714,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d’ajouter à « %@ » : la base de données de la bibliothèque n’a pas pu être écrite. Vérifiez l’espace disque disponible et réessayez."
+            "value": "Impossible d’ajouter à « %@ » : la base de données de la bibliothèque n’a pas pu être écrite. Vérifiez l’espace disque disponible et réessayez."
           }
         },
         "id": {
@@ -122850,7 +122850,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de modifier « %@ » : la base de données de la bibliothèque n’a pas pu être écrite. Vérifiez l’espace disque disponible et réessayez."
+            "value": "Impossible de modifier « %@ » : la base de données de la bibliothèque n’a pas pu être écrite. Vérifiez l’espace disque disponible et réessayez."
           }
         },
         "id": {
@@ -123246,7 +123246,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de se connecter à Last.fm : %@"
+            "value": "Impossible de se connecter à Last.fm : %@"
           }
         },
         "id": {
@@ -123506,7 +123506,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de créer « %@ » : la base de données de la bibliothèque n’a pas pu être écrite. Vérifiez l’espace disque disponible et réessayez."
+            "value": "Impossible de créer « %@ » : la base de données de la bibliothèque n’a pas pu être écrite. Vérifiez l’espace disque disponible et réessayez."
           }
         },
         "id": {
@@ -123896,7 +123896,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de supprimer « %@ » : la base de données de la bibliothèque n’a pas pu être écrite. Vérifiez l’espace disque disponible et réessayez."
+            "value": "Impossible de supprimer « %@ » : la base de données de la bibliothèque n’a pas pu être écrite. Vérifiez l’espace disque disponible et réessayez."
           }
         },
         "id": {
@@ -124564,7 +124564,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de télécharger « %@ » depuis votre serveur. Vérifiez la connexion et réessayez, ou partagez une image."
+            "value": "Impossible de télécharger « %@ » depuis votre serveur. Vérifiez la connexion et réessayez, ou partagez une image."
           }
         },
         "id": {
@@ -124694,7 +124694,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de dessiner la carte récapitulative : le système n’a pas pu allouer son image. Réessayez."
+            "value": "Impossible de dessiner la carte récapitulative : le système n’a pas pu allouer son image. Réessayez."
           }
         },
         "id": {
@@ -125344,7 +125344,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d’exporter la diapositive : elle n’a pas pu être encodée en PNG. Réessayez."
+            "value": "Impossible d’exporter la diapositive : elle n’a pas pu être encodée en PNG. Réessayez."
           }
         },
         "id": {
@@ -127040,7 +127040,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d’ouvrir « Partager les paroles » car ce morceau n’a aucune ligne à partager. Lancez un morceau avec des paroles et réessayez."
+            "value": "Impossible d’ouvrir « Partager les paroles » car ce morceau n’a aucune ligne à partager. Lancez un morceau avec des paroles et réessayez."
           }
         },
         "id": {
@@ -128058,7 +128058,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de lire « %@ »."
+            "value": "Impossible de lire « %@ »."
           }
         },
         "id": {
@@ -128189,7 +128189,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de préparer la carte : elle n'a pas pu être écrite sur le disque. Vérifiez l'espace libre, puis réessayez."
+            "value": "Impossible de préparer la carte : elle n'a pas pu être écrite sur le disque. Vérifiez l'espace libre, puis réessayez."
           }
         },
         "id": {
@@ -128975,7 +128975,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de joindre les sources de métadonnées pour « %@ ». Vérifiez votre connexion et réessayez."
+            "value": "Impossible de joindre les sources de métadonnées pour « %@ ». Vérifiez votre connexion et réessayez."
           }
         },
         "id": {
@@ -129235,7 +129235,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de joindre le serveur de musique d’exemple : vérifiez votre connexion"
+            "value": "Impossible de joindre le serveur de musique d’exemple : vérifiez votre connexion"
           }
         },
         "id": {
@@ -129755,7 +129755,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de lire l’audio de « %@ » (%@). Vous pouvez tout de même partager une image."
+            "value": "Impossible de lire l’audio de « %@ » (%@). Vous pouvez tout de même partager une image."
           }
         },
         "id": {
@@ -129885,7 +129885,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de lire l’audio de « %@ » : les lignes choisies se trouvent après la fin du fichier. Choisissez des lignes plus anciennes."
+            "value": "Impossible de lire l’audio de « %@ » : les lignes choisies se trouvent après la fin du fichier. Choisissez des lignes plus anciennes."
           }
         },
         "id": {
@@ -130145,7 +130145,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de renommer « %@ » : la base de données de la bibliothèque n’a pas pu être écrite. Vérifiez l’espace disque disponible et réessayez."
+            "value": "Impossible de renommer « %@ » : la base de données de la bibliothèque n’a pas pu être écrite. Vérifiez l’espace disque disponible et réessayez."
           }
         },
         "id": {
@@ -130405,7 +130405,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de restaurer la pochette automatique : la base de données de la bibliothèque n’a pas pu être écrite. Vérifiez l’espace disque disponible et réessayez."
+            "value": "Impossible de restaurer la pochette automatique : la base de données de la bibliothèque n’a pas pu être écrite. Vérifiez l’espace disque disponible et réessayez."
           }
         },
         "id": {
@@ -130671,7 +130671,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de restaurer la pochette d’origine : la base de données de la bibliothèque n’a pas pu être écrite. Vérifiez l’espace disque disponible et réessayez."
+            "value": "Impossible de restaurer la pochette d’origine : la base de données de la bibliothèque n’a pas pu être écrite. Vérifiez l’espace disque disponible et réessayez."
           }
         },
         "id": {
@@ -131067,7 +131067,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d’enregistrer la pochette : l’image recadrée n’a pas pu être générée. Choisissez une autre image."
+            "value": "Impossible d’enregistrer la pochette : l’image recadrée n’a pas pu être générée. Choisissez une autre image."
           }
         },
         "id": {
@@ -131197,7 +131197,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d’enregistrer la pochette : la base de données de la bibliothèque n’a pas pu être écrite. Vérifiez l’espace disque disponible et réessayez."
+            "value": "Impossible d’enregistrer la pochette : la base de données de la bibliothèque n’a pas pu être écrite. Vérifiez l’espace disque disponible et réessayez."
           }
         },
         "id": {
@@ -131464,7 +131464,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d'enregistrer la carte : Flaccy n'est peut-être pas autorisé à ajouter des photos. Autorisez-le dans Réglages → Confidentialité et sécurité → Photos."
+            "value": "Impossible d'enregistrer la carte : Flaccy n'est peut-être pas autorisé à ajouter des photos. Autorisez-le dans Réglages → Confidentialité et sécurité → Photos."
           }
         },
         "id": {
@@ -131595,7 +131595,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d'enregistrer la carte : Photos l'a refusée. Réessayez ou utilisez Partager → Enregistrer l'image."
+            "value": "Impossible d'enregistrer la carte : Photos l'a refusée. Réessayez ou utilisez Partager → Enregistrer l'image."
           }
         },
         "id": {
@@ -131725,7 +131725,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d'enregistrer les détails — %@. Rien n'a été modifié ; réessayez."
+            "value": "Impossible d'enregistrer les détails — %@. Rien n'a été modifié ; réessayez."
           }
         },
         "id": {
@@ -132115,7 +132115,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d’enregistrer « %@ » (%@). Choisissez un autre dossier et réessayez."
+            "value": "Impossible d’enregistrer « %@ » (%@). Choisissez un autre dossier et réessayez."
           }
         },
         "id": {
@@ -132246,7 +132246,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d'enregistrer « %@ ». %@ Choisissez un autre dossier et réessayez."
+            "value": "Impossible d'enregistrer « %@ ». %@ Choisissez un autre dossier et réessayez."
           }
         },
         "id": {
@@ -132376,7 +132376,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d’enregistrer « %@ » : %@"
+            "value": "Impossible d’enregistrer « %@ » : %@"
           }
         },
         "id": {
@@ -133156,7 +133156,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d’utiliser « %@ » comme dossier de musique : macOS n’a pas accordé à Flaccy un accès durable : %@"
+            "value": "Impossible d’utiliser « %@ » comme dossier de musique : macOS n’a pas accordé à Flaccy un accès durable : %@"
           }
         },
         "id": {
@@ -133676,7 +133676,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d’enregistrer le volume de « %@ ». La base de données de la bibliothèque a refusé la modification ; le morceau garde donc son niveau précédent. Réessayez."
+            "value": "Impossible d’enregistrer le volume de « %@ ». La base de données de la bibliothèque a refusé la modification ; le morceau garde donc son niveau précédent. Réessayez."
           }
         },
         "id": {
@@ -134852,7 +134852,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Créez-en une ici, ou faites un clic droit sur un morceau et choisissez « Ajouter à une playlist »."
+            "value": "Créez-en une ici, ou faites un clic droit sur un morceau et choisissez « Ajouter à une playlist »."
           }
         },
         "id": {
@@ -135112,7 +135112,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rayé de votre liste d'envies : %@"
+            "value": "Rayé de votre liste d'envies : %@"
           }
         },
         "id": {
@@ -135248,7 +135248,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rayés de votre liste d'envies : %1$@ et %2$lld autres"
+            "value": "Rayés de votre liste d'envies : %1$@ et %2$lld autres"
           }
         },
         "id": {
@@ -138635,7 +138635,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer %lld playlists ?"
+            "value": "Supprimer %lld playlists ?"
           }
         },
         "id": {
@@ -139217,7 +139217,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer la playlist intelligente ?"
+            "value": "Supprimer la playlist intelligente ?"
           }
         },
         "id": {
@@ -139477,7 +139477,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer toute la musique synchronisée de votre Apple Watch et repartir de zéro ?"
+            "value": "Supprimer toute la musique synchronisée de votre Apple Watch et repartir de zéro ?"
           }
         },
         "id": {
@@ -139873,7 +139873,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer cette copie ?"
+            "value": "Supprimer cette copie ?"
           }
         },
         "id": {
@@ -140009,7 +140009,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer « %1$@ » (%2$@) de votre Apple Watch ?"
+            "value": "Supprimer « %1$@ » (%2$@) de votre Apple Watch ?"
           }
         },
         "id": {
@@ -140139,7 +140139,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer « %@ » ?"
+            "value": "Supprimer « %@ » ?"
           }
         },
         "id": {
@@ -143816,7 +143816,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abandonner vos modifications ?"
+            "value": "Abandonner vos modifications ?"
           }
         },
         "id": {
@@ -143952,7 +143952,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abandonner vos modifications ?"
+            "value": "Abandonner vos modifications ?"
           }
         },
         "id": {
@@ -146818,7 +146818,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Télécharger en mode économie de données ?"
+            "value": "Télécharger en mode économie de données ?"
           }
         },
         "id": {
@@ -146948,7 +146948,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Télécharger en cellulaire ?"
+            "value": "Télécharger en cellulaire ?"
           }
         },
         "id": {
@@ -150348,7 +150348,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Glissez pour réorganiser. Désactivez une section pour la masquer ; elle reste ici si vous voulez la retrouver."
+            "value": "Glissez pour réorganiser. Désactivez une section pour la masquer ; elle reste ici si vous voulez la retrouver."
           }
         },
         "id": {
@@ -151803,7 +151803,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chaque morceau n'apparaît qu'une fois, où que soient ses copies : dans votre bibliothèque, sur un serveur ou attribué à un autre artiste sur le même album. Les éditions d'un album apparaissent comme un seul album. Rien n'est supprimé."
+            "value": "Chaque morceau n'apparaît qu'une fois, où que soient ses copies : dans votre bibliothèque, sur un serveur ou attribué à un autre artiste sur le même album. Les éditions d'un album apparaissent comme un seul album. Rien n'est supprimé."
           }
         },
         "id": {
@@ -151933,7 +151933,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chaque morceau n'apparaît qu'une fois, où que soient ses copies : dans votre bibliothèque, sur un serveur ou attribué à un autre artiste sur le même album. Les éditions d'un album apparaissent comme un seul album. Rien n'est supprimé ; maintenez le doigt sur un morceau pour voir ses autres copies."
+            "value": "Chaque morceau n'apparaît qu'une fois, où que soient ses copies : dans votre bibliothèque, sur un serveur ou attribué à un autre artiste sur le même album. Les éditions d'un album apparaissent comme un seul album. Rien n'est supprimé ; maintenez le doigt sur un morceau pour voir ses autres copies."
           }
         },
         "id": {
@@ -154440,7 +154440,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enrichissement de « %@ »…"
+            "value": "Enrichissement de « %@ »…"
           }
         },
         "id": {
@@ -155350,7 +155350,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Égaliseur : %@"
+            "value": "Égaliseur : %@"
           }
         },
         "id": {
@@ -162110,7 +162110,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Filtre : %@"
+            "value": "Filtre : %@"
           }
         },
         "id": {
@@ -162370,7 +162370,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trouvez Flaccy dans « Apps disponibles »"
+            "value": "Trouvez Flaccy dans « Apps disponibles »"
           }
         },
         "id": {
@@ -164072,7 +164072,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trouve les morceaux en double et fusionne les éditions d'album. Vous voyez exactement ce qui change avant que quoi que ce soit se produise ; les doublons retirés vont à la corbeille."
+            "value": "Trouve les morceaux en double et fusionne les éditions d'album. Vous voyez exactement ce qui change avant que quoi que ce soit se produise ; les doublons retirés vont à la corbeille."
           }
         },
         "id": {
@@ -164462,7 +164462,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Première écoute de « %@ » en %@"
+            "value": "Première écoute de « %@ » en %@"
           }
         },
         "id": {
@@ -165768,7 +165768,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Pro est actif. Merci !"
+            "value": "Flaccy Pro est actif. Merci !"
           }
         },
         "id": {
@@ -165898,7 +165898,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Pro — annuel. Merci !"
+            "value": "Flaccy Pro — annuel. Merci !"
           }
         },
         "id": {
@@ -167074,7 +167074,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy a créé une adresse de requête Last.fm non valide ; rien n’a donc été envoyé."
+            "value": "Flaccy a créé une adresse de requête Last.fm non valide ; rien n’a donc été envoyé."
           }
         },
         "id": {
@@ -167204,7 +167204,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy peut envoyer jusqu'à quatre notifications : deux jours avant la fin de votre essai, le dernier jour, puis deux plus tard à propos de Flaccy Pro. Rien d'autre. Vous pouvez les désactiver à tout moment dans Réglages."
+            "value": "Flaccy peut envoyer jusqu'à quatre notifications : deux jours avant la fin de votre essai, le dernier jour, puis deux plus tard à propos de Flaccy Pro. Rien d'autre. Vous pouvez les désactiver à tout moment dans Réglages."
           }
         },
         "id": {
@@ -168142,7 +168142,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy n’a pas pu ouvrir de connexion. Vérifiez que vous êtes en ligne ; les paroles se chargent dès que c’est le cas."
+            "value": "Flaccy n’a pas pu ouvrir de connexion. Vérifiez que vous êtes en ligne ; les paroles se chargent dès que c’est le cas."
           }
         },
         "id": {
@@ -170144,7 +170144,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy indexe votre dossier de musique sur place : retirer un morceau de la bibliothèque place le fichier d'origine dans la corbeille."
+            "value": "Flaccy indexe votre dossier de musique sur place : retirer un morceau de la bibliothèque place le fichier d'origine dans la corbeille."
           }
         },
         "id": {
@@ -170274,7 +170274,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy indexe votre dossier de musique sur place : retirer des morceaux de la bibliothèque place les fichiers d'origine dans la corbeille."
+            "value": "Flaccy indexe votre dossier de musique sur place : retirer des morceaux de la bibliothèque place les fichiers d'origine dans la corbeille."
           }
         },
         "id": {
@@ -170535,7 +170535,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy affiche une copie de chaque morceau. Touchez une copie pour la lire. Balayez une copie sur cet appareil pour supprimer son fichier ; les copies sur un serveur y restent."
+            "value": "Flaccy affiche une copie de chaque morceau. Touchez une copie pour la lire. Balayez une copie sur cet appareil pour supprimer son fichier ; les copies sur un serveur y restent."
           }
         },
         "id": {
@@ -171316,7 +171316,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy lit les fichiers musicaux que vous possédez : %@. Où sont les vôtres ?"
+            "value": "Flaccy lit les fichiers musicaux que vous possédez : %@. Où sont les vôtres ?"
           }
         },
         "id": {
@@ -173324,7 +173324,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour du vrai lossless sur iPad, passez au filaire : l'adaptateur casque Apple délivre jusqu'à 24 bits/48 kHz, et un DAC USB‑C externe débloque le hi-res jusqu'à 24 bits/192 kHz. Le FLAC brille aussi sur une chaîne ou un bureau où le DAC est câblé."
+            "value": "Pour du vrai lossless sur iPad, passez au filaire : l'adaptateur casque Apple délivre jusqu'à 24 bits/48 kHz, et un DAC USB‑C externe débloque le hi-res jusqu'à 24 bits/192 kHz. Le FLAC brille aussi sur une chaîne ou un bureau où le DAC est câblé."
           }
         },
         "id": {
@@ -173454,7 +173454,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour du vrai lossless sur iPhone, passez au filaire : l'adaptateur casque Apple délivre jusqu'à 24 bits/48 kHz, et un DAC USB‑C externe débloque le hi-res jusqu'à 24 bits/192 kHz. Le FLAC brille aussi sur une chaîne ou un bureau où le DAC est câblé."
+            "value": "Pour du vrai lossless sur iPhone, passez au filaire : l'adaptateur casque Apple délivre jusqu'à 24 bits/48 kHz, et un DAC USB‑C externe débloque le hi-res jusqu'à 24 bits/192 kHz. Le FLAC brille aussi sur une chaîne ou un bureau où le DAC est câblé."
           }
         },
         "id": {
@@ -176581,7 +176581,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Extrait de l’article Grokipedia « %@ »"
+            "value": "Extrait de l’article Grokipedia « %@ »"
           }
         },
         "id": {
@@ -177757,7 +177757,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La lecture sans blanc est toujours active dans Flaccy : le morceau suivant est déjà décodé et attend avant la fin du morceau en cours, si bien qu'un album continu se déroule d'une seule pièce. Ce que vous entendez à la jonction dépend du fichier. Les formats lossless conservent exactement les échantillons du master, il n'y a donc rien à retirer entre les morceaux. Le MP3 et l'AAC encodent par blocs de taille fixe et ajoutent à chaque extrémité de chaque fichier une fraction de seconde de silence ; ce remplissage est inclus dans le fichier, et iOS ne le supprime pas à la lecture."
+            "value": "La lecture sans blanc est toujours active dans Flaccy : le morceau suivant est déjà décodé et attend avant la fin du morceau en cours, si bien qu'un album continu se déroule d'une seule pièce. Ce que vous entendez à la jonction dépend du fichier. Les formats lossless conservent exactement les échantillons du master, il n'y a donc rien à retirer entre les morceaux. Le MP3 et l'AAC encodent par blocs de taille fixe et ajoutent à chaque extrémité de chaque fichier une fraction de seconde de silence ; ce remplissage est inclus dans le fichier, et iOS ne le supprime pas à la lecture."
           }
         },
         "id": {
@@ -180494,7 +180494,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revenir aux détails du fichier ?"
+            "value": "Revenir aux détails du fichier ?"
           }
         },
         "id": {
@@ -180624,7 +180624,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revenir aux détails du serveur ?"
+            "value": "Revenir aux détails du serveur ?"
           }
         },
         "id": {
@@ -188721,7 +188721,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Échec de l’import : impossible de copier les fichiers."
+            "value": "Échec de l’import : impossible de copier les fichiers."
           }
         },
         "id": {
@@ -190856,7 +190856,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dans les tests en aveugle publiés — le plus vaste a opposé 580 participants au CD face à l'AAC 256 kbit/s — la plupart des auditeurs ne distinguent pas de façon fiable l'AAC 256 kbit/s du lossless. Seule une petite minorité y parvient, sur certains morceaux, dans des conditions idéales, sur du matériel très révélateur. Apple qualifie elle-même la différence de « pratiquement indiscernable »."
+            "value": "Dans les tests en aveugle publiés — le plus vaste a opposé 580 participants au CD face à l'AAC 256 kbit/s — la plupart des auditeurs ne distinguent pas de façon fiable l'AAC 256 kbit/s du lossless. Seule une petite minorité y parvient, sur certains morceaux, dans des conditions idéales, sur du matériel très révélateur. Apple qualifie elle-même la différence de « pratiquement indiscernable »."
           }
         },
         "id": {
@@ -191252,7 +191252,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utilisé : %@ en cache, %@ téléchargés"
+            "value": "Utilisé : %@ en cache, %@ téléchargés"
           }
         },
         "id": {
@@ -192004,7 +192004,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installez Flaccy depuis « Apps disponibles » s’il n’est pas encore sur votre Watch"
+            "value": "Installez Flaccy depuis « Apps disponibles » s’il n’est pas encore sur votre Watch"
           }
         },
         "id": {
@@ -194510,7 +194510,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Juste pour voir ? Écoutez l'album d'exemple gratuit"
+            "value": "Juste pour voir ? Écoutez l'album d'exemple gratuit"
           }
         },
         "id": {
@@ -197791,7 +197791,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dernière écoute : %@"
+            "value": "Dernière écoute : %@"
           }
         },
         "id": {
@@ -197927,7 +197927,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vu pour la dernière fois : %@"
+            "value": "Vu pour la dernière fois : %@"
           }
         },
         "id": {
@@ -198063,7 +198063,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dernière synchronisation : %@"
+            "value": "Dernière synchronisation : %@"
           }
         },
         "id": {
@@ -198193,7 +198193,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erreur d'API Last.fm : %@"
+            "value": "Erreur d'API Last.fm : %@"
           }
         },
         "id": {
@@ -198973,7 +198973,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm a renvoyé Flaccy sans jeton de connexion ; vous n’êtes donc pas connecté. Réessayez."
+            "value": "Last.fm a renvoyé Flaccy sans jeton de connexion ; vous n’êtes donc pas connecté. Réessayez."
           }
         },
         "id": {
@@ -199363,7 +199363,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La connexion à Last.fm n’a pas abouti : %@"
+            "value": "La connexion à Last.fm n’a pas abouti : %@"
           }
         },
         "id": {
@@ -199883,7 +199883,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disposition : %@. Toucher deux fois pour changer."
+            "value": "Disposition : %@. Toucher deux fois pour changer."
           }
         },
         "id": {
@@ -207646,7 +207646,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plus longue série : %lld jours"
+            "value": "Plus longue série : %lld jours"
           }
         },
         "id": {
@@ -210823,7 +210823,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aimer « %@ »"
+            "value": "Aimer « %@ »"
           }
         },
         "id": {
@@ -211611,7 +211611,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Basse résolution : l'image paraîtra floue sur les grands écrans"
+            "value": "Basse résolution : l'image paraîtra floue sur les grands écrans"
           }
         },
         "id": {
@@ -213437,7 +213437,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les rips en MP3 et AAC d'albums live, de mixes de DJ et de disques aux morceaux enchaînés peuvent produire un clic entre les morceaux : le remplissage est intégré au fichier, et aucun réglage du lecteur ne peut l'annuler."
+            "value": "Les rips en MP3 et AAC d'albums live, de mixes de DJ et de disques aux morceaux enchaînés peuvent produire un clic entre les morceaux : le remplissage est intégré au fichier, et aucun réglage du lecteur ne peut l'annuler."
           }
         },
         "id": {
@@ -214615,7 +214615,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« %@ » créée"
+            "value": "« %@ » créée"
           }
         },
         "id": {
@@ -216825,7 +216825,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Photos des membres : Wikimedia Commons"
+            "value": "Photos des membres : Wikimedia Commons"
           }
         },
         "id": {
@@ -217783,7 +217783,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fusionner → %1$@\n    depuis : %2$@"
+            "value": "Fusionner → %1$@\n    depuis : %2$@"
           }
         },
         "id": {
@@ -221176,7 +221176,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Placer %@ dans la corbeille ?"
+            "value": "Placer %@ dans la corbeille ?"
           }
         },
         "id": {
@@ -223682,7 +223682,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dossier de musique : %@"
+            "value": "Dossier de musique : %@"
           }
         },
         "id": {
@@ -224078,7 +224078,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "De la musique sur un autre ordinateur ? Se connecter à Flaccy Server…"
+            "value": "De la musique sur un autre ordinateur ? Se connecter à Flaccy Server…"
           }
         },
         "id": {
@@ -224214,7 +224214,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "De la musique sur un autre ordinateur ? Flaccy Server la joue ici et garde les playlists, favoris et historique synchronisés. Gratuit : midgarcorp.cc/flaccy/server"
+            "value": "De la musique sur un autre ordinateur ? Flaccy Server la joue ici et garde les playlists, favoris et historique synchronisés. Gratuit : midgarcorp.cc/flaccy/server"
           }
         },
         "id": {
@@ -225124,7 +225124,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ma liste d'envies flaccy :"
+            "value": "Ma liste d'envies flaccy :"
           }
         },
         "id": {
@@ -229361,7 +229361,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nouveau sur Flaccy Server ? Configure-le"
+            "value": "Nouveau sur Flaccy Server ? Configure-le"
           }
         },
         "id": {
@@ -230401,7 +230401,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prochain récap : %@"
+            "value": "Prochain récap : %@"
           }
         },
         "id": {
@@ -231583,7 +231583,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas de paroles pour « %@ »"
+            "value": "Pas de paroles pour « %@ »"
           }
         },
         "id": {
@@ -234917,7 +234917,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucune musique dans « %@ »"
+            "value": "Aucune musique dans « %@ »"
           }
         },
         "id": {
@@ -236693,7 +236693,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun résultat pour « %@ »"
+            "value": "Aucun résultat pour « %@ »"
           }
         },
         "id": {
@@ -237225,7 +237225,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun morceau de cette playlist ne correspond à « %@ »."
+            "value": "Aucun morceau de cette playlist ne correspond à « %@ »."
           }
         },
         "id": {
@@ -237615,7 +237615,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun morceau ne correspond à « %@ » pour le moment."
+            "value": "Aucun morceau ne correspond à « %@ » pour le moment."
           }
         },
         "id": {
@@ -237745,7 +237745,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun morceau pour l’instant. Faites un clic droit sur un morceau et choisissez « Ajouter à une playlist »."
+            "value": "Aucun morceau pour l’instant. Faites un clic droit sur un morceau et choisissez « Ajouter à une playlist »."
           }
         },
         "id": {
@@ -241385,7 +241385,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien dans votre bibliothèque ne correspond à « %@ »."
+            "value": "Rien dans votre bibliothèque ne correspond à « %@ »."
           }
         },
         "id": {
@@ -242817,7 +242817,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien à envoyer : aucun de ces fichiers n'est de la musique que Flaccy lit."
+            "value": "Rien à envoyer : aucun de ces fichiers n'est de la musique que Flaccy lit."
           }
         },
         "id": {
@@ -244123,7 +244123,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En cours de lecture : %1$@, %2$@"
+            "value": "En cours de lecture : %1$@, %2$@"
           }
         },
         "id": {
@@ -246829,7 +246829,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hors ligne. Modifications en attente : %lld. Elles seront envoyées dès que %@ sera joignable."
+            "value": "Hors ligne. Modifications en attente : %lld. Elles seront envoyées dès que %@ sera joignable."
           }
         },
         "id": {
@@ -248819,7 +248819,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur l'ordinateur qui contient votre musique : Flaccy pour Mac active le partage dans Réglages › Serveurs, et Linux lance flaccy-server setup. Sous Windows ou sur un NAS, exécutez la ligne indiquée sur midgarcorp.cc/flaccy/server."
+            "value": "Sur l'ordinateur qui contient votre musique : Flaccy pour Mac active le partage dans Réglages › Serveurs, et Linux lance flaccy-server setup. Sous Windows ou sur un NAS, exécutez la ligne indiquée sur midgarcorp.cc/flaccy/server."
           }
         },
         "id": {
@@ -249079,7 +249079,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur l’ordinateur qui contient votre musique, lancez %@, ou choisissez « Ajouter un appareil » dans Flaccy sur un Mac. Puis scannez le code affiché."
+            "value": "Sur l’ordinateur qui contient votre musique, lancez %@, ou choisissez « Ajouter un appareil » dans Flaccy sur un Mac. Puis scannez le code affiché."
           }
         },
         "id": {
@@ -249215,7 +249215,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur ce Wi-Fi : %@"
+            "value": "Sur ce Wi-Fi : %@"
           }
         },
         "id": {
@@ -249735,7 +249735,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur votre ordinateur, ouvrez cette adresse :"
+            "value": "Sur votre ordinateur, ouvrez cette adresse :"
           }
         },
         "id": {
@@ -251951,7 +251951,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez Flaccy sur le Mac, choisissez Réglages › Serveurs et activez « Partager la bibliothèque de ce Mac ». Rien à installer."
+            "value": "Ouvrez Flaccy sur le Mac, choisissez Réglages › Serveurs et activez « Partager la bibliothèque de ce Mac ». Rien à installer."
           }
         },
         "id": {
@@ -261206,7 +261206,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En pause : %@ de %@."
+            "value": "En pause : %@ de %@."
           }
         },
         "id": {
@@ -270386,7 +270386,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jouez la musique de ce Mac sur votre iPhone et vos autres appareils, avec playlists, favoris et historique synchronisés. Les appareils sur ce Wi-Fi se connectent directement ; Tailscale permet d’écouter loin de chez vous."
+            "value": "Jouez la musique de ce Mac sur votre iPhone et vos autres appareils, avec playlists, favoris et historique synchronisés. Les appareils sur ce Wi-Fi se connectent directement ; Tailscale permet d’écouter loin de chez vous."
           }
         },
         "id": {
@@ -271947,7 +271947,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En lecture : %@ de %@."
+            "value": "En lecture : %@ de %@."
           }
         },
         "id": {
@@ -273223,7 +273223,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« %@ » sera lu ensuite"
+            "value": "« %@ » sera lu ensuite"
           }
         },
         "id": {
@@ -278263,7 +278263,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Écoutes : %@"
+            "value": "Écoutes : %@"
           }
         },
         "id": {
@@ -279829,7 +279829,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heure de pointe : %@"
+            "value": "Heure de pointe : %@"
           }
         },
         "id": {
@@ -280220,7 +280220,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Envie de commencer plus petit ? L’abonnement annuel débloque tout pour %@ par an."
+            "value": "Envie de commencer plus petit ? L’abonnement annuel débloque tout pour %@ par an."
           }
         },
         "id": {
@@ -287155,7 +287155,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous préférez diffuser toute votre bibliothèque sans la copier ?"
+            "value": "Vous préférez diffuser toute votre bibliothèque sans la copier ?"
           }
         },
         "id": {
@@ -290535,7 +290535,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réception de « %@ »"
+            "value": "Réception de « %@ »"
           }
         },
         "id": {
@@ -292355,7 +292355,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Des rappels avant la fin de votre essai ?"
+            "value": "Des rappels avant la fin de votre essai ?"
           }
         },
         "id": {
@@ -292757,7 +292757,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retirer %@ ?"
+            "value": "Retirer %@ ?"
           }
         },
         "id": {
@@ -293393,7 +293393,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retirer %1$#@arg1@ ?"
+            "value": "Retirer %1$#@arg1@ ?"
           },
           "substitutions": {
             "arg1": {
@@ -295695,7 +295695,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retirer %lld morceaux ?"
+            "value": "Retirer %lld morceaux ?"
           }
         },
         "id": {
@@ -296011,7 +296011,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retirer 1 morceau ?"
+            "value": "Retirer 1 morceau ?"
           }
         },
         "id": {
@@ -298673,7 +298673,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retirer « %@ » ?"
+            "value": "Retirer « %@ » ?"
           }
         },
         "id": {
@@ -301053,7 +301053,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« %@ » retiré"
+            "value": "« %@ » retiré"
           }
         },
         "id": {
@@ -302173,7 +302173,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suppression de « %@ » de votre Watch"
+            "value": "Suppression de « %@ » de votre Watch"
           }
         },
         "id": {
@@ -305749,7 +305749,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réinitialiser tous les volumes des morceaux ?"
+            "value": "Réinitialiser tous les volumes des morceaux ?"
           }
         },
         "id": {
@@ -305879,7 +305879,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réinitialiser les boutons du lecteur ?"
+            "value": "Réinitialiser les boutons du lecteur ?"
           }
         },
         "id": {
@@ -313258,7 +313258,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« %@ » enregistrée"
+            "value": "« %@ » enregistrée"
           }
         },
         "id": {
@@ -314564,7 +314564,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scannez ce code avec l’appareil photo de Flaccy sur votre iPhone ou iPad. Sur un autre Mac ou un ordinateur Linux, collez le lien dans « Ajouter Flaccy Server »."
+            "value": "Scannez ce code avec l’appareil photo de Flaccy sur votre iPhone ou iPad. Sur un autre Mac ou un ordinateur Linux, collez le lien dans « Ajouter Flaccy Server »."
           }
         },
         "id": {
@@ -322784,7 +322784,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup imprime un code QR et un lien flaccy://. Un autre appareil entre avec un nouveau code via :"
+            "value": "Setup imprime un code QR et un lien flaccy://. Un autre appareil entre avec un nouveau code via :"
           }
         },
         "id": {
@@ -322914,7 +322914,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup affiche un code QR et un lien flaccy://. Pour un autre appareil, ouvrez Flaccy Server dans le menu Démarrer : il affiche un nouveau code."
+            "value": "Setup affiche un code QR et un lien flaccy://. Pour un autre appareil, ouvrez Flaccy Server dans le menu Démarrer : il affiche un nouveau code."
           }
         },
         "id": {
@@ -326439,7 +326439,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Partager la bibliothèque de ce Mac ?"
+            "value": "Partager la bibliothèque de ce Mac ?"
           }
         },
         "id": {
@@ -327983,7 +327983,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le partage est désactivé. Activez « Partager la bibliothèque de ce Mac » pour ajouter un appareil."
+            "value": "Le partage est désactivé. Activez « Partager la bibliothèque de ce Mac » pour ajouter un appareil."
           }
         },
         "id": {
@@ -334639,7 +334639,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le mode simple utilise dix points : Flaccy reproduit votre courbe aussi fidèlement que dix points le permettent. Votre profil Avancé reste inchangé."
+            "value": "Le mode simple utilise dix points : Flaccy reproduit votre courbe aussi fidèlement que dix points le permettent. Votre profil Avancé reste inchangé."
           }
         },
         "id": {
@@ -335289,7 +335289,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Six thèmes qui changent couleurs, police et forme des pochettes, et quatre affichages pour vos albums : grille, mur, liste ou carrousel."
+            "value": "Six thèmes qui changent couleurs, police et forme des pochettes, et quatre affichages pour vos albums : grille, mur, liste ou carrousel."
           }
         },
         "id": {
@@ -338086,7 +338086,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les playlists intelligentes restent sur cet appareil ; Flaccy Server ne les synchronise pas."
+            "value": "Les playlists intelligentes restent sur cet appareil ; Flaccy Server ne les synchronise pas."
           }
         },
         "id": {
@@ -346955,7 +346955,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Radio lancée depuis « %@ »"
+            "value": "Radio lancée depuis « %@ »"
           }
         },
         "id": {
@@ -347481,7 +347481,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Étape %1$lld : %2$@"
+            "value": "Étape %1$lld : %2$@"
           }
         },
         "id": {
@@ -349619,7 +349619,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stockage : %@"
+            "value": "Stockage : %@"
           }
         },
         "id": {
@@ -349749,7 +349749,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stockage : …"
+            "value": "Stockage : …"
           }
         },
         "id": {
@@ -352101,7 +352101,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Passer en mode Simple ?"
+            "value": "Passer en mode Simple ?"
           }
         },
         "id": {
@@ -353029,7 +353029,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Synchronisation en pause : %@"
+            "value": "Synchronisation en pause : %@"
           }
         },
         "id": {
@@ -355143,7 +355143,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Synchronisation des modifications : %lld…"
+            "value": "Synchronisation des modifications : %lld…"
           }
         },
         "id": {
@@ -358053,7 +358053,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tailscale est désactivé et ce Wi-Fi n’est pas partagé : seul ce Mac peut la lire. Activez l’une des deux options."
+            "value": "Tailscale est désactivé et ce Wi-Fi n’est pas partagé : seul ce Mac peut la lire. Activez l’une des deux options."
           }
         },
         "id": {
@@ -358443,7 +358443,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touchez « Installer » et attendez une minute"
+            "value": "Touchez « Installer » et attendez une minute"
           }
         },
         "id": {
@@ -358573,7 +358573,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touchez « Associer une nouvelle Watch » et suivez les étapes"
+            "value": "Touchez « Associer une nouvelle Watch » et suivez les étapes"
           }
         },
         "id": {
@@ -360938,7 +360938,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce n’est pas un code de Flaccy Server. Scannez le code de « Ajouter un appareil » sur votre Mac, ou celui affiché par votre serveur."
+            "value": "Ce n’est pas un code de Flaccy Server. Scannez le code de « Ajouter un appareil » sur votre Mac, ou celui affiché par votre serveur."
           }
         },
         "id": {
@@ -361849,7 +361849,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'App Store n'a pas pu vérifier cet achat. Réessayez ou touchez « Restaurer les achats »."
+            "value": "L'App Store n'a pas pu vérifier cet achat. Réessayez ou touchez « Restaurer les achats »."
           }
         },
         "id": {
@@ -361979,7 +361979,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le Mac affiche un code dès que le partage est actif. Appuyez sur « Ajouter un appareil… » pour en obtenir un nouveau qui laisse entrer un iPhone ou un iPad."
+            "value": "Le Mac affiche un code dès que le partage est actif. Appuyez sur « Ajouter un appareil… » pour en obtenir un nouveau qui laisse entrer un iPhone ou un iPad."
           }
         },
         "id": {
@@ -364739,7 +364739,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le dossier est supprimé ; ses playlists sont conservées."
+            "value": "Le dossier est supprimé ; ses playlists sont conservées."
           }
         },
         "id": {
@@ -365649,7 +365649,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les sources de métadonnées sont occupées. Réessayez « %@ » dans quelques minutes."
+            "value": "Les sources de métadonnées sont occupées. Réessayez « %@ » dans quelques minutes."
           }
         },
         "id": {
@@ -365779,7 +365779,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les sources de métadonnées n’ont rien de nouveau pour « %@ »."
+            "value": "Les sources de métadonnées n’ont rien de nouveau pour « %@ »."
           }
         },
         "id": {
@@ -366949,7 +366949,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La playlist est supprimée ; vos fichiers musicaux ne sont pas touchés."
+            "value": "La playlist est supprimée ; vos fichiers musicaux ne sont pas touchés."
           }
         },
         "id": {
@@ -367209,7 +367209,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les playlists sont supprimées ; vos fichiers musicaux ne sont pas touchés."
+            "value": "Les playlists sont supprimées ; vos fichiers musicaux ne sont pas touchés."
           }
         },
         "id": {
@@ -367469,7 +367469,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’achat n’a pas pu être finalisé : %@"
+            "value": "L’achat n’a pas pu être finalisé : %@"
           }
         },
         "id": {
@@ -368250,7 +368250,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le serveur imprime un code QR et un lien flaccy://. Sur un Mac, « Ajouter un appareil… » dans Réglages en crée un nouveau."
+            "value": "Le serveur imprime un code QR et un lien flaccy://. Sur un Mac, « Ajouter un appareil… » dans Réglages en crée un nouveau."
           }
         },
         "id": {
@@ -368380,7 +368380,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le serveur imprime un code QR à l'adresse où il démarre. Un autre appareil entre avec un nouveau code via :"
+            "value": "Le serveur imprime un code QR à l'adresse où il démarre. Un autre appareil entre avec un nouveau code via :"
           }
         },
         "id": {
@@ -368510,7 +368510,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le serveur a signalé l’erreur %lld : %@. Vérifiez ses réglages, puis réessayez."
+            "value": "Le serveur a signalé l’erreur %lld : %@. Vérifiez ses réglages, puis réessayez."
           }
         },
         "id": {
@@ -369681,7 +369681,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'interrupteur ci-dessus ouvre la musique de ce Mac sur votre réseau. Rien n'est copié ; chaque appareil la lit depuis ici."
+            "value": "L'interrupteur ci-dessus ouvre la musique de ce Mac sur votre réseau. Rien n'est copié ; chaque appareil la lit depuis ici."
           }
         },
         "id": {
@@ -372554,7 +372554,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce Mac n’est sur aucun réseau : lui seul peut lire la bibliothèque. Connectez-vous au Wi-Fi ou activez Tailscale."
+            "value": "Ce Mac n’est sur aucun réseau : lui seul peut lire la bibliothèque. Connectez-vous au Wi-Fi ou activez Tailscale."
           }
         },
         "id": {
@@ -373086,7 +373086,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Playlists, morceaux aimés et historique de ce Mac : %@"
+            "value": "Playlists, morceaux aimés et historique de ce Mac : %@"
           }
         },
         "id": {
@@ -377021,7 +377021,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce titre a des paroles mais aucune synchronisation : elles ne peuvent donc pas suivre la musique. La synchronisation vient de lrclib quand un contributeur l'ajoute, ou d'un fichier .lrc ou .elrc placé à côté du morceau."
+            "value": "Ce titre a des paroles mais aucune synchronisation : elles ne peuvent donc pas suivre la musique. La synchronisation vient de lrclib quand un contributeur l'ajoute, ou d'un fichier .lrc ou .elrc placé à côté du morceau."
           }
         },
         "id": {
@@ -377281,7 +377281,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les paroles de ce titre sont synchronisées ligne par ligne : Flaccy éclaire la ligne chantée, mais ne peut pas la remplir mot par mot. La synchronisation par mot reste rare : elle vient de lrclib quand un contributeur l'ajoute, ou d'un fichier .elrc enrichi placé à côté du morceau."
+            "value": "Les paroles de ce titre sont synchronisées ligne par ligne : Flaccy éclaire la ligne chantée, mais ne peut pas la remplir mot par mot. La synchronisation par mot reste rare : elle vient de lrclib quand un contributeur l'ajoute, ou d'un fichier .elrc enrichi placé à côté du morceau."
           }
         },
         "id": {
@@ -378587,7 +378587,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Astuce : gardez les deux appareils proches, en charge et sur le même Wi‑Fi pour transférer plus vite. Les albums hi‑res sont volumineux et prennent plusieurs minutes ; les fichiers compressés (AAC) se synchronisent en quelques secondes — même qualité via AirPods."
+            "value": "Astuce : gardez les deux appareils proches, en charge et sur le même Wi‑Fi pour transférer plus vite. Les albums hi‑res sont volumineux et prennent plusieurs minutes ; les fichiers compressés (AAC) se synchronisent en quelques secondes — même qualité via AirPods."
           }
         },
         "id": {
@@ -390716,7 +390716,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utiliser la pochette automatique ?"
+            "value": "Utiliser la pochette automatique ?"
           }
         },
         "id": {
@@ -390852,7 +390852,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utiliser la pochette originale ?"
+            "value": "Utiliser la pochette originale ?"
           }
         },
         "id": {
@@ -397772,7 +397772,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Où en trouver un ?"
+            "value": "Où en trouver un ?"
           }
         },
         "id": {
@@ -397908,7 +397908,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "D’où vient la lecture ?"
+            "value": "D’où vient la lecture ?"
           }
         },
         "id": {
@@ -398038,7 +398038,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Où se trouve votre musique ?"
+            "value": "Où se trouve votre musique ?"
           }
         },
         "id": {
@@ -398298,7 +398298,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quel ordinateur l'héberge ?"
+            "value": "Quel ordinateur l'héberge ?"
           }
         },
         "id": {
@@ -399604,7 +399604,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avec Tailscale : %@"
+            "value": "Avec Tailscale : %@"
           }
         },
         "id": {
@@ -404916,7 +404916,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre Apple Watch diffuse via Bluetooth, qui compresse déjà l'audio. Les fichiers sans perte prennent donc plusieurs fois plus de place sans gain audible. Une nouvelle qualité ne s'applique qu'à la musique envoyée à partir de maintenant ; les morceaux déjà sur votre montre restent tels quels."
+            "value": "Votre Apple Watch diffuse via Bluetooth, qui compresse déjà l'audio. Les fichiers sans perte prennent donc plusieurs fois plus de place sans gain audible. Une nouvelle qualité ne s'applique qu'à la musique envoyée à partir de maintenant ; les morceaux déjà sur votre montre restent tels quels."
           }
         },
         "id": {
@@ -408038,7 +408038,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre choix est enregistré et s’applique à l’envoi de la musique. Votre Apple Watch joue via Bluetooth, qui compresse déjà le son : les fichiers sans perte prennent plusieurs fois plus de place, sans gain audible."
+            "value": "Votre choix est enregistré et s’applique à l’envoi de la musique. Votre Apple Watch joue via Bluetooth, qui compresse déjà le son : les fichiers sans perte prennent plusieurs fois plus de place, sans gain audible."
           }
         },
         "id": {
@@ -411442,7 +411442,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre persona : %1$@. %2$@"
+            "value": "Votre persona : %1$@. %2$@"
           }
         },
         "id": {
@@ -413794,7 +413794,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajustez le zoom de toute la fenêtre. ⌘= et ⌘- fonctionnent partout ; ⌘0 revient à la taille réelle."
+            "value": "Ajustez le zoom de toute la fenêtre. ⌘= et ⌘- fonctionnent partout ; ⌘0 revient à la taille réelle."
           }
         },
         "id": {
@@ -415498,7 +415498,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "flaccy.link n’a aucun lien de streaming pour « %@ »."
+            "value": "flaccy.link n’a aucun lien de streaming pour « %@ »."
           }
         },
         "id": {
@@ -416024,7 +416024,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS mélange tout l'audio — votre musique et les sons système — en un seul flux et le réencode en AAC pour le Bluetooth : même un fichier AAC à 256 kbit/s est donc décodé puis réencodé en route vers vos AirPods. C'est ainsi que fonctionne la chaîne audio : c'est le consensus technique, Apple ne documentant pas de passthrough. Une génération supplémentaire d'AAC à haut débit est pour ainsi dire inaudible — la perte est réelle sur le papier, minuscule en pratique."
+            "value": "iOS mélange tout l'audio — votre musique et les sons système — en un seul flux et le réencode en AAC pour le Bluetooth : même un fichier AAC à 256 kbit/s est donc décodé puis réencodé en route vers vos AirPods. C'est ainsi que fonctionne la chaîne audio : c'est le consensus technique, Apple ne documentant pas de passthrough. Une génération supplémentaire d'AAC à haut débit est pour ainsi dire inaudible — la perte est réelle sur le papier, minuscule en pratique."
           }
         },
         "id": {
@@ -417455,7 +417455,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "connexion perdue. Flaccy est-il toujours ouvert sur votre iPad ?"
+            "value": "connexion perdue. Flaccy est-il toujours ouvert sur votre iPad ?"
           }
         },
         "id": {
@@ -417586,7 +417586,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "connexion perdue. Flaccy est-il toujours ouvert sur votre iPhone ?"
+            "value": "connexion perdue. Flaccy est-il toujours ouvert sur votre iPhone ?"
           }
         },
         "id": {
@@ -421249,7 +421249,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« %@ » sera supprimée ; ses morceaux restent dans votre bibliothèque."
+            "value": "« %@ » sera supprimée ; ses morceaux restent dans votre bibliothèque."
           }
         },
         "id": {
@@ -421379,7 +421379,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« %@ » n'est plus dans votre bibliothèque."
+            "value": "« %@ » n'est plus dans votre bibliothèque."
           }
         },
         "id": {
@@ -421509,7 +421509,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« %@ » ne figure pas dans le catalogue Apple Music."
+            "value": "« %@ » ne figure pas dans le catalogue Apple Music."
           }
         },
         "id": {
@@ -421639,7 +421639,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« %@ » n’est pas dans cette playlist"
+            "value": "« %@ » n’est pas dans cette playlist"
           }
         },
         "id": {
@@ -421769,7 +421769,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« %@ » n’est pas sur %@"
+            "value": "« %@ » n’est pas sur %@"
           }
         },
         "id": {
@@ -422035,7 +422035,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« %1$@ » nécessite %2$@, mais votre Apple Watch ne dispose que de %3$@ libres. Retirez d'abord de la musique."
+            "value": "« %1$@ » nécessite %2$@, mais votre Apple Watch ne dispose que de %3$@ libres. Retirez d'abord de la musique."
           }
         },
         "id": {

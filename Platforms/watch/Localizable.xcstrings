@@ -13080,7 +13080,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dans Réglages, touche « Synchroniser la musique vers la Watch »"
+            "value": "Dans Réglages, touche « Synchroniser la musique vers la Watch »"
           }
         },
         "id": {
@@ -20344,7 +20344,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retirer toute la musique ?"
+            "value": "Retirer toute la musique ?"
           }
         },
         "id": {
@@ -20604,7 +20604,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retirer « %@ » ?"
+            "value": "Retirer « %@ » ?"
           }
         },
         "id": {
