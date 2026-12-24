@@ -50,6 +50,7 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
     private let table = SongsTableView()
     private let height: NSLayoutConstraint
     private var displayed: [Int] = []
+    private var names: [String] = []
     private var sort: (column: Column, ascending: Bool)?
     private var layoutQueued = false
 
@@ -104,15 +105,13 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
     }
 
     func reload() {
-        rebuildDisplayed()
-        table.reloadData()
+        showRows()
         updateHeight()
         layoutColumns()
     }
 
     func applyFilter() {
-        rebuildDisplayed()
-        table.reloadData()
+        showRows()
         updateHeight()
     }
 
@@ -150,7 +149,8 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
         height.constant = header + CGFloat(displayed.count) * Self.rowHeight
     }
 
-    private func rebuildDisplayed() {
+    /// Puts the page's songs into the table in the order asked for, those the filter lets through.
+    private func showRows() {
         var indices = model.entries.indices.filter(model.matches)
         if let sort {
             indices.sort { lhs, rhs in
@@ -160,6 +160,9 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
             }
         }
         displayed = indices
+        let before = names
+        names = indices.map { model.entries[$0].name }
+        table.reloadData(keepingSelectionFrom: before, to: names)
     }
 
     private func compare(_ lhs: Int, _ rhs: Int, by column: Column) -> ComparisonResult {
@@ -187,8 +190,7 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
 
     private func applySort(_ column: Column, ascending: Bool) {
         sort = (column, ascending)
-        rebuildDisplayed()
-        table.reloadData()
+        showRows()
         onSorted?()
     }
 

@@ -30,6 +30,14 @@ final class PlaylistsViewController: NSViewController {
     private enum Row {
         case header(folder: PlaylistFolderRecord?, count: Int)
         case entry(Entry)
+
+        /// What tells it from the list's other rows, whatever it is called.
+        var name: String {
+            switch self {
+            case .header(let folder, _): "folder \(folder?.id ?? 0)"
+            case .entry(let entry): entry.record?.id.map { "playlist \($0)" } ?? "smart \(entry.smart?.id ?? 0)"
+            }
+        }
     }
 
     private enum Column: String {
@@ -195,8 +203,7 @@ final class PlaylistsViewController: NSViewController {
                 guard let self, self.reloadGeneration == generation else { return }
                 self.allEntries = fetched.entries
                 self.folders = fetched.folders
-                self.rebuildRows()
-                self.tableView.reloadData()
+                self.showRows()
                 self.emptyStateView.isHidden = !self.allEntries.isEmpty || !self.folders.isEmpty || !query.isEmpty
                 MidgarLog.debug("Playlists list showing \(self.allEntries.count) playlists in \(self.folders.count) folders", category: .ui)
             }
@@ -277,6 +284,12 @@ final class PlaylistsViewController: NSViewController {
         case .duration: return by { $0.totalDuration }
         case .created: return by { $0.createdAt }
         }
+    }
+
+    private func showRows() {
+        let before = rows.map(\.name)
+        rebuildRows()
+        tableView.reloadData(keepingSelectionFrom: before, to: rows.map(\.name))
     }
 
     private func rebuildRows() {
@@ -592,8 +605,7 @@ extension PlaylistsViewController: NSTableViewDataSource {
               let column = Column(rawValue: key) else { return }
         sortColumn = column
         sortAscending = descriptor.ascending
-        rebuildRows()
-        tableView.reloadData()
+        showRows()
     }
 }
 

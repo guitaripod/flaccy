@@ -17,6 +17,7 @@ final class PlaylistListSurface: NSObject, TrackPageSurface {
     private let table = SongsTableView()
     private let height: NSLayoutConstraint
     private var displayed: [Int] = []
+    private var names: [String] = []
 
     var view: NSView { host }
 
@@ -61,7 +62,9 @@ final class PlaylistListSurface: NSObject, TrackPageSurface {
 
     func reload() {
         displayed = model.entries.indices.filter(model.matches)
-        table.reloadData()
+        let before = names
+        names = displayed.map { model.entries[$0].name }
+        table.reloadData(keepingSelectionFrom: before, to: names)
         height.constant = CGFloat(displayed.count) * Self.rowHeight
     }
 

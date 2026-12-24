@@ -101,15 +101,13 @@ final class SoundSettingsPane: SettingsPane {
         signalPath.configure(path)
         renderGuideCards(for: path.outputKind)
         equalizerSummary.stringValue = EqualizerCopy.settingsSummary
-        let selected = Set(songVolumesTable.selectedRowIndexes.compactMap { songs.indices.contains($0) ? songs[$0].track.fileURL : nil })
+        let before = songs.map(\.track.fileURL)
         songs = SongVolumeStore.shared.adjustedSongs(in: Library.shared.allTracks)
         songVolumesSummary.stringValue = songs.isEmpty
             ? String(localized: "Every song plays at its own level")
             : String(localized: "\(songs.count) songs have a volume of their own")
         songVolumesScroll.isHidden = songs.isEmpty
-        songVolumesTable.reloadData()
-        let kept = IndexSet(songs.indices.filter { selected.contains(songs[$0].track.fileURL) })
-        songVolumesTable.selectRowIndexes(kept, byExtendingSelection: false)
+        songVolumesTable.reloadData(keepingSelectionFrom: before, to: songs.map(\.track.fileURL))
         resetAllButton.isEnabled = !songs.isEmpty
         resetButton.isEnabled = !songVolumesTable.selectedRowIndexes.isEmpty
         thisSongButton.isEnabled = AudioPlayer.shared.currentTrack != nil

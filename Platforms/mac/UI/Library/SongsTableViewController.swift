@@ -219,8 +219,9 @@ final class SongsTableViewController: NSViewController {
     }
 
     private func applyRows(_ newRows: [SongsTableViewModel.Row]) {
+        let before = rows.map(\.id)
         rows = newRows
-        tableView.reloadData()
+        tableView.reloadData(keepingSelectionFrom: before, to: newRows.map(\.id))
         refreshPlaysHeader()
         refreshActions()
         refreshStatusLine()
