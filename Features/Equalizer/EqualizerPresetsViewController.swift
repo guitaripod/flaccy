@@ -347,7 +347,7 @@ final class EqualizerPresetsViewController: UIViewController {
         configuration.image = UIImage(systemName: "chevron.up.chevron.down", withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .bold))
         configuration.imagePlacement = .trailing
         configuration.imagePadding = 6
-        configuration.contentInsets = .zero
+        configuration.sitFlush()
         configuration.baseForegroundColor = .white
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
@@ -398,7 +398,7 @@ final class EqualizerPresetsViewController: UIViewController {
         configuration.image = UIImage(systemName: "chevron.up.chevron.down", withConfiguration: UIImage.SymbolConfiguration(pointSize: 10, weight: .bold))
         configuration.imagePlacement = .trailing
         configuration.imagePadding = 6
-        configuration.contentInsets = .zero
+        configuration.sitFlush()
         configuration.baseForegroundColor = output.binding == EqualizerState.offBinding ? EqualizerTheme.lossless : UIColor.white.withAlphaComponent(0.7)
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
@@ -422,7 +422,7 @@ final class EqualizerPresetsViewController: UIViewController {
         configuration.image = UIImage(systemName: "chevron.up.chevron.down", withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .bold))
         configuration.imagePlacement = .trailing
         configuration.imagePadding = 6
-        configuration.contentInsets = .zero
+        configuration.sitFlush()
         configuration.baseForegroundColor = .white
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming

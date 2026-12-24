@@ -355,7 +355,7 @@ final class ListeningGuideViewController: UIViewController {
 
     private func makeSourceButton(label: String, url: URL) -> UIButton {
         var config = UIButton.Configuration.plain()
-        config.contentInsets = .zero
+        config.sitFlush()
         config.imagePadding = 5
         config.imagePlacement = .trailing
         config.image = UIImage(

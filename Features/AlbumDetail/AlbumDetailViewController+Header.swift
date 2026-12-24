@@ -33,7 +33,7 @@ extension AlbumDetailViewController {
         var artist = UIButton.Configuration.plain()
         artist.title = album.artist
         artist.baseForegroundColor = .white.withAlphaComponent(0.85)
-        artist.contentInsets = NSDirectionalEdgeInsets(top: 3, leading: 0, bottom: 3, trailing: 0)
+        artist.sitFlush(vertical: 3)
         artist.titleLineBreakMode = .byTruncatingTail
         artist.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming

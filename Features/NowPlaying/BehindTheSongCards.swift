@@ -78,7 +78,7 @@ class BehindTheSongCardView: UIView {
         configuration.image = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .bold))
         configuration.imagePlacement = .trailing
         configuration.imagePadding = 4
-        configuration.contentInsets = .zero
+        configuration.sitFlush()
         configuration.baseForegroundColor = .white
         footer.configuration = configuration
         footer.accessibilityLabel = title

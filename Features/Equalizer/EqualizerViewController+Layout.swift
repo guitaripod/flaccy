@@ -260,7 +260,7 @@ extension EqualizerViewController {
         configuration.image = UIImage(systemName: "chevron.forward", withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .bold))
         configuration.imagePlacement = .trailing
         configuration.imagePadding = 4
-        configuration.contentInsets = .zero
+        configuration.sitFlush()
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
             outgoing.font = UIFont.scaled(.subheadline, size: 13, weight: .semibold)

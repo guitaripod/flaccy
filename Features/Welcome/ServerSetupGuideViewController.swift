@@ -216,7 +216,7 @@ final class ServerSetupGuideViewController: UIViewController {
         configuration.title = ServerSetupCopy.fullGuide
         configuration.image = UIImage(systemName: "book")
         configuration.imagePadding = 8
-        configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0)
+        configuration.sitFlush(vertical: 8)
         let link = UIButton(configuration: configuration)
         link.contentHorizontalAlignment = .leading
         link.accessibilityIdentifier = "welcome.guide.full"

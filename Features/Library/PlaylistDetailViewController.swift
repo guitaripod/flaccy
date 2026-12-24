@@ -312,7 +312,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
 
         var name = UIButton.Configuration.plain()
         name.titleLineBreakMode = .byWordWrapping
-        name.contentInsets = .zero
+        name.sitFlush()
         name.baseForegroundColor = .flaccyLabel
         name.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var updated = attributes
@@ -332,7 +332,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
         summaryLabel.numberOfLines = 0
 
         var note = UIButton.Configuration.plain()
-        note.contentInsets = NSDirectionalEdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0)
+        note.sitFlush(vertical: 2)
         note.image = UIImage(systemName: "xmark.circle.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold))
         note.imagePlacement = .trailing
         note.imagePadding = 4

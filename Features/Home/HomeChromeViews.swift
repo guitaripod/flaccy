@@ -18,7 +18,7 @@ final class HomeSectionHeaderView: UICollectionReusableView {
         titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         var configuration = UIButton.Configuration.plain()
-        configuration.contentInsets = .zero
+        configuration.sitFlush()
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes
             attributes.font = UIFont.scaled(.subheadline, size: 15, weight: .semibold, maxSize: 21)

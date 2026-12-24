@@ -186,6 +186,7 @@ targets:
           - UI/AppAppearance.swift
           - UI/AsyncImageView.swift
           - UI/ButtonRow.swift
+          - UI/LargeText.swift
           - UI/CenteredPageView.swift
           - UI/CollapsingHeaderView.swift
           - UI/CoverImageView.swift

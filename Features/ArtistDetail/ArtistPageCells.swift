@@ -402,7 +402,7 @@ final class ArtistStoryCell: UICollectionViewCell {
         bodyLabel.numberOfLines = Self.collapsedLines
 
         var more = UIButton.Configuration.plain()
-        more.contentInsets = .zero
+        more.sitFlush()
         more.baseForegroundColor = .white
         moreButton.configuration = more
         moreButton.addAction(UIAction { [weak self] _ in
@@ -459,7 +459,7 @@ final class ArtistStoryCell: UICollectionViewCell {
     /// One page under the story: its brand mark before the name, or the name before an arrow for a page without one.
     private func linkButton(_ link: ArtistStoryLink) -> UIButton {
         var configuration = UIButton.Configuration.plain()
-        configuration.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0)
+        configuration.sitFlush(vertical: 6)
         configuration.baseForegroundColor = .white.withAlphaComponent(0.6)
         configuration.attributedTitle = AttributedString(
             link.label, attributes: AttributeContainer([.font: UIFont.scaled(.footnote, size: 13, weight: .medium)])
