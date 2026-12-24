@@ -15,11 +15,11 @@ nonisolated final class FlaccySidebarOutlineTests: XCTestCase {
         let tabs = AppTabBarController()
         let pad = PadSidebar(tabs: tabs)
         let playlists = [FlaccySidebarOutline.playlist(7, named: "Road"), FlaccySidebarOutline.playlist(9, named: "Rain")]
-        let padGroups = [pad.libraryGroup, pad.playlistsGroup, pad.discoverGroup].flatMap { group in
+        let padGroups = [pad.libraryGroup, pad.playlistsGroup, pad.exploreGroup].flatMap { group in
             [group.identifier] + (group === pad.playlistsGroup ? playlists.map(\.id) : group.children.map(\.identifier))
         }
-        let phoneTabs = [AppTabBarController.Destination.home, .recap].map(\.rawValue)
-        XCTAssertEqual(tabs.tabs.prefix(3).map(\.identifier), [phoneTabs[0], pad.libraryGroup.identifier, phoneTabs[1]])
+        let phoneTabs = [AppTabBarController.Destination.home, .discover, .recap].map(\.rawValue)
+        XCTAssertEqual(tabs.tabs.prefix(4).map(\.identifier), [phoneTabs[0], pad.libraryGroup.identifier, phoneTabs[1], phoneTabs[2]])
 
         let phone = ids(FlaccySidebarOutline.content(facts(.trial(daysRemaining: 5), playlists: playlists)))
         XCTAssertTrue(isInOrder(phoneTabs + [FlaccySidebarOutline.search.id] + padGroups, within: phone), "\(phone)")
@@ -33,7 +33,7 @@ nonisolated final class FlaccySidebarOutlineTests: XCTestCase {
     @MainActor func testEveryPlaceWearsItsOwnColourInItsSection() {
         let playlists = [FlaccySidebarOutline.playlist(7, named: "Road"), FlaccySidebarOutline.playlist(9, named: "Rain")]
         let content = FlaccySidebarOutline.content(facts(.trial(daysRemaining: 5), playlists: playlists))
-        let placeSections = [ID.places, FlaccySidebarOutline.library.id, FlaccySidebarOutline.discover.id]
+        let placeSections = [ID.places, FlaccySidebarOutline.library.id, FlaccySidebarOutline.explore.id]
         for section in content.sections where placeSections.contains(section.id) {
             let tints = section.items.compactMap { item -> MidgarColor?? in
                 if case .row(let row) = item.kind { row.tint } else { nil }

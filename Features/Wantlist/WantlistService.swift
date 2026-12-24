@@ -1,6 +1,5 @@
-import AVFoundation
-import MidgarCore
 import Foundation
+import MidgarCore
 
 /// Owns the persistent wantlist: merges freshly computed suggestions into the
 /// store without resurrecting dismissed or acquired rows, resolves wanted rows
@@ -323,50 +322,5 @@ final class WantlistService {
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
         else { return nil }
         return json["results"] as? [[String: Any]]
-    }
-}
-
-/// Plays 30-second iTunes previews without disturbing the main queue beyond a
-/// pause, and stops itself when the clip ends.
-final class PreviewPlayer {
-
-    static let shared = PreviewPlayer()
-
-    private var player: AVPlayer?
-    private var endObserver: NSObjectProtocol?
-    private(set) var currentKey: String?
-
-    private init() {}
-
-    func toggle(key: String, url: URL) {
-        if currentKey == key {
-            stop()
-            return
-        }
-        stop()
-        if AudioPlayer.local.isPlaying {
-            AudioPlayer.local.togglePlayPause()
-        }
-        let item = AVPlayerItem(url: url)
-        let player = AVPlayer(playerItem: item)
-        endObserver = NotificationCenter.default.addObserver(
-            forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.stop() }
-        }
-        self.player = player
-        currentKey = key
-        player.play()
-        MidgarLog.info("Preview started: \(key)", category: .playback)
-    }
-
-    func stop() {
-        if let endObserver {
-            NotificationCenter.default.removeObserver(endObserver)
-        }
-        endObserver = nil
-        player?.pause()
-        player = nil
-        currentKey = nil
     }
 }

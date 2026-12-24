@@ -25,7 +25,7 @@ enum FlaccySidebarOutline {
         static let recent = "recent"
         /// An album on the Recently Played shelf, as `recent.album\n<title>\n<artist>`, which `album(of:)` reads back.
         static let albumPrefix = "recent.album\n"
-        static let yearInMusic = "discover.yearInMusic"
+        static let yearInMusic = "explore.yearInMusic"
         static let equalizer = "equalizer"
         static let playlistMaker = "playlistMaker"
         static let wifiTransfer = "wifiTransfer"
@@ -75,11 +75,12 @@ enum FlaccySidebarOutline {
     }
 
     static var home: Place { Place(id: AppTabBarController.Destination.home.rawValue, title: HomeCopy.home, symbol: "house.fill", tint: .systemBlue) }
+    static var discover: Place { Place(id: AppTabBarController.Destination.discover.rawValue, title: DiscoverCopy.discover, symbol: "sparkles", tint: .systemPurple) }
     static var recap: Place { Place(id: AppTabBarController.Destination.recap.rawValue, title: String(localized: "Recap"), symbol: "chart.bar.xaxis", tint: .systemGreen) }
     static var search: Place { Place(id: AppTabBarController.Destination.search.rawValue, title: String(localized: "Search"), symbol: "magnifyingglass", tint: .systemTeal) }
     static var library: Place { Place(id: PadSidebar.Identifier.libraryGroup, title: String(localized: "Library"), symbol: "square.stack.fill") }
     static var playlists: Place { Place(id: PadSidebar.Identifier.playlistsGroup, title: String(localized: "Playlists"), symbol: "music.note.list") }
-    static var discover: Place { Place(id: PadSidebar.Identifier.discoverGroup, title: String(localized: "Discover"), symbol: "sparkles") }
+    static var explore: Place { Place(id: PadSidebar.Identifier.exploreGroup, title: String(localized: "Explore"), symbol: "binoculars") }
     static var wantlist: Place { Place(id: PadSidebar.Identifier.wantlist, title: String(localized: "Wantlist"), symbol: "sparkles.rectangle.stack", tint: .systemYellow) }
     static var listeningGuide: Place { Place(id: PadSidebar.Identifier.listeningGuide, title: String(localized: "Listening Guide"), symbol: "book", tint: .systemBrown) }
     static var yearInMusic: Place { Place(id: Identifier.yearInMusic, title: String(localized: "Year in Music"), symbol: "calendar.badge.clock", tint: .systemRed) }
@@ -133,14 +134,14 @@ enum FlaccySidebarOutline {
     }
 
     static func content(_ facts: Facts) -> MidgarSidebarContent {
-        var sections = [MidgarSidebarSection(id: Identifier.places, items: lead(facts) + [home, recap, search].map(row))]
+        var sections = [MidgarSidebarSection(id: Identifier.places, items: lead(facts) + [home, discover, recap, search].map(row))]
         if let pro = proStage(facts) { sections.append(MidgarSidebarSection(id: Identifier.proStage, items: [pro])) }
         if let shelf = recentShelf(facts) { sections.append(shelf) }
         sections.append(MidgarSidebarSection(id: library.id, title: library.title, items: pivots.map(row)))
         if !facts.playlists.isEmpty {
             sections.append(MidgarSidebarSection(id: playlists.id, title: playlists.title, items: facts.playlists.map(row)))
         }
-        sections.append(MidgarSidebarSection(id: discover.id, title: discover.title, items: [wantlist, listeningGuide, yearInMusic].map(row)))
+        sections.append(MidgarSidebarSection(id: explore.id, title: explore.title, items: [wantlist, listeningGuide, yearInMusic].map(row)))
         sections.append(MidgarSidebarSection(id: Identifier.more, title: String(localized: "More"), items: tools(facts)))
         let cards = cards(facts)
         if !cards.isEmpty { sections.append(MidgarSidebarSection(id: Identifier.cards, items: cards)) }

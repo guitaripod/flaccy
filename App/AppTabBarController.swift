@@ -4,8 +4,8 @@ import MidgarCore
 import QuartzCore
 import UIKit
 
-/// The root navigation: Home, Library, Recap and Search, with the mini player
-/// riding above the tab bar. On an iPad the same tabs grow into a sidebar
+/// The root navigation: Home, Library, Discover, Recap and Search, with the mini
+/// player riding above the tab bar. On an iPad the same tabs grow into a sidebar
 /// (`PadSidebar`). Every screen that used to push onto the Library's stack now
 /// pushes onto the stack of whichever tab is selected.
 final class AppTabBarController: UITabBarController {
@@ -13,17 +13,20 @@ final class AppTabBarController: UITabBarController {
     enum Destination: String, CaseIterable {
         case home
         case library
+        case discover
         case recap
         case search
     }
 
     let library = LibraryViewController()
     let home: HomeViewController
+    let discover = DiscoverViewController()
     let recapController = ChartsViewController()
     let search: SearchViewController
 
     let homeNavigation: UINavigationController
     let libraryNavigation: UINavigationController
+    let discoverNavigation: UINavigationController
     let recapNavigation: UINavigationController
     let searchNavigation: UINavigationController
 
@@ -88,12 +91,14 @@ final class AppTabBarController: UITabBarController {
         search = SearchViewController(libraryViewModel: library.viewModel)
         homeNavigation = UINavigationController(rootViewController: home)
         libraryNavigation = UINavigationController(rootViewController: library)
+        discoverNavigation = UINavigationController(rootViewController: discover)
         recapNavigation = UINavigationController(rootViewController: recapController)
         searchNavigation = UINavigationController(rootViewController: search)
         super.init(nibName: nil, bundle: nil)
 
         homeNavigation.navigationBar.prefersLargeTitles = true
         libraryNavigation.navigationBar.prefersLargeTitles = false
+        discoverNavigation.navigationBar.prefersLargeTitles = true
         recapNavigation.navigationBar.prefersLargeTitles = false
         searchNavigation.navigationBar.prefersLargeTitles = true
         home.tabController = self
@@ -330,10 +335,11 @@ final class AppTabBarController: UITabBarController {
         mode = .tabBar
         let homeTab = Self.tab(FlaccySidebarOutline.home) { [homeNavigation] in homeNavigation }
         let libraryTab = Self.tab(FlaccySidebarOutline.library) { [libraryNavigation] in libraryNavigation }
+        let discoverTab = Self.tab(FlaccySidebarOutline.discover) { [discoverNavigation] in discoverNavigation }
         let recapTab = Self.tab(FlaccySidebarOutline.recap) { [recapNavigation] in recapNavigation }
         let searchTab = Self.searchTab { [searchNavigation] in searchNavigation }
-        tabsByDestination = [.home: homeTab, .library: libraryTab, .recap: recapTab, .search: searchTab]
-        tabs = [homeTab, libraryTab, recapTab, searchTab]
+        tabsByDestination = [.home: homeTab, .library: libraryTab, .discover: discoverTab, .recap: recapTab, .search: searchTab]
+        tabs = [homeTab, libraryTab, discoverTab, recapTab, searchTab]
         selectedTab = homeTab
     }
 
@@ -359,8 +365,8 @@ final class AppTabBarController: UITabBarController {
         return tab
     }
 
-    /// The iPad's tabs: the iPhone's four with the Library as a group of its
-    /// pivots, plus the sidebar-only Playlists and Discover sections.
+    /// The iPad's tabs: the iPhone's five with the Library as a group of its
+    /// pivots, plus the sidebar-only Playlists and Explore sections.
     private func configurePadTabs() {
         let sidebarModel = PadSidebar(tabs: self)
         padSidebar = sidebarModel
@@ -374,12 +380,15 @@ final class AppTabBarController: UITabBarController {
         sidebar.delegate = sidebarModel
         sidebar.bottomBarView = MidgarBugBoard.sidebarFoot()
         let homeTab = Self.tab(FlaccySidebarOutline.home) { [homeNavigation] in homeNavigation }
+        let discoverTab = Self.tab(FlaccySidebarOutline.discover) { [discoverNavigation] in discoverNavigation }
         let recapTab = Self.tab(FlaccySidebarOutline.recap) { [recapNavigation] in recapNavigation }
         let searchTab = Self.searchTab { [searchNavigation] in searchNavigation }
-        tabsByDestination = [.home: homeTab, .library: sidebarModel.libraryGroup, .recap: recapTab, .search: searchTab]
-        let primary = [homeTab, sidebarModel.libraryGroup, recapTab, searchTab]
+        tabsByDestination = [
+            .home: homeTab, .library: sidebarModel.libraryGroup, .discover: discoverTab, .recap: recapTab, .search: searchTab,
+        ]
+        let primary = [homeTab, sidebarModel.libraryGroup, discoverTab, recapTab, searchTab]
         sidebarModel.setPrimaryTabs(primary)
-        tabs = primary + [sidebarModel.playlistsGroup, sidebarModel.discoverGroup]
+        tabs = primary + [sidebarModel.playlistsGroup, sidebarModel.exploreGroup]
         selectedTab = homeTab
     }
 

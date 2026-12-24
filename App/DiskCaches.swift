@@ -17,6 +17,12 @@ nonisolated enum DiskCaches {
     /// What MusicBrainz and Wikipedia say about artists.
     static let artistProfiles = CacheFolder(caches("ArtistProfiles"), maxDays: 180, maxBytes: 50 * megabyte)
 
+    /// Discover's catalogue, feed and charts, and the details of the albums looked at.
+    static let discover = CacheFolder(caches("Discover"), maxDays: 60, maxBytes: 80 * megabyte)
+
+    /// The covers of albums Discover shows.
+    static let discoverCovers = CacheFolder(caches("DiscoverCovers"), maxDays: 60, maxBytes: 200 * megabyte)
+
     /// Charts, playlists and lyric videos written out to be shared.
     static let sharedFiles = CacheFolder(temporary("FlaccyShare"), maxDays: 7, maxBytes: 500 * megabyte)
     static let lyricShares = CacheFolder(temporary("LyricShare"), maxDays: 7, maxBytes: 500 * megabyte)
@@ -26,7 +32,7 @@ nonisolated enum DiskCaches {
         Task.detached(priority: .background) {
             try? await Task.sleep(for: firstSweep)
             while !Task.isCancelled {
-                [images, artistProfiles, sharedFiles, lyricShares].forEach(sweep)
+                [images, artistProfiles, discover, discoverCovers, sharedFiles, lyricShares].forEach(sweep)
                 await RemoteStreamCache.shared.evictIfNeeded()
                 try? await Task.sleep(for: betweenSweeps)
             }

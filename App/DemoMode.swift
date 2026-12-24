@@ -671,6 +671,7 @@ enum DemoRouter {
         case "home", "home-playing", "home-edit", "home-dayone", "home-empty": .home
         case "charts", "chart-share": .recap
         case "search": .search
+        case let screen where DiscoverRoutes.isRoute(screen): .discover
         default: .library
         }
     }
@@ -724,6 +725,7 @@ enum DemoRouter {
                   let id = playlist.id else { return }
             nav.pushViewController(PlaylistDetailViewController(playlistId: id, playlistName: name), animated: false)
         case "wantlist": nav.pushViewController(WantlistViewController(), animated: false)
+        case let screen where DiscoverRoutes.isRoute(screen): Task { await DiscoverRoutes.show(screen, env["FLACCY_OF"] ?? "", in: tabs) }
         case "year":
             let year = Int(env["FLACCY_YEAR"] ?? "") ?? Calendar.listening.component(.year, from: Date()) - 1
             present(YearInMusicViewController(year: year), from: tabs)

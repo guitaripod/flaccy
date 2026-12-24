@@ -58,6 +58,7 @@ final class AppCommandTarget {
         case #selector(AppDelegate.flaccyReturnToColumn(_:)):
             return canEscape
         case #selector(AppDelegate.flaccyFind(_:)), #selector(AppDelegate.flaccyShowHome(_:)),
+             #selector(AppDelegate.flaccyShowDiscover(_:)),
              #selector(AppDelegate.flaccyShowRecap(_:)), #selector(AppDelegate.flaccyShowAlbums(_:)),
              #selector(AppDelegate.flaccyShowSongs(_:)), #selector(AppDelegate.flaccyShowArtists(_:)),
              #selector(AppDelegate.flaccyShowGenres(_:)),

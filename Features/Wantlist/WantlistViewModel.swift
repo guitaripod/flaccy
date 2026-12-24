@@ -31,7 +31,7 @@ nonisolated enum WantlistFilter: Int, CaseIterable {
         case .all: String(localized: "All")
         case .albums: String(localized: "Albums")
         case .songs: String(localized: "Songs")
-        case .discover: String(localized: "Discover")
+        case .discover: String(localized: "Explore")
         case .releases: String(localized: "New")
         case .upgrades: String(localized: "Upgrades")
         }

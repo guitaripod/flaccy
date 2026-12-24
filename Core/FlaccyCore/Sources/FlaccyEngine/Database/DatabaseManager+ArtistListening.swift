@@ -48,7 +48,7 @@ extension DatabaseManager {
     }
 
     /// How often each credit was played, in all and since `recent`. Discover learns from it, on this device, what suits
-    /// the person. Mirrors `Db::plays_by_credit` in `linux/library/src/discover.rs`.
+    /// the person. Mirrors `Db::plays_by_credit` in `linux/library/src/db/discover.rs`.
     public func playsByCredit(since recent: Date) throws -> [DiscoverLibrary.Plays] {
         try dbQueue.read { db in
             try Row.fetchAll(

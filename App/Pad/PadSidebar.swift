@@ -3,20 +3,20 @@ import GRDB
 import MidgarCore
 import UIKit
 
-/// The iPad's sidebar: Home, Recap and Search as on the iPhone, the Library's
-/// pivots as one group, every playlist as its own destination, and the
-/// Wantlist, Listening Guide and Year in Music under Discover, each named by
+/// The iPad's sidebar: Home, Discover, Recap and Search as on the iPhone, the
+/// Library's pivots as one group, every playlist as its own destination, and the
+/// Wantlist, Listening Guide and Year in Music under Explore, each named by
 /// `FlaccySidebarOutline`, which the iPhone's sidebar lists too. In a window
-/// too narrow for a sidebar the same tabs collapse to the iPhone's four, and
+/// too narrow for a sidebar the same tabs collapse to the iPhone's five, and
 /// the Library's segmented picker takes the pivots back.
 final class PadSidebar: NSObject {
 
     enum Identifier {
         static let libraryGroup = "library"
         static let playlistsGroup = "playlists"
-        static let discoverGroup = "discover"
-        static let wantlist = "discover.wantlist"
-        static let listeningGuide = "discover.listeningGuide"
+        static let exploreGroup = "explore"
+        static let wantlist = "explore.wantlist"
+        static let listeningGuide = "explore.listeningGuide"
         static let playlistPrefix = "playlist."
 
         static func pivot(_ segment: LibraryViewModel.Segment) -> String {
@@ -30,9 +30,9 @@ final class PadSidebar: NSObject {
 
     let libraryGroup: UITabGroup
     let playlistsGroup: UITabGroup
-    let discoverGroup: UITabGroup
+    let exploreGroup: UITabGroup
     let playlistsNavigation = UINavigationController()
-    let discoverNavigation = UINavigationController()
+    let exploreNavigation = UINavigationController()
 
     private weak var tabs: AppTabBarController?
     private var playlistObservation: AnyDatabaseCancellable?
@@ -75,21 +75,21 @@ final class PadSidebar: NSObject {
         let guideTab = UITab(title: guide.title, image: UIImage(systemName: guide.symbol), identifier: guide.id) { _ in
             ListeningGuideViewController()
         }
-        let discover = FlaccySidebarOutline.discover
-        discoverGroup = UITabGroup(
-            title: discover.title, image: UIImage(systemName: discover.symbol), identifier: discover.id,
+        let explore = FlaccySidebarOutline.explore
+        exploreGroup = UITabGroup(
+            title: explore.title, image: UIImage(systemName: explore.symbol), identifier: explore.id,
             children: [wantlistTab, guideTab]
         ) { _ in SidebarSectionPlaceholder() }
-        discoverGroup.preferredPlacement = .sidebarOnly
-        discoverGroup.sidebarAppearance = .rootSection
-        discoverGroup.managingNavigationController = discoverNavigation
+        exploreGroup.preferredPlacement = .sidebarOnly
+        exploreGroup.sidebarAppearance = .rootSection
+        exploreGroup.managingNavigationController = exploreNavigation
         super.init()
 
         playlistsGroup.sidebarActions = playlistActions()
         NotificationCenter.default.addObserver(
             self, selector: #selector(modelRegionDidChange), name: FlaccyModelRegion.didChangeNotification, object: nil
         )
-        discoverGroup.sidebarActions = [
+        exploreGroup.sidebarActions = [
             UIAction(title: FlaccySidebarOutline.yearInMusic.title, image: UIImage(systemName: FlaccySidebarOutline.yearInMusic.symbol)) { [weak tabs] _ in
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                 tabs?.present(YearInMusicViewController(), animated: true)
@@ -135,7 +135,7 @@ final class PadSidebar: NSObject {
     private var displayedPivot: String?
 
     /// The tabs the window always has, in tab bar order; the sidebar adds the
-    /// Playlists and Discover sections after them.
+    /// Playlists and Explore sections after them.
     func setPrimaryTabs(_ primary: [UITab]) {
         primaryTabs = primary
     }
@@ -143,17 +143,17 @@ final class PadSidebar: NSObject {
     /// A compact window has no sidebar, and its tab bar would otherwise list
     /// the sidebar-only sections as tabs of their own and push Search behind
     /// More, whatever their placement says; there the tabs are the iPhone's
-    /// four, and a destination inside a section hands over to the Library.
+    /// five, and a destination inside a section hands over to the Library.
     private func fitSectionsToSidebar() {
         guard let tabs, !primaryTabs.isEmpty else { return }
         let compact = !sidebarIsAvailable
-        let wanted = compact ? primaryTabs : primaryTabs + [playlistsGroup, discoverGroup]
+        let wanted = compact ? primaryTabs : primaryTabs + [playlistsGroup, exploreGroup]
         guard tabs.tabs.map(\.identifier) != wanted.map(\.identifier) else { return }
         let selectedID = tabs.selectedTab.map { $0.parent?.identifier ?? $0.identifier }
         tabs.setTabs(wanted, animated: false)
         if compact, selectedID == Identifier.playlistsGroup {
             tabs.showLibrary(.playlists)
-        } else if compact, selectedID == Identifier.discoverGroup {
+        } else if compact, selectedID == Identifier.exploreGroup {
             tabs.showLibrary(tabs.library.viewModel.currentSegment)
         }
         MidgarLog.debug("Tabs for a \(compact ? "compact window" : "window with a sidebar"): \(wanted.count)", category: .ui)
@@ -286,8 +286,8 @@ extension PadSidebar: UITabBarControllerDelegate {
             return [tabs.library] + libraryPages(keptFor: pivot)
         }
         if tab.parent === libraryGroup { return libraryPages(keptFor: tab.identifier) }
-        if tab === playlistsGroup || tab === discoverGroup { return [] }
-        if tab.parent === playlistsGroup || tab.parent === discoverGroup, let controller = tab.viewController {
+        if tab === playlistsGroup || tab === exploreGroup { return [] }
+        if tab.parent === playlistsGroup || tab.parent === exploreGroup, let controller = tab.viewController {
             return [controller]
         }
         return nil

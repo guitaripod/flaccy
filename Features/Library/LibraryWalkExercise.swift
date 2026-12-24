@@ -12,8 +12,8 @@ import UIKit
 /// walks in landscape. `FLACCY_WALK_END` leaves the app on one screen for a capture: `home`,
 /// `albums`, `songs`, `artists`, `album:<title>`, `artist:<name>` (the first one when no name is given),
 /// `search:<query>`, `recap`, `settings`,
-/// `equalizer`, `paywall`, `player` and `queue` (the full player over whatever is queued, playing nothing) or
-/// `now-playing:<album title>`, which plays that album and opens the full player.
+/// `equalizer`, `paywall`, `player` and `queue` (the full player over whatever is queued, playing nothing),
+/// `now-playing:<album title>`, which plays that album and opens the full player, or one of `DiscoverRoutes`.
 ///
 /// `--show-screen` skips the walk and goes straight to that screen, which is how a screen is put up for a capture
 /// on a real device, where the demo routes do not exist: `FLACCY_ARGS=--show-screen FLACCY_WALK_END=equalizer`.
@@ -174,6 +174,8 @@ enum LibraryWalkExercise {
             AudioPlayer.shared.play(album.tracks, startingAt: 0)
             await pause(0.8)
             player.expand()
+        case let screen where DiscoverRoutes.isRoute(screen):
+            await DiscoverRoutes.show(screen, value, in: tabs)
         default:
             MidgarLog.error("LibraryWalk: unknown FLACCY_WALK_END \(screen)", category: .general)
         }

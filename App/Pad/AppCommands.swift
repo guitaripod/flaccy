@@ -44,6 +44,7 @@ enum AppCommands {
         Item(String(localized: "Artists"), #selector(AppDelegate.flaccyShowArtists(_:)), input: "4"),
         Item(GenreCopy.genres, #selector(AppDelegate.flaccyShowGenres(_:)), input: "7"),
         Item(String(localized: "Playlists"), #selector(AppDelegate.flaccyShowPlaylists(_:)), input: "5"),
+        Item(DiscoverCopy.discover, #selector(AppDelegate.flaccyShowDiscover(_:)), input: "8"),
         Item(String(localized: "Recap"), #selector(AppDelegate.flaccyShowRecap(_:)), input: "6"),
     ]
 
@@ -158,6 +159,7 @@ extension AppDelegate {
     @objc func flaccyNewPlaylist(_ sender: Any?) { AppCommandTarget.current?.newPlaylist() }
     @objc func flaccyFind(_ sender: Any?) { AppCommandTarget.current?.find() }
     @objc func flaccyShowHome(_ sender: Any?) { AppCommandTarget.current?.show(.home) }
+    @objc func flaccyShowDiscover(_ sender: Any?) { AppCommandTarget.current?.show(.discover) }
     @objc func flaccyShowRecap(_ sender: Any?) { AppCommandTarget.current?.show(.recap) }
     @objc func flaccyShowAlbums(_ sender: Any?) { AppCommandTarget.current?.showLibrary(.albums) }
     @objc func flaccyShowSongs(_ sender: Any?) { AppCommandTarget.current?.showLibrary(.songs) }

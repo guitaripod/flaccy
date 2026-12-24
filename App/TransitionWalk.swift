@@ -41,7 +41,7 @@ enum TransitionWalkExercise {
     }
 
     private static func walkTabs(_ tabs: AppTabBarController, round: Int) async {
-        for destination in [AppTabBarController.Destination.home, .library, .recap, .search, .library, .home] {
+        for destination in [AppTabBarController.Destination.home, .library, .discover, .recap, .search, .library, .home] {
             await move("tab \(destination.rawValue)", round: round) { tabs.show(destination) }
         }
     }

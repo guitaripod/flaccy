@@ -187,6 +187,7 @@ targets:
           - UI/AsyncImageView.swift
           - UI/CenteredPageView.swift
           - UI/CollapsingHeaderView.swift
+          - UI/CoverBlur.swift
           - UI/CoverImageView.swift
           - UI/CoverZoom.swift
           - UI/DarkPage.swift
@@ -240,6 +241,30 @@ targets:
           - ArtistDetail/ArtistListeningCell.swift
           - ArtistDetail/ArtistPageExercise.swift
           - ArtistDetail/ArtistPageCells.swift
+          - Discover/DiscoverActions.swift
+          - Discover/DiscoverAlbumHeader.swift
+          - Discover/DiscoverAlbumParts.swift
+          - Discover/DiscoverAlbumViewController.swift
+          - Discover/DiscoverBlankCover.swift
+          - Discover/DiscoverButtons.swift
+          - Discover/DiscoverCardView.swift
+          - Discover/DiscoverCoverView.swift
+          - Discover/DiscoverDoorCell.swift
+          - Discover/DiscoverFiltersView.swift
+          - Discover/DiscoverMetrics.swift
+          - Discover/DiscoverOffersViewController.swift
+          - Discover/DiscoverPageCells.swift
+          - Discover/DiscoverRoutes.swift
+          - Discover/DiscoverRows.swift
+          - Discover/DiscoverSearchViewController.swift
+          - Discover/DiscoverShelfCell.swift
+          - Discover/DiscoverSkeletonView.swift
+          - Discover/DiscoverSources+UIKit.swift
+          - Discover/DiscoverStageCell.swift
+          - Discover/DiscoverTodayView.swift
+          - Discover/DiscoverTracksPart.swift
+          - Discover/DiscoverViewController.swift
+          - Discover/DiscoverWallViewController.swift
           - Artwork/ArtworkCropView.swift
           - Artwork/ArtworkEditorViewController.swift
           - Artwork/PlaylistCoverExercise.swift

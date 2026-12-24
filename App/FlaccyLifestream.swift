@@ -17,6 +17,10 @@ enum FlaccyLifestream {
         case wantlist
         case wifiTransfer = "wifi_transfer"
         case lyrics
+        case discover
+        case discoverAlbum = "discover_album"
+        case discoverGetIt = "discover_get_it"
+        case discoverWant = "discover_want"
     }
 
     /// Notes that a screen came on.
@@ -27,6 +31,11 @@ enum FlaccyLifestream {
     /// Notes that a feature's screen came on.
     static func opened(_ feature: Feature) {
         MidgarTrail.mark(feature.rawValue)
+        MidgarSignals.noteFeature(feature.rawValue)
+    }
+
+    /// Counts the use of a feature that is not a screen, such as putting an album on the Wantlist from Discover.
+    static func used(_ feature: Feature) {
         MidgarSignals.noteFeature(feature.rawValue)
     }
 

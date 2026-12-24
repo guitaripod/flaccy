@@ -1,5 +1,4 @@
 import AppKit
-import CoreImage
 import FlaccyCore
 
 /// A Home cover: one album full bleed, or up to four composed as a mosaic, on
@@ -225,7 +224,6 @@ final class MacHomeBackdropView: NSView {
     private var artworkObserver: ArtworkChangeObserver?
     private var album: Album?
 
-    private static let context = CIContext(options: [.useSoftwareRenderer: false])
     private static var blurred: [String: CGImage] = [:]
 
     override init(frame frameRect: NSRect) {
@@ -293,30 +291,36 @@ final class MacHomeBackdropView: NSView {
         }
         AlbumArtworkCache.shared.loadThumbnail(forAlbum: album.title, artist: album.artist) { [weak self] image in
             guard let self, self.generation == token, let image else { return }
-            guard let wash = Self.wash(of: image) else { return }
+            guard let cover = image.cgImage(forProposedRect: nil, context: nil, hints: nil), let wash = MacCoverWash.of(cover) else { return }
             Self.blurred[key] = wash
             self.currentKey = key
-            CATransaction.begin()
-            CATransaction.setAnimationDuration(0.4)
-            self.imageLayer.contents = wash
-            CATransaction.commit()
+            self.fade(to: wash)
         }
     }
 
-    /// The cover at 96 px with a heavy Gaussian blur and a lift in colour.
-    private static func wash(of image: NSImage) -> CGImage? {
-        guard let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
-        let source = CIImage(cgImage: cgImage)
-        let scale = 96 / max(source.extent.width, source.extent.height)
-        let small = source.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
-        let clamped = small.clampedToExtent()
-        guard let blur = CIFilter(name: "CIGaussianBlur", parameters: [kCIInputImageKey: clamped, kCIInputRadiusKey: 9]),
-              let blurred = blur.outputImage,
-              let lift = CIFilter(name: "CIColorControls", parameters: [
-                  kCIInputImageKey: blurred, kCIInputSaturationKey: 1.35, kCIInputBrightnessKey: 0.02,
-              ]),
-              let output = lift.outputImage?.cropped(to: small.extent)
-        else { return nil }
-        return context.createCGImage(output, from: output.extent)
+    private func fade(to wash: CGImage) {
+        CATransaction.begin()
+        CATransaction.setAnimationDuration(0.4)
+        imageLayer.contents = wash
+        CATransaction.commit()
+    }
+
+    /// Wears a cover the library does not have; `key` tells one from another. It is blurred away from the main thread.
+    func show(_ cover: CGImage, key: String) {
+        guard currentKey != key else { return }
+        album = nil
+        currentKey = key
+        generation += 1
+        let token = generation
+        Task { [weak self] in
+            let wash = await Self.wash(of: cover)
+            guard let self, generation == token, let wash else { return }
+            fade(to: wash)
+        }
+    }
+
+    @concurrent
+    private static func wash(of cover: CGImage) async -> CGImage? {
+        MacCoverWash.of(cover)
     }
 }

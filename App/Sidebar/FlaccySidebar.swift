@@ -91,7 +91,7 @@ final class FlaccySidebar: NSObject {
 
     private var stacks: [UINavigationController] {
         guard let tabs else { return [] }
-        return [tabs.homeNavigation, tabs.libraryNavigation, tabs.recapNavigation, tabs.searchNavigation]
+        return [tabs.homeNavigation, tabs.libraryNavigation, tabs.discoverNavigation, tabs.recapNavigation, tabs.searchNavigation]
     }
 
     private var presenter: UIViewController? { root }
@@ -272,6 +272,7 @@ extension FlaccySidebar: MidgarSidebarDelegate {
         switch tabs.selectedNavigation {
         case tabs.libraryNavigation: return PadSidebar.Identifier.pivot(tabs.library.viewModel.currentSegment)
         case tabs.homeNavigation: return FlaccySidebarOutline.home.id
+        case tabs.discoverNavigation: return FlaccySidebarOutline.discover.id
         case tabs.recapNavigation: return FlaccySidebarOutline.recap.id
         case tabs.searchNavigation: return FlaccySidebarOutline.search.id
         default: return nil

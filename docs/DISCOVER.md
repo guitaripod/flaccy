@@ -113,10 +113,10 @@ The rule: a bigger window shows more, not the same thing larger. `DiscoverBoard`
 | --- | --- |
 | Under 700 | One column. Today's Album is a card; shelves scroll sideways |
 | 700 and up | Today's Album lies on its side: cover, words, critics |
-| From 1,100 × 620 | A **stage**: Today's Album beside a ranked Trending list that needs no scrolling, and shelves that share a line when they fit |
+| From 1,100 × 540 | A **stage**: Today's Album beside a ranked Trending list that needs no scrolling, and shelves that share a line when they fit |
 | From 1,600 | A third column beside the stage with Coming Soon as a calendar, and two shelves to a line throughout |
 
-**The album page** stands on a board from 1,100 × 620: the header and its actions stay, and the body splits into columns that scroll on their own.
+**The album page** stands on a board from 1,100 × 540: the header and its actions stay, and the body splits into columns that scroll on their own.
 
 | Content width | Columns |
 | --- | --- |

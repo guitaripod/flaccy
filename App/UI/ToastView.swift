@@ -15,9 +15,12 @@ extension UIFont {
         return scaled(style, size: preferredFont(forTextStyle: style, compatibleWith: usual).pointSize, weight: weight)
     }
 
-    /// Same as `scaled(_:size:weight:)` but capped at a maximum point size for space-constrained UI.
-    nonisolated static func scaled(_ style: UIFont.TextStyle, size: CGFloat, weight: UIFont.Weight, maxSize: CGFloat) -> UIFont {
-        UIFontMetrics(forTextStyle: style).scaledFont(for: .systemFont(ofSize: size, weight: weight), maximumPointSize: maxSize)
+    /// Same as `scaled(_:size:weight:)` but capped at a maximum point size for space-constrained UI. `traits` give the text
+    /// size where it can differ from the system's, for a height that has to be known before a label is there.
+    nonisolated static func scaled(
+        _ style: UIFont.TextStyle, size: CGFloat, weight: UIFont.Weight, maxSize: CGFloat, for traits: UITraitCollection? = nil
+    ) -> UIFont {
+        UIFontMetrics(forTextStyle: style).scaledFont(for: .systemFont(ofSize: size, weight: weight), maximumPointSize: maxSize, compatibleWith: traits)
     }
 }
 
