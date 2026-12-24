@@ -458,7 +458,7 @@ extension EqualizerViewController {
     }
 
     private static func width(of title: String) -> CGFloat {
-        ceil((title as NSString).size(withAttributes: [.font: actionFont]).width)
+        ceil((title as NSString).size(withAttributes: [.font: ThemeTypography.drawn(actionFont)]).width)
     }
 
     func pin(_ child: UIView, in parent: UIView) {

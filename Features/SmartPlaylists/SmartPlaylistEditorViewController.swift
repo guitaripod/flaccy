@@ -568,7 +568,7 @@ private final class SmartMenuCell: UITableViewCell {
     }
 
     private func arrange(in width: CGFloat) {
-        let font = UIFont.preferredFont(forTextStyle: .body)
+        let font = ThemeTypography.drawn(.preferredFont(forTextStyle: .body))
         let widest = choices.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
         let fits = label.intrinsicContentSize.width + 20 + widest * Self.smallestChoice + Self.menuChrome <= width
         row.stand(sideBySide: fits, apart: 10)

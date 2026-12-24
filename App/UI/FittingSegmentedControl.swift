@@ -4,11 +4,13 @@ import UIKit
 /// needs more than its share ("Плейл…"). Here the segments are equal while every title fits, take what each title needs
 /// once one does not, and only where all of them together are still too wide are the titles drawn smaller. The control
 /// never grows taller with its text either, so at the accessibility text sizes they stay as large as its height allows.
+/// A title is measured in the worn theme's face, which it is drawn in, and fitted again when the theme changes.
 class FittingSegmentedControl: UISegmentedControl {
 
     private struct Situation: Equatable {
         let size: CGSize
         let titles: [String]
+        let faces: ThemeTypography.Faces
     }
 
     /// What a title keeps free at either side of it: the four points where the system starts to cut it, and what a segment
@@ -42,11 +44,11 @@ class FittingSegmentedControl: UISegmentedControl {
 
     private func fitTitles() {
         let titles = (0..<numberOfSegments).compactMap { titleForSegment(at: $0) }
-        let situation = Situation(size: bounds.size, titles: titles)
+        let situation = Situation(size: bounds.size, titles: titles, faces: ThemeTypography.current)
         guard situation != fittedTo, bounds.width > 0, !titles.isEmpty, titles.count == numberOfSegments else { return }
         fittedTo = situation
         let count = CGFloat(titles.count)
-        let height = max(font(for: .normal).lineHeight, font(for: .selected).lineHeight)
+        let height = [UIControl.State.normal, .selected].map { ThemeTypography.drawn(font(for: $0)).lineHeight }.max() ?? 0
         var scale = min(1, (bounds.height - 2 * Self.topInset) / height)
         var widths = widths(of: titles, at: scale)
         if widths.allSatisfy({ $0 + 2 * Self.sideInset <= bounds.width / count }) { return draw(titlesAt: scale, widths: nil) }
@@ -85,7 +87,9 @@ class FittingSegmentedControl: UISegmentedControl {
     /// How wide each title is, selected or not, whichever is more. Measured anew at every size, since a small font is set
     /// wider for its size than a large one.
     private func widths(of titles: [String], at scale: CGFloat) -> [CGFloat] {
-        let looks = [UIControl.State.normal, .selected].map { attributes(for: $0, at: scale) }
+        let looks = [UIControl.State.normal, .selected].map { state in
+            attributes(for: state, at: scale).mapValues { ($0 as? UIFont).map(ThemeTypography.drawn) ?? $0 }
+        }
         return titles.map { title in
             looks.map { NSAttributedString(string: title, attributes: $0).size().width.rounded(.up) }.max() ?? 0
         }

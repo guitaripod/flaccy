@@ -4,7 +4,8 @@ import UIKit
 /// A button that keeps the words of its title whole. A configured button breaks a word that is wider than itself at any
 /// letter ("Shuffl/e"), which a row of buttons sharing a phone's width soon comes to; this one draws the title smaller
 /// instead, as small as `smallestScale`. A title on several lines is set by its middle when the button's content is,
-/// where UIKit starts every line at the leading edge.
+/// where UIKit starts every line at the leading edge. The words are measured in the worn theme's face, which they are
+/// drawn in.
 final class WholeWordButton: UIButton {
 
     /// The title's font where there is room for it, asked again whenever the button is drawn anew. It takes the place of
@@ -128,7 +129,7 @@ final class WholeWordButton: UIButton {
 
     private func fullTitle(of configuration: UIButton.Configuration) -> NSAttributedString? {
         guard let title = configuration.title, !title.isEmpty else { return nil }
-        return NSAttributedString(string: title, attributes: [.font: titleFont()])
+        return NSAttributedString(string: title, attributes: [.font: ThemeTypography.drawn(titleFont())])
     }
 
     /// A smaller font is set a little wider for its size, so the scale is measured again at the size it asks for until
@@ -137,7 +138,7 @@ final class WholeWordButton: UIButton {
         var scale = scaleOnce(of: text, in: room)
         let font = titleFont()
         while scale < 1, scale > Self.smallestScale {
-            let size = font.withSize(font.pointSize * scale)
+            let size = ThemeTypography.drawn(font.withSize(font.pointSize * scale))
             let drawn = NSAttributedString(string: text.string, attributes: [.font: size])
             let step = scaleOnce(of: drawn, in: room)
             guard step < 1 else { break }

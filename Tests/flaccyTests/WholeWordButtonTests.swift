@@ -81,12 +81,39 @@ nonisolated final class WholeWordButtonTests: XCTestCase {
         XCTAssertEqual(broken.count, 0, broken.prefix(12).joined(separator: "; "))
     }
 
+    @MainActor func testTheWordFitsInTheLettersOfEveryTheme() throws {
+        for theme in themesToWear {
+            try wearing(theme) {
+                let broken = try brokenWords()
+                XCTAssertEqual(broken.count, 0, "\(theme): " + broken.prefix(12).joined(separator: "; "))
+            }
+        }
+    }
+
+    @MainActor func testTheTitleIsFittedAgainWhenTheThemeChanges() throws {
+        let window = try makeWindow()
+        defer { window.isHidden = true }
+        let button = button("Reproducir", lines: 2, symbolYields: false)
+        let row = PatientRow(arrangedSubviews: [button])
+        show(row, in: window, width: 98)
+        let own = try drawnSize(of: button)
+        try wearing("phosphor") {
+            window.layoutIfNeeded()
+            let label = try XCTUnwrap(button.titleLabel)
+            let text = try XCTUnwrap(label.attributedText)
+            XCTAssertNotEqual(try drawnSize(of: button), own)
+            XCTAssertLessThanOrEqual(WholeWords.widestPiece(of: text), label.bounds.width + 0.5)
+        }
+        window.layoutIfNeeded()
+        XCTAssertEqual(try drawnSize(of: button), own)
+    }
+
     /// The words that are broken in a button of any width from 80 to 140 points, those left out that are drawn as small
     /// as a word is ever drawn.
     @MainActor private func brokenWords() throws -> [String] {
         let window = try makeWindow()
         defer { window.isHidden = true }
-        let smallest = UIFont.systemFont(ofSize: 15 * 0.7, weight: .semibold).pointSize + 0.01
+        let smallest = ThemeTypography.drawn(.systemFont(ofSize: 15 * 0.7, weight: .semibold)).pointSize + 0.01
         var broken: [String] = []
         for title in ["Reproducir", "Abspielen", "Odtwórz", "Riproduci", "Putar"] {
             for symbol in ["play.fill", "shuffle"] {
