@@ -585,9 +585,9 @@ impl Sheet {
         }
     }
 
-    /// Writes a change the library already holds into the songs' files, off the main thread: a song without room for its
-    /// tags is written anew, and that can be a gigabyte on a slow drive. Then the library shows the change, a message
-    /// says how it went and the dialog closes.
+    /// Writes a change the library already holds into the songs' files, off the main thread and after the changes made
+    /// before it: a song without room for its tags is written anew, and that can be a gigabyte on a slow drive. Then the
+    /// library shows the change, a message says how it went and the dialog closes.
     fn write_files(
         self: &Rc<Self>,
         paths: Vec<String>,
@@ -601,7 +601,7 @@ impl Sheet {
         let writing = Writing::begin();
         glib::spawn_future_local(async move {
             let written = gio::spawn_blocking(move || {
-                let _writing = writing;
+                writing.wait_for_turn();
                 write()
             });
             let failures = match written.await {

@@ -7,36 +7,83 @@ use crate::db::{TrackInfoRestore, TrackInfoSnapshot};
 use flaccy_shared::flac_tag::{self, FlacTagError, FlacTagKey};
 use flaccy_shared::remote::remote_path;
 use flaccy_shared::track_info::{Edit, Field, Values};
+use std::collections::BTreeSet;
 use std::path::Path;
-use std::sync::{Condvar, Mutex, PoisonError};
+use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
+use std::time::Duration;
 
-/// How many changes are on their way into the songs' files, and the bell that rings when one has arrived.
-static UNDER_WAY: (Mutex<usize>, Condvar) = (Mutex::new(0), Condvar::new());
+/// How long quitting waits for a drive that takes no file any more.
+const PATIENCE: Duration = Duration::from_secs(120);
+
+/// The changes on their way into the songs' files.
+struct Line {
+    /// Each change under its number: the first one writes, the others wait for their turn.
+    waiting: BTreeSet<u64>,
+    numbers_given: u64,
+    files_done: u64,
+}
+
+static LINE: Mutex<Line> = Mutex::new(Line { waiting: BTreeSet::new(), numbers_given: 0, files_done: 0 });
+
+/// Rings when a file has been written and when a change has left the line.
+static BELL: Condvar = Condvar::new();
+
+fn line() -> MutexGuard<'static, Line> {
+    LINE.lock().unwrap_or_else(PoisonError::into_inner)
+}
 
 /// A change on its way into the songs' files, from the moment it is decided until this is dropped. It travels with the
-/// closure that writes, so a closure that fails or never runs lets go of it as well.
-pub struct Writing(());
+/// closure that writes, so a closure that fails or never runs leaves the line as well.
+pub struct Writing(u64);
 
 impl Writing {
     pub fn begin() -> Self {
-        *UNDER_WAY.0.lock().unwrap_or_else(PoisonError::into_inner) += 1;
-        Self(())
+        let mut line = line();
+        line.numbers_given += 1;
+        let number = line.numbers_given;
+        line.waiting.insert(number);
+        Self(number)
+    }
+
+    /// Waits until every change decided before this one has been written. Two that reach the same song would otherwise
+    /// each start from the file as it was, and the one that ends last would undo the other.
+    pub fn wait_for_turn(&self) {
+        let mut line = line();
+        while line.waiting.first() != Some(&self.0) {
+            line = BELL.wait(line).unwrap_or_else(PoisonError::into_inner);
+        }
     }
 }
 
 impl Drop for Writing {
     fn drop(&mut self) {
-        *UNDER_WAY.0.lock().unwrap_or_else(PoisonError::into_inner) -= 1;
-        UNDER_WAY.1.notify_all();
+        line().waiting.remove(&self.0);
+        BELL.notify_all();
     }
 }
 
-/// Waits until no change is on its way into a file, so that quitting leaves none half done.
-pub fn wait_until_written() {
-    let mut count = UNDER_WAY.0.lock().unwrap_or_else(PoisonError::into_inner);
-    while *count > 0 {
-        count = UNDER_WAY.1.wait(count).unwrap_or_else(PoisonError::into_inner);
+/// Waits until no change is on its way into a file, so that quitting leaves none half done, and says whether it came to
+/// that: a drive that has taken no file for two minutes would keep Flaccy from ever quitting.
+pub fn wait_until_written() -> bool {
+    wait_while_files_arrive(PATIENCE)
+}
+
+fn wait_while_files_arrive(patience: Duration) -> bool {
+    let mut line = line();
+    while !line.waiting.is_empty() {
+        let files_done = line.files_done;
+        let (next, waited) = BELL.wait_timeout(line, patience).unwrap_or_else(PoisonError::into_inner);
+        line = next;
+        if waited.timed_out() && line.files_done == files_done && !line.waiting.is_empty() {
+            return false;
+        }
     }
+    true
+}
+
+fn note_file_done() {
+    line().files_done += 1;
+    BELL.notify_all();
 }
 
 /// One local file whose tags could not be rewritten.
@@ -186,7 +233,9 @@ fn write_track(
         .iter()
         .map(|(key, value)| (*key, value.as_deref()))
         .collect();
-    match flac_tag::write(&music_root.join(rel_path), &refs) {
+    let written = flac_tag::write(&music_root.join(rel_path), &refs);
+    note_file_done();
+    match written {
         Ok(()) | Err(FlacTagError::NotFlac) => {}
         Err(error) => failures.push(TagWriteFailure {
             rel_path: rel_path.to_owned(),
@@ -661,6 +710,41 @@ mod tests {
             .collect();
         assert_eq!(entries, vec!["locked.flac"]);
         assert_eq!(titles(&fixture, &ids), vec!["Edited", "Edited", "Edited"]);
+    }
+
+    #[test]
+    fn changes_are_written_one_at_a_time_in_the_order_they_were_decided() {
+        let order = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let writings: Vec<Writing> = (0..4).map(|_| Writing::begin()).collect();
+        let writers: Vec<_> = writings
+            .into_iter()
+            .enumerate()
+            .rev()
+            .map(|(number, writing)| {
+                let order = std::sync::Arc::clone(&order);
+                let writer = std::thread::spawn(move || {
+                    writing.wait_for_turn();
+                    order.lock().unwrap().push((number, "begins"));
+                    std::thread::sleep(Duration::from_millis(5));
+                    order.lock().unwrap().push((number, "ends"));
+                });
+                std::thread::sleep(Duration::from_millis(5));
+                writer
+            })
+            .collect();
+        for writer in writers {
+            writer.join().unwrap();
+        }
+        let expected: Vec<_> = (0..4).flat_map(|number| [(number, "begins"), (number, "ends")]).collect();
+        assert_eq!(*order.lock().unwrap(), expected);
+    }
+
+    #[test]
+    fn a_drive_that_takes_no_file_does_not_keep_flaccy_from_quitting() {
+        let stuck = Writing::begin();
+        assert!(!wait_while_files_arrive(Duration::from_millis(30)));
+        drop(stuck);
+        assert!(wait_until_written());
     }
 
     #[test]

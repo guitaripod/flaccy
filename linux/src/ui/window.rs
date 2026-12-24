@@ -654,7 +654,9 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
         let core = Rc::clone(core);
         app.connect_shutdown(move |_| {
             core.save_session_now(false);
-            flaccy_library::tag_write::wait_until_written();
+            if !flaccy_library::tag_write::wait_until_written() {
+                crate::logger::error("library", "quit with tags still to be written: the drive takes no more files");
+            }
         });
     }
     {
