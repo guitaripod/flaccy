@@ -375,19 +375,13 @@ final class ArtistDetailViewController: NSViewController {
         ArtworkPaletteExtractor.palette(for: image, cacheKey: key, fallbackSeed: artistName) { [weak self] palette in
             guard let self else { return }
             self.backdrop.apply(palette, animated: true)
-            self.accent = Self.readableAccent(palette.dominant)
+            self.accent = palette.dominant.readableOnDark
             self.renderHero()
             self.renderSongs()
             self.renderFeatures()
             self.renderListening()
             self.renderDiscography()
         }
-    }
-
-    /// The palette's main colour, light enough to read on the dark hero and as a selected chip.
-    private static func readableAccent(_ color: NSColor) -> NSColor {
-        let rgb = color.usingColorSpace(.sRGB) ?? color
-        return NSColor(hue: rgb.hueComponent, saturation: min(rgb.saturationComponent, 0.5), brightness: max(rgb.brightnessComponent, 0.9), alpha: 1)
     }
 
     private func renderAll() {

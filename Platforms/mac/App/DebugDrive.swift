@@ -127,6 +127,7 @@ enum DebugDrive {
         case guideCard(Int)
         case trackInfo(album: Bool)
         case playOn
+        case discover(String)
     }
 
     static func plannedShot() -> Shot? {
@@ -136,6 +137,7 @@ enum DebugDrive {
         if CommandLine.arguments.contains("--shot-paywall") { return .paywall }
         if CommandLine.arguments.contains("--shot-song-volume") { return .songVolume }
         if CommandLine.arguments.contains("--shot-play-on") { return .playOn }
+        if let screen = value(after: "--shot-discover") { return .discover(screen) }
         if CommandLine.arguments.contains("--shot-track-info") { return .trackInfo(album: value(after: "--shot-track-info") == "album") }
         if CommandLine.arguments.contains("--shot-playlists") { return .section(.playlists) }
         if let name = value(after: "--shot-playlist") { return .playlistDetail(name) }
@@ -158,6 +160,7 @@ enum DebugDrive {
         if let card = value(after: "--shot-guide-card") { return .guideCard(Int(card) ?? 0) }
         if let name = value(after: "--shot-section") {
             let section: SidebarSection? = switch name {
+            case "discover": .discover
             case "albums": .albums
             case "songs": .songs
             case "artists": .artists
@@ -224,6 +227,10 @@ enum DebugDrive {
         }
         if case .playOn = shot {
             await shootPlayOn(window: window)
+            return
+        }
+        if case .discover(let screen) = shot {
+            await shootDiscover(screen, window: window)
             return
         }
         var attempts = 0
@@ -459,7 +466,7 @@ enum DebugDrive {
             try? await Task.sleep(for: .seconds(1.5))
             captureSheet(of: window, name: "flaccy-shot-paywall-cancel")
             return
-        case .onboarding, .home, .songVolume, .trackInfo, .playOn:
+        case .onboarding, .home, .songVolume, .trackInfo, .playOn, .discover:
             return
         case .legacyMove:
             return

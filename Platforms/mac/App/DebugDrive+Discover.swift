@@ -1,0 +1,109 @@
+import MidgarCore
+#if DEBUG
+import AppKit
+import FlaccyCore
+
+extension DebugDrive {
+
+    /// Walks Discover's screens and captures each as `flaccy-shot-discover-<size>-<screen>`. `screens` is a list with
+    /// semicolons: `page[:family]`, `album[:title]`, `wall:<wall>`, `filters:<wall>`, `search:<words>` and `get[:title]`,
+    /// each with `@0.5` after it to stand halfway down. `--shot-discover-sizes 1000x640,1440x900` captures them all at each
+    /// size, and `--shot-discover-look light` or `dark` in that look. A window wider than its display is captured as far as
+    /// the display goes and drawn whole beside it.
+    static func shootDiscover(_ screens: String, window: NSWindow?) async {
+        if let look = value(after: "--shot-discover-look") { NSApp.appearance = NSAppearance(named: look == "light" ? .aqua : .darkAqua) }
+        NotificationCenter.default.post(
+            name: .flaccyShowSection, object: nil, userInfo: [SectionNotificationKey.section: SidebarSection.discover.rawValue]
+        )
+        window?.orderFront(nil)
+        try? await Task.sleep(for: .seconds(1))
+        DiscoverStore.shared.open()
+        await DiscoverStore.shared.settle()
+        try? await Task.sleep(for: .seconds(1))
+        for size in value(after: "--shot-discover-sizes")?.split(separator: ",").map(String.init) ?? [""] {
+            if !size.isEmpty { resize(window, to: size) }
+            standInSight(window)
+            for (place, screen) in screens.split(separator: ";").map(String.init).enumerated() {
+                let popover = await showDiscover(screen, in: window)
+                let slug = screen.lowercased().map { $0.isLetter || $0.isNumber ? String($0) : "-" }.joined()
+                let name = "flaccy-shot-discover-\(size.isEmpty ? "window" : size)-\(place)-\(slug)"
+                if popover { capture(window: window, popover: window?.childWindows?.last, name: name) } else { capture(window: window, name: name) }
+                window?.childWindows?.forEach { $0.close() }
+                drawWhole(window, name: "\(name)-whole")
+            }
+        }
+        MidgarLog.info("DISCOVER SHOTS DONE", category: .general)
+    }
+
+    /// Moves the window to its display's upper corner, since only what is on a display is captured.
+    private static func standInSight(_ window: NSWindow?) {
+        guard let window, let room = window.screen?.visibleFrame else { return }
+        window.setFrameTopLeftPoint(NSPoint(x: room.minX, y: room.maxY))
+    }
+
+    /// Has a window that is wider than its display draw itself, since the capture ends where the display does. Its glass
+    /// stays empty in such a picture; what it is for is where everything stands.
+    private static func drawWhole(_ window: NSWindow?, name: String) {
+        guard let window, let room = window.screen?.visibleFrame, window.frame.width > room.width, let data = cachedDisplayPNG(window) else { return }
+        try? data.write(to: URL(fileURLWithPath: NSTemporaryDirectory() + name + ".png"))
+    }
+
+    /// Puts one screen up and answers whether a popover of it is to be captured with the window.
+    private static func showDiscover(_ screen: String, in window: NSWindow?) async -> Bool {
+        let (what, share) = parted(screen, at: "@")
+        let (kind, value) = parted(what, at: ":")
+        guard let stack = findStack(window: window), let page = stack.stack.first as? MacDiscoverViewController else { return false }
+        LibrarySearchState.requestClear()
+        stack.popToRoot()
+        page.demoNarrow(to: kind == "page" ? DiscoverDemo.family(value) : nil)
+        page.demoScroll(to: 0)
+        try? await Task.sleep(for: .milliseconds(300))
+        var hasPopover = false
+        switch kind {
+        case "album", "get":
+            guard let album = DiscoverDemo.album(value) else { return miss(screen) }
+            page.demoActions.open(album)
+            try? await Task.sleep(for: .seconds(2.5))
+            if kind == "get", let detail = stack.topViewController as? MacDiscoverAlbumViewController {
+                detail.demoGet()
+                try? await Task.sleep(for: .seconds(1))
+                hasPopover = true
+            }
+        case "wall", "filters":
+            guard let wall = DiscoverDemo.wall(value) else { return miss(screen) }
+            page.demoActions.open(wall)
+            try? await Task.sleep(for: .seconds(1.5))
+            if kind == "filters", let hung = stack.topViewController as? MacDiscoverWallViewController {
+                hung.demoShowFilters()
+                try? await Task.sleep(for: .seconds(1))
+                hasPopover = true
+            }
+        case "search":
+            LibrarySearchState.update(value)
+            try? await Task.sleep(for: .seconds(2))
+        default:
+            break
+        }
+        if let share = Double(share) { scrollDiscover(stack.topViewController, to: share) }
+        try? await Task.sleep(for: .seconds(1.5))
+        MidgarLog.info("DebugDrive: Discover shows \(screen)", category: .general)
+        return hasPopover
+    }
+
+    private static func scrollDiscover(_ screen: NSViewController?, to share: Double) {
+        (screen as? MacDiscoverViewController)?.demoScroll(to: share)
+        (screen as? MacDiscoverAlbumViewController)?.demoScroll(to: share)
+        (screen as? MacDiscoverWallViewController)?.demoScroll(to: share)
+    }
+
+    private static func miss(_ screen: String) -> Bool {
+        MidgarLog.error("DebugDrive: Discover has nothing for \(screen)", category: .general)
+        return false
+    }
+
+    private static func parted(_ text: String, at mark: Character) -> (String, String) {
+        let parts = text.split(separator: mark, maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
+        return (parts[0], parts.count > 1 ? parts[1] : "")
+    }
+}
+#endif

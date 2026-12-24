@@ -1,7 +1,8 @@
 import AppKit
 
-/// One selectable capsule: a stable id, the words on it and its glyph. A chip
-/// that carries `hasMenu` shows a chevron and offers a menu of its own.
+/// One selectable capsule: a stable id, the words on it and its glyph, or no
+/// glyph when `icon` is empty. A chip that carries `hasMenu` shows a chevron
+/// and offers a menu of its own.
 struct FilterChip: Equatable {
     let id: String
     var title: String
@@ -36,6 +37,7 @@ final class FilterChipsBar: NSView {
 
     private let scrollView = NSScrollView()
     private let stack = NSStackView()
+    private let edges = CAGradientLayer()
     private var buttons: [ChipButton] = []
 
     override init(frame frameRect: NSRect) {
@@ -70,6 +72,38 @@ final class FilterChipsBar: NSView {
             clipDocument.trailingAnchor.constraint(equalTo: stack.trailingAnchor),
             clipDocument.heightAnchor.constraint(equalTo: scrollView.heightAnchor),
         ])
+        fadeEdges()
+    }
+
+    /// Lets a chip that runs out of the bar fade on that side instead of ending in a cut.
+    private func fadeEdges() {
+        wantsLayer = true
+        edges.startPoint = CGPoint(x: 0, y: 0.5)
+        edges.endPoint = CGPoint(x: 1, y: 0.5)
+        layer?.mask = edges
+        scrollView.contentView.postsBoundsChangedNotifications = true
+        scrollView.contentView.postsFrameChangedNotifications = true
+        for name in [NSView.boundsDidChangeNotification, NSView.frameDidChangeNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(followEdges), name: name, object: scrollView.contentView)
+        }
+    }
+
+    override func layout() {
+        super.layout()
+        followEdges()
+    }
+
+    @objc private func followEdges() {
+        let clip = scrollView.contentView.bounds
+        let end = scrollView.documentView?.frame.width ?? 0
+        let share = NSNumber(value: Double(min(24 / max(bounds.width, 1), 0.5)))
+        let (hasBefore, hasAfter) = (clip.minX > 1, clip.maxX < end - 1)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        edges.frame = bounds
+        edges.locations = [0, share, NSNumber(value: 1 - share.doubleValue), 1]
+        edges.colors = [hasBefore ? 0.0 : 1, 1, 1, hasAfter ? 0.0 : 1].map { CGColor(gray: 0, alpha: $0) }
+        CATransaction.commit()
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -195,6 +229,7 @@ private final class ChipButton: NSControl {
     func apply(_ chip: FilterChip) {
         self.chip = chip
         iconView.image = NSImage(systemSymbolName: chip.icon, accessibilityDescription: nil)
+        iconView.isHidden = chip.icon.isEmpty
         label.stringValue = chip.title
         setAccessibilityLabel(String(localized: "Filter: \(chip.title)"))
         applyTrailingMark()

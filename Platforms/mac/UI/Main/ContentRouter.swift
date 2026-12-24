@@ -205,6 +205,8 @@ final class ContentRouter: NSViewController {
         switch section {
         case .home:
             return MacHomeViewController()
+        case .discover:
+            return makeDiscover()
         case .albums:
             let grid = AlbumGridViewController()
             let stack = ContentStackController(root: grid)
@@ -256,6 +258,18 @@ final class ContentRouter: NSViewController {
         case .listeningGuide:
             return ListeningGuideViewController()
         }
+    }
+
+    /// Discover, whose pages open the library's own pages of an artist and an album on the same stack.
+    private func makeDiscover() -> ContentStackController {
+        weak var stack: ContentStackController?
+        let pages = MacDiscoverPages(
+            artist: { [weak self] name, id in stack.flatMap { stack in self?.makeArtistDetail(name, mbid: id, in: stack) } },
+            album: { [weak self] album in stack.flatMap { stack in self?.makeAlbumDetail(album, in: stack) } }
+        )
+        let made = ContentStackController(root: MacDiscoverViewController(pages: pages))
+        stack = made
+        return made
     }
 
     private func makeAlbumDetail(_ album: Album, in stack: ContentStackController) -> AlbumDetailViewController {

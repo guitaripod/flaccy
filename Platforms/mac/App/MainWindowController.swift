@@ -68,6 +68,12 @@ final class MainWindowController: NSWindowController {
 
     @objc private func sectionDidChange() {
         customizeItem?.isHidden = ActiveSection.current != .home
+        searchItem?.searchField.placeholderString = Self.searchPrompt
+    }
+
+    /// What the search field looks through: the library, or on Discover the music that is not in it.
+    private static var searchPrompt: String {
+        ActiveSection.current == .discover ? DiscoverCopy.searchPrompt : String(localized: "Search library")
     }
 
     @objc private func customizeHome() {
@@ -193,7 +199,7 @@ extension MainWindowController: NSToolbarDelegate {
         }
         guard itemIdentifier == Self.searchIdentifier else { return nil }
         let item = NSSearchToolbarItem(itemIdentifier: itemIdentifier)
-        item.searchField.placeholderString = String(localized: "Search library")
+        item.searchField.placeholderString = Self.searchPrompt
         item.searchField.sendsSearchStringImmediately = true
         item.searchField.target = self
         item.searchField.action = #selector(searchFieldChanged(_:))

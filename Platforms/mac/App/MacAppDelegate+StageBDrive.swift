@@ -123,7 +123,7 @@ extension MacAppDelegate {
     private func stageBStress() async {
         for round in 1...3 {
             MidgarLog.info("StageBDrive: stress round \(round)", category: .general)
-            for section in [SidebarSection.charts, .yearInMusic, .wantlist, .listeningGuide, .albums] {
+            for section in [SidebarSection.charts, .yearInMusic, .wantlist, .listeningGuide, .discover, .albums] {
                 NotificationCenter.default.post(
                     name: .flaccyShowSection, object: nil,
                     userInfo: [SectionNotificationKey.section: section.rawValue]

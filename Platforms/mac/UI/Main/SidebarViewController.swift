@@ -1,17 +1,18 @@
 import AppKit
 import MidgarBoardUI
 
-/// Source-list sidebar: Home above the Library and Discover groups with the way to the bug board at its foot, over the
-/// full-height window material, selection routed to the content router.
+/// Source-list sidebar: Home and Discover above the Library and Explore groups with the way to the bug board at its foot,
+/// over the full-height window material, selection routed to the content router.
 final class SidebarViewController: NSViewController {
 
     var onSelect: ((SidebarSection) -> Void)?
 
     private let outlineView = NSOutlineView()
     private let scrollView = NSScrollView()
+    private let first: [SidebarSection] = [.home, .discover]
     private let groups: [(title: String, sections: [SidebarSection])] = [
         (String(localized: "Library"), [.albums, .songs, .artists, .genres, .playlists]),
-        (String(localized: "Discover"), [.wantlist, .charts, .yearInMusic, .listeningGuide]),
+        (String(localized: "Explore"), [.wantlist, .charts, .yearInMusic, .listeningGuide]),
     ]
 
     override func loadView() {
@@ -71,7 +72,7 @@ final class SidebarViewController: NSViewController {
 extension SidebarViewController: NSOutlineViewDataSource {
 
     func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
-        if item == nil { return groups.count + 1 }
+        if item == nil { return first.count + groups.count }
         if let group = item as? String {
             return groups.first { $0.title == group }?.sections.count ?? 0
         }
@@ -79,7 +80,7 @@ extension SidebarViewController: NSOutlineViewDataSource {
     }
 
     func outlineView(_ outlineView: NSOutlineView, child index: Int, ofItem item: Any?) -> Any {
-        if item == nil { return index == 0 ? SidebarSection.home : groups[index - 1].title }
+        if item == nil { return index < first.count ? first[index] : groups[index - first.count].title }
         let group = item as? String ?? ""
         return groups.first { $0.title == group }?.sections[index] ?? SidebarSection.albums
     }

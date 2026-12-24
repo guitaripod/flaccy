@@ -2,6 +2,7 @@ import Foundation
 
 enum SidebarSection: Int, CaseIterable {
     case home
+    case discover
     case albums
     case songs
     case artists
@@ -15,6 +16,7 @@ enum SidebarSection: Int, CaseIterable {
     var title: String {
         switch self {
         case .home: HomeCopy.home
+        case .discover: DiscoverCopy.discover
         case .albums: String(localized: "Albums")
         case .songs: String(localized: "Songs")
         case .artists: String(localized: "Artists")
@@ -30,6 +32,7 @@ enum SidebarSection: Int, CaseIterable {
     var symbolName: String {
         switch self {
         case .home: "house"
+        case .discover: "sparkles"
         case .albums: "square.grid.2x2"
         case .songs: "music.note.list"
         case .artists: "music.microphone"
@@ -45,8 +48,9 @@ enum SidebarSection: Int, CaseIterable {
     var groupTitle: String {
         switch self {
         case .home: HomeCopy.home
+        case .discover: DiscoverCopy.discover
         case .albums, .songs, .artists, .genres, .playlists: String(localized: "Library")
-        case .wantlist, .charts, .yearInMusic, .listeningGuide: String(localized: "Discover")
+        case .wantlist, .charts, .yearInMusic, .listeningGuide: String(localized: "Explore")
         }
     }
 }
@@ -58,6 +62,7 @@ extension SidebarSection {
     var identifier: String {
         switch self {
         case .home: "home"
+        case .discover: "discover"
         case .albums: "albums"
         case .songs: "songs"
         case .artists: "artists"

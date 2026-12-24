@@ -39,3 +39,12 @@ extension NSAppearance {
         bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
     }
 }
+
+extension NSColor {
+
+    /// A cover's main colour, light enough to read on the dark page it makes and as a selected chip.
+    var readableOnDark: NSColor {
+        let rgb = usingColorSpace(.sRGB) ?? self
+        return NSColor(hue: rgb.hueComponent, saturation: min(rgb.saturationComponent, 0.5), brightness: max(rgb.brightnessComponent, 0.9), alpha: 1)
+    }
+}
