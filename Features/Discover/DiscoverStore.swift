@@ -7,7 +7,7 @@ import MidgarCore
 /// Discover is open, and otherwise only when Home runs out of albums for the days to come.
 final class DiscoverStore {
 
-    static let shared = DiscoverStore()
+    static let shared = DiscoverStore(now: clock)
 
     static let didChange = Notification.Name("DiscoverDidChange")
     /// Posted when another album is the day's, for Home.
@@ -71,6 +71,16 @@ final class DiscoverStore {
         self.now = now
         self.looksAfterLoansEvery = looksAfterLoansEvery
         day = Self.day(at: now())
+    }
+
+    /// The device's clock, or in a debug launch with `FLACCY_DISCOVER_DAY=2026-12-24` noon of that day, for a picture of the
+    /// invented world to be taken again on another.
+    private static var clock: () -> Date {
+        #if DEBUG
+        let named = ProcessInfo.processInfo.environment["FLACCY_DISCOVER_DAY"].flatMap { try? Date("\($0)T12:00:00Z", strategy: .iso8601) }
+        if let named { return { named } }
+        #endif
+        return { Date() }
     }
 
     /// Whether anything is still on its way: the page keeps its placeholders while it is.

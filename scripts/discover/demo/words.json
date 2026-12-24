@@ -38,18 +38,18 @@
   },
   "desk": ["production", "engineering", "mixing", "mastering", "cover photography"],
   "opening": [
-    "It was recorded in {weeks} weeks at {studio} with the producer {producer}, who asked for every song to be played twice and kept the first. \"{song}\" came out ahead of it and carried it into the lists of the year.",
-    "Written over one winter and recorded at {studio}, it is the first of their records to be led by the bass. \"{song}\" is the best known of its songs, and has closed nearly every concert since.",
-    "The songs were finished in {weeks} weeks, most of them at night, with {producer} producing. Reviewers singled out \"{song}\" and the long quiet that follows it.",
-    "{producer} produced it at {studio}, with the microphones left open between the songs. Several of those minutes were kept, and \"{song}\" begins in the middle of one.",
-    "It followed two years of touring and was made in {weeks} weeks, before anyone had time to grow careful. {critic} called \"{song}\" the moment everything before it had been leading to.",
-    "Nearly everything on it was played live in one room at {studio}. The exception is \"{song}\", which took longer than the rest of the record together."
+    "It was recorded in {weeks} weeks at {studio} with the producer {producer}, who asked for every song to be played twice and kept the first. “{song}” came out ahead of it and carried it into the lists of the year.",
+    "Written over one winter and recorded at {studio}, it is the first of their records to be led by the bass. “{song}” is the best known of its songs, and has closed nearly every concert since.",
+    "The songs were finished in {weeks} weeks, most of them at night, with {producer} producing. Reviewers singled out “{song}” and the long quiet that follows it.",
+    "{producer} produced it at {studio}, with the microphones left open between the songs. Several of those minutes were kept, and “{song}” begins in the middle of one.",
+    "It followed two years of touring and was made in {weeks} weeks, before anyone had time to grow careful. {critic} called “{song}” the moment everything before it had been leading to.",
+    "Nearly everything on it was played live in one room at {studio}. The exception is “{song}”, which took longer than the rest of the record together."
   ],
   "story": {
     "background": [
       "By the end of the tour for the record before it, {artist} had played a hundred and forty concerts in eleven months and agreed not to speak about music until spring. {title} began the week that agreement ran out, with a melody hummed into a telephone in a supermarket.",
       "Most of {title} was written in {place}, in a rented room with a view of a car park. {artist} kept a rule of one finished song a week, good or bad, and threw away more than thirty of them.",
-      "{artist} has said that {title} started as a favour: two songs for a friend's short film that was never made. The friend kept asking for a third, and by autumn there was an album.",
+      "{artist} has said that {title} started as a favor: two songs for a friend's short film that was never made. The friend kept asking for a third, and by autumn there was an album.",
       "The first songs for {title} were tried out on Thursday nights in the back room of a café in {place}, to an audience that mostly had not come for the music. What survived those evenings went on the record."
     ],
     "recording": [
@@ -60,9 +60,9 @@
     ],
     "music": [
       "The album moves between {genre} and something plainer: long stretches in which one instrument carries the tune and the others wait. Critics heard the influence of old field recordings in how much air is left around the voice.",
-      "{title} is a {genre} record that keeps changing its mind. The first half is quick and crowded; from \"{song}\" on, the tempo halves and the arrangements empty out until the last minute is only a room.",
-      "At its centre is \"{song}\", which uses three chords for as long as it can bear to and then a fourth. The songs around it borrow from {genre} without settling there.",
-      "\"{song}\" was the first single and is the least like the rest of the album, whose slow build is closer to {genre} than anything {artist} had made before."
+      "{title} is a {genre} record that keeps changing its mind. The first half is quick and crowded; from “{song}” on, the tempo halves and the arrangements empty out until the last minute is only a room.",
+      "At its center is “{song}”, which uses three chords for as long as it can bear to and then a fourth. The songs around it borrow from {genre} without settling there.",
+      "“{song}” was the first single and is the least like the rest of the album, whose slow build is closer to {genre} than anything {artist} had made before."
     ],
     "artwork": [
       "The cover was chosen from more than two hundred pictures by asking the postman, who picked it without hesitation.",
@@ -70,9 +70,9 @@
       "The sleeve was printed on uncoated paper so that it would age. The first pressing came with a folded map of the places in the songs."
     ],
     "reception": [
-      "{critic} called {title} \"a record that trusts you to come to it\", and named it among the best of its year. Others were cooler about its length, but few disputed its closing run of songs.",
-      "{title} was met with warm reviews. {critic} praised \"the patience of someone who knows the good part is coming\", while a dissenting notice found it \"one ballad too kind\".",
-      "Reviews were strong from the first week. {critic} wrote that {artist} had made \"the kind of album people lend and do not get back\"."
+      "{critic} called {title} “a record that trusts you to come to it”, and named it among the best of its year. Others were cooler about its length, but few disputed its closing run of songs.",
+      "{title} was met with warm reviews. {critic} praised “the patience of someone who knows the good part is coming”, while a dissenting notice found it “one ballad too kind”.",
+      "Reviews were strong from the first week. {critic} wrote that {artist} had made “the kind of album people lend and do not get back”."
     ],
     "legacy": [
       "It has stayed in print ever since. In later years musicians as different as folk singers and techno producers have named it as the record that made them want to make their own.",

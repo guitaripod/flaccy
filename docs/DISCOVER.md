@@ -196,9 +196,9 @@ The store texts, pictures, landing page and announcement are in `docs/marketing-
 
 ## 10. The demo
 
-`scripts/discover/serve.py --demo` serves a world that does not exist: 79 artists, 160 albums, their critics, charts, stories, prizes and covers, in the same files as the real ones and dated from today, with a stand-in for Apple's store beside it. `FLACCY_DISCOVER_URL`, `FLACCY_DISCOVER_COVERS` and `FLACCY_DISCOVER_APPLE` point a Debug app, or Linux under `FLACCY_DEMO=1`, at it. It belongs to the demo library that `--seed-screenshots` and `linux/demo-seed.sh` make (27 of the albums are that library's own), so Discover knows its listener, and any picture of it can go in a store. It covers every shelf, every state of a card and an album page with every part. Its words live in `scripts/discover/demo/*.json`, its covers are drawn by `pictures.py` and `covers.py` beside them, and its people are made up.
+`scripts/discover/serve.py --demo` serves a world that does not exist: 79 artists, 160 albums, their critics, charts, stories, prizes and covers, in the same files as the real ones and dated from today (`--today` names another day), with a stand-in for Apple's store beside it. `FLACCY_DISCOVER_URL`, `FLACCY_DISCOVER_COVERS` and `FLACCY_DISCOVER_APPLE` point a Debug app, or Linux under `FLACCY_DEMO=1`, at it, and `FLACCY_DISCOVER_DAY=2026-12-24` gives a Debug app on Apple's systems the same day, so every picture shows one page. It belongs to the demo library that `--seed-screenshots` and `linux/demo-seed.sh` make (27 of the albums are that library's own), so Discover knows its listener, and any picture of it can go in a store. It covers every shelf, every state of a card and an album page with every part. Its words live in `scripts/discover/demo/*.json`, its covers are drawn by `pictures.py` and `covers.py` beside them, and its people are made up.
 
-The stores in Get It are real names, so the sheet stays out of store pictures. The demo's stories are English, so localized pictures show the parts without prose.
+The stores in Get It are real names, so the sheet stays out of store pictures. The demo's words are English; today's album also has the beginning of its story in the other languages of the store pictures (`stories.json`), served under the language's own address (`http://…:8771/de`).
 
 ## 11. The watch
 

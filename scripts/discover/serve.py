@@ -2,7 +2,7 @@
 """Serves a folder of Discover's files the way their own address does, for a debug build to read.
 
     scripts/discover/serve.py <folder> [--port 8770] [--covers <folder>] [--slow <seconds>] [--fail]
-    scripts/discover/serve.py --demo [--port 8770]
+    scripts/discover/serve.py --demo [--today 2026-12-24] [--port 8770]
 
 The folder holds what `flaccy-discover catalogue` and `day` write: catalog.bin, feed.bin, charts/ and albums/. --demo writes
 and serves the invented world of scripts/discover/demo instead, with its covers and its songs. A debug build reads it with
@@ -11,14 +11,20 @@ and serves the invented world of scripts/discover/demo instead, with its covers 
     FLACCY_DISCOVER_COVERS=http://127.0.0.1:8770/covers  the pictures: .../<name>.jpg/600x600bb.jpg is <name>.jpg of --covers
     FLACCY_DISCOVER_APPLE=http://127.0.0.1:8770/apple    what Apple's lookups say of an album, and half a minute of music
 
+The files at http://127.0.0.1:8770/de are the same with the stories the invented world tells in German. --today dates that
+world from another day; with FLACCY_DISCOVER_DAY=2026-12-24 a debug build lives on that day, so a picture can be taken again.
 --slow holds every answer back and --fail answers 503, to see the page wait and fail.
 """
 import argparse
+import atexit
+import datetime
 import http.server
 import io
 import math
 import pathlib
 import re
+import shutil
+import signal
 import struct
 import sys
 import tempfile
@@ -52,6 +58,10 @@ def handler(folder, covers, slow, fails):
     known = {f"/{file.relative_to(folder).as_posix()}": file for file in folder.rglob("*.bin")}
     music = sample() if (folder / "apple").is_dir() else b""
 
+    def found(path):
+        """The file at a path, and under a language that has none of its own the one everybody gets."""
+        return known.get(path) or known.get("/" + path.split("/", 2)[-1])
+
     class Handler(http.server.BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -75,10 +85,10 @@ def handler(folder, covers, slow, fails):
                 self.part(music, "audio/wav")
             elif path.startswith("/apple/"):
                 self.lookup(path, urllib.parse.parse_qs(address.query))
-            elif path not in known:
-                self.reply(404)
+            elif file := found(path):
+                self.file(file)
             else:
-                self.file(known[path])
+                self.reply(404)
 
         def file(self, file):
             tag = f'"{file.stat().st_mtime_ns}"'
@@ -111,13 +121,14 @@ def handler(folder, covers, slow, fails):
     return known, Handler
 
 
-def demo():
-    """The invented world as of today, in a folder of its own."""
+def demo(today):
+    """The invented world as of a day, in a folder of its own that goes when the server does."""
     sys.path.insert(0, str(HERE / "demo"))
-    import datetime
     from demo import write
     folder = pathlib.Path(tempfile.mkdtemp(prefix="discover-demo-"))
-    write(folder, datetime.date.today())
+    atexit.register(shutil.rmtree, folder, ignore_errors=True)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    write(folder, today)
     return folder
 
 
@@ -125,6 +136,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", type=pathlib.Path, nargs="?")
     parser.add_argument("--demo", action="store_true")
+    parser.add_argument("--today", type=datetime.date.fromisoformat, default=datetime.date.today())
     parser.add_argument("--port", type=int, default=8770)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--covers", type=pathlib.Path)
@@ -133,7 +145,7 @@ def main():
     options = parser.parse_args()
     if not options.demo and not options.folder:
         parser.error("name a folder or say --demo")
-    folder = demo() if options.demo else options.folder
+    folder = demo(options.today) if options.demo else options.folder
     covers = options.covers or (HERE / "demo" / "covers" if options.demo else None)
     known, answers = handler(folder, covers, options.slow, options.fail)
     server = http.server.ThreadingHTTPServer((options.host, options.port), answers)

@@ -5,7 +5,8 @@
 
 <folder> gets what flaccy-discover writes (catalog.bin, feed.bin, charts/, albums/) and the answers Apple's lookups would
 give (apple/). Dates count from today: what is new stays new and what turns fifty this week always does. The rest is the same
-every time. serve.py --demo writes it to a folder of its own and serves it with the covers.
+every time. serve.py --demo writes it to a folder of its own and serves it with the covers. An album of stories.json tells its
+story in other languages too: <folder>/<language>/albums/ holds the shard it is in, for pictures in those languages.
 """
 import argparse
 import datetime
@@ -22,6 +23,7 @@ from world import HERE, artists, named  # noqa: E402
 
 WORDS = json.loads((HERE / "words.json").read_text())
 HEROES = json.loads((HERE / "heroes.json").read_text())
+STORIES = json.loads((HERE / "stories.json").read_text())
 COUNTRIES = ("ae ar at au be bg br ca ch cl co cz de dk ee eg es fi fr gb gr hk hu id ie il in is it jp kr mx my nl no nz ph pl pt ro ru sa se sg th tr tw "
              "ua us vn za").split()
 FAMILIES = {
@@ -295,6 +297,11 @@ def write(folder, today):
         put(f"apple/{album['apple']}.json", json.dumps(world.answer(album), ensure_ascii=False))
     for name, albums in shards.items():
         put(f"albums/{name}.bin", json.dumps({"albums": albums}, ensure_ascii=False))
+    for album in world.albums:
+        for language, about in STORIES.get(album["title"], {}).items():
+            albums = shards[shard(album["id"])]
+            told = {**albums, album["id"]: {**albums[album["id"]], "about": about}}
+            put(f"{language}/albums/{shard(album['id'])}.bin", json.dumps({"albums": told}, ensure_ascii=False))
     return len(world.albums)
 
 
