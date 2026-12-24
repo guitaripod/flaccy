@@ -38,8 +38,8 @@ pub const COPY_LINK: &str = "Copy Link";
 pub const ADDED: &str = "Added to Wantlist";
 pub const REMOVED: &str = "Removed from Wantlist";
 pub const OFFERS_NOTE: &str = "Flaccy sells nothing here and takes no part in the sale. When the files are in your library, the album leaves your Wantlist by itself.";
-pub const PAGE_SOURCES: &str = "Picked on this device, from the music you play. Nothing about you leaves it. The albums and what is said of them come from Wikipedia, MusicBrainz, Wikidata, ListenBrainz and Apple, and are shared under CC BY-SA 4.0.";
-pub const ALBUM_SOURCES: &str = "From Wikipedia, MusicBrainz and Wikidata, shared under CC BY-SA 4.0. Previews provided courtesy of iTunes.";
+pub const PAGE_SOURCES: &str = "Picked on this device, from the music you play. Nothing you play is sent anywhere for it. The albums and what is said of them come from MusicBrainz, Wikidata, ListenBrainz, Apple and Wikipedia, whose words are shortened here and shared under CC BY-SA 4.0.";
+pub const ALBUM_SOURCES: &str = "From MusicBrainz, Wikidata and Wikipedia, whose words are shortened here and shared under CC BY-SA 4.0. Previews provided courtesy of iTunes.";
 pub const PREVIEWS_NOTE: &str = "Previews provided courtesy of iTunes.";
 
 const DOT: &str = " \u{00B7} ";
@@ -299,7 +299,7 @@ pub fn section_title(section: Section, album: &Album, artist: Option<&str>) -> S
         Section::Story => "The Story".into(),
         Section::People => "Who Made It".into(),
         Section::World => "Around the World".into(),
-        Section::Honours => "Honours".into(),
+        Section::Honours => "Honors".into(),
         Section::Details => "Details".into(),
         Section::More => more_by(who),
         Section::Near => "Heard With It".into(),
@@ -414,18 +414,18 @@ pub fn unknown(known: usize, fewest: usize) -> (&'static str, String) {
     let detail = if known == 0 {
         "Add music, and albums picked from what you play appear here. The picking happens on this device.".into()
     } else {
-        format!("Flaccy recognises {known} of your artists so far. From {fewest} on it picks albums for you, on this device.")
+        format!("Flaccy recognizes {known} of your artists so far. From {fewest} on it picks albums for you, on this device.")
     };
     ("Discover starts with your music", detail)
 }
 
-/// "Kid A won't be picked for you again".
+/// "“Kid A” won't be picked for you again".
 pub fn dismissed(title: &str) -> String {
-    format!("{title} won't be picked for you again")
+    format!("“{title}” won't be picked for you again")
 }
 
 pub fn no_preview(title: &str) -> String {
-    format!("Apple has no preview of {title}")
+    format!("Apple has no preview of “{title}”")
 }
 
 pub fn by(title: &str, credit: &str) -> String {

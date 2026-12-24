@@ -15,7 +15,8 @@ final class DiscoverViewController: UIViewController {
     private var source: Source!
     private var metrics: DiscoverMetrics?
     private var skeleton: DiscoverSkeletonView?
-    private var offsets: [Discover.ShelfKind: CGFloat] = [:]
+    /// How far each shelf has been moved.
+    private var travelled: [Discover.ShelfKind: CGFloat] = [:]
     private var barFoot: BarFoot?
 
     init() {
@@ -238,7 +239,7 @@ final class DiscoverViewController: UIViewController {
     }
 
     private func narrow(to family: Discover.Family?) {
-        offsets = [:]
+        travelled = [:]
         actions.family = family
         model.narrow(to: family)
     }
@@ -277,7 +278,7 @@ extension DiscoverViewController: UICollectionViewDelegate {
 
     func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
         guard let shelf = cell as? DiscoverShelfCell, let kind = shelf.kind else { return }
-        offsets[kind] = shelf.shelf.offset
+        travelled[kind] = shelf.shelf.travelled
     }
 }
 
@@ -312,10 +313,23 @@ private extension DiscoverViewController {
         case .chips: .absolute(DiscoverChipsCell.height)
         case .shelf:
             .absolute(line.map { block in
-                if case .shelf(let kind) = block { metrics.height(ofShelf: kind) } else { 0 }
+                if case .shelf(let kind) = block { metrics.height(ofShelf: kind, under: headerHeight(of: line, metrics)) } else { 0 }
             }.max() ?? 0)
         case .notice, .locked, .unknown, .browse, .sources: .estimated(120)
         }
+    }
+
+    /// How tall the words over the shelves of a line are. The ones that need most set it for all, so the rows stand level.
+    func headerHeight(of line: [DiscoverPageModel.Block], _ metrics: DiscoverMetrics) -> CGFloat {
+        guard let edition = model.edition else { return metrics.header }
+        return line.enumerated().map { place, block in
+            guard case .shelf(let kind) = block else { return metrics.header }
+            let lane = metrics.lane(place, of: line.count)
+            return DiscoverShelfHeader.height(
+                title: DiscoverCopy.title(of: kind, in: edition.world), subtitle: DiscoverCopy.subtitle(of: kind, country: edition.country),
+                hasButton: !kind.holdsDoors, width: lane.width - lane.leading - lane.trailing, traits: traitCollection
+            )
+        }.max() ?? metrics.header
     }
 
     static func gap(under block: DiscoverPageModel.Block) -> CGFloat {
@@ -376,10 +390,10 @@ private extension DiscoverViewController {
         case .shelf(let kind):
             guard let shelf = model.shelf(kind) else { return nil }
             let cell: DiscoverShelfCell = dequeue(DiscoverShelfCell.reuseID)
-            let onLine = source.sectionIdentifier(for: path.section)?.count ?? 1
+            let line = source.sectionIdentifier(for: path.section) ?? [block]
             cell.shelf.delegate = actions
-            cell.show(content(of: shelf, edition, metrics, in: metrics.lane(path.item, of: onLine)), isShared: onLine > 1)
-            cell.shelf.offset = offsets[kind] ?? cell.shelf.start
+            cell.show(content(of: shelf, edition, metrics, at: path.item, on: line), isShared: line.count > 1)
+            cell.shelf.travelled = travelled[kind] ?? 0
             return cell
         case .browse:
             let cell: DiscoverBrowseCell = dequeue(DiscoverBrowseCell.reuseID)
@@ -393,15 +407,16 @@ private extension DiscoverViewController {
         }
     }
 
-    /// What a shelf shows in its `lane` of the line.
-    func content(of shelf: Discover.Shelf, _ edition: DiscoverEdition, _ metrics: DiscoverMetrics, in lane: Discover.Front.Lane) -> DiscoverShelfView.Content {
-        let hasDoors = !shelf.doors.isEmpty
+    /// What a shelf shows at its `place` on a line.
+    func content(of shelf: Discover.Shelf, _ edition: DiscoverEdition, _ metrics: DiscoverMetrics, at place: Int, on line: [DiscoverPageModel.Block]) -> DiscoverShelfView.Content {
+        let hasDoors = shelf.kind.holdsDoors
+        let lane = metrics.lane(place, of: line.count)
         return DiscoverShelfView.Content(
             title: DiscoverCopy.title(of: shelf.kind, in: edition.world), subtitle: DiscoverCopy.subtitle(of: shelf.kind, country: edition.country),
             cards: shelf.cards, doors: shelf.doors, kind: shelf.kind, wall: hasDoors ? nil : .shelf(shelf.kind),
             world: edition.world, person: model.person, day: model.day,
             size: DiscoverShelfView.Size(
-                cover: metrics.cover, between: metrics.between, card: hasDoors ? metrics.door : metrics.card, header: metrics.header,
+                cover: metrics.cover, between: metrics.between, card: hasDoors ? metrics.door : metrics.card, header: headerHeight(of: line, metrics),
                 leading: lane.leading, trailing: lane.trailing
             )
         )

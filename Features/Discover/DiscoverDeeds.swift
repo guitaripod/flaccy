@@ -98,7 +98,7 @@ final class DiscoverDeeds {
                 URL(string: sample.url).map { PreviewPlayer.Clip(key: "\(album.id) \(index)", url: $0) }
             }
             if clips.isEmpty {
-                say(String(localized: "Apple has no preview of \(album.title)"), false)
+                say(String(localized: "Apple has no preview of “\(album.title)”"), false)
             } else {
                 PreviewPlayer.shared.play(clips)
             }
@@ -112,7 +112,7 @@ final class DiscoverDeeds {
     /// Says no to an album, with a way back.
     func dismiss(_ album: Discover.Album) {
         store.dismiss(album.id, true)
-        offerBack(String(localized: "\(album.title) won't be picked for you again")) { [store] in store.dismiss(album.id, false) }
+        offerBack(String(localized: "“\(album.title)” won't be picked for you again")) { [store] in store.dismiss(album.id, false) }
     }
 
     /// What is passed on: Flaccy's own page of the album, which opens it in whatever the other person listens with, or its

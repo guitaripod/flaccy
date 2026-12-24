@@ -71,7 +71,7 @@ final class MacDiscoverWaitingView: NSView {
         wantsLayer = true
         layer?.cornerCurve = .continuous
         label.alignment = .center
-        label.stringValue = String(localized: "Getting the catalogue. Today's Album is picked from it.")
+        label.stringValue = String(localized: "Getting the catalog. Today's Album is picked from it.")
         spinner.style = .spinning
         spinner.controlSize = .small
         addSubview(spinner)

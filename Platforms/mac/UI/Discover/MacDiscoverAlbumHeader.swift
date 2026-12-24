@@ -11,6 +11,7 @@ final class MacDiscoverAlbumHeader: MacDiscoverPart {
     let more = MacHomeCircleButton(symbol: "ellipsis", label: String(localized: "More"), style: .glass, diameter: MacDiscoverActionRow.height)
     private let title = MacDiscoverText.label(30, .bold, .white, lines: 2)
     private let artist = MacDiscoverArtistLink()
+    private var known: [String] = []
     private let facts = MacDiscoverText.label(14, .regular, .white.withAlphaComponent(0.72), lines: 2)
     private let genres = MacDiscoverText.label(14, .regular, .white.withAlphaComponent(0.72))
     private let standing = MacDiscoverText.label(14, .semibold, .white)
@@ -58,7 +59,8 @@ final class MacDiscoverAlbumHeader: MacDiscoverPart {
         cover.show(album, side: 212)
         title.stringValue = album.title
         artist.show(album.credit, colour: accent)
-        facts.stringValue = DiscoverCopy.facts(album, details)
+        known = DiscoverCopy.facts(album, details)
+        facts.stringValue = known.joinedByDots()
         genres.stringValue = model.world.map { world in album.genres.map { world.catalog.genres[$0].name }.joinedByDots() } ?? ""
         let place = model.standing
         standing.stringValue = DiscoverCopy.standing(place, of: album.songs) ?? ""
@@ -83,6 +85,9 @@ final class MacDiscoverAlbumHeader: MacDiscoverPart {
         let maker = artist.size(in: words)
         put(artist, start, y, maker, in: width)
         y += maker.height + 6
+        facts.stringValue = DiscoverCopy.line(known) { line in
+            (line as NSString).size(withAttributes: [.font: facts.font as Any]).width <= words
+        }
         for label in [facts, genres, standing] where !label.isHidden {
             if label === standing { y += 5 }
             let height = MacDiscoverText.height(of: label, in: words)

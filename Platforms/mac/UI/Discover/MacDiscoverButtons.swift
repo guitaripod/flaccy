@@ -236,7 +236,7 @@ final class MacDiscoverActionRow: NSView {
         if place == .owned {
             main.show(DiscoverCopy.play, "play.fill")
         } else {
-            main.show(DiscoverCopy.wantlist, isWanted ? "checkmark" : "plus", spoken: DiscoverCopy.want(isWanted))
+            main.show(DiscoverCopy.wantlistButton, isWanted ? "checkmark" : "plus", spoken: DiscoverCopy.want(isWanted))
         }
         main.toolTip = place == .owned ? DiscoverCopy.play : DiscoverCopy.want(isWanted)
         get.isHidden = place == .owned && !canGet

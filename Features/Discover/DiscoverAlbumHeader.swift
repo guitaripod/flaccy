@@ -22,6 +22,7 @@ final class DiscoverAlbumHeader: UIView {
     private var arranged: [NSLayoutConstraint] = []
     private var lies: Bool?
     private var side: CGFloat = 0
+    private var facts: [String] = []
 
     /// The album's name, which the bar takes over once this one has gone under it.
     var heading: UIView { titleLabel }
@@ -90,6 +91,18 @@ final class DiscoverAlbumHeader: UIView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        showFacts()
+    }
+
+    private func showFacts() {
+        let line = DiscoverCopy.line(facts) { line in
+            words.bounds.width == 0 || (line as NSString).size(withAttributes: [.font: factsLabel.font as Any]).width <= words.bounds.width
+        }
+        if factsLabel.text != line { factsLabel.text = line }
+    }
+
     /// Stands or lies in a page `width` wide.
     func arrange(lies: Bool, width: CGFloat) {
         let side = lies ? Self.lyingCover : min(max(width * 0.62, 180), 320).rounded()
@@ -138,7 +151,8 @@ final class DiscoverAlbumHeader: UIView {
         artistButton.configuration?.title = album.credit
         artistButton.configuration?.baseForegroundColor = accent
         artistButton.accessibilityHint = String(localized: "Go to Artist")
-        factsLabel.text = DiscoverCopy.facts(album, details)
+        facts = DiscoverCopy.facts(album, details)
+        showFacts()
         genresLabel.text = model.world.map { world in album.genres.map { world.catalog.genres[$0].name }.joinedByDots() }
         genresLabel.isHidden = genresLabel.text?.isEmpty != false
         let standing = DiscoverCopy.standing(model.standing, of: album.songs)

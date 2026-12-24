@@ -10,38 +10,57 @@ protocol DiscoverShelfDelegate: AnyObject {
     func menu(for album: Int, from source: UIView) -> UIMenu?
 }
 
-/// The name of a shelf over what it means, with the way to all of it.
+/// The name of a shelf over what it means, with the way to all of it. Words too long for one line go on in another.
 final class DiscoverShelfHeader: UIView {
 
     private let titleLabel = UILabel()
     private let subtitleLabel = UILabel()
     private let button = UIButton(type: .system)
+    private var titleEnd: (atButton: NSLayoutConstraint, atEdge: NSLayoutConstraint)!
     var onSeeAll: (() -> Void)?
+
+    private static let gapUnderTitle: CGFloat = 1
+    private static let gapBesideButton: CGFloat = 16
 
     private static func titleFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.title3, size: 22, weight: .bold, maxSize: 30, for: traits) }
     private static func subtitleFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.footnote, size: 13, weight: .regular, maxSize: 21, for: traits) }
+    private static func buttonFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.subheadline, size: 15, weight: .semibold, maxSize: 21, for: traits) }
 
-    /// How tall it is at the text size of `traits`.
+    /// How tall it is at the text size of `traits` when neither line has to go on in another.
     static func height(_ traits: UITraitCollection) -> CGFloat {
-        titleFont(traits).lineHeight.rounded(.up) + subtitleFont(traits).lineHeight.rounded(.up) + 1
+        titleFont(traits).lineHeight.rounded(.up) + subtitleFont(traits).lineHeight.rounded(.up) + gapUnderTitle
+    }
+
+    /// How tall it is around these words in `width`.
+    static func height(title: String, subtitle: String, hasButton: Bool, width: CGFloat, traits: UITraitCollection) -> CGFloat {
+        let button = hasButton ? size(of: DiscoverCopy.seeAll, buttonFont(traits)).width + gapBesideButton : 0
+        let words = size(of: title, titleFont(traits), in: width - button).height + size(of: subtitle, subtitleFont(traits), in: width).height
+        return max(words + gapUnderTitle, height(traits))
+    }
+
+    private static func size(of text: String, _ font: UIFont, in width: CGFloat = .greatestFiniteMagnitude) -> CGSize {
+        let room = CGSize(width: width, height: .greatestFiniteMagnitude)
+        let size = (text as NSString).boundingRect(with: room, options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: font], context: nil).size
+        return CGSize(width: size.width.rounded(.up), height: size.height.rounded(.up))
     }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         titleLabel.font = Self.titleFont()
-        titleLabel.adjustsFontForContentSizeCategory = true
-        titleLabel.adjustsFontSizeToFitWidth = true
-        titleLabel.minimumScaleFactor = 0.8
         titleLabel.accessibilityTraits = .header
         subtitleLabel.font = Self.subtitleFont()
-        subtitleLabel.adjustsFontForContentSizeCategory = true
         subtitleLabel.textColor = .flaccySecondaryLabel
+        for label in [titleLabel, subtitleLabel] {
+            label.adjustsFontForContentSizeCategory = true
+            label.numberOfLines = 0
+            label.setContentCompressionResistancePriority(.required, for: .vertical)
+        }
         var configuration = UIButton.Configuration.plain()
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 0)
         configuration.title = DiscoverCopy.seeAll
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes
-            attributes.font = UIFont.scaled(.subheadline, size: 15, weight: .semibold, maxSize: 21)
+            attributes.font = Self.buttonFont()
             return attributes
         }
         button.configuration = configuration
@@ -51,19 +70,25 @@ final class DiscoverShelfHeader: UIView {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             self?.onSeeAll?()
         }, for: .touchUpInside)
-        let words = UIStackView(arrangedSubviews: [titleLabel, subtitleLabel])
-        words.axis = .vertical
-        words.spacing = 1
-        for view in [words, button] {
+        for view in [titleLabel, subtitleLabel, button] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
+        titleEnd = (
+            titleLabel.trailingAnchor.constraint(equalTo: button.leadingAnchor, constant: 8 - Self.gapBesideButton),
+            titleLabel.trailingAnchor.constraint(equalTo: trailingAnchor)
+        )
+        let ends = bottomAnchor.constraint(equalTo: subtitleLabel.bottomAnchor)
+        ends.priority = .defaultHigh
         NSLayoutConstraint.activate([
-            words.topAnchor.constraint(equalTo: topAnchor),
-            words.leadingAnchor.constraint(equalTo: leadingAnchor),
-            words.trailingAnchor.constraint(lessThanOrEqualTo: button.leadingAnchor, constant: -8),
+            titleLabel.topAnchor.constraint(equalTo: topAnchor),
+            titleLabel.leadingAnchor.constraint(equalTo: leadingAnchor),
+            subtitleLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: Self.gapUnderTitle),
+            subtitleLabel.leadingAnchor.constraint(equalTo: leadingAnchor),
+            subtitleLabel.trailingAnchor.constraint(equalTo: trailingAnchor),
             button.trailingAnchor.constraint(equalTo: trailingAnchor),
             button.firstBaselineAnchor.constraint(equalTo: titleLabel.firstBaselineAnchor),
+            titleEnd.atButton, ends,
         ])
     }
 
@@ -74,6 +99,8 @@ final class DiscoverShelfHeader: UIView {
         titleLabel.text = title
         subtitleLabel.text = subtitle
         button.isHidden = onSeeAll == nil
+        titleEnd.atButton.isActive = onSeeAll != nil
+        titleEnd.atEdge.isActive = onSeeAll == nil
         button.accessibilityLabel = "\(DiscoverCopy.seeAll), \(title)"
         self.onSeeAll = onSeeAll
     }
@@ -103,12 +130,14 @@ final class DiscoverShelfView: UIView {
         let cover: CGFloat
         var between = DiscoverMetrics.gapBetweenCards
         let card: CGFloat
-        let header: CGFloat
+        /// How tall the words over the row are, or `nil` for as tall as they turn out.
+        var header: CGFloat?
         /// What is left free before the first cover and after the last, which on a line that shelves share differs.
         let leading: CGFloat
         let trailing: CGFloat
 
-        var height: CGFloat { header + DiscoverMetrics.gapUnderHeader + card }
+        /// How tall the shelf is, its words counted as far as their height is known.
+        var height: CGFloat { (header ?? 0) + DiscoverMetrics.gapUnderHeader + card }
     }
 
     private let header = DiscoverShelfHeader()
@@ -116,24 +145,19 @@ final class DiscoverShelfView: UIView {
     private lazy var row = UICollectionView(frame: .zero, collectionViewLayout: flow)
     private var headerSides: (leading: NSLayoutConstraint, trailing: NSLayoutConstraint)!
     private var headerHeight: NSLayoutConstraint!
+    private var rowHeight: NSLayoutConstraint!
     private(set) var content: Content?
     private var fetching: [IndexPath: Task<Void, Never>] = [:]
     weak var delegate: DiscoverShelfDelegate?
 
-    /// How far the row is scrolled, which the page keeps while the shelf is off screen.
-    var offset: CGFloat {
+    /// How far the row has been moved from its first item, which the page keeps while the shelf is off screen. A row that begins
+    /// at the right in Arabic counts from there by itself.
+    var travelled: CGFloat {
         get { row.contentOffset.x }
         set {
             row.layoutIfNeeded()
             row.contentOffset.x = min(newValue, max(row.contentSize.width - row.bounds.width, 0))
         }
-    }
-
-    /// Where the row begins: its left end, or in Arabic its right one.
-    var start: CGFloat {
-        guard effectiveUserInterfaceLayoutDirection == .rightToLeft else { return 0 }
-        row.layoutIfNeeded()
-        return max(row.contentSize.width - row.bounds.width, 0)
     }
 
     override init(frame: CGRect) {
@@ -157,9 +181,10 @@ final class DiscoverShelfView: UIView {
         }
         headerSides = (header.leadingAnchor.constraint(equalTo: leadingAnchor), header.trailingAnchor.constraint(equalTo: trailingAnchor))
         headerHeight = header.heightAnchor.constraint(equalToConstant: 0)
+        rowHeight = row.heightAnchor.constraint(equalToConstant: 0)
         NSLayoutConstraint.activate([
             header.topAnchor.constraint(equalTo: topAnchor),
-            headerSides.leading, headerSides.trailing, headerHeight,
+            headerSides.leading, headerSides.trailing, rowHeight,
             row.topAnchor.constraint(equalTo: header.bottomAnchor, constant: DiscoverMetrics.gapUnderHeader),
             row.leadingAnchor.constraint(equalTo: leadingAnchor),
             row.trailingAnchor.constraint(equalTo: trailingAnchor),
@@ -177,7 +202,9 @@ final class DiscoverShelfView: UIView {
         let size = content.size
         headerSides.leading.constant = size.leading
         headerSides.trailing.constant = -size.trailing
-        headerHeight.constant = size.header
+        rowHeight.constant = size.card
+        headerHeight.isActive = size.header != nil
+        headerHeight.constant = size.header ?? 0
         header.show(title: content.title, subtitle: content.subtitle, onSeeAll: content.wall.map { wall in { [weak self] in self?.delegate?.open(wall) } })
         flow.itemSize = CGSize(width: size.cover, height: size.card)
         flow.minimumLineSpacing = size.between
@@ -291,15 +318,8 @@ final class DiscoverShelfCell: UICollectionViewCell {
     /// Shows `content`. Shelves that share a line each keep to their lane of it.
     func show(_ content: DiscoverShelfView.Content, isShared: Bool) {
         contentView.clipsToBounds = isShared
-        height.constant = content.size.height
         shelf.show(content)
     }
-
-    private lazy var height: NSLayoutConstraint = {
-        let height = shelf.heightAnchor.constraint(equalToConstant: 0)
-        height.isActive = true
-        return height
-    }()
 
     override func prepareForReuse() {
         super.prepareForReuse()

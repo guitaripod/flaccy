@@ -58,8 +58,13 @@ pub fn cite(label: &gtk::Label, sentence: &str, article: Option<&str>) {
 fn linked(sentence: &str, article: Option<&str>) -> String {
     LINKS.iter().fold(glib::markup_escape_text(sentence).to_string(), |words, (name, page)| {
         let page = article.filter(|article| *name == "Wikipedia" && !article.is_empty()).unwrap_or(page);
-        words.replacen(name, &format!("<a href=\"{}\">{name}</a>", glib::markup_escape_text(page)), 1)
+        words.replacen(name, &format!("<a href=\"{}\">{}</a>", glib::markup_escape_text(page), on_one_line(name)), 1)
     })
+}
+
+/// A name that no line breaks in.
+fn on_one_line(name: &str) -> String {
+    name.replace(' ', "\u{a0}").replace('-', "\u{2011}")
 }
 
 /// Why the page is an old one, with a way to ask again.
@@ -120,7 +125,7 @@ pub fn waiting() -> gtk::Box {
     let root = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(px(12.0)).css_classes(["discover-card"]).build();
     let spinner = adw::Spinner::builder().vexpand(true).valign(gtk::Align::End).width_request(px(24.0)).height_request(px(24.0)).build();
     let words = paragraph("discover-notice");
-    words.set_label("Getting the catalogue. Today's Album is picked from it.");
+    words.set_label("Getting the catalog. Today's Album is picked from it.");
     words.set_justify(gtk::Justification::Center);
     words.set_halign(gtk::Align::Center);
     words.set_valign(gtk::Align::Start);
@@ -307,8 +312,13 @@ mod tests {
     fn every_source_named_leads_to_its_page() {
         let words = linked(copy::PAGE_SOURCES, None);
         for (name, page) in LINKS {
-            assert!(words.contains(&format!("<a href=\"{page}\">{name}</a>")), "{name}");
+            assert!(words.contains(&format!("<a href=\"{page}\">{}</a>", on_one_line(name))), "{name}");
         }
+    }
+
+    #[test]
+    fn the_name_of_the_licence_stays_on_one_line() {
+        assert!(linked(copy::PAGE_SOURCES, None).contains(">CC\u{a0}BY\u{2011}SA\u{a0}4.0</a>"));
     }
 
     #[test]

@@ -151,7 +151,7 @@ final class DiscoverPageModel {
             title: String(localized: "Discover starts with your music"),
             detail: known == 0
                 ? String(localized: "Add music, and albums picked from what you play appear here. The picking happens on this device.")
-                : String(localized: "Flaccy recognises \(known) of your artists so far. From \(Discover.Person.fewestArtists) on it picks albums for you, on this device."),
+                : String(localized: "Flaccy recognizes \(known) of your artists so far. From \(Discover.Person.fewestArtists) on it picks albums for you, on this device."),
             button: String(localized: "Add Music"), symbol: "plus", covers: []
         )
     }

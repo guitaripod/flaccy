@@ -14,6 +14,10 @@ nonisolated enum DiscoverCopy {
     static var browseAll: String { String(localized: "Browse All") }
     static var getIt: String { String(localized: "Get It") }
     static var wantlist: String { String(localized: "Wantlist") }
+    /// The Wantlist on a button beside a plus or a checkmark, where a language whose name for it is long has a shorter word.
+    static var wantlistButton: String {
+        String(localized: "discover.button.wantlist", defaultValue: "Wantlist", comment: "On a narrow button beside a plus or a checkmark: puts an album on the Wantlist")
+    }
     static var play: String { String(localized: "Play") }
     static var notInterested: String { String(localized: "Not Interested") }
     static var inYourLibrary: String { String(localized: "In Your Library") }
@@ -151,7 +155,7 @@ nonisolated extension DiscoverCopy {
         case .soon: String(localized: "Coming Soon")
         case .missing: String(localized: "Missing from Your Shelves")
         case .bestSellers: String(localized: "Best Sellers")
-        case .mostPlayed: String(localized: "Most Played")
+        case .mostPlayed: String(localized: "discover.shelf.mostPlayed", defaultValue: "Most Played", comment: "A shelf of the albums played most on Apple Music in a country")
         case .prizes: String(localized: "Prize Winners")
         case .onThisDay: String(localized: "Released on This Day")
         case .gems: String(localized: "Hidden Gems")

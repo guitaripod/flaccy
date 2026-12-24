@@ -428,17 +428,24 @@ extension ArtistDetailViewController {
     /// How big the shelf of what the library lacks is, in line with the rest of the page.
     private var lackingSize: DiscoverShelfView.Size {
         let cover: CGFloat = 148
-        return DiscoverShelfView.Size(
-            cover: cover, card: DiscoverCardView.height(side: cover, traits: traitCollection), header: DiscoverShelfHeader.height(traitCollection),
-            leading: Self.sideInset, trailing: Self.sideInset
+        let header = DiscoverShelfHeader.height(
+            title: DiscoverCopy.notInYourLibrary, subtitle: lackingCount, hasButton: true, width: collectionView.bounds.width - 2 * Self.sideInset,
+            traits: traitCollection
         )
+        return DiscoverShelfView.Size(
+            cover: cover, card: DiscoverCardView.height(side: cover, traits: traitCollection), header: header, leading: Self.sideInset, trailing: Self.sideInset
+        )
+    }
+
+    private var lackingCount: String {
+        DiscoverCopy.albums(lacking.shelf?.albums.count ?? 0)
     }
 
     /// The artist's records that the library does not have, `nil` when Discover knows of none.
     private var lackingContent: DiscoverShelfView.Content? {
         lacking.shelf.flatMap { shelf in
             shelf.albums.isEmpty ? nil : DiscoverShelfView.Content(
-                title: DiscoverCopy.notInYourLibrary, subtitle: DiscoverCopy.albums(shelf.albums.count),
+                title: DiscoverCopy.notInYourLibrary, subtitle: lackingCount,
                 cards: shelf.albums.prefix(Discover.Page.onShelf).map { Discover.Card(album: $0) }, doors: [], kind: nil, wall: .artist(shelf.artist),
                 world: shelf.world, person: shelf.person, day: shelf.day, size: lackingSize
             )

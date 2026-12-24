@@ -7,6 +7,7 @@ final class DiscoverRowView: UIView {
 
     /// What stands before the cover.
     enum Lead: Hashable {
+        /// Nothing, and what a card would say of the album stands under its artist.
         case nothing
         /// Its place in the ranking and how it moved.
         case place
@@ -16,6 +17,16 @@ final class DiscoverRowView: UIView {
 
     static let height: CGFloat = Discover.Board.placeHeight
     private static let side: CGFloat = 50
+    private static let gapBetweenLines: CGFloat = 1
+
+    private static func titleFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.subheadline, size: 15, weight: .semibold, maxSize: 21, for: traits) }
+    private static func artistFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.footnote, size: 13, weight: .regular, maxSize: 18, for: traits) }
+
+    /// How tall a line with nothing before its cover is, at the text size of `traits`.
+    static func height(_ traits: UITraitCollection) -> CGFloat {
+        let words = titleFont(traits).lineHeight.rounded(.up) + 2 * artistFont(traits).lineHeight.rounded(.up)
+        return max(words + 2 * gapBetweenLines + 12, height)
+    }
 
     private let face = DiscoverFace()
     private let cover = DiscoverCoverView(radius: 6)
@@ -23,10 +34,12 @@ final class DiscoverRowView: UIView {
     private let underLabel = UILabel()
     private let titleLabel = UILabel()
     private let artistLabel = UILabel()
+    private let factsLabel = UILabel()
     private let badge = DiscoverScoreBadge()
     private let corner = DiscoverCornerButton()
     private let wash = UIView()
     private lazy var lead = UIStackView(arrangedSubviews: [leadLabel, underLabel])
+    private lazy var tall = heightAnchor.constraint(equalToConstant: Self.height)
 
     var onOpen: (() -> Void)?
     var onCorner: (() -> Void)?
@@ -61,10 +74,11 @@ final class DiscoverRowView: UIView {
         leadLabel.font = UIFontMetrics(forTextStyle: .title3).scaledFont(for: .monospacedDigitSystemFont(ofSize: 20, weight: .bold), maximumPointSize: 26)
         underLabel.font = UIFontMetrics(forTextStyle: .caption2).scaledFont(for: .monospacedDigitSystemFont(ofSize: 11, weight: .semibold), maximumPointSize: 14)
         underLabel.textAlignment = .center
-        titleLabel.font = .scaled(.subheadline, size: 15, weight: .semibold, maxSize: 21)
-        artistLabel.font = .scaled(.footnote, size: 13, weight: .regular, maxSize: 18)
+        titleLabel.font = Self.titleFont()
+        artistLabel.font = Self.artistFont()
         artistLabel.textColor = .flaccySecondaryLabel
-        for label in [leadLabel, underLabel, titleLabel, artistLabel] { label.adjustsFontForContentSizeCategory = true }
+        factsLabel.font = Self.artistFont()
+        for label in [leadLabel, underLabel, titleLabel, artistLabel, factsLabel] { label.adjustsFontForContentSizeCategory = true }
         lead.axis = .vertical
         lead.alignment = .fill
         lead.isUserInteractionEnabled = false
@@ -77,9 +91,9 @@ final class DiscoverRowView: UIView {
     }
 
     private func arrange() {
-        let words = UIStackView(arrangedSubviews: [titleLabel, artistLabel])
+        let words = UIStackView(arrangedSubviews: [titleLabel, artistLabel, factsLabel])
         words.axis = .vertical
-        words.spacing = 1
+        words.spacing = Self.gapBetweenLines
         let row = UIStackView(arrangedSubviews: [lead, cover, words, badge])
         row.alignment = .center
         row.spacing = 10
@@ -96,7 +110,7 @@ final class DiscoverRowView: UIView {
                 view.leadingAnchor.constraint(equalTo: leadingAnchor, constant: -8), view.trailingAnchor.constraint(equalTo: trailingAnchor, constant: 8),
             ]
         } + [
-            heightAnchor.constraint(equalToConstant: Self.height),
+            tall,
             lead.widthAnchor.constraint(equalToConstant: 34),
             cover.widthAnchor.constraint(equalToConstant: Self.side),
             cover.heightAnchor.constraint(equalToConstant: Self.side),
@@ -111,7 +125,11 @@ final class DiscoverRowView: UIView {
     func show(_ look: DiscoverCardLook, lead kind: Lead) {
         cover.show(look.album, side: Self.side)
         titleLabel.text = look.words.title
-        artistLabel.text = kind == .nothing && !look.words.line.isEmpty ? [look.words.artist, look.words.line].joinedByDots() : look.words.artist
+        artistLabel.text = look.words.artist
+        factsLabel.text = look.words.line
+        factsLabel.textColor = look.words.isAboutThem ? .tintColor : .flaccySecondaryLabel
+        factsLabel.isHidden = kind != .nothing || look.words.line.isEmpty
+        tall.constant = kind == .nothing ? Self.height(traitCollection) : Self.height
         badge.show(look.album.score)
         corner.job = DiscoverCornerButton.Job(look.place)
         lead.isHidden = kind == .nothing

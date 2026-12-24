@@ -49,6 +49,7 @@ final class DiscoverActionRow: UIView {
     /// The buttons from the leading edge, for VoiceOver.
     var buttons: [UIView] { [main, get, preview].filter { !$0.isHidden } }
 
+    /// The main button keeps its symbol, which alone tells whether the album is wanted.
     private static func button(isMain: Bool) -> WholeWordButton {
         var configuration = UIButton.Configuration.plain()
         configuration.baseForegroundColor = isMain ? .black : .white
@@ -60,7 +61,7 @@ final class DiscoverActionRow: UIView {
         let button = WholeWordButton(configuration: configuration)
         button.titleFont = { .scaled(.subheadline, size: 15, weight: .semibold, maxSize: 21) }
         button.titleLines = 1
-        button.symbolYields = true
+        button.symbolYields = !isMain
         return button
     }
 
@@ -71,7 +72,7 @@ final class DiscoverActionRow: UIView {
         guard place != shown?.place || canGet != shown?.canGet else { return }
         shown = (place, canGet)
         let isWanted = place == .wanted
-        main.configuration?.title = place == .owned ? DiscoverCopy.play : DiscoverCopy.wantlist
+        main.configuration?.title = place == .owned ? DiscoverCopy.play : DiscoverCopy.wantlistButton
         main.configuration?.image = UIImage(systemName: place == .owned ? "play.fill" : isWanted ? "checkmark" : "plus")
         main.accessibilityLabel = place == .owned ? DiscoverCopy.play : DiscoverCopy.want(isWanted)
         get.isHidden = place == .owned && !canGet

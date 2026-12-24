@@ -366,7 +366,6 @@ private final class PressRecognizer: UITapGestureRecognizer {
 final class DiscoverShelfPart: DiscoverPart {
 
     private let shelf = DiscoverShelfView()
-    private var height: NSLayoutConstraint!
     private var sides: (leading: NSLayoutConstraint, trailing: NSLayoutConstraint)!
     private let read: (DiscoverAlbumModel) -> (albums: [Int], wall: DiscoverWall?)
 
@@ -379,10 +378,9 @@ final class DiscoverShelfPart: DiscoverPart {
         let place = UIView()
         place.addSubview(shelf)
         addArrangedSubview(place)
-        height = shelf.heightAnchor.constraint(equalToConstant: 0)
         sides = (shelf.leadingAnchor.constraint(equalTo: place.leadingAnchor), shelf.trailingAnchor.constraint(equalTo: place.trailingAnchor))
         NSLayoutConstraint.activate([
-            height, sides.leading, sides.trailing, shelf.topAnchor.constraint(equalTo: place.topAnchor), shelf.bottomAnchor.constraint(equalTo: place.bottomAnchor),
+            sides.leading, sides.trailing, shelf.topAnchor.constraint(equalTo: place.topAnchor), shelf.bottomAnchor.constraint(equalTo: place.bottomAnchor),
         ])
     }
 
@@ -396,8 +394,7 @@ final class DiscoverShelfPart: DiscoverPart {
         guard let world = model.world, !found.albums.isEmpty else { return isHidden = true }
         isHidden = false
         let cover: CGFloat = 148
-        let size = DiscoverShelfView.Size(cover: cover, card: DiscoverCardView.height(side: cover, traits: traitCollection), header: DiscoverShelfHeader.height(traitCollection), leading: bleed, trailing: bleed)
-        height.constant = size.height
+        let size = DiscoverShelfView.Size(cover: cover, card: DiscoverCardView.height(side: cover, traits: traitCollection), leading: bleed, trailing: bleed)
         sides.leading.constant = -bleed
         sides.trailing.constant = bleed
         shelf.show(DiscoverShelfView.Content(

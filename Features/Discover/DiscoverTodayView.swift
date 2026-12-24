@@ -44,7 +44,6 @@ final class DiscoverTodayView: UIView {
     private static let gapUnderCover: CGFloat = 14
     private static let gapOverButtons: CGFloat = 14
     private static let storyLines: CGFloat = 3
-    private static let fewestStoryLines: CGFloat = 2
     /// The narrowest cover with room for the critics' names beside it.
     private static let leastForVerdicts: CGFloat = 200
 
@@ -60,7 +59,7 @@ final class DiscoverTodayView: UIView {
     private let factsLabel = UILabel()
     private let reasonIcon = UIImageView()
     private let reasonLabel = UILabel()
-    private let storyLabel = UILabel()
+    private let storyLabel = DiscoverStoryLabel()
     private let actions = DiscoverActionRow()
     private var shown: String?
 
@@ -123,20 +122,7 @@ final class DiscoverTodayView: UIView {
         let gaps = gapUnderEyebrow + gapUnderCover + 2 + 8 + 8 + gapOverButtons
         let bare = 2 * pad + standingCover(in: width) + words + gaps + DiscoverActionRow.height
         let lines = min(((room - bare) / fonts.story.lineHeight).rounded(.down), storyLines)
-        return (bare + (lines < fewestStoryLines ? 0 : lines) * fonts.story.lineHeight).rounded(.up)
-    }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        storyLabel.superview?.layoutIfNeeded()
-        storyLabel.alpha = storyBreaksOffAtOnce ? 0 : 1
-    }
-
-    /// Whether the story is cut after its first line, which says nothing.
-    private var storyBreaksOffAtOnce: Bool {
-        let size = storyLabel.bounds.size
-        guard size.height < Self.fewestStoryLines * storyLabel.font.lineHeight - 1 else { return false }
-        return storyLabel.sizeThatFits(CGSize(width: size.width, height: .greatestFiniteMagnitude)).height > size.height + 1
+        return (bare + (lines < DiscoverStoryLabel.fewestLines ? 0 : lines) * fonts.story.lineHeight).rounded(.up)
     }
 
     private func dressLabels() {
@@ -154,7 +140,6 @@ final class DiscoverTodayView: UIView {
         titleLabel.adjustsFontSizeToFitWidth = true
         titleLabel.minimumScaleFactor = 0.8
         factsLabel.numberOfLines = 0
-        storyLabel.numberOfLines = 0
         storyLabel.setContentCompressionResistancePriority(.fittingSizeLevel, for: .vertical)
         storyLabel.setContentHuggingPriority(.defaultHigh, for: .vertical)
         reasonIcon.tintColor = .white
@@ -266,6 +251,34 @@ final class DiscoverTodayView: UIView {
         actions.show(words.place, canPreview: words.canPreview, isPreviewing: words.isPreviewing)
         face.accessibilityLabel = words.spoken
         accessibilityElements = [face] + actions.buttons
+    }
+}
+
+/// How a story begins, in as many lines as there is room for. Cut after the first it says nothing, so it is not shown.
+private final class DiscoverStoryLabel: UILabel {
+
+    static let fewestLines: CGFloat = 2
+
+    init() {
+        super.init(frame: .zero)
+        numberOfLines = 0
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    override var text: String? {
+        didSet { setNeedsLayout() }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        alpha = breaksOffAtOnce ? 0 : 1
+    }
+
+    private var breaksOffAtOnce: Bool {
+        guard bounds.height < Self.fewestLines * font.lineHeight - 1 else { return false }
+        return sizeThatFits(CGSize(width: bounds.width, height: .greatestFiniteMagnitude)).height > bounds.height + 1
     }
 }
 

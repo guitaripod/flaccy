@@ -1,6 +1,11 @@
 import FlaccyCore
 import UIKit
 
+extension Discover.ShelfKind {
+    /// Whether it leads on to other walls and holds no albums of its own.
+    var holdsDoors: Bool { self == .prizes || self == .decades }
+}
+
 /// How big everything on Discover's page is in the room it has. `Discover.Front` decides what stands where; this adds the
 /// safe area and the person's text size, so every height is known before anything is drawn.
 struct DiscoverMetrics: Equatable {
@@ -16,6 +21,7 @@ struct DiscoverMetrics: Equatable {
     /// What is left between two covers of a shelf.
     let between: CGFloat
     let card: CGFloat
+    /// How tall the words over a shelf are when none of them has to go on in another line.
     let header: CGFloat
     let door: CGFloat
     /// How much of the page is in sight at first on a phone, between the large title and the player.
@@ -53,8 +59,9 @@ struct DiscoverMetrics: Equatable {
     /// How wide what stands between the margins is.
     var usable: CGFloat { width - leading - trailing }
 
-    func height(ofShelf kind: Discover.ShelfKind) -> CGFloat {
-        header + Self.gapUnderHeader + (kind == .prizes || kind == .decades ? door : card)
+    /// How tall a shelf is under words as tall as `header`.
+    func height(ofShelf kind: Discover.ShelfKind, under header: CGFloat) -> CGFloat {
+        header + Self.gapUnderHeader + (kind.holdsDoors ? door : card)
     }
 
     /// Where the shelf at `place` of the `count` on one line stands.

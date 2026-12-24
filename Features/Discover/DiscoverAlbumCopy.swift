@@ -18,18 +18,26 @@ nonisolated extension DiscoverCopy {
         case .story: String(localized: "The Story")
         case .people: String(localized: "Who Made It")
         case .world: String(localized: "Around the World")
-        case .honours: String(localized: "Honours")
+        case .honours: String(localized: "Honors")
         case .details: String(localized: "Details")
         case .more: moreBy(artist ?? album.credit)
         case .near: String(localized: "Heard With It")
         }
     }
 
-    /// "12 October 2007 · Album · 10 songs · 42 min".
-    static func facts(_ album: Discover.Album, _ details: Discover.AlbumDetails?) -> String {
+    /// "12 October 2007", "Album", "10 songs" and "42 min", as much of it as is known.
+    static func facts(_ album: Discover.Album, _ details: Discover.AlbumDetails?) -> [String] {
         let count = details.map(\.tracks.count).flatMap { $0 > 0 ? $0 : nil } ?? album.songs
         return ([album.date.isEmpty ? "" : date(album.date), kind(album.kind)] + length(songs: count, seconds: details?.seconds ?? 0))
-            .filter { !$0.isEmpty }.joinedByDots()
+            .filter { !$0.isEmpty }
+    }
+
+    /// Facts on one line, and half of them on a second where `fits` says that one is too narrow, so none is broken in two.
+    static func line(_ facts: [String], fits: (String) -> Bool) -> String {
+        let line = facts.joinedByDots()
+        guard facts.count > 2, !fits(line) else { return line }
+        let half = (facts.count + 1) / 2
+        return [facts.prefix(half), facts.dropFirst(half)].map { $0.joinedByDots() }.joined(separator: "\n")
     }
 
     /// Where the album stands with the person: "In Your Library", "You have 4 of 10 songs", "On Your Wantlist".
@@ -54,7 +62,12 @@ nonisolated extension DiscoverCopy {
     static func under(_ song: Discover.Song, namesWriters: Bool) -> String {
         guard song.credit.isEmpty else { return song.credit }
         guard namesWriters, !song.writers.isEmpty else { return "" }
-        return String(localized: "Written by \(song.writers.formatted(.list(type: .and, width: .narrow)))")
+        return String(localized: "Written by \(song.writers.map(whole).formatted(.list(type: .and, width: .narrow)))")
+    }
+
+    /// A name that does not break between its words, unless it is so long that it has to.
+    private static func whole(_ name: String) -> String {
+        name.count > 28 ? name : name.replacing(" ", with: "\u{00A0}")
     }
 
     static func part(_ kind: Discover.StoryPart.Kind) -> String {

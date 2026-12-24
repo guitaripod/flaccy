@@ -7,15 +7,23 @@ nonisolated struct DiscoverSources: Sendable {
     let sentence: String
     let links: [(name: String, url: String)]
 
+    /// The licence as the sentences name it, and as it is shown: on one line.
+    private static let licence = (name: "CC BY-SA 4.0", shown: "CC\u{00A0}BY\u{2011}SA\u{00A0}4.0")
+
+    private init(sentence: String, links: [(name: String, url: String)]) {
+        self.sentence = sentence.replacing(Self.licence.name, with: Self.licence.shown)
+        self.links = links
+    }
+
     static let page = DiscoverSources(
-        sentence: String(localized: "Picked on this device, from the music you play. Nothing about you leaves it. The albums and what is said of them come from Wikipedia, MusicBrainz, Wikidata, ListenBrainz and Apple, and are shared under CC BY-SA 4.0."),
+        sentence: String(localized: "Picked on this device, from the music you play. Nothing you play is sent anywhere for it. The albums and what is said of them come from MusicBrainz, Wikidata, ListenBrainz, Apple and Wikipedia, whose words are shortened here and shared under CC BY-SA 4.0."),
         links: commons
     )
 
     /// The words under an album's page, which lead to its own article.
     static func album(article: URL?) -> DiscoverSources {
         DiscoverSources(
-            sentence: String(localized: "From Wikipedia, MusicBrainz and Wikidata, shared under CC BY-SA 4.0. Previews provided courtesy of iTunes."),
+            sentence: String(localized: "From MusicBrainz, Wikidata and Wikipedia, whose words are shortened here and shared under CC BY-SA 4.0. Previews provided courtesy of iTunes."),
             links: commons.map { link in
                 link.name == "Wikipedia" ? (name: link.name, url: article?.absoluteString ?? link.url) : link
             }
@@ -24,13 +32,13 @@ nonisolated struct DiscoverSources: Sendable {
 
     private static let commons: [(name: String, url: String)] = [
         ("Wikipedia", "https://en.wikipedia.org"), ("MusicBrainz", "https://musicbrainz.org"), ("Wikidata", "https://www.wikidata.org"),
-        ("ListenBrainz", "https://listenbrainz.org"), ("CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"),
+        ("ListenBrainz", "https://listenbrainz.org"), (licence.shown, "https://creativecommons.org/licenses/by-sa/4.0/"),
     ]
 
-    /// Where each name stands in the sentence.
+    /// Where each name stands in the sentence, Wikipedia also where a language writes it with an accent.
     var places: [(range: NSRange, url: URL)] {
         links.compactMap { link in
-            let range = (sentence as NSString).range(of: link.name)
+            let range = (sentence as NSString).range(of: link.name, options: .diacriticInsensitive)
             guard range.location != NSNotFound, let url = URL(string: link.url) else { return nil }
             return (range, url)
         }

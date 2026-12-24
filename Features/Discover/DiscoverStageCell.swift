@@ -108,7 +108,7 @@ final class DiscoverWaitingCell: UICollectionViewCell {
         label.textColor = .flaccySecondaryLabel
         label.textAlignment = .center
         label.numberOfLines = 0
-        label.text = String(localized: "Getting the catalogue. Today's Album is picked from it.")
+        label.text = String(localized: "Getting the catalog. Today's Album is picked from it.")
         let column = UIStackView(arrangedSubviews: [spinner, label])
         column.axis = .vertical
         column.spacing = 12

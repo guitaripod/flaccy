@@ -84,7 +84,7 @@ final class DiscoverSearchViewController: UIViewController, UISearchResultsUpdat
         guard let part = source.sectionIdentifier(for: index) else { return nil }
         let room = environment.container.effectiveContentSize.width
         let columns = part == .recent ? 1 : Self.columns(in: room)
-        let height: NSCollectionLayoutDimension = part == .recent || part == .artists ? .estimated(48) : .absolute(DiscoverRowView.height)
+        let height: NSCollectionLayoutDimension = part == .recent || part == .artists ? .estimated(48) : .absolute(DiscoverRowView.height(traitCollection))
         let width = (room - 2 * Self.margin - Self.gap * CGFloat(columns - 1)) / CGFloat(columns)
         let item = NSCollectionLayoutItem(layoutSize: NSCollectionLayoutSize(widthDimension: .absolute(width.rounded(.down)), heightDimension: height))
         let group = NSCollectionLayoutGroup.horizontal(
