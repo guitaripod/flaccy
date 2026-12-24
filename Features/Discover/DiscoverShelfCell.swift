@@ -10,10 +10,11 @@ protocol DiscoverShelfDelegate: AnyObject {
     func menu(for album: Int, from source: UIView) -> UIMenu?
 }
 
-/// The name of a shelf over what it means, with the way to all of it. Words too long for one line go on in another.
+/// The name of a shelf over what it means, with the way to all of it. Words too long for one line go on in another, and one
+/// word wider than its line has the whole name drawn smaller.
 final class DiscoverShelfHeader: UIView {
 
-    private let titleLabel = UILabel()
+    private let titleLabel = WholeWordLabel()
     private let subtitleLabel = UILabel()
     private let button = UIButton(type: .system)
     private var titleEnd: (atButton: NSLayoutConstraint, atEdge: NSLayoutConstraint)!
@@ -21,6 +22,7 @@ final class DiscoverShelfHeader: UIView {
 
     private static let gapUnderTitle: CGFloat = 1
     private static let gapBesideButton: CGFloat = 16
+    private static let smallestName: CGFloat = 0.7
 
     private static func titleFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.title3, size: 22, weight: .bold, maxSize: 30, for: traits) }
     private static func subtitleFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.footnote, size: 13, weight: .regular, maxSize: 21, for: traits) }
@@ -34,8 +36,15 @@ final class DiscoverShelfHeader: UIView {
     /// How tall it is around these words in `width`.
     static func height(title: String, subtitle: String, hasButton: Bool, width: CGFloat, traits: UITraitCollection) -> CGFloat {
         let button = hasButton ? size(of: DiscoverCopy.seeAll, buttonFont(traits)).width + gapBesideButton : 0
-        let words = size(of: title, titleFont(traits), in: width - button).height + size(of: subtitle, subtitleFont(traits), in: width).height
+        let words = nameHeight(title, titleFont(traits), in: width - button) + size(of: subtitle, subtitleFont(traits), in: width).height
         return max(words + gapUnderTitle, height(traits))
+    }
+
+    /// How tall a shelf's name is in `width` as `WholeWordLabel` draws it.
+    private static func nameHeight(_ name: String, _ font: UIFont, in width: CGFloat) -> CGFloat {
+        let widest = WholeWords.widestPiece(of: NSAttributedString(string: name, attributes: [.font: font]))
+        let scale = WholeWords.scale(of: widest, in: width, smallest: smallestName)
+        return (size(of: name, font, in: width / scale).height * scale).rounded(.up)
     }
 
     private static func size(of text: String, _ font: UIFont, in width: CGFloat = .greatestFiniteMagnitude) -> CGSize {

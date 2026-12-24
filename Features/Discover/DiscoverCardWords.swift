@@ -40,7 +40,7 @@ nonisolated struct DiscoverCardWords: Hashable, Sendable {
         if case .part(let songs) = place { return String(localized: "You have \(songs) of \(album.songs) songs") }
         if let shelf = card.shelf { return DiscoverCopy.ownedOf(shelf.have, shelf.of) }
         if album.isComing(day.date) { return DiscoverCopy.soon(album.date, on: day) }
-        if kind == .forYou, let artist = card.because { return String(localized: "Like \(world.catalog.artists[artist].name)") }
+        if kind == .forYou, let artist = card.because { return DiscoverCopy.like(world.catalog.artists[artist].name) }
         return facts(album, in: world).joinedByDots()
     }
 

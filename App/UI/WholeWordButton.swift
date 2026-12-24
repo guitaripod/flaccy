@@ -43,6 +43,17 @@ final class WholeWordButton: UIButton {
         return CGSize(width: own.rounded(.up), height: drawn.height)
     }
 
+    /// How narrow the button may become before a word of its title breaks: the title as small as it is drawn, and no symbol
+    /// where that goes first.
+    var narrowestWidth: CGFloat {
+        guard let configuration, let title = configuration.title, !title.isEmpty else { return intrinsicContentSize.width }
+        let font = titleFont()
+        let smallest = ThemeTypography.drawn(font.withSize(font.pointSize * Self.smallestScale))
+        let text = NSAttributedString(string: title, attributes: [.font: smallest])
+        let words = titleLines == 1 ? text.size().width : WholeWords.widestPiece(of: text)
+        return (words + insets(of: configuration) + (symbolYields ? 0 : symbolRoom(in: configuration))).rounded(.up) + 1
+    }
+
     override func updateConfiguration() {
         super.updateConfiguration()
         guard var fitted = configuration else { return }

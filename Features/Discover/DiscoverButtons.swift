@@ -7,11 +7,17 @@ import UIKit
 final class DiscoverActionRow: UIView {
 
     static let height: CGFloat = 44
+    private static let spacing: CGFloat = 10
 
     private let main = DiscoverActionRow.button(isMain: true)
     private let get = DiscoverActionRow.button(isMain: false)
     private let preview = DiscoverPreviewButton()
+    private lazy var row = UIStackView(arrangedSubviews: [main, get, preview])
     private var shown: (place: Discover.Place, canGet: Bool)?
+    /// How wide the row is where there is room for both titles.
+    private lazy var whole = widthAnchor.constraint(equalToConstant: 0)
+    /// How wide the main button is where there is not.
+    private lazy var share = main.widthAnchor.constraint(equalToConstant: 0)
     var onMain: (() -> Void)?
     var onGet: ((UIView) -> Void)?
     var onPreview: (() -> Void)?
@@ -26,12 +32,12 @@ final class DiscoverActionRow: UIView {
         preview.addAction(UIAction { [weak self] _ in self?.onPreview?() }, for: .touchUpInside)
         get.configuration?.title = DiscoverCopy.getIt
         get.configuration?.image = UIImage(systemName: "arrow.down.to.line")
-        let row = UIStackView(arrangedSubviews: [main, get, preview])
-        row.spacing = 10
+        row.spacing = Self.spacing
         row.translatesAutoresizingMaskIntoConstraints = false
         addSubview(row)
         let equal = main.widthAnchor.constraint(equalTo: get.widthAnchor)
         equal.priority = .defaultLow
+        for width in [whole, share] { width.priority = .almostRequired }
         NSLayoutConstraint.activate([
             row.topAnchor.constraint(equalTo: topAnchor),
             row.leadingAnchor.constraint(equalTo: leadingAnchor),
@@ -39,12 +45,44 @@ final class DiscoverActionRow: UIView {
             row.bottomAnchor.constraint(equalTo: bottomAnchor),
             row.heightAnchor.constraint(equalToConstant: Self.height),
             preview.widthAnchor.constraint(equalToConstant: Self.height),
-            equal,
+            equal, whole,
         ])
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (row: DiscoverActionRow, _) in row.setNeedsLayout() }
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    /// A button knows how wide it wants to be only once it has drawn its symbol, so the widths are settled again after it has.
+    override func layoutSubviews() {
+        shareOut()
+        super.layoutSubviews()
+        row.layoutIfNeeded()
+        shareOut()
+    }
+
+    /// How wide the row is with both titles at their full size.
+    var wholeWidth: CGFloat { main.intrinsicContentSize.width + (get.isHidden ? 0 : get.intrinsicContentSize.width) + besideTitles }
+
+    /// What the gaps and the round button take.
+    private var besideTitles: CGFloat { (get.isHidden ? 0 : Self.spacing) + (preview.isHidden ? 0 : Self.height + Self.spacing) }
+
+    /// Gives each button of a row too narrow for both titles what its words need at their smallest, and of what is left a part
+    /// as large as what it still lacks. Left to the layout, one keeps its full size and the other's word breaks.
+    private func shareOut() {
+        let full = wholeWidth
+        if whole.constant != full { whole.constant = full }
+        let lacks = !get.isHidden && bounds.width > 0 && bounds.width < full
+        if lacks {
+            let room = bounds.width - besideTitles
+            let (least, other) = (main.narrowestWidth, get.narrowestWidth)
+            let (lack, otherLack) = (main.intrinsicContentSize.width - least, get.intrinsicContentSize.width - other)
+            let left = room - least - other
+            let width = left > 0 ? least + left * lack / max(lack + otherLack, 1) : room * least / (least + other)
+            if share.constant != width.rounded(.down) { share.constant = width.rounded(.down) }
+        }
+        if share.isActive != lacks { share.isActive = lacks }
+    }
 
     /// The buttons from the leading edge, for VoiceOver.
     var buttons: [UIView] { [main, get, preview].filter { !$0.isHidden } }
@@ -67,7 +105,11 @@ final class DiscoverActionRow: UIView {
 
     /// `canGet` keeps Get It beside an album the library has, for a copy that lacks songs or is a lossy one.
     func show(_ place: Discover.Place, canPreview: Bool, isPreviewing: Bool, canGet: Bool = false) {
-        preview.isHidden = !canPreview || place == .owned
+        let hasNoPreview = !canPreview || place == .owned
+        if preview.isHidden != hasNoPreview {
+            preview.isHidden = hasNoPreview
+            setNeedsLayout()
+        }
         preview.isPlaying = isPreviewing
         guard place != shown?.place || canGet != shown?.canGet else { return }
         shown = (place, canGet)
@@ -76,6 +118,7 @@ final class DiscoverActionRow: UIView {
         main.configuration?.image = UIImage(systemName: place == .owned ? "play.fill" : isWanted ? "checkmark" : "plus")
         main.accessibilityLabel = place == .owned ? DiscoverCopy.play : DiscoverCopy.want(isWanted)
         get.isHidden = place == .owned && !canGet
+        setNeedsLayout()
     }
 }
 

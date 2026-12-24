@@ -43,7 +43,11 @@ final class DiscoverTodayView: UIView {
     private static let gapUnderEyebrow: CGFloat = 10
     private static let gapUnderCover: CGFloat = 14
     private static let gapOverButtons: CGFloat = 14
+    private static let gapUnderScore: CGFloat = 14
+    private static let gapUnderVerdicts: CGFloat = 8
     private static let storyLines: CGFloat = 3
+    /// How far a name and a reason may shrink to stay whole.
+    private static let smallest: CGFloat = 0.8
     /// The narrowest cover with room for the critics' names beside it.
     private static let leastForVerdicts: CGFloat = 200
 
@@ -61,6 +65,13 @@ final class DiscoverTodayView: UIView {
     private let reasonLabel = UILabel()
     private let storyLabel = DiscoverStoryLabel()
     private let actions = DiscoverActionRow()
+    /// What stands beside a standing cover.
+    private var glance: UIStackView?
+    private var facts: [String] = []
+    /// Why it was picked, in a sentence and in fewer words.
+    private var reasons = (whole: "", short: "")
+    /// The card's size and that of its text when the words were last fitted.
+    private var fitted: [CGFloat] = []
     private var shown: String?
 
     var onOpen: (() -> Void)?
@@ -137,16 +148,21 @@ final class DiscoverTodayView: UIView {
         }
         eyebrow.attributedText = NSAttributedString(string: DiscoverCopy.todaysAlbum.localizedUppercase, attributes: [.kern: 0.8])
         titleLabel.numberOfLines = stance.isLarge ? 3 : 2
-        titleLabel.adjustsFontSizeToFitWidth = true
-        titleLabel.minimumScaleFactor = 0.8
+        reasonLabel.numberOfLines = 2
+        for label in [titleLabel, reasonLabel] {
+            label.adjustsFontSizeToFitWidth = true
+            label.minimumScaleFactor = Self.smallest
+        }
         factsLabel.numberOfLines = 0
+        factsLabel.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
         storyLabel.setContentCompressionResistancePriority(.fittingSizeLevel, for: .vertical)
         storyLabel.setContentHuggingPriority(.defaultHigh, for: .vertical)
         reasonIcon.tintColor = .white
         reasonIcon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(font: fonts.reason, scale: .small)
         reasonIcon.setContentHuggingPriority(.required, for: .horizontal)
         reasonIcon.setContentCompressionResistancePriority(.required, for: .horizontal)
-        for label in [titleLabel, artistLabel, reasonLabel] { label.setContentCompressionResistancePriority(.required, for: .vertical) }
+        for label in [titleLabel, artistLabel] { label.setContentCompressionResistancePriority(.required, for: .vertical) }
+        reasonLabel.setContentCompressionResistancePriority(.defaultHigh, for: .vertical)
     }
 
     private func arrange() {
@@ -190,9 +206,10 @@ final class DiscoverTodayView: UIView {
     /// The cover and beside it what is known of the album at a glance; the words under both.
     private func arrangeStanding() {
         let top = column([eyebrow])
-        let facts = column([score, verdicts, UIView(), factsLabel])
-        facts.setCustomSpacing(14, after: score)
-        facts.setCustomSpacing(8, after: verdicts)
+        let glance = column([score, verdicts, UIView(), factsLabel])
+        glance.setCustomSpacing(Self.gapUnderScore, after: score)
+        glance.setCustomSpacing(Self.gapUnderVerdicts, after: verdicts)
+        self.glance = glance
         let reason = reasonRow
         let words = column([titleLabel, artistLabel, reason, storyLabel, UIView()])
         words.setCustomSpacing(2, after: titleLabel)
@@ -203,10 +220,10 @@ final class DiscoverTodayView: UIView {
             top.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Self.pad),
             top.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.pad),
             cover.topAnchor.constraint(equalTo: top.bottomAnchor, constant: Self.gapUnderEyebrow),
-            facts.leadingAnchor.constraint(equalTo: cover.trailingAnchor, constant: Self.pad),
-            facts.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.pad),
-            facts.topAnchor.constraint(equalTo: cover.topAnchor),
-            facts.bottomAnchor.constraint(equalTo: cover.bottomAnchor),
+            glance.leadingAnchor.constraint(equalTo: cover.trailingAnchor, constant: Self.pad),
+            glance.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.pad),
+            glance.topAnchor.constraint(equalTo: cover.topAnchor),
+            glance.bottomAnchor.constraint(equalTo: cover.bottomAnchor),
             words.topAnchor.constraint(equalTo: cover.bottomAnchor, constant: Self.gapUnderCover),
             words.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Self.pad),
             words.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.pad),
@@ -243,14 +260,48 @@ final class DiscoverTodayView: UIView {
         titleLabel.text = words.title
         artistLabel.text = words.artist
         reasonLabel.text = words.reason
+        reasons = (words.reason, words.shortReason)
         reasonIcon.image = UIImage(systemName: words.isTheirs ? "headphones" : "chart.line.uptrend.xyaxis")
         storyLabel.text = words.story
         score.show(words.score, reviews: words.reviews)
         verdicts.show(words.verdicts, most: stance.cover < Self.leastForVerdicts ? 0 : Int((stance.cover - 150) / DiscoverVerdictsView.lineHeight))
-        factsLabel.text = stance.lies ? words.twoLines : (words.facts + words.length).joined(separator: "\n")
+        facts = words.facts + words.length
+        factsLabel.text = stance.lies ? words.twoLines : facts.joined(separator: "\n")
+        fitted = []
+        setNeedsLayout()
         actions.show(words.place, canPreview: words.canPreview, isPreviewing: words.isPreviewing)
         face.accessibilityLabel = words.spoken
         accessibilityElements = [face] + actions.buttons
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let sizes = [bounds.width, bounds.height, reasonLabel.font.pointSize]
+        guard fitted != sizes else { return }
+        fitted = sizes
+        fitFacts()
+        fitReason()
+    }
+
+    /// Says why in fewer words where the sentence would end in dots.
+    private func fitReason() {
+        reasonLabel.text = reasons.whole
+        reasonLabel.superview?.superview?.layoutIfNeeded()
+        let font = reasonLabel.font.withSize(reasonLabel.font.pointSize * Self.smallest)
+        let room = CGSize(width: reasonLabel.bounds.width, height: .greatestFiniteMagnitude)
+        let needed = (reasons.whole as NSString).boundingRect(with: room, options: .usesLineFragmentOrigin, attributes: [.font: font], context: nil)
+        if needed.height > reasonLabel.bounds.height + 1 { reasonLabel.text = reasons.short }
+    }
+
+    /// Leaves as many facts beside a standing cover as have a line of their own under the critics. At a large text size the
+    /// one before the last would end in dots for a last one nobody sees.
+    private func fitFacts() {
+        guard let glance else { return }
+        glance.layoutIfNeeded()
+        let room = glance.bounds.height - verdicts.frame.maxY - Self.gapUnderVerdicts
+        let lines = max(0, Int(room / factsLabel.font.lineHeight))
+        let fitting = facts.prefix(lines).joined(separator: "\n")
+        if factsLabel.text != fitting { factsLabel.text = fitting }
     }
 }
 

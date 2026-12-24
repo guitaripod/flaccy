@@ -14,6 +14,8 @@ struct DiscoverTodayWords: Equatable {
     let artist: String
     /// Why it was picked: "Because you play Thom Yorke".
     let reason: String
+    /// The same in fewer words, for a place the sentence is too long for: "Like Thom Yorke".
+    let shortReason: String
     /// Whether the person's own music led to it.
     let isTheirs: Bool
     /// "2007" and "Art Rock", as much of it as is known.
@@ -53,6 +55,7 @@ struct DiscoverTodayWords: Equatable {
         artist = album.credit
         isTheirs = !name.isEmpty
         reason = name.isEmpty ? String(localized: "Trending this week") : DiscoverCopy.because(name)
+        shortReason = name.isEmpty ? reason : DiscoverCopy.like(name)
         self.facts = facts
         length = DiscoverCopy.length(songs: details.map { $0.tracks.count }.flatMap { $0 > 0 ? $0 : nil } ?? album.songs, seconds: details?.seconds ?? 0)
         self.story = story

@@ -131,7 +131,7 @@ final class DiscoverDailyView: UIView {
         reasonLabel.font = fonts.reason
         factsLabel.font = fonts.facts
         storyLabel.font = fonts.story
-        reasonLabel.numberOfLines = isFlat ? 1 : 2
+        reasonLabel.numberOfLines = isFlat ? 1 : 3
         reasonIcon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(font: fonts.reason, scale: .small)
     }
 
@@ -154,8 +154,7 @@ final class DiscoverDailyView: UIView {
         let fits = y + facts <= pad + side - (banner.isFlat ? DiscoverActionRow.height + 6 : 0)
         put(factsLabel, CGRect(x: start, y: y, width: room, height: fits ? facts : 0))
         let low = banner.isFlat ? max(pad + side - DiscoverActionRow.height, y + 6) : max(pad + side, y) + 14
-        let own = actions.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).width
-        put(actions, CGRect(x: banner.buttons, y: low, width: min(own, banner.isFlat ? room : width - 2 * pad), height: DiscoverActionRow.height))
+        put(actions, CGRect(x: banner.buttons, y: low, width: min(actions.wholeWidth, banner.isFlat ? room : width - 2 * pad), height: DiscoverActionRow.height))
         let foot = low + DiscoverActionRow.height
         laySides(banner, until: foot, put)
         return foot + pad

@@ -114,6 +114,11 @@ nonisolated enum DiscoverCopy {
         String(localized: "Because you play \(artist)")
     }
 
+    /// The same in fewer words.
+    static func like(_ artist: String) -> String {
+        String(localized: "Like \(artist)")
+    }
+
     static func moreBy(_ artist: String) -> String {
         String(localized: "More by \(artist)")
     }
