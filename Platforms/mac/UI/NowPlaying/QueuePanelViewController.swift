@@ -23,7 +23,7 @@ final class QueuePanelViewController: NSViewController {
     private var pinPending = false
     private let tableView = QueueTableView()
     private let scrollView = NSScrollView()
-    private let emptyLabel = NSTextField(labelWithString: String(localized: "Nothing queued — play an album to fill Up Next."))
+    private let emptyLabel = NSTextField(wrappingLabelWithString: String(localized: "Nothing queued — play an album to fill Up Next."))
     private static let dragType = NSPasteboard.PasteboardType("com.midgarcorp.flaccy.mac.queue-row")
 
     override func loadView() {
@@ -33,7 +33,6 @@ final class QueuePanelViewController: NSViewController {
         tableView.headerView = nil
         tableView.rowHeight = 52
         tableView.backgroundColor = .clear
-        tableView.selectionHighlightStyle = .none
         tableView.intercellSpacing = NSSize(width: 0, height: 2)
         tableView.dataSource = self
         tableView.delegate = self
@@ -46,6 +45,8 @@ final class QueuePanelViewController: NSViewController {
         tableView.onDeleteRow = { [weak self] row in
             self?.deleteRow(row)
         }
+        tableView.onOpenRow = { [weak self] row in self?.jump(toRow: row) }
+        tableView.setAccessibilityLabel(String(localized: "Queue"))
 
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("queue"))
         column.resizingMask = .autoresizingMask
@@ -60,7 +61,7 @@ final class QueuePanelViewController: NSViewController {
         emptyLabel.font = .systemFont(ofSize: 12)
         emptyLabel.textColor = .secondaryLabelColor
         emptyLabel.alignment = .center
-        emptyLabel.maximumNumberOfLines = 0
+        emptyLabel.isSelectable = false
         emptyLabel.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(emptyLabel)
 
@@ -133,9 +134,11 @@ final class QueuePanelViewController: NSViewController {
             return
         }
         let offset = scrollView.contentView.bounds.origin.y
+        let selected = queueIndex(ofRow: tableView.selectedRow)
         rows = Self.buildRows(queue: player.queue, currentIndex: player.currentIndex)
         emptyLabel.isHidden = !player.queue.isEmpty
         tableView.reloadData()
+        select(queueIndex: selected)
         if pinNowPlaying {
             pinNowPlayingToTop()
         } else {
@@ -169,7 +172,11 @@ final class QueuePanelViewController: NSViewController {
     /// Puts the Now Playing heading at the top of the queue viewport, so what is
     /// playing reads first and the history sits just above it, one scroll away.
     /// Merely making the row visible leaves it wherever it happens to land, and
-    /// deep into a queue that is off the bottom of the panel entirely.
+    /// deep into a queue that is off the bottom of the panel entirely. Room is
+    /// left below the last row, so the heading gets there even when little or
+    /// nothing follows. It is measured from the rows: a table shorter than the
+    /// panel is stretched to fill it, and measured from the table the heading
+    /// stopped short, with the edge of the last played cover over it.
     private func pinNowPlayingToTop() {
         guard let anchor = nowPlayingHeadingRow() else {
             pinPending = false
@@ -183,13 +190,10 @@ final class QueuePanelViewController: NSViewController {
             return
         }
         let top = tableView.rect(ofRow: anchor).minY
-        // Room below the last row so the heading can reach the top even when the
-        // current track is the last one in the queue.
-        let below = tableView.bounds.height - top
+        let below = tableView.rect(ofRow: rows.count - 1).maxY - top
         scrollView.contentInsets.bottom = max(0, viewport - below)
         tableView.layoutSubtreeIfNeeded()
-        let ceiling = max(0, tableView.bounds.height + scrollView.contentInsets.bottom - viewport)
-        clip.scroll(to: NSPoint(x: clip.bounds.origin.x, y: min(top, ceiling)))
+        clip.scroll(to: NSPoint(x: clip.bounds.origin.x, y: top))
         scrollView.reflectScrolledClipView(clip)
         pinPending = false
     }
@@ -216,7 +220,7 @@ final class QueuePanelViewController: NSViewController {
     }
 
     private func upNextSummary() -> String {
-        let upcoming = player.queue.dropFirst(player.currentIndex + 1)
+        let upcoming = player.upNext
         guard !upcoming.isEmpty else { return "" }
         let seconds = upcoming.reduce(0.0) { $0 + $1.duration }
         let minutes = Int(seconds / 60)
@@ -226,12 +230,30 @@ final class QueuePanelViewController: NSViewController {
         return String(localized: "\(upcoming.count) tracks · \(time)")
     }
 
+    /// A click plays the song it falls on, and leaves no row marked: the mark is the keyboard's place in the list.
     @objc private func rowClicked() {
         let row = tableView.clickedRow
-        guard row >= 0, row < rows.count, case .track(let index, let group) = rows[row] else { return }
-        guard group != .current else { return }
+        tableView.deselectAll(nil)
+        jump(toRow: row)
+    }
+
+    private func jump(toRow row: Int) {
+        guard rows.indices.contains(row), case .track(let index, let group) = rows[row], group != .current else { return }
         player.jumpToIndex(index)
         MidgarLog.info("Queue panel jump to index \(index)", category: .ui)
+    }
+
+    private func queueIndex(ofRow row: Int) -> Int? {
+        guard rows.indices.contains(row), case .track(let index, _) = rows[row] else { return nil }
+        return index
+    }
+
+    /// Puts the keyboard's mark back on the song it stood on, or on the one that moved up into the place of a removed one.
+    private func select(queueIndex: Int?) {
+        guard let queueIndex, !player.queue.isEmpty else { return tableView.deselectAll(nil) }
+        let kept = min(queueIndex, player.queue.count - 1)
+        guard let row = rows.indices.first(where: { self.queueIndex(ofRow: $0) == kept }) else { return }
+        tableView.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
     }
 
     @objc private func clearUpNext() {
@@ -285,6 +307,14 @@ extension QueuePanelViewController: NSTableViewDataSource, NSTableViewDelegate {
             if group == .current { cell.setPlaying(player.isPlaying) }
             return cell
         }
+    }
+
+    func tableView(_ tableView: NSTableView, shouldSelectRow row: Int) -> Bool {
+        queueIndex(ofRow: row) != nil
+    }
+
+    func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
+        tableView.reusableView(id: "row") { QueueRowView() }
     }
 
     func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> NSPasteboardWriting? {
@@ -386,13 +416,32 @@ enum QueueRowGroup {
     case upNext
 }
 
-/// Table that forwards the delete key to a closure so Up Next rows can be
-/// removed from the keyboard.
+/// A row that shows the keyboard's place in the queue as a ring around the song, and nothing while the keyboard is elsewhere.
+private final class QueueRowView: NSTableRowView {
+
+    override var interiorBackgroundStyle: NSView.BackgroundStyle { .normal }
+
+    override func drawSelection(in dirtyRect: NSRect) {
+        guard isEmphasized else { return }
+        let ring = NSBezierPath(roundedRect: bounds.insetBy(dx: 7, dy: 2), xRadius: ThemeShape.radius(9), yRadius: ThemeShape.radius(9))
+        ring.lineWidth = 2
+        NSColor.flaccyAccent.setStroke()
+        ring.stroke()
+    }
+}
+
+/// Table that forwards Return and the delete key to closures so a song can be
+/// played, and an Up Next row removed, from the keyboard.
 final class QueueTableView: NSTableView {
 
+    var onOpenRow: ((Int) -> Void)?
     var onDeleteRow: ((Int) -> Void)?
 
     override func keyDown(with event: NSEvent) {
+        if event.isReturn, selectedRow >= 0 {
+            onOpenRow?(selectedRow)
+            return
+        }
         if event.charactersIgnoringModifiers == String(UnicodeScalar(NSDeleteCharacter)!) ||
             event.specialKey == .deleteForward {
             let row = selectedRow >= 0 ? selectedRow : clickedRow
@@ -430,7 +479,7 @@ final class QueueHeaderCellView: NSView {
         titleLabel.font = .systemFont(ofSize: 12, weight: .bold)
         titleLabel.textColor = .secondaryLabelColor
         summaryLabel.font = .systemFont(ofSize: 10)
-        summaryLabel.textColor = .tertiaryLabelColor
+        summaryLabel.textColor = .secondaryLabelColor
         clearButton.bezelStyle = .accessoryBarAction
         clearButton.controlSize = .small
         clearButton.font = .systemFont(ofSize: 11, weight: .medium)
@@ -572,7 +621,7 @@ final class QueueTrackCellView: NSView {
             : NSColor.clear.cgColor
         bars.isHidden = !isCurrent
         titleLabel.font = .systemFont(ofSize: 12, weight: isCurrent ? .semibold : .medium)
-        bars.tint = NSColor(red: 0.45, green: 0.86, blue: 0.92, alpha: 1)
+        bars.tint = MacColors.lossless
 
         let key = "\(track.albumTitle)\u{0}\(track.artist)"
         artworkKey = key

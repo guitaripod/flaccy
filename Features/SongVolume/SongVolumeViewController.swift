@@ -114,7 +114,7 @@ final class SongVolumeViewController: UIViewController {
             let mark = UILabel()
             mark.text = SongVolumeCopy.level(tenths)
             mark.font = .scaled(.caption2, size: 11, weight: .medium)
-            mark.textColor = .flaccyTertiaryLabel
+            mark.textColor = .flaccySecondaryLabel
             mark.isAccessibilityElement = false
             scaleRow.addArrangedSubview(mark)
         }

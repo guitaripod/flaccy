@@ -4,7 +4,7 @@ use crate::library::{Album, Library};
 use crate::theme::{AlbumsView, ThemeController};
 use crate::ui::album_layouts::AlbumBody;
 use crate::ui::album_views::{self, AlbumCard, AlbumView, Shelf};
-use crate::ui::filter_chips::ChipBar;
+use crate::ui::filter_chips::{self, ChipBar};
 use crate::ui::track_page::PageMode;
 use crate::ui::{context, debut, Ui};
 use flaccy_library::keys::sort_key as sort_key_of;
@@ -18,6 +18,8 @@ use std::rc::Rc;
 /// The edge, in pixels, of the cover bitmap an album page asks the artwork
 /// cache for: enough for the largest hero without a visible upscale.
 const COVER_REQUEST_PX: u32 = 320;
+/// The cover's side beside the album's title.
+const COVER_SIDE: i32 = 200;
 
 /// Mirrors LibraryViewModel.AlbumSort on the Apple clients — same options,
 /// same semantics, same order.
@@ -347,6 +349,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
 
     let header_row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     header_row.append(&sort_controls);
+    filter_chips::make_way(&header_row, &sort_controls);
     let grid_content = gtk::Box::new(gtk::Orientation::Vertical, 0);
     grid_content.append(&header_row);
     grid_content.append(&crate::ui::no_matches::overlay(ui, &host.widget, &shelf.albums, "Albums"));
@@ -463,13 +466,8 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
             on_filter,
             |_| {},
         );
-        let scroller = gtk::ScrolledWindow::builder()
-            .hscrollbar_policy(gtk::PolicyType::External)
-            .vscrollbar_policy(gtk::PolicyType::Never)
-            .hexpand(true)
-            .margin_start(12)
-            .child(&chips.widget)
-            .build();
+        let scroller = chips.scroller();
+        scroller.set_margin_start(12);
         header_row.prepend(&scroller);
         chips.set_offered(LibraryFilter::Offline, crate::remote::has_servers());
         ui.core.hub.subscribe_widget(&scroller, move |_, event| {
@@ -726,13 +724,7 @@ pub fn push_album_detail(ui: &Rc<Ui>, album: &Album) {
         .build();
     header.add_css_class("album-detail-header");
 
-    let picture = gtk::Picture::builder()
-        .width_request(160)
-        .height_request(160)
-        .content_fit(gtk::ContentFit::Cover)
-        .valign(gtk::Align::Start)
-        .halign(gtk::Align::Start)
-        .build();
+    let picture = gtk::Picture::builder().content_fit(gtk::ContentFit::Cover).build();
     picture.set_overflow(gtk::Overflow::Hidden);
     picture.add_css_class("cover-large");
     picture.add_css_class("album-detail-cover");
@@ -775,17 +767,17 @@ pub fn push_album_detail(ui: &Rc<Ui>, album: &Album) {
     let artist = gtk::Label::builder()
         .label(&album.artist)
         .xalign(0.0)
+        .wrap(true)
+        .wrap_mode(pango::WrapMode::WordChar)
         .build();
     artist.add_css_class("title-4");
     artist.add_css_class("dim");
-    artist.set_halign(gtk::Align::Start);
-    {
-        let album_artist = album.artist.clone();
-        crate::ui::controls::attach_label_nav(ui, &artist, "Go to Artist", move |ui| {
-            crate::ui::goto_artist(ui, &album_artist);
-        });
-    }
-    meta.append(&artist);
+    let artist_link = crate::ui::press::link(&artist, "Go to Artist");
+    artist_link.connect_clicked({
+        let (ui, album_artist) = (Rc::clone(ui), album.artist.clone());
+        move |_| crate::ui::goto_artist(&ui, &album_artist)
+    });
+    meta.append(&artist_link);
 
     let info = gtk::Label::builder()
         .label(album_info_text(album, album.year.as_ref(), album.genre.as_ref()))
@@ -875,15 +867,13 @@ pub fn push_album_detail(ui: &Rc<Ui>, album: &Album) {
 
     let frame = {
         let cover_host = cover_host.clone();
-        let picture = picture.clone();
         crate::ui::track_page::Frame::new(ui, &header, move |mode| {
             let side = match mode {
                 PageMode::Wide => 288,
-                PageMode::Regular => 200,
+                PageMode::Regular => COVER_SIDE,
                 PageMode::Compact => 148,
             };
             cover_host.set_size_request(side, side);
-            picture.set_size_request(side, side);
             cover_host.set_halign(if mode == PageMode::Compact {
                 gtk::Align::Center
             } else {
@@ -959,10 +949,14 @@ pub fn refresh_album_detail(ui: &Rc<Ui>, paths: &HashSet<String>) {
 
 /// The album page's cover with the pencil that fades in on hover or focus,
 /// the album menu on right-click, and a drop target: an image dropped on the
-/// cover opens the artwork editor with that image already framed.
+/// cover opens the artwork editor with that image already framed. The host
+/// alone says how large the cover is: a picture asks for the size of its file,
+/// which left a hole below the cover of a narrow page.
 fn cover_host_with_pencil(ui: &Rc<Ui>, album: &Album, picture: &gtk::Picture) -> gtk::Overlay {
     let host = gtk::Overlay::new();
-    host.set_child(Some(picture));
+    host.set_child(Some(&gtk::Box::new(gtk::Orientation::Vertical, 0)));
+    host.set_size_request(COVER_SIDE, COVER_SIDE);
+    host.add_overlay(picture);
     host.set_halign(gtk::Align::Start);
     host.set_valign(gtk::Align::Start);
     host.add_css_class("album-cover-host");

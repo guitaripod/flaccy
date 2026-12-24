@@ -72,7 +72,7 @@ final class MacSongVolumePanel: NSViewController {
         let marks = NSStackView(views: [-SongGain.maxTenths, 0, SongGain.maxTenths].map { tenths in
             let mark = NSTextField(labelWithString: SongVolumeCopy.level(tenths))
             mark.font = .systemFont(ofSize: 10, weight: .medium)
-            mark.textColor = .tertiaryLabelColor
+            mark.textColor = .secondaryLabelColor
             return mark
         })
         marks.orientation = .horizontal
@@ -230,7 +230,7 @@ enum MacSongVolumePresenter {
         let window = NSApp.keyWindow ?? NSApp.mainWindow
         do {
             let level = try store.set(SongGain.stepped(store.level(for: track), by: steps), for: track)
-            MacToast.show("\(SongVolumeCopy.title) \(SongVolumeCopy.level(level)) · \(track.title)", in: window)
+            MacToast.show(["\(SongVolumeCopy.title) \(SongVolumeCopy.level(level))", track.title].joinedByDots(), in: window)
         } catch {
             MacToast.show(SongVolumeCopy.saveFailed(title: track.title), style: .error, in: window)
         }

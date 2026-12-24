@@ -2,11 +2,17 @@ import AppKit
 import MidgarBoardUI
 
 /// Source-list sidebar: Home and Discover above the Library and Explore groups with the way to the bug board at its foot,
-/// over the full-height window material, selection routed to the content router.
+/// clear of the player that floats over the window's lower edge, over the full-height window material, selection routed to
+/// the content router.
 final class SidebarViewController: NSViewController {
 
     var onSelect: ((SidebarSection) -> Void)?
 
+    /// Told how wide the sidebar has to be for its longest row to show its whole name, which depends on the language and
+    /// on the size the system gives sidebars.
+    var onLeastWidthChange: ((CGFloat) -> Void)?
+
+    private var leastWidth: CGFloat = 0
     private let outlineView = NSOutlineView()
     private let scrollView = NSScrollView()
     private var isSearching = false
@@ -48,7 +54,7 @@ final class SidebarViewController: NSViewController {
             scrollView.bottomAnchor.constraint(equalTo: foot.topAnchor),
             foot.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             foot.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            foot.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            foot.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
         ])
     }
 
@@ -57,6 +63,25 @@ final class SidebarViewController: NSViewController {
         outlineView.reloadData()
         outlineView.expandItem(nil, expandChildren: true)
         select(LaunchSectionSetting.section())
+    }
+
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        let needed = widthOfLongestRow()
+        guard needed > 0, needed != leastWidth else { return }
+        leastWidth = needed
+        onLeastWidthChange?(needed)
+    }
+
+    /// The words of the longest row with everything the list and its scroll view keep free beside them.
+    private func widthOfLongestRow() -> CGFloat {
+        let besideList = scrollView.bounds.width - scrollView.contentView.bounds.width
+        let widths = (0..<outlineView.numberOfRows).compactMap { row -> CGFloat? in
+            let room = outlineView.frameOfCell(atColumn: 0, row: row).width
+            let cell = outlineView.view(atColumn: 0, row: row, makeIfNecessary: false) as? SidebarRowCellView
+            return cell.flatMap { room > 0 ? $0.fullWidth + outlineView.bounds.width - room : nil }
+        }
+        return widths.max().map { ceil($0 + besideList) } ?? 0
     }
 
     /// Picks a section. The words in the search field go along when it is picked for `searching` them, and otherwise end with
@@ -188,6 +213,13 @@ final class SidebarRowCellView: NSTableCellView {
 
     override var backgroundStyle: NSView.BackgroundStyle {
         didSet { applyTint() }
+    }
+
+    /// How wide the row is with its whole name, which macOS sets bolder while the row is selected.
+    var fullWidth: CGFloat {
+        let selected = NSTextField(labelWithString: label.stringValue)
+        selected.font = .systemFont(ofSize: label.font?.pointSize ?? NSFont.systemFontSize, weight: .semibold)
+        return 2 + 20 + 6 + max(label.intrinsicContentSize.width, selected.intrinsicContentSize.width) + 4
     }
 
     func configure(title: String, symbolName: String) {

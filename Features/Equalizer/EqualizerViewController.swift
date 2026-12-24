@@ -267,11 +267,11 @@ final class EqualizerViewController: UIViewController {
 
     func updatePreamp(profile: EqualizerProfile) {
         let preamp = profile.preamp()
-        preampValueLabel.text = "\(EqualizerCopy.decibels(preamp)) dB"
+        preampValueLabel.text = EqualizerCopy.level(preamp)
         autoChip.set(title: profile.isAutoPreamp ? String(localized: "Auto") : String(localized: "Manual"), active: profile.isAutoPreamp, tint: accent)
         preampSlider.minimumTrackTintColor = profile.isAutoPreamp ? accent.withAlphaComponent(0.55) : accent
         if !preampSlider.isTracking { preampSlider.value = Float(preamp) }
-        preampSlider.accessibilityValue = "\(EqualizerCopy.decibels(preamp)) dB"
+        preampSlider.accessibilityValue = EqualizerCopy.level(preamp)
         updatePreampCaption(profile: profile)
     }
 

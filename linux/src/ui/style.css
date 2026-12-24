@@ -5,12 +5,14 @@
 
 /* ---- ambient window wash ------------------------------------------------ */
 /* Radial accent glow pooling from the corners over the tinted window base;
-   shows through the transparent library grids. Cross-fades on palette change. */
+   shows through the transparent library grids. Cross-fades on palette change.
+   Each glow fades into its own color at zero: the software renderer takes
+   `transparent` for clear black and leaves a grey ring on a light window. */
 .flaccy-window {
   background-image:
-    radial-gradient(circle at 14% 6%, alpha(@flaccy_wash_a, 0.40), transparent 44%),
-    radial-gradient(circle at 86% 2%, alpha(@flaccy_wash_b, 0.34), transparent 48%),
-    radial-gradient(circle at 50% 118%, alpha(@flaccy_accent, 0.26), transparent 56%);
+    radial-gradient(circle at 14% 6%, alpha(@flaccy_wash_a, 0.40), alpha(@flaccy_wash_a, 0) 44%),
+    radial-gradient(circle at 86% 2%, alpha(@flaccy_wash_b, 0.34), alpha(@flaccy_wash_b, 0) 48%),
+    radial-gradient(circle at 50% 118%, alpha(@flaccy_accent, 0.26), alpha(@flaccy_accent, 0) 56%);
   transition: background-image 600ms ease, background-color 600ms ease;
 }
 
@@ -39,10 +41,6 @@
 
 .dim {
   opacity: 0.55;
-}
-
-.dim-more {
-  opacity: 0.35;
 }
 
 /* ---- badges & chips ----------------------------------------------------- */
@@ -82,6 +80,13 @@
   font-size: 12px;
 }
 
+/* The strip fades out by itself, see edge_fade.rs. */
+.chip-scroller > undershoot.left,
+.chip-scroller > undershoot.right {
+  background-image: none;
+  box-shadow: none;
+}
+
 .wantlist-badge {
   background-image: linear-gradient(160deg, @accent_bg_color, mix(@accent_bg_color, #000, 0.18));
   color: @accent_fg_color;
@@ -90,6 +95,17 @@
   font-size: 11px;
   font-weight: 700;
   box-shadow: 0 2px 8px alpha(@accent_bg_color, 0.45);
+}
+
+/* A name, a row or a picture that is a button without a button's look. Ahead
+   of the rules that give each of them its own. */
+.pressable {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font-weight: inherit;
 }
 
 /* ---- transport bar ------------------------------------------------------ */
@@ -149,8 +165,38 @@
 }
 
 /* Soften header/search/grid when the shell is phone-narrow. */
-.flaccy-narrow .album-grid {
-  margin: 12px;
+.flaccy-narrow .album-grid:not(.album-wall) {
+  margin: -12px;
+}
+
+.flaccy-narrow .album-grid:not(.album-wall) > child {
+  padding: 12px 4px;
+}
+
+.flaccy-narrow .artist-release {
+  padding: 0;
+}
+
+.flaccy-narrow .artist-release .home-tile {
+  padding: 4px;
+}
+
+.flaccy-narrow .stats-page {
+  margin: 0 -12px;
+}
+
+toggle-group.share-choices > toggle {
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+.flaccy-narrow .stats-page > box > .linked > button {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.flaccy-narrow .stat-value {
+  font-size: 24px;
 }
 
 .flaccy-narrow .flaccy-search {
@@ -193,7 +239,7 @@
 
 .track-number {
   font-variant-numeric: tabular-nums;
-  opacity: 0.45;
+  opacity: 0.55;
 }
 
 .disc-header {
@@ -455,7 +501,8 @@ menubutton.lyrics-note > button {
   color: @error_color;
 }
 
-.lyrics-list > row {
+.lyrics-list > row,
+.lyrics-list > row:selected {
   background: none;
   border-radius: 10px;
   padding: 6px 4px;
@@ -506,7 +553,7 @@ menubutton.lyrics-note > button {
 .top-list-rank {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  opacity: 0.4;
+  opacity: 0.55;
 }
 
 .top-list-row {
@@ -515,7 +562,7 @@ menubutton.lyrics-note > button {
   padding: 2px 8px;
 }
 
-.top-list-row.playable:hover {
+button.top-list-row:hover {
   background-color: alpha(@accent_bg_color, 0.14);
 }
 
@@ -591,9 +638,11 @@ menubutton.lyrics-note > button {
 }
 
 /* ---- queue -------------------------------------------------------------- */
-/* Room below the last row so NOW PLAYING can sit at the top of the viewport
-   even at the end of a queue. It is a list row, so it has to shed the card
-   styling `boxed-list-separate` gives every other one. */
+/* The headings, and the room below the last row that lets NOW PLAYING sit at
+   the top of the viewport even at the end of a queue. They are list rows, so
+   they have to shed the card styling `boxed-list-separate` gives every other
+   one. */
+.queue-heading,
 .queue-tail-spacer {
   background: none;
   background-image: none;
@@ -610,6 +659,11 @@ menubutton.lyrics-note > button {
   background-image: linear-gradient(120deg, alpha(@accent_bg_color, 0.20), alpha(@accent_bg_color, 0.08));
   box-shadow: inset 0 0 0 1px alpha(@accent_bg_color, 0.24);
   border-radius: 12px;
+}
+
+/* What plays is selected for the keyboard's sake alone, see press::enter_at. */
+.queue-current-row:selected {
+  background-color: @card_bg_color;
 }
 
 /* ---- now-playing track rows --------------------------------------------- */
@@ -676,7 +730,20 @@ menubutton.lyrics-note > button {
   font-weight: 800;
 }
 
+/* ---- song tables -------------------------------------------------------- */
+/* A table stands on its page, whose colour shows through it. Under a page's
+   header it is a card, as an album's songs are. */
+columnview.data-table {
+  background-color: transparent;
+}
+
 /* ---- pill buttons ------------------------------------------------------- */
+/* The buttons under a page's title share a line with the title's menu. */
+.album-detail-header button.pill {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
 button.pill.suggested-action {
   box-shadow: 0 4px 14px alpha(@accent_bg_color, 0.4);
   transition: box-shadow 200ms ease, transform 150ms ease;
@@ -788,16 +855,31 @@ button.pill.suggested-action:active {
   transition: background-color 160ms ease, box-shadow 200ms ease;
 }
 
+.np-toggles-tight > .np-toggle {
+  padding: 3px 8px;
+}
+
 .np-toggle:checked {
   background-color: alpha(@accent_bg_color, 0.85);
   color: @accent_fg_color;
   box-shadow: 0 2px 10px alpha(@accent_bg_color, 0.4);
 }
 
-/* Clickable metadata labels (artist/album/stats names) that navigate to a
-   library page: quiet at rest, underline on hover. */
-.nav-link:hover {
+/* Names that lead to a page (an artist, an album): the text alone at rest, a
+   line under it below the pointer and a ring around it for the keyboard. */
+.nav-link {
+  margin: 0 -4px;
+  padding: 0 4px;
+  border-radius: 6px;
+}
+
+.nav-link:hover > label {
   text-decoration: underline;
+}
+
+.nav-link:disabled {
+  opacity: 1;
+  filter: none;
 }
 
 /* Persistent transport dock — a frosted bar; the ToolbarView reserves its
@@ -1227,17 +1309,6 @@ coverflow:focus-visible {
   transition: background-image 600ms ease;
 }
 
-.flaccy-hero-glyph {
-  min-width: 48px;
-  min-height: 48px;
-  border-radius: 13px;
-  color: #ffffff;
-  background-image: linear-gradient(135deg, #ff4d6d, #9d4edd 46%, #2dd4bf);
-  box-shadow:
-    0 4px 14px alpha(#000, 0.28),
-    inset 0 0 0 1px alpha(#fff, 0.16);
-}
-
 .flaccy-hero-title {
   font-size: 26px;
   font-weight: 800;
@@ -1291,7 +1362,7 @@ coverflow:focus-visible {
 .eq-hint,
 .eq-keys {
   font-size: 11.5px;
-  opacity: 0.45;
+  opacity: 0.6;
 }
 
 .eq-status {
@@ -1331,7 +1402,7 @@ button.eq-auto {
 }
 
 .eq-cell {
-  padding: 8px 8px;
+  padding: 8px 3px;
   border-radius: 12px;
   border: 1px solid transparent;
   transition: background-color 160ms ease, border-color 160ms ease;
@@ -1346,7 +1417,7 @@ button.eq-cell-frequency {
   font-size: 12px;
   font-weight: 600;
   min-height: 0;
-  padding: 2px 10px;
+  padding: 2px 4px;
   opacity: 0.62;
 }
 
@@ -1358,12 +1429,12 @@ entry.eq-value {
   font-size: 15px;
   font-weight: 700;
   font-feature-settings: "tnum";
-  min-width: 56px;
-  padding: 3px 4px;
+  min-width: 44px;
+  padding: 3px 2px;
 }
 
 button.eq-stepper {
-  min-width: 26px;
+  min-width: 24px;
   min-height: 20px;
   padding: 0 2px;
 }
@@ -1702,13 +1773,9 @@ row:hover .playlist-drag-handle {
 }
 
 /* ---- Home ---------------------------------------------------------------- */
-/* The wash behind the top of the page is one plain textured rectangle (the
-   baked backdrop texture); nothing here uses filter, an infinite animation or
-   an animated transform, so a resting Home never wakes the frame clock. */
-.home-backdrop {
-  opacity: 0.55;
-}
-
+/* The wash behind the top of the page is drawn by `home_backdrop.rs`; nothing
+   here uses filter, an infinite animation or an animated transform, so a
+   resting Home never wakes the frame clock. */
 .home-kicker {
   font-size: 12px;
   font-weight: 700;
@@ -1787,6 +1854,15 @@ row:hover .playlist-drag-handle {
 .home-tile {
   padding: 8px;
   border-radius: 16px;
+}
+
+/* The covers of a shelf stand under its title, and what lights up around the first one beside it. */
+.home-shelf {
+  margin-left: -8px;
+}
+
+.home-strips > flowboxchild {
+  padding: 0;
 }
 
 .home-tile-title {

@@ -65,8 +65,7 @@ final class MacScrubberView: NSView {
         hoverTimeLabel.wantsLayer = true
         hoverTimeLabel.isHidden = true
         addSubview(hoverTimeLabel)
-        setAccessibilityRole(.slider)
-        setAccessibilityLabel(String(localized: "Playback position"))
+        speak(as: .slider, String(localized: "Playback position"))
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -212,6 +211,23 @@ final class MacScrubberView: NSView {
         )
         hoverTimeLabel.setFrameOrigin(NSPoint(x: labelX, y: bounds.height - 2))
         hoverTimeLabel.isHidden = false
+    }
+
+    override func accessibilityPerformIncrement() -> Bool {
+        step(by: Self.spokenStep)
+    }
+
+    override func accessibilityPerformDecrement() -> Bool {
+        step(by: -Self.spokenStep)
+    }
+
+    /// How far VoiceOver moves in one step, the same as on the iPhone.
+    private static let spokenStep: TimeInterval = 15
+
+    private func step(by seconds: TimeInterval) -> Bool {
+        guard duration > 0, !isScrubbing else { return false }
+        onCommit?(min(max(fraction * duration + seconds, 0), duration))
+        return true
     }
 
     private static func format(_ time: TimeInterval) -> String {

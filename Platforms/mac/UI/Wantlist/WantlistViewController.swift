@@ -15,16 +15,20 @@ final class WantlistViewController: NSViewController {
 
     private let backdrop = AmbientBackdropView()
     private let scrollView = NSScrollView()
-    private let documentView = FlippedView()
+    private let documentView = MacPageDocumentView()
     private let contentStack = NSStackView()
-    private let chipRow = NSStackView()
+    private let chipRow = MacWrapView()
     private let sectionsStack = NSStackView()
     private let spinner = NSProgressIndicator()
     private let emptyState = NSStackView()
 
     private static let cardInset: CGFloat = 12
+    private static let sideInset: CGFloat = 28
+    private static let mostWidth: CGFloat = 920
+    private static let coverWidth: CGFloat = 140
     private var selectedFilter: WantlistFilter = .all
     private var chipButtons: [NSButton] = []
+    private var grids: [MacEvenGridView] = []
     private let previewController = WantlistPreviewController()
     /// Keeps Discover's catalogue at hand, for an album or an artist of the list to open the page it has there.
     private var loan: DiscoverLoan?
@@ -71,13 +75,14 @@ final class WantlistViewController: NSViewController {
             documentView.widthAnchor.constraint(equalTo: scrollView.contentView.widthAnchor),
             contentStack.topAnchor.constraint(equalTo: documentView.topAnchor, constant: 24),
             contentStack.centerXAnchor.constraint(equalTo: documentView.centerXAnchor),
-            contentStack.widthAnchor.constraint(lessThanOrEqualToConstant: 920),
-            contentStack.leadingAnchor.constraint(greaterThanOrEqualTo: documentView.leadingAnchor, constant: 28),
+            contentStack.widthAnchor.constraint(lessThanOrEqualToConstant: Self.mostWidth),
+            contentStack.leadingAnchor.constraint(greaterThanOrEqualTo: documentView.leadingAnchor, constant: Self.sideInset),
             contentStack.bottomAnchor.constraint(equalTo: documentView.bottomAnchor, constant: -32),
         ])
-        let preferredWidth = contentStack.widthAnchor.constraint(equalTo: documentView.widthAnchor, constant: -56)
+        let preferredWidth = contentStack.widthAnchor.constraint(equalTo: documentView.widthAnchor, constant: -2 * Self.sideInset)
         preferredWidth.priority = NSLayoutConstraint.Priority(490)
         preferredWidth.isActive = true
+        documentView.onWidthChange = { [weak self] _ in self?.fitGrids() }
 
         view = root
     }
@@ -167,18 +172,17 @@ final class WantlistViewController: NSViewController {
         contentStack.addArrangedSubview(header)
         header.widthAnchor.constraint(equalTo: contentStack.widthAnchor).isActive = true
 
-        chipRow.orientation = .horizontal
-        chipRow.spacing = 8
-        for filter in WantlistFilter.allCases {
+        chipButtons = WantlistFilter.allCases.map { filter in
             let chip = NSButton(title: filter.title, target: self, action: #selector(filterChanged(_:)))
             chip.bezelStyle = .toolbar
             chip.setButtonType(.pushOnPushOff)
             chip.tag = filter.rawValue
             chip.state = filter == selectedFilter ? .on : .off
-            chipRow.addArrangedSubview(chip)
-            chipButtons.append(chip)
+            return chip
         }
+        chipRow.set(chipButtons)
         contentStack.addArrangedSubview(chipRow)
+        chipRow.widthAnchor.constraint(equalTo: contentStack.widthAnchor).isActive = true
     }
 
     private func buildEmptyState() {
@@ -211,7 +215,9 @@ final class WantlistViewController: NSViewController {
 
     private func render(_ data: WantlistData?) {
         sectionsStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        grids = []
         guard let data else { return }
+        defer { fitGrids() }
         let sections = data.filtered(by: selectedFilter)
         emptyState.isHidden = !sections.isEmpty
         for (section, items) in sections {
@@ -221,7 +227,9 @@ final class WantlistViewController: NSViewController {
             sectionsStack.addArrangedSubview(header)
 
             if usesGrid(section) {
-                let grid = gridView(items: items)
+                let grid = MacEvenGridView(spacing: 14)
+                grid.set(items.map(makeAlbumCard), wantedItemWidth: Self.coverWidth)
+                grids.append(grid)
                 sectionsStack.addArrangedSubview(grid)
                 grid.widthAnchor.constraint(equalTo: sectionsStack.widthAnchor).isActive = true
             } else {
@@ -253,33 +261,10 @@ final class WantlistViewController: NSViewController {
         return view
     }
 
-    private func gridView(items: [WantlistItem]) -> NSView {
-        let columns = 6
-        let grid = NSStackView()
-        grid.orientation = .vertical
-        grid.alignment = .leading
-        grid.spacing = 14
-        var rowStack: NSStackView?
-        for (offset, item) in items.enumerated() {
-            if offset % columns == 0 {
-                let row = NSStackView()
-                row.orientation = .horizontal
-                row.alignment = .top
-                row.spacing = 14
-                row.distribution = .fillEqually
-                grid.addArrangedSubview(row)
-                row.widthAnchor.constraint(equalTo: grid.widthAnchor).isActive = true
-                rowStack = row
-            }
-            rowStack?.addArrangedSubview(makeAlbumCard(item: item))
-        }
-        if let last = grid.arrangedSubviews.last as? NSStackView {
-            let missing = (columns - items.count % columns) % columns
-            for _ in 0..<missing {
-                last.addArrangedSubview(NSView())
-            }
-        }
-        return grid
+    /// Puts as many covers beside each other as the page has room for.
+    private func fitGrids() {
+        let width = min(documentView.bounds.width - 2 * Self.sideInset, Self.mostWidth)
+        grids.forEach { $0.fit(in: width) }
     }
 
     private func makeAlbumCard(item: WantlistItem) -> NSView {
@@ -303,8 +288,9 @@ final class WantlistViewController: NSViewController {
         artist.lineBreakMode = .byTruncatingTail
         let reason = NSTextField(labelWithString: meta.reason)
         reason.font = .systemFont(ofSize: 9)
-        reason.textColor = MacColors.tertiaryLabel
+        reason.textColor = MacColors.secondaryLabel
         reason.lineBreakMode = .byTruncatingTail
+        for label in [name, artist, reason] { label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal) }
 
         let stack = ClickableStackView(views: [artwork, name, artist, reason])
         stack.orientation = .vertical
@@ -326,12 +312,12 @@ final class WantlistViewController: NSViewController {
         switch item {
         case .album(let album, let rowMeta):
             title = album.name
-            subtitle = "\(album.artist) · \(rowMeta.reason)"
+            subtitle = [album.artist, rowMeta.reason].joinedByDots()
             meta = rowMeta
             seed = "\(album.name)|\(album.artist)"
         case .track(let track, let rowMeta):
             title = track.name
-            subtitle = "\(track.artist) · \(rowMeta.reason)"
+            subtitle = [track.artist, rowMeta.reason].joinedByDots()
             meta = rowMeta
             seed = "\(track.name)|\(track.artist)"
             isTrack = true
@@ -360,7 +346,8 @@ final class WantlistViewController: NSViewController {
         let subtitleLabel = NSTextField(labelWithString: subtitle)
         subtitleLabel.font = .systemFont(ofSize: 11)
         subtitleLabel.textColor = MacColors.secondaryLabel
-        subtitleLabel.lineBreakMode = .byTruncatingTail
+        subtitleLabel.wrap(atMost: 2)
+        for label in [titleLabel, subtitleLabel] { label.toolTip = label.stringValue }
         let text = NSStackView(views: [titleLabel, subtitleLabel])
         text.orientation = .vertical
         text.alignment = .leading
@@ -507,9 +494,9 @@ final class WantlistViewController: NSViewController {
         form.alignment = .leading
         let kindPopUp = NSPopUpButton()
         kindPopUp.addItems(withTitles: [String(localized: "Album"), String(localized: "Song"), String(localized: "Artist")])
-        let titleField = NSTextField(frame: .zero)
+        let titleField = NSTextField.entry(width: 260)
         titleField.placeholderString = String(localized: "Title")
-        let artistField = NSTextField(frame: .zero)
+        let artistField = NSTextField.entry(width: 260)
         artistField.placeholderString = String(localized: "Artist")
         form.addArrangedSubview(kindPopUp)
         form.addArrangedSubview(titleField)
@@ -576,8 +563,7 @@ final class HoverActionButton: NSControl {
             icon.centerXAnchor.constraint(equalTo: centerXAnchor),
             icon.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
-        setAccessibilityRole(.button)
-        setAccessibilityLabel(tooltip)
+        speak(as: .button, tooltip)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -606,6 +592,10 @@ final class HoverActionButton: NSControl {
 
     override func mouseDown(with event: NSEvent) {
         onTap?()
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak self] in self?.onTap?() }
     }
 
     override func resetCursorRects() {

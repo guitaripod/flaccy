@@ -33,7 +33,9 @@ use std::sync::Arc;
 /// Last.fm's generic star placeholder, rejected by URL content hash exactly as
 /// the iOS ArtistImageService does.
 const BODY_MAX_WIDTH: i32 = 1480;
-const BODY_INSET: i32 = 40;
+const BODY_INSET: i32 = hero::SIDE_INSET;
+/// The room a sticky play button's own edge takes beside the page's.
+const STICKY_PLAY_OVERHANG: i32 = 8;
 const PHOTO_MAX_SIDE: u32 = 1600;
 const PORTRAIT_SIDE: u32 = 272;
 /// The sleeve the hero shows without a photo, in points.
@@ -240,12 +242,13 @@ pub fn push_artist_page_with_mbid(ui: &Rc<Ui>, artist: &str, mbid: Option<String
     scroll.set_child(Some(&content));
     ui.register_scroller(&scroll);
 
-    let (sticky, sticky_tint) = sticky_bar(artist, &dominant);
+    let (sticky, sticky_tint, sticky_row) = sticky_bar(artist, &dominant);
     let root = gtk::Overlay::new();
     root.set_child(Some(&backdrop));
     root.add_overlay(&scroll);
     root.add_overlay(&sticky);
     root.add_css_class("artist-page");
+    keep_side_insets(&root, &body, &sticky_row);
 
     let page = Rc::new(Page {
         ui: Rc::clone(ui),
@@ -488,7 +491,7 @@ fn top_band(
 fn sticky_bar(
     artist: &str,
     dominant: &Rc<RefCell<Option<(u8, u8, u8)>>>,
-) -> (gtk::Overlay, gtk::DrawingArea) {
+) -> (gtk::Overlay, gtk::DrawingArea, gtk::Box) {
     let tint = gtk::DrawingArea::new();
     {
         let dominant = Rc::clone(dominant);
@@ -506,7 +509,7 @@ fn sticky_bar(
     let row = gtk::Box::builder()
         .orientation(gtk::Orientation::Horizontal)
         .spacing(14)
-        .margin_start(BODY_INSET - 8)
+        .margin_start(BODY_INSET - STICKY_PLAY_OVERHANG)
         .margin_end(BODY_INSET)
         .valign(gtk::Align::Center)
         .build();
@@ -535,7 +538,24 @@ fn sticky_bar(
     bar.set_opacity(0.0);
     bar.set_can_target(false);
     bar.set_visible(false);
-    (bar, tint)
+    (bar, tint, row)
+}
+
+/// Keeps the page's sections and its sticky bar as far from the sides as the
+/// hero keeps the name.
+fn keep_side_insets(page: &gtk::Overlay, body: &gtk::Box, sticky_row: &gtk::Box) {
+    let (body, sticky_row) = (body.downgrade(), sticky_row.downgrade());
+    crate::ui::resize::watch_width(page, move |width, _| {
+        let inset = hero::side_inset(width);
+        if let Some(body) = body.upgrade() {
+            body.set_margin_start(inset);
+            body.set_margin_end(inset);
+        }
+        if let Some(sticky_row) = sticky_row.upgrade() {
+            sticky_row.set_margin_start(inset - STICKY_PLAY_OVERHANG);
+            sticky_row.set_margin_end(inset);
+        }
+    });
 }
 
 fn follow_scroll(page: &Rc<Page>) {

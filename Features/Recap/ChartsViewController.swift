@@ -60,13 +60,13 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        setNavigationBarDark(true)
+        setBarsDark(true)
         applyBarFoot()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        setNavigationBarDark(false)
+        setBarsDark(false)
     }
 
     override func viewDidLoad() {
@@ -474,7 +474,7 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
             artists: artists,
             albums: albums,
             tracks: tracks,
-            heatmapDays: data.heatmap.map { HeatmapDay(date: $0.key, count: $0.value) }.sorted { $0.date < $1.date },
+            heatmapDays: (data.calendarHeatmap ?? data.heatmap).map { HeatmapDay(date: $0.key, count: $0.value) }.sorted { $0.date < $1.date },
             playQueues: [
                 .artists: index.queue(forArtists: data.topArtists),
                 .albums: index.queue(forAlbums: data.topAlbums),
@@ -497,7 +497,7 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
         let displayPlays = data.totalPlays > 0 ? data.totalPlays : (data.userInfo?.playcount ?? 0)
         let profile = ProfileItem(
             username: data.userInfo?.name ?? String(localized: "You"),
-            sinceText: sinceText(for: data.userInfo),
+            sinceText: data.userInfo?.since,
             avatarURL: data.userInfo?.imageURL,
             totalPlays: displayPlays,
             totalMinutes: data.totalMinutes
@@ -531,7 +531,10 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
 
             snapshot.appendSections([.streak])
             snapshot.appendItems(
-                [.streak(StreakItem(streakDays: data.streak, days: plan.heatmapDays, seed: paletteSeed(for: data)))],
+                [.streak(StreakItem(
+                    streakDays: data.streak, days: plan.heatmapDays,
+                    dimBefore: data.period.calendarFadesBefore.map { Calendar.current.startOfDay(for: $0) }, seed: paletteSeed(for: data)
+                ))],
                 toSection: .streak
             )
 
@@ -744,12 +747,6 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
 
     private func paletteSeed(for data: RecapData) -> String {
         (data.userInfo?.name ?? "flaccy") + "|" + data.persona + "|" + (data.topArtists.first?.name ?? "")
-    }
-
-    private func sinceText(for info: LastFMUserInfo?) -> String? {
-        guard let info, info.registeredUts > 0 else { return nil }
-        let year = Calendar.listening.component(.year, from: Date(timeIntervalSince1970: TimeInterval(info.registeredUts)))
-        return String(localized: "scrobbling since \(year)")
     }
 }
 

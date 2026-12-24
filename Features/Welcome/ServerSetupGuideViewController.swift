@@ -67,7 +67,7 @@ final class ServerSetupGuideViewController: UIViewController {
         platformControl.selectedSegmentIndex = platform.rawValue
         platformControl.accessibilityIdentifier = "welcome.guide.platform"
         platformControl.addAction(UIAction { [weak self] _ in self?.platformChanged() }, for: .valueChanged)
-        let caption = WelcomeViewController.label(ServerSetupCopy.platformCaption, style: .footnote, color: .flaccyTertiaryLabel)
+        let caption = WelcomeViewController.label(ServerSetupCopy.platformCaption, style: .footnote, color: .flaccySecondaryLabel)
         let picker = UIStackView(arrangedSubviews: [caption, platformControl])
         picker.axis = .vertical
         picker.spacing = 8
@@ -77,7 +77,7 @@ final class ServerSetupGuideViewController: UIViewController {
 
         let away = makeAwayCard()
         let guide = makeGuideLink()
-        let note = WelcomeViewController.label(WelcomeCopy.proNote, style: .footnote, color: .flaccyTertiaryLabel)
+        let note = WelcomeViewController.label(WelcomeCopy.proNote, style: .footnote, color: .flaccySecondaryLabel)
 
         let stack = UIStackView(arrangedSubviews: [pitch, how, pathView, picker, steps, away, guide, note])
         stack.axis = .vertical

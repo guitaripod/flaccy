@@ -67,6 +67,13 @@ nonisolated struct LastFMUserInfo: Sendable {
     let registeredUts: Int
     let imageURL: String?
     let country: String?
+
+    /// "scrobbling since 2008", in the person's own calendar, or nothing when Last.fm did not say.
+    var since: String? {
+        guard registeredUts > 0 else { return nil }
+        let year = Date(timeIntervalSince1970: TimeInterval(registeredUts)).formatted(.dateTime.year())
+        return String(localized: "scrobbling since \(year)")
+    }
 }
 
 nonisolated struct RecentTrack: Sendable {

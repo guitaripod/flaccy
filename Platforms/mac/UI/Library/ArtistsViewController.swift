@@ -39,11 +39,6 @@ final class ArtistsViewController: NSViewController {
     override func loadView() {
         view = NSView()
 
-        layout.itemSize = NSSize(width: 150, height: 196)
-        layout.minimumInteritemSpacing = 22
-        layout.minimumLineSpacing = 26
-        layout.sectionInset = NSEdgeInsets(top: 16, left: 28, bottom: 24, right: 28)
-
         collectionView.collectionViewLayout = layout
         collectionView.isSelectable = true
         collectionView.allowsMultipleSelection = true
@@ -103,6 +98,11 @@ final class ArtistsViewController: NSViewController {
             emptyStateView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             emptyStateView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
         ])
+    }
+
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        MacTileGrid(wanted: 150, gap: 22, rowGap: 26, caption: 46).fit(layout, of: collectionView)
     }
 
     override func viewDidLoad() {
@@ -204,7 +204,7 @@ final class ArtistsViewController: NSViewController {
         let snapshot = dataSource.snapshot()
         for (row, item) in snapshot.itemIdentifiers.enumerated() {
             guard case .artist(let artist) = item else { continue }
-            if artist.name.lowercased().hasPrefix(prefix.lowercased()) {
+            if SmartText.fold(artist.name).hasPrefix(SmartText.fold(prefix)) {
                 let indexPath = IndexPath(item: row, section: 0)
                 collectionView.deselectItems(at: collectionView.selectionIndexPaths)
                 collectionView.selectItems(at: [indexPath], scrollPosition: .top)
@@ -214,8 +214,7 @@ final class ArtistsViewController: NSViewController {
     }
 
     override func keyDown(with event: NSEvent) {
-        let isReturn = event.keyCode == 36 || event.keyCode == 76
-        if isReturn,
+        if event.isReturn,
            let indexPath = collectionView.selectionIndexPaths.first,
            let item = dataSource?.itemIdentifier(for: indexPath),
            case .artist(let artist) = item {
@@ -356,6 +355,7 @@ final class ArtistGridItem: NSCollectionViewItem {
         nameLabel.stringValue = name
         nameLabel.toolTip = name
         countLabel.stringValue = line
+        view.speak(as: .button, "\(name), \(line)")
 
         artworkTile.showPlaceholder(seed: name, shimmering: true)
         if let cover,
@@ -388,6 +388,7 @@ final class ArtistGridItem: NSCollectionViewItem {
         didSet {
             artworkTile.layer?.borderWidth = isSelected ? 2.5 : 0
             artworkTile.layer?.borderColor = NSColor.flaccyAccent.cgColor
+            view.setAccessibilitySelected(isSelected)
         }
     }
 
@@ -400,7 +401,7 @@ final class ArtistGridItem: NSCollectionViewItem {
         onMenu = nil
     }
 
-    fileprivate func handleClick(count: Int) {
+    fileprivate func open() {
         onOpen?()
     }
 
@@ -422,9 +423,11 @@ private final class ArtistGridItemView: NSView {
 
     override func mouseDown(with event: NSEvent) {
         super.mouseDown(with: event)
-        if event.clickCount == 2 {
-            owner?.handleClick(count: 2)
-        }
+        if event.clickCount == 2 { owner?.open() }
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak owner] in owner?.open() }
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {

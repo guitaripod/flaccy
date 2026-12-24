@@ -75,6 +75,10 @@ fn on_commit(entry: &gtk::Entry, commit: impl Fn(&str) -> bool + 'static, restor
     entry.add_controller(focus);
 }
 
+/// The longest gain a cell shows, such as "+12.0". Ten cells stand beside the
+/// presets in the smallest equalizer window, so none asks for more than that.
+const GAIN_CHARS: i32 = 5;
+
 struct Cell10 {
     root: gtk::Box,
     frequency: gtk::Button,
@@ -92,12 +96,12 @@ impl SimpleStrip {
     pub fn new(handler: BandHandler) -> Self {
         let widget = gtk::Box::builder()
             .orientation(gtk::Orientation::Horizontal)
-            .spacing(6)
+            .spacing(4)
             .homogeneous(true)
             .margin_top(10)
             .margin_bottom(10)
-            .margin_start(14)
-            .margin_end(14)
+            .margin_start(10)
+            .margin_end(10)
             .build();
         let shown = Rc::new(RefCell::new(vec![0.0; GraphicSolver::CENTRES.len()]));
         let mut cells = Vec::new();
@@ -105,7 +109,6 @@ impl SimpleStrip {
             let root = gtk::Box::builder()
                 .orientation(gtk::Orientation::Vertical)
                 .spacing(6)
-                .halign(gtk::Align::Center)
                 .build();
             root.add_css_class("eq-cell");
 
@@ -119,8 +122,8 @@ impl SimpleStrip {
             }
 
             let entry = gtk::Entry::builder()
-                .width_chars(6)
-                .max_width_chars(6)
+                .width_chars(GAIN_CHARS)
+                .max_width_chars(GAIN_CHARS)
                 .xalign(0.5)
                 .halign(gtk::Align::Center)
                 .build();

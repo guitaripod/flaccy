@@ -9,13 +9,13 @@ enum SyncFormat {
         return formatter
     }()
 
-    static func size(_ value: Int64) -> String { bytes.string(fromByteCount: max(0, value)) }
+    static func size(_ value: Int64) -> String { bytes.size(max(0, value)) }
 
     static func approximateSize(_ value: Int64) -> String { String(localized: "≈\u{00A0}\(size(value))") }
 
     static func speed(_ bytesPerSecond: Double) -> String {
         guard bytesPerSecond > 0 else { return String(localized: "measuring…") }
-        return String(localized: "\(bytes.string(fromByteCount: Int64(bytesPerSecond)))/s")
+        return String(localized: "\(bytes.size(Int64(bytesPerSecond)))/s")
     }
 
     static func eta(_ seconds: TimeInterval?) -> String {
@@ -27,7 +27,7 @@ enum SyncFormat {
     }
 
     static func percent(_ fraction: Double) -> String {
-        "\(Int((min(1, max(0, fraction)) * 100).rounded()))%"
+        Int((min(1, max(0, fraction)) * 100).rounded()).formatted(.percent)
     }
 }
 

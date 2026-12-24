@@ -177,6 +177,7 @@ final class AlbumGridItem: NSCollectionViewItem, AlbumCollectionItem {
         badgeLabel.stringValue = badge ?? ""
         badgeContainer.isHidden = badge == nil
         lovedHeart.isHidden = !loved
+        speak(album, loved: loved)
 
         let image = cover.follow(title: album.title, artist: album.artist)
         showCover(image, isReading: cover.isReading)
@@ -207,10 +208,14 @@ final class AlbumGridItem: NSCollectionViewItem, AlbumCollectionItem {
 
     func setLoved(_ loved: Bool) {
         lovedHeart.isHidden = !loved
+        speak(loved: loved)
     }
 
     override var isSelected: Bool {
-        didSet { applyBorder() }
+        didSet {
+            applyBorder()
+            view.setAccessibilitySelected(isSelected)
+        }
     }
 
     override func prepareForReuse() {
@@ -322,6 +327,10 @@ private final class AlbumGridItemView: NSView {
         if event.clickCount == 2 {
             owner?.handleDoubleClick()
         }
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak owner] in owner?.open() }
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {

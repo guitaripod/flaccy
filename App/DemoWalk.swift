@@ -63,11 +63,17 @@ extension DemoRouter {
             if route == "showcase-everything" { showcase.showEverything(animated: false) }
         case "add-server": AddServerViewController.present(from: tabs, servers: RemoteServersViewModel())
         case "add-flaccy-server": AddFlaccyServerViewController.present(from: tabs)
-        case "merge-summary":
-            var report = ServerMergeReport()
-            report.playlistNames = ["Night Drive", "Slow Sunday", "Long Way Home"]
-            report.lovesAdded = 12
-            if let summary = ServerMergeSummary(report) { ServerMergeSummaryViewController.present(summary, from: tabs) }
+        case "merge-summary": ServerMergeSummaryViewController.present(ServerPose.merged, from: tabs)
+        case "server-detail":
+            let page = FlaccyServerDetailViewController(record: ServerPose.record)
+            tabs.present(UINavigationController(rootViewController: page), animated: false)
+        case "server-move", "server-moving", "server-moved":
+            ServerPose.move = switch route {
+            case "server-moving": .moving(done: 412, total: ServerPose.offer.songs)
+            case "server-moved": .finished(ServerPose.moved)
+            default: .offer(ServerPose.offer)
+            }
+            ServerMoveViewController.present(serverID: ServerPose.id, from: tabs)
         case "watch-help", "watch-help-pair":
             let help = WatchSyncHelpViewController(topic: route == "watch-help" ? .install : .pair)
             help.modalPresentationStyle = .pageSheet

@@ -66,6 +66,14 @@ class MacHomeInteractiveView: NSView {
         onClick?()
     }
 
+    /// Whether a click does anything. A card that only holds other controls answers none itself.
+    var takesPresses: Bool { onClick != nil }
+
+    override func accessibilityPerformPress() -> Bool {
+        guard takesPresses else { return false }
+        return press { [weak self] in self?.activate() }
+    }
+
     override func menu(for event: NSEvent) -> NSMenu? {
         menuProvider?()
     }
@@ -172,8 +180,7 @@ final class MacHomeCircleButton: MacHomeInteractiveView {
             widthAnchor.constraint(equalToConstant: diameter),
             heightAnchor.constraint(equalToConstant: diameter),
         ])
-        setAccessibilityRole(.button)
-        setAccessibilityLabel(label)
+        speak(as: .button, label)
         toolTip = label
         applyHighlightColor()
     }
@@ -192,6 +199,8 @@ final class MacHomeCircleButton: MacHomeInteractiveView {
         case .plain: .secondaryLabelColor
         }
     }
+
+    override var takesPresses: Bool { onClick != nil || menuOnClick != nil }
 
     override func activate() {
         if let menu = menuOnClick?() {
@@ -265,8 +274,7 @@ final class MacHomeFilledButton: MacHomeInteractiveView {
             row.centerYAnchor.constraint(equalTo: centerYAnchor),
             heightAnchor.constraint(equalToConstant: height),
         ])
-        setAccessibilityRole(.button)
-        setAccessibilityLabel(title)
+        speak(as: .button, title)
         restyle()
     }
 
@@ -326,8 +334,7 @@ final class MacHomeLinkButton: MacHomeInteractiveView {
             row.trailingAnchor.constraint(equalTo: trailingAnchor),
             row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -2),
         ])
-        setAccessibilityRole(.link)
-        setAccessibilityLabel(title)
+        speak(as: .link, title)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -362,8 +369,8 @@ class MacHomeSurfaceView: MacHomeInteractiveView {
 
     private func restyleSurface() {
         effectiveAppearance.performAsCurrentDrawingAppearance {
-            layer?.backgroundColor = MacColors.fill(0.06, light: 0.04).cgColor
-            layer?.borderColor = MacColors.fill(0.09, light: 0.08).cgColor
+            layer?.backgroundColor = MacColors.card(0.06).cgColor
+            layer?.borderColor = MacColors.cardEdge(0.09).cgColor
         }
     }
 

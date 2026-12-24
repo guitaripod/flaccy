@@ -23,13 +23,12 @@ final class SongsTableViewController: NSViewController {
     private let shuffleButton = GlassCapsuleButton(title: String(localized: "Shuffle"), symbolName: "shuffle")
     private let saveButton = GlassCapsuleButton(title: String(localized: "Save as Playlist…"), symbolName: "text.badge.plus", iconOnly: true)
     private let statusLabel = NSTextField(labelWithString: "")
+    private var columnSpread: MacColumnSpread?
     private var cancellables = Set<AnyCancellable>()
     private var rows: [SongsTableViewModel.Row] = []
     private var playingPath: String?
     private var isReseedingSort = false
     private var pendingReveal: (path: String, clearedSearch: Bool)?
-
-    private static let playsHeaderMinimumWidth: CGFloat = 84
 
     override func loadView() {
         view = NSView()
@@ -42,8 +41,7 @@ final class SongsTableViewController: NSViewController {
         tableView.rowHeight = 26
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.target = self
-        tableView.doubleAction = #selector(rowDoubleClicked)
+        tableView.onOpenRow = { [weak self] row in self?.play(from: row) }
         tableView.onDeleteRows = { [weak self] indexes in
             self?.deleteRows(at: indexes)
         }
@@ -54,18 +52,21 @@ final class SongsTableViewController: NSViewController {
         for column in SongsTableViewModel.Column.allCases {
             let tableColumn = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(column.rawValue))
             tableColumn.title = column.headerTitle
-            tableColumn.width = column.initialWidth
             tableColumn.minWidth = 40
             tableColumn.sortDescriptorPrototype = NSSortDescriptor(key: column.rawValue, ascending: true)
+            tableColumn.width = max(column.initialWidth, tableColumn.headingWidth)
             tableView.addTableColumn(tableColumn)
         }
-        tableView.autosaveName = "flaccy.mac.songsTable"
-        tableView.autosaveTableColumns = true
         tableView.sortDescriptors = viewModel.sortTiers.map {
             NSSortDescriptor(key: $0.column.rawValue, ascending: $0.ascending)
         }
 
         scrollView.documentView = tableView
+        let name = "flaccy.mac.songsTable"
+        columnSpread = MacColumnSpread(tableView, in: scrollView, least: SongsTableViewModel.Column.leastWidths, savedAs: name) {
+            tableView.autosaveName = name
+            tableView.autosaveTableColumns = true
+        }
         scrollView.hasVerticalScroller = true
         scrollView.drawsBackground = false
         scrollView.automaticallyAdjustsContentInsets = true
@@ -117,8 +118,8 @@ final class SongsTableViewController: NSViewController {
         ])
     }
 
-    /// Chips fill the leading edge and scroll when the window is narrow; the
-    /// three actions keep their width at the trailing edge.
+    /// Chips fill the leading edge and scroll when the window is narrow. The three actions at the trailing edge keep their words
+    /// as long as two or three chips stay in view beside them, and show their symbols alone after that.
     private func buildControlsBar() -> NSView {
         chipsBar.clearChipID = SongsTableViewModel.Filter.all.rawValue
         chipsBar.configure(chips: viewModel.chips, selected: viewModel.filter.rawValue)
@@ -131,6 +132,9 @@ final class SongsTableViewController: NSViewController {
         }
         chipsBar.setContentHuggingPriority(.init(1), for: .horizontal)
         chipsBar.setContentCompressionResistancePriority(.init(1), for: .horizontal)
+        let roomForChips = chipsBar.widthAnchor.constraint(greaterThanOrEqualToConstant: 240)
+        roomForChips.priority = NSLayoutConstraint.Priority(600)
+        roomForChips.isActive = true
 
         playButton.onClick = { [weak self] in self?.playVisible(shuffled: false) }
         shuffleButton.onClick = { [weak self] in self?.playVisible(shuffled: true) }
@@ -219,8 +223,9 @@ final class SongsTableViewController: NSViewController {
     }
 
     private func applyRows(_ newRows: [SongsTableViewModel.Row]) {
+        let before = rows.map(\.id)
         rows = newRows
-        tableView.reloadData()
+        tableView.reloadData(keepingSelectionFrom: before, to: newRows.map(\.id))
         refreshPlaysHeader()
         refreshActions()
         refreshStatusLine()
@@ -251,8 +256,8 @@ final class SongsTableViewController: NSViewController {
     private func refreshPlaysHeader() {
         guard let column = tableView.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier(SongsTableViewModel.Column.plays.rawValue)) else { return }
         column.title = viewModel.playsColumnTitle
-        if viewModel.displayedPlaysRange != nil, column.width < Self.playsHeaderMinimumWidth {
-            column.width = Self.playsHeaderMinimumWidth
+        if viewModel.displayedPlaysRange != nil, column.width < column.headingWidth {
+            column.width = column.headingWidth
         }
     }
 
@@ -402,9 +407,8 @@ final class SongsTableViewController: NSViewController {
         )
     }
 
-    @objc private func rowDoubleClicked() {
-        let row = tableView.clickedRow
-        guard row >= 0, row < rows.count else { return }
+    private func play(from row: Int) {
+        guard rows.indices.contains(row) else { return }
         let tracks = rows.map(\.track)
         MidgarLog.info("Playing songs table from row \(row): \(tracks[row].title)", category: .playback)
         AudioPlayer.shared.play(tracks, startingAt: row)
@@ -523,11 +527,11 @@ extension SongsTableViewController: NSTableViewDelegate {
         case .title, .loved: ""
         case .artist: row.track.artist
         case .album: row.track.albumTitle
-        case .trackNumber: row.track.trackNumber > 0 ? "\(row.track.trackNumber)" : "—"
+        case .trackNumber: row.track.trackNumber > 0 ? row.track.trackNumber.formatted(.number.grouping(.never)) : "—"
         case .duration: PlaybackFormat.duration(row.track.duration)
         case .codec: row.track.codec ?? "—"
         case .quality: qualityDetail(row.track)
-        case .plays: row.plays > 0 ? "\(row.plays)" : "—"
+        case .plays: row.plays > 0 ? row.plays.formatted() : "—"
         case .lastPlayed: row.lastPlayed.map { relativeDateFormatter.localizedString(for: $0, relativeTo: Date()) } ?? "—"
         case .dateAdded: dateFormatter.string(from: row.dateAdded)
         }
@@ -546,19 +550,33 @@ extension SongsTableViewController: NSTableViewDelegate {
     }
 }
 
-/// Table subclass adding delete-key handling and per-row context menus while
-/// letting Space bubble up to the window's play/pause monitor.
+/// Table subclass adding Return, delete-key handling and per-row context menus
+/// while letting Space bubble up to the window's play/pause monitor.
 final class SongsTableView: NSTableView {
 
+    /// What a double click on a row does, and Return on the selected one.
+    var onOpenRow: ((Int) -> Void)? {
+        didSet {
+            target = self
+            doubleAction = #selector(openClickedRow)
+        }
+    }
     var onDeleteRows: ((IndexSet) -> Void)?
     var menuProvider: ((Int) -> NSMenu?)?
 
     override func keyDown(with event: NSEvent) {
         if event.keyCode == 51 || event.keyCode == 117, !selectedRowIndexes.isEmpty {
             onDeleteRows?(selectedRowIndexes)
-            return
+        } else if event.isReturn, let onOpenRow, let row = selectedRowIndexes.first {
+            onOpenRow(row)
+        } else {
+            super.keyDown(with: event)
         }
-        super.keyDown(with: event)
+    }
+
+    @objc private func openClickedRow() {
+        guard clickedRow >= 0 else { return }
+        onOpenRow?(clickedRow)
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {

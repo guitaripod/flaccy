@@ -200,7 +200,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
 
         let footnote = trialStartsLabel
         footnote.text = PaywallCopy.trialStartsLine
-        footnote.textColor = .flaccyTertiaryLabel
+        footnote.textColor = .flaccySecondaryLabel
         footnote.font = .preferredFont(forTextStyle: .footnote)
         footnote.adjustsFontForContentSizeCategory = true
         footnote.numberOfLines = 0

@@ -59,7 +59,10 @@ final class FlaccyServerDetailViewModel {
     }
 
     var statusLine: String {
-        FlaccyServerStatusStore.shared.status.statusLine
+        #if DEBUG
+        if serverID == ServerPose.id { return ServerPose.status.statusLine }
+        #endif
+        return FlaccyServerStatusStore.shared.status.statusLine
     }
 
     /// When the last sync finished, for every state but up to date, whose status line already says it.
@@ -73,12 +76,15 @@ final class FlaccyServerDetailViewModel {
         return String(localized: "Last synced \(formatter.string(from: date))")
     }
 
-    var songs: String {
-        RemoteCopy.songs(songCount)
+    var songsValue: String {
+        Self.grouped(songCount)
     }
 
-    var songCount: Int {
-        (try? DatabaseManager.shared.fetchRemoteSongCounts()[serverID]) ?? 0
+    private var songCount: Int {
+        #if DEBUG
+        if serverID == ServerPose.id { return ServerPose.songCount }
+        #endif
+        return (try? DatabaseManager.shared.fetchRemoteSongCounts()[serverID]) ?? 0
     }
 
     /// The albums with a cover, or a dash while the server has not said.
@@ -103,7 +109,7 @@ final class FlaccyServerDetailViewModel {
         case .loaded(let lookups) where !lookups.enabled:
             return String(localized: "\(name) doesn\u{2019}t look up covers or lyrics. Set online_lookups = true in its config.toml to have it find them for all your devices.")
         case .loaded(let lookups) where lookups.waiting > 0:
-            return String(localized: "\(name) is finding covers, artist photos and lyrics for \(Self.grouped(lookups.waiting)) more\u{2026}")
+            return String(localized: "\(name) is finding covers, artist photos and lyrics for \(lookups.waiting) more\u{2026}")
         case .loaded:
             return String(localized: "\(name) looked these up once for all your devices.")
         }
@@ -185,6 +191,9 @@ final class FlaccyServerDetailViewModel {
     }
 
     func start() {
+        #if DEBUG
+        if serverID == ServerPose.id { return pose() }
+        #endif
         let center = NotificationCenter.default
         let names = [
             FlaccyServerStatusStore.didChange, RemoteServers.didChange, PurchaseManager.stateDidChange,
@@ -204,6 +213,15 @@ final class FlaccyServerDetailViewModel {
         Task { await loadLookups() }
         refreshMoveRow()
     }
+
+    #if DEBUG
+    private func pose() {
+        devices = .loaded(ServerPose.devices)
+        lookups = .loaded(ServerPose.lookups)
+        moveRow = .offer(songs: ServerPose.offer.songs, bytes: ServerPose.offer.bytes)
+        onChange?()
+    }
+    #endif
 
     var moveTitle: String {
         ServerMoveCopy.rowTitle(server: name)

@@ -75,7 +75,7 @@ extension EqualizerViewController {
             if cancelling { impact.impactOccurred(intensity: 0.7) } else { selection.selectionChanged() }
             refreshAuditionFeedback()
         }
-        if !cancelling, let id = presetID(atContentX: local.x), id != auditioner.current?.id,
+        if !cancelling, let id = presetID(at: point), id != auditioner.current?.id,
            let candidate = engine.allProfiles.first(where: { $0.id == id }) {
             selection.selectionChanged()
             auditioner.begin(candidate)
@@ -83,11 +83,10 @@ extension EqualizerViewController {
         updateAutoscroll(visibleX: local.x - presetsScroll.contentOffset.x)
     }
 
-    func presetID(atContentX x: CGFloat) -> String? {
-        let cards = presetsRow.arrangedSubviews
-        let half = presetsRow.spacing / 2
-        guard let hit = cards.first(where: { x < $0.frame.maxX + half }) ?? cards.last else { return nil }
-        return presetCards.first(where: { $0.value === hit })?.key
+    /// The preset whose card is nearest to a finger on the strip.
+    func presetID(at point: CGPoint) -> String? {
+        let card = presetsRow.item(nearestTo: point, in: presetsBlock)
+        return presetCards.first(where: { $0.value === card })?.key
     }
 
     func setScrolling(enabled: Bool) {

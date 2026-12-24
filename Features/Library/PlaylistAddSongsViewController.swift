@@ -199,7 +199,7 @@ final class PlaylistPickCell: UITableViewCell {
     func configure(with track: Track, isHeld: Bool, isPicked: Bool) {
         var content = UIListContentConfiguration.subtitleCell()
         content.text = track.title
-        content.secondaryText = isHeld ? "\(track.artist) · \(PlaylistCopy.inPlaylist)" : track.artist
+        content.secondaryText = isHeld ? [track.artist, PlaylistCopy.inPlaylist].joinedByDots() : track.artist
         content.secondaryTextProperties.color = .flaccySecondaryLabel
         content.imageProperties.maximumSize = CGSize(width: 44, height: 44)
         content.imageProperties.reservedLayoutSize = CGSize(width: 44, height: 44)

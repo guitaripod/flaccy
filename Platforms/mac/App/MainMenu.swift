@@ -39,7 +39,7 @@ enum MainMenu {
     }
 
     private static func fileMenuItem() -> NSMenuItem {
-        let menu = NSMenu(title: String(localized: "File"))
+        let menu = NSMenu(title: String(localized: "menu.file", defaultValue: "File"))
         let choose = menu.addItem(
             withTitle: String(localized: "Choose Music Folder…"),
             action: #selector(MacAppDelegate.chooseMusicFolder(_:)),

@@ -99,7 +99,7 @@ final class AlbumTrackCell: UITableViewCell {
     required init?(coder: NSCoder) { fatalError() }
 
     func configure(with track: Track, index: Int, isCurrent: Bool, isPlaying: Bool, loved: Bool, accent: UIColor) {
-        numberLabel.text = track.trackNumber > 0 ? "\(track.trackNumber)" : "\(index + 1)"
+        numberLabel.text = (track.trackNumber > 0 ? track.trackNumber : index + 1).formatted()
         trackTitleLabel.text = track.title
         let newMix = track.showsNewMix
         let downloaded = track.isDownloadedRemote
@@ -197,13 +197,14 @@ final class DiscSectionHeaderView: UITableViewHeaderFooterView {
     required init?(coder: NSCoder) { fatalError() }
 
     func configure(label: String, count: Int, duration: TimeInterval) {
-        nameLabel.text = label.uppercased()
+        let name = DiscCopy.name(label)
+        nameLabel.text = name.localizedUppercase
         let minutes = max(Int((duration / 60).rounded()), 1)
         metaLabel.text = count == 1
             ? String(localized: "1 song \u{00B7} \(minutes) min")
             : String(localized: "\(count) songs \u{00B7} \(minutes) min")
         isAccessibilityElement = true
-        accessibilityLabel = label
+        accessibilityLabel = name
         accessibilityValue = metaLabel.text
     }
 

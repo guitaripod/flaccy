@@ -14,7 +14,8 @@ final class MacPlaylistMakerViewController: NSViewController, NSTableViewDataSou
         case failed(PlaylistMakerFailure)
     }
 
-    private static let contentWidth: CGFloat = 520
+    /// Wide enough for the example sentence beside the button in the wordiest language, Russian.
+    private static let contentWidth: CGFloat = 580
     private static let padding: CGFloat = 20
     private static let listHeight: CGFloat = 280
     private static let titleColumn = NSUserInterfaceItemIdentifier("title")
@@ -25,8 +26,7 @@ final class MacPlaylistMakerViewController: NSViewController, NSTableViewDataSou
     private let stack = NSStackView()
     private let field = NSTextField()
     private let makeButton = NSButton(title: PlaylistMakerCopy.make, target: nil, action: nil)
-    private let examples = NSStackView()
-    private let examplesScroll = NSScrollView()
+    private let examples = MacWrapView()
     private let coverStrip = NSStackView()
     private var coverViews: [NSImageView] = []
     private let nameEditButton = NSButton(title: "", target: nil, action: nil)
@@ -101,6 +101,7 @@ final class MacPlaylistMakerViewController: NSViewController, NSTableViewDataSou
         stack.addArrangedSubview(title)
 
         field.placeholderString = PlaylistMakerCopy.placeholder
+        field.writeFromTheLeadingEdge()
         field.font = .systemFont(ofSize: 13.5)
         field.delegate = self
         field.target = self
@@ -135,33 +136,9 @@ final class MacPlaylistMakerViewController: NSViewController, NSTableViewDataSou
         failureButton.action = #selector(runFailureAction)
         stack.addArrangedSubview(failureButton)
 
-        examples.orientation = .horizontal
-        examples.alignment = .centerY
-        examples.spacing = 8
-        for recipe in PlaylistMakerCopy.recipes {
-            let button = ClosureButton(title: recipe.title) { [weak self] in
-                self?.field.stringValue = recipe.sentence
-                self?.makeTapped()
-            }
-            button.bezelStyle = .recessed
-            button.setButtonType(.momentaryPushIn)
-            button.font = .systemFont(ofSize: 12)
-            button.image = NSImage(systemSymbolName: recipe.symbol, accessibilityDescription: recipe.title)
-            button.imagePosition = .imageLeading
-            button.toolTip = recipe.sentence
-            examples.addArrangedSubview(button)
-        }
-        examplesScroll.documentView = examples
-        examplesScroll.hasHorizontalScroller = true
-        examplesScroll.hasVerticalScroller = false
-        examplesScroll.drawsBackground = false
-        examplesScroll.autohidesScrollers = true
-        examplesScroll.translatesAutoresizingMaskIntoConstraints = false
-        stack.addArrangedSubview(examplesScroll)
-        NSLayoutConstraint.activate([
-            examplesScroll.widthAnchor.constraint(equalToConstant: textWidth),
-            examplesScroll.heightAnchor.constraint(equalToConstant: 34),
-        ])
+        examples.set(PlaylistMakerCopy.recipes.map(chip))
+        stack.addArrangedSubview(examples)
+        examples.widthAnchor.constraint(equalToConstant: textWidth).isActive = true
         style(explanationLabel, size: 11.5, color: .secondaryLabelColor)
         stack.addArrangedSubview(explanationLabel)
 
@@ -220,6 +197,19 @@ final class MacPlaylistMakerViewController: NSViewController, NSTableViewDataSou
         footer.widthAnchor.constraint(equalToConstant: textWidth).isActive = true
     }
 
+    /// A recipe under the sentence field: a picture, a few words, and the sentence it asks for.
+    private func chip(_ recipe: (title: String, sentence: String, symbol: String)) -> NSButton {
+        let chip = ClosureButton(title: recipe.title) { [weak self] in self?.make(recipe.sentence) }
+        chip.bezelStyle = .recessed
+        chip.setButtonType(.momentaryPushIn)
+        chip.font = .systemFont(ofSize: 12)
+        chip.image = NSImage(systemSymbolName: recipe.symbol, accessibilityDescription: nil)
+        chip.imagePosition = .imageLeading
+        chip.toolTip = recipe.sentence
+        chip.setAccessibilityHelp(recipe.sentence)
+        return chip
+    }
+
     private func buildTable() {
         for (identifier, width) in [(Self.titleColumn, 230.0), (Self.artistColumn, 160.0), (Self.timeColumn, 48.0)] {
             let column = NSTableColumn(identifier: identifier)
@@ -262,7 +252,7 @@ final class MacPlaylistMakerViewController: NSViewController, NSTableViewDataSou
         case .made(let made): draft = made
         case .failed(let reason): failure = reason
         }
-        examplesScroll.isHidden = !(isAsking || failure?.invitesAnotherRequest == true)
+        examples.isHidden = !(isAsking || failure?.invitesAnotherRequest == true)
         explanationLabel.isHidden = draft != nil
         statusRow.isHidden = step == nil
         statusLabel.stringValue = step.map(PlaylistMakerCopy.step) ?? ""
@@ -348,7 +338,7 @@ final class MacPlaylistMakerViewController: NSViewController, NSTableViewDataSou
         alert.messageText = PlaylistMakerCopy.changeIt
         alert.addButton(withTitle: PlaylistMakerCopy.change)
         alert.addButton(withTitle: PlaylistMakerCopy.cancel)
-        let instruction = NSTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
+        let instruction = NSTextField.entry(width: 280)
         instruction.placeholderString = PlaylistMakerCopy.changePlaceholder
         alert.accessoryView = instruction
         alert.window.initialFirstResponder = instruction
@@ -439,7 +429,7 @@ final class MacPlaylistMakerViewController: NSViewController, NSTableViewDataSou
         alert.messageText = String(localized: "Name the playlist")
         alert.addButton(withTitle: String(localized: "Name"))
         alert.addButton(withTitle: PlaylistMakerCopy.cancel)
-        let entry = NSTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
+        let entry = NSTextField.entry(width: 280)
         entry.stringValue = customName ?? draft.title
         entry.placeholderString = draft.title
         alert.accessoryView = entry

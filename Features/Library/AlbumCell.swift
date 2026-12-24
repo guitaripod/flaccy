@@ -63,7 +63,7 @@ final class AlbumCell: UICollectionViewCell, CoverZoomSource {
 
         metaLabel.font = .scaled(.caption2, size: 10, weight: .regular)
         metaLabel.adjustsFontForContentSizeCategory = true
-        metaLabel.textColor = .flaccyTertiaryLabel
+        metaLabel.textColor = .flaccySecondaryLabel
         metaLabel.numberOfLines = 1
         metaLabel.lineBreakMode = .byTruncatingTail
         metaLabel.isHidden = true
@@ -131,7 +131,7 @@ final class AlbumCell: UICollectionViewCell, CoverZoomSource {
         var metaParts: [String] = []
         if let year = album.year, !year.isEmpty { metaParts.append(year) }
         if let genre = album.genre, !genre.isEmpty { metaParts.append(genre) }
-        metaLabel.text = metaParts.joined(separator: " \u{00B7} ")
+        metaLabel.text = metaParts.joinedByDots()
         metaLabel.isHidden = metaParts.isEmpty || isBareCover
         accessibilityLabel = isBareCover ? "\(album.title), \(album.artist)" : nil
         isAccessibilityElement = isBareCover

@@ -162,7 +162,7 @@ extension SettingsViewController {
         versionLabel.text = String(localized: "Version \(version) (\(build))")
         versionLabel.font = .preferredFont(forTextStyle: .footnote)
         versionLabel.adjustsFontForContentSizeCategory = true
-        versionLabel.textColor = .flaccyTertiaryLabel
+        versionLabel.textColor = .flaccySecondaryLabel
         versionLabel.textAlignment = .center
 
         let stack = UIStackView(arrangedSubviews: [nameLabel, versionLabel])

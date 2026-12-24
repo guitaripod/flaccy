@@ -82,7 +82,7 @@ final class LibraryStatusBanner: UIView {
 
         countLabel.font = .preferredFont(forTextStyle: .caption1)
         countLabel.adjustsFontForContentSizeCategory = true
-        countLabel.textColor = .flaccyTertiaryLabel
+        countLabel.textColor = .flaccySecondaryLabel
         countLabel.textAlignment = .trailing
         countLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 

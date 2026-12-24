@@ -63,6 +63,15 @@ protocol AudioPlaying: AnyObject {
     func retryPendingScrobbles() async
 }
 
+extension AudioPlaying {
+
+    /// The songs still to come after the one that plays.
+    var upNext: ArraySlice<Track> {
+        guard currentTrack != nil, currentIndex >= 0 else { return [] }
+        return queue.dropFirst(currentIndex + 1)
+    }
+}
+
 final class AudioPlayer: AudioPlaying {
 
     /// This device's own player.

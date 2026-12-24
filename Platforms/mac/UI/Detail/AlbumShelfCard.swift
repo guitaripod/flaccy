@@ -1,74 +1,6 @@
 import AppKit
 import FlaccyCore
 
-/// Horizontal shelf of album cards used inside the artist detail; opens the
-/// album detail on click and offers the canonical album context menu.
-final class AlbumShelfView: NSView {
-
-    var onOpenAlbum: ((Album) -> Void)?
-
-    private let titleLabel = NSTextField(labelWithString: "")
-    private let scrollView = NSScrollView()
-    private let stack = NSStackView()
-
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-
-        titleLabel.font = .systemFont(ofSize: 15, weight: .bold)
-        titleLabel.textColor = MacColors.primaryLabel
-        titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(titleLabel)
-
-        stack.orientation = .horizontal
-        stack.spacing = 18
-        stack.alignment = .top
-        stack.translatesAutoresizingMaskIntoConstraints = false
-
-        let document = DetailDocumentView()
-        document.translatesAutoresizingMaskIntoConstraints = false
-        document.addSubview(stack)
-
-        scrollView.documentView = document
-        scrollView.hasHorizontalScroller = false
-        scrollView.hasVerticalScroller = false
-        scrollView.verticalScrollElasticity = .none
-        scrollView.drawsBackground = false
-        scrollView.automaticallyAdjustsContentInsets = false
-        scrollView.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(scrollView)
-
-        NSLayoutConstraint.activate([
-            titleLabel.topAnchor.constraint(equalTo: topAnchor),
-            titleLabel.leadingAnchor.constraint(equalTo: leadingAnchor),
-
-            scrollView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 12),
-            scrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            scrollView.heightAnchor.constraint(equalToConstant: 196),
-
-            stack.topAnchor.constraint(equalTo: document.topAnchor),
-            stack.leadingAnchor.constraint(equalTo: document.leadingAnchor),
-            stack.bottomAnchor.constraint(equalTo: document.bottomAnchor),
-            document.trailingAnchor.constraint(equalTo: stack.trailingAnchor),
-            document.heightAnchor.constraint(equalTo: scrollView.heightAnchor),
-        ])
-    }
-
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    func configure(title: String, albums: [Album]) {
-        titleLabel.stringValue = title
-        stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        isHidden = albums.isEmpty
-        for album in albums {
-            let card = AlbumShelfCard(album: album)
-            card.onOpen = { [weak self] in self?.onOpenAlbum?(album) }
-            stack.addArrangedSubview(card)
-        }
-    }
-}
-
 /// An album card on a detail page: its cover, its title and a second line,
 /// the year on an artist's page or the artist where albums of many meet.
 final class AlbumShelfCard: NSView {
@@ -126,6 +58,7 @@ final class AlbumShelfCard: NSView {
             labels.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor),
         ])
 
+        speak(as: .button, [album.title, secondLine].compactMap(\.self).joined(separator: ", "))
         tile.showPlaceholder(seed: album.id, shimmering: true)
         let expected = album.id
         AlbumArtworkCache.shared.loadThumbnail(forAlbum: album.title, artist: album.artist) { [weak self] image in
@@ -154,6 +87,10 @@ final class AlbumShelfCard: NSView {
 
     override func mouseDown(with event: NSEvent) {
         onOpen?()
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak self] in self?.onOpen?() }
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {

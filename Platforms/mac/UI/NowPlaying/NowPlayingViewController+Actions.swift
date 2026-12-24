@@ -134,21 +134,12 @@ extension NowPlayingViewController {
     }
 
     @objc func modesChanged() {
-        shuffleButton.isActiveToggle = player.shuffleEnabled
-        repeatButton.isActiveToggle = player.repeatMode != .off
-        repeatButton.setSymbol(player.repeatMode == .one ? "repeat.1" : "repeat", pointSize: 15)
+        shuffleButton.show(isOn: player.shuffleEnabled)
+        repeatButton.show(player.repeatMode, pointSize: 15)
     }
 
     @objc func lovedChanged() {
-        guard let track = player.currentTrack else {
-            loveButton.setSymbol("heart", pointSize: 16)
-            return
-        }
-        let loved = LovedTracksService.shared.isLoved(track: track)
-        loveButton.setSymbol(loved ? "heart.fill" : "heart", pointSize: 16)
-        loveButton.contentTintColor = loved
-            ? NSColor(red: 1.0, green: 0.28, blue: 0.42, alpha: 1)
-            : .secondaryLabelColor
+        loveButton.show(isLoved: player.currentTrack.map(LovedTracksService.shared.isLoved(track:)) ?? false, pointSize: 16)
     }
 
     @objc func sleepTimerChanged() {

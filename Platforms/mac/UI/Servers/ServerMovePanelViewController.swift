@@ -177,12 +177,7 @@ final class ServerMovePanelViewController: NSViewController {
             check.state = keepsLoved ? .on : .off
             check.setAccessibilityIdentifier("serverMove.keepLoved")
             let detail = secondary(ServerMoveCopy.keepLovedDetail(songs: offer.lovedSongs, bytes: offer.lovedBytes))
-            let stack = NSStackView(views: [check, detail])
-            stack.orientation = .vertical
-            stack.alignment = .leading
-            stack.spacing = 2
-            stack.edgeInsets = NSEdgeInsets(top: 0, left: 22, bottom: 0, right: 0)
-            add(stack)
+            add(captioned(check, with: detail, indent: titleStart(of: check)))
         }
         add(radio(
             ServerMoveCopy.keepTitle, detail: ServerMoveCopy.keepDetail(server: offer.serverName), isOn: !streams, id: "serverMove.keep"
@@ -269,15 +264,33 @@ final class ServerMovePanelViewController: NSViewController {
         button.font = .systemFont(ofSize: 13, weight: .semibold)
         button.setAccessibilityIdentifier(id)
         button.setAccessibilityHelp(detail)
-        let text = secondary(detail)
-        let stack = NSStackView(views: [button, text])
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 2
-        text.translatesAutoresizingMaskIntoConstraints = false
-        text.leadingAnchor.constraint(equalTo: stack.leadingAnchor, constant: 20).isActive = true
-        text.trailingAnchor.constraint(equalTo: stack.trailingAnchor).isActive = true
-        return stack
+        return captioned(button, with: secondary(detail))
+    }
+
+    /// A radio button or checkbox with what it means below its words. A stack view would pull both to one edge.
+    private func captioned(_ button: NSButton, with text: NSTextField, indent: CGFloat = 0) -> NSView {
+        let row = NSView()
+        for view in [button, text] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            row.addSubview(view)
+        }
+        NSLayoutConstraint.activate([
+            button.topAnchor.constraint(equalTo: row.topAnchor),
+            button.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: indent),
+            button.trailingAnchor.constraint(lessThanOrEqualTo: row.trailingAnchor),
+            text.topAnchor.constraint(equalTo: button.bottomAnchor, constant: 2),
+            text.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: titleStart(of: button)),
+            text.trailingAnchor.constraint(equalTo: row.trailingAnchor),
+            text.bottomAnchor.constraint(equalTo: row.bottomAnchor),
+        ])
+        return row
+    }
+
+    /// How far the words of a radio button or checkbox stand from its edge, which differs between versions of macOS. The
+    /// button takes its size first: one that has none yet answers half of it.
+    private func titleStart(of button: NSButton) -> CGFloat {
+        button.sizeToFit()
+        return (button.cell as? NSButtonCell)?.titleRect(forBounds: button.bounds).minX.rounded() ?? 20
     }
 
     private func buttons(_ items: [NSButton]) -> NSView {

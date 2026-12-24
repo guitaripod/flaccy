@@ -88,7 +88,7 @@ extension SettingsViewController {
             content.secondaryTextProperties.font = .preferredFont(forTextStyle: .footnote)
             content.secondaryTextProperties.color = .secondaryLabel
             content.secondaryTextProperties.numberOfLines = 0
-            content.textProperties.color = .systemOrange
+            content.textProperties.color = .systemOrange.forWords
             cell.accessibilityLabel = RemoteCopy.removeAllDownloads
             cell.accessibilityHint = String(localized: "Deletes every downloaded song from this device")
             cell.accessibilityIdentifier = "settings.row.removeDownloads"

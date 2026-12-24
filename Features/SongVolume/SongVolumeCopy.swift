@@ -16,7 +16,7 @@ enum SongVolumeCopy {
     static var songQuieter: String { String(localized: "Song Quieter") }
 
     static func level(_ tenths: Int) -> String {
-        SongGain.label(tenths)
+        String(localized: "\(SongGain.number(tenths)) dB")
     }
 
     static func accessibilityLevel(_ tenths: Int) -> String {

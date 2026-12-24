@@ -50,6 +50,7 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
     private let table = SongsTableView()
     private let height: NSLayoutConstraint
     private var displayed: [Int] = []
+    private var names: [String] = []
     private var sort: (column: Column, ascending: Bool)?
     private var layoutQueued = false
 
@@ -72,17 +73,16 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
         table.columnAutoresizingStyle = .noColumnAutoresizing
         table.dataSource = self
         table.delegate = self
-        table.target = self
-        table.doubleAction = #selector(rowDoubleClicked)
+        table.onOpenRow = { [weak self] row in self?.play(from: row) }
         table.onDeleteRows = { [weak self] rows in self?.removeRows(at: rows) }
         table.menuProvider = { [weak self] row in self?.contextMenu(forRow: row) }
         for column in Column.allCases {
             let tableColumn = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(column.rawValue))
             tableColumn.title = column.header
-            tableColumn.width = column.width
             tableColumn.minWidth = 40
             tableColumn.sortDescriptorPrototype = NSSortDescriptor(key: column.rawValue, ascending: true)
             if column.isTrailing { tableColumn.headerCell.alignment = .trailing }
+            tableColumn.width = max(column.width, tableColumn.headingWidth)
             table.addTableColumn(tableColumn)
         }
 
@@ -104,15 +104,13 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
     }
 
     func reload() {
-        rebuildDisplayed()
-        table.reloadData()
+        showRows()
         updateHeight()
         layoutColumns()
     }
 
     func applyFilter() {
-        rebuildDisplayed()
-        table.reloadData()
+        showRows()
         updateHeight()
     }
 
@@ -150,7 +148,8 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
         height.constant = header + CGFloat(displayed.count) * Self.rowHeight
     }
 
-    private func rebuildDisplayed() {
+    /// Puts the page's songs into the table in the order asked for, those the filter lets through.
+    private func showRows() {
         var indices = model.entries.indices.filter(model.matches)
         if let sort {
             indices.sort { lhs, rhs in
@@ -160,6 +159,9 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
             }
         }
         displayed = indices
+        let before = names
+        names = indices.map { model.entries[$0].name }
+        table.reloadData(keepingSelectionFrom: before, to: names)
     }
 
     private func compare(_ lhs: Int, _ rhs: Int, by column: Column) -> ComparisonResult {
@@ -187,8 +189,7 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
 
     private func applySort(_ column: Column, ascending: Bool) {
         sort = (column, ascending)
-        rebuildDisplayed()
-        table.reloadData()
+        showRows()
         onSorted?()
     }
 
@@ -217,7 +218,7 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
         for column in Column.allCases {
             guard let tableColumn = table.tableColumn(withIdentifier: .init(column.rawValue)) else { continue }
             if tableColumn.isHidden == visible.contains(column) { tableColumn.isHidden = !visible.contains(column) }
-            if column != .title && visible.contains(column) { others += column.width }
+            if column != .title && visible.contains(column) { others += tableColumn.width }
         }
         let spacing = Self.cellSpacing * CGFloat(visible.count)
         table.tableColumn(withIdentifier: .init(Column.title.rawValue))?.width = max(
@@ -225,8 +226,7 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
         )
     }
 
-    @objc private func rowDoubleClicked() {
-        let row = table.clickedRow
+    private func play(from row: Int) {
         guard displayed.indices.contains(row) else { return }
         let tracks = displayed.map { model.entries[$0].track }
         MidgarLog.info("Playing \(tracks[row].title) from \(model.pageName()) table", category: .playback)
@@ -276,11 +276,11 @@ extension TrackTableSurface: NSTableViewDelegate {
         let isPlaying = AudioPlayer.shared.currentTrack?.fileURL == track.fileURL
         let text: String
         switch column {
-        case .number: text = "\(entry.number)"
+        case .number: text = entry.number.formatted()
         case .title: text = track.title
         case .artist: text = track.artist
         case .album: text = track.albumTitle
-        case .disc: text = model.discLabel(forEntry: displayed[row])
+        case .disc: text = DiscCopy.name(model.discLabel(forEntry: displayed[row]))
         case .plays: text = track.playCount > 0 ? "\(track.playCount)" : ""
         case .quality: text = track.qualityBadge ?? ""
         case .time: text = PlaybackFormat.duration(track.duration)

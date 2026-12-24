@@ -241,7 +241,8 @@ const DECIMAL_ZEROS: [u32; 76] = [
     0x1D7D8, 0x1D7E2, 0x1D7EC, 0x1D7F6, 0x1E140, 0x1E2F0, 0x1E4F0, 0x1E5F1, 0x1E950, 0x1FBF0,
 ];
 
-fn decimal_digit(ch: char) -> Option<i64> {
+/// The value of one decimal digit of any script, or None for any other sign.
+pub(crate) fn decimal_digit(ch: char) -> Option<i64> {
     let code = ch as u32;
     DECIMAL_ZEROS
         .iter()

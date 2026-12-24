@@ -234,7 +234,7 @@ fn rediscover(
     Some(SuggestedPlaylist {
         id: "rediscover",
         title: "Rediscover".to_string(),
-        subtitle: "Favourites you haven't heard in months".to_string(),
+        subtitle: "Favorites you haven't heard in months".to_string(),
         icon_name: "flaccy-recent-symbolic",
         tracks,
     })

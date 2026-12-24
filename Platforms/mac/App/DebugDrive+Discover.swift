@@ -45,7 +45,7 @@ extension DebugDrive {
     /// stays empty in such a picture; what it is for is where everything stands.
     private static func drawWhole(_ window: NSWindow?, name: String) {
         guard let window, let room = window.screen?.visibleFrame, window.frame.width > room.width, let data = cachedDisplayPNG(window) else { return }
-        try? data.write(to: URL(fileURLWithPath: NSTemporaryDirectory() + name + ".png"))
+        try? data.write(to: pictureURL(name))
     }
 
     /// Puts one screen up and answers whether a popover of it is to be captured with the window.

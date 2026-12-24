@@ -11,7 +11,7 @@ extension HomeViewController {
         switch action {
         case .resume: resume()
         case .shuffleResume: shuffleResume()
-        case .goToContext: openContext(feed.resume?.context, album: feed.resume?.album)
+        case .goToContext: openLeadCard()
         case .playFromBeginning: playFromBeginning()
         case .playMix: feed.upNext.map { play(mix: $0.mix, shuffled: false) }
         case .playMixNext: feed.upNext.map { playNext(mix: $0.mix) }
@@ -174,6 +174,23 @@ extension HomeViewController {
         }
     }
 
+    /// What the lead card opens when it is tapped beside its buttons: the album or playlist the song in hand comes from,
+    /// or the player when it comes from neither. A mix plays, as the mixes below do, and a first day opens the albums.
+    private func openLeadCard() {
+        let feed = model.feed
+        switch feed.hero {
+        case .resume:
+            guard let resume = feed.resume else { return }
+            switch resume.context.kind {
+            case .album where resume.album != nil, .playlist: openContext(resume.context, album: resume.album, from: .hero)
+            default: tabController?.onMiniPlayerTap?()
+            }
+        case .upNext: handle(hero: .playMix)
+        case .dayOne: tabController?.showLibrary(.albums)
+        case .empty: break
+        }
+    }
+
     /// The covers Jump Back In already has in memory for a playlist.
     private func coversOnShow(for context: PlaybackContext) -> [UIImage] {
         let albums = model.feed.jumpBackIn.first { $0.context == context }?.coverAlbums ?? []
@@ -187,6 +204,8 @@ extension HomeViewController {
     func select(_ item: HomeItem) {
         let feed = model.feed
         switch item {
+        case .hero:
+            openLeadCard()
         case .jump(let context):
             let entry = feed.jumpBackIn.first { $0.context == context }
             switch context.kind {
@@ -260,7 +279,7 @@ extension HomeViewController {
 
     func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
         switch dataSource.itemIdentifier(for: indexPath) {
-        case .jump, .mix, .libraryRadio, .recent, .memory, .week, .todaysAlbum: true
+        case .hero, .jump, .mix, .libraryRadio, .recent, .memory, .week, .todaysAlbum: true
         default: false
         }
     }

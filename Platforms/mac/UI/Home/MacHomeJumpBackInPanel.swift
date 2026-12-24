@@ -8,12 +8,16 @@ struct MacHomeJumpActions {
     var remove: (HomeFeed.Item) -> Void
 }
 
-/// The panel of the six things most worth going back to.
+/// The panel of the six things most worth going back to: one under the other beside the hero, and in as many columns as fit where
+/// it has the page's whole width, so that a wide page has no empty half.
 final class MacHomeJumpBackInPanel: MacHomeSurfaceView {
 
+    /// How wide the panel is beside the hero.
     static let width: CGFloat = 380
+    private static let leastRowWidth: CGFloat = 300
+    private static let sideInset: CGFloat = 8
 
-    private let rows = NSStackView()
+    private let rows = MacEvenGridView(spacing: 0)
 
     init() {
         super.init(cornerRadius: 14)
@@ -23,9 +27,6 @@ final class MacHomeJumpBackInPanel: MacHomeSurfaceView {
         header.translatesAutoresizingMaskIntoConstraints = false
         addSubview(header)
 
-        rows.orientation = .vertical
-        rows.alignment = .leading
-        rows.spacing = 0
         rows.translatesAutoresizingMaskIntoConstraints = false
         addSubview(rows)
 
@@ -34,8 +35,8 @@ final class MacHomeJumpBackInPanel: MacHomeSurfaceView {
             header.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
             header.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -16),
             rows.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 8),
-            rows.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
-            rows.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            rows.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Self.sideInset),
+            rows.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.sideInset),
             rows.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8),
         ])
         setAccessibilityRole(.group)
@@ -45,15 +46,15 @@ final class MacHomeJumpBackInPanel: MacHomeSurfaceView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     func configure(items: [HomeFeed.Item], actions: MacHomeJumpActions) {
-        rows.arrangedSubviews.forEach {
-            rows.removeArrangedSubview($0)
-            $0.removeFromSuperview()
-        }
-        for item in items.prefix(HomeComposer.jumpBackInLimit) {
-            let row = MacHomeJumpRow(item: item, actions: actions)
-            rows.addArrangedSubview(row)
-            row.widthAnchor.constraint(equalTo: rows.widthAnchor).isActive = true
-        }
+        rows.set(
+            items.prefix(HomeComposer.jumpBackInLimit).map { MacHomeJumpRow(item: $0, actions: actions) },
+            leastItemWidth: Self.leastRowWidth
+        )
+    }
+
+    /// Lays the rows out for a panel `width` points wide.
+    func fit(in width: CGFloat) {
+        rows.fit(in: width - Self.sideInset * 2)
     }
 }
 
@@ -106,6 +107,7 @@ final class MacHomeJumpRow: MacHomeInteractiveView {
         subtitle.font = .systemFont(ofSize: 12)
         subtitle.textColor = .secondaryLabelColor
         subtitle.lineBreakMode = .byTruncatingTail
+        for label in [title, subtitle] { label.toolTip = label.stringValue }
         let text = NSStackView(views: [title, subtitle])
         text.orientation = .vertical
         text.alignment = .leading
@@ -142,8 +144,8 @@ final class MacHomeJumpRow: MacHomeInteractiveView {
             self.actions.open(self.item)
         }
         menuProvider = { [weak self] in self?.buildMenu() }
-        setAccessibilityRole(.button)
-        setAccessibilityLabel("\(item.context.title), \(MacHomeCopy.subtitle(for: item))")
+        speak(as: .button, "\(item.context.title), \(MacHomeCopy.subtitle(for: item))")
+        offer(HomeCopy.play) { actions.play(item, false) }
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

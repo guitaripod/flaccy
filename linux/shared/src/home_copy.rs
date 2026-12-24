@@ -163,10 +163,10 @@ pub fn up_next_kicker(is_playing: bool) -> &'static str {
     }
 }
 
-/// "1,284 songs · 112 albums".
+/// "1,284 songs · 112 albums", which a narrow window breaks at the dot and never between a number and its noun.
 pub fn day_one_counts(songs: usize, albums: usize) -> String {
     format!(
-        "{} {} · {} {}",
+        "{}\u{a0}{} · {}\u{a0}{}",
         group_digits(songs),
         if songs == 1 { "song" } else { "songs" },
         group_digits(albums),
@@ -192,7 +192,12 @@ pub fn on_this_day_title(kind: OnThisDayKind, year: i32) -> String {
 }
 
 pub fn on_this_day_subtitle(album: &str, plays: usize) -> String {
-    format!("{album}, {plays} plays")
+    format!("{album}, {}", plays_text(plays))
+}
+
+/// "1 play", "1,214 plays"
+fn plays_text(plays: usize) -> String {
+    format!("{} play{}", crate::load_progress::group_digits(plays), if plays == 1 { "" } else { "s" })
 }
 
 /// "14 h 20 m", or "42 min" under an hour.
@@ -205,11 +210,12 @@ pub fn week_value(seconds: i64) -> String {
     }
 }
 
-/// "▲ 12% · 214": the chip when there is one, then the plays.
+/// "▲ 12% · 214 plays": the chip when there is one, then the plays.
 pub fn week_delta_line(delta: PeriodDelta, plays: i64) -> String {
+    let plays = plays_text(plays.max(0) as usize);
     match delta.chip_text() {
         Some(chip) => format!("{chip} · {plays}"),
-        None => plays.to_string(),
+        None => plays,
     }
 }
 
@@ -357,8 +363,8 @@ mod tests {
 
     #[test]
     fn c9_day_one_copy() {
-        assert_eq!(day_one_counts(1284, 112), "1\u{202f}284 songs · 112 albums");
-        assert_eq!(day_one_counts(1, 1), "1 song · 1 album");
+        assert_eq!(day_one_counts(1284, 112), "1,284\u{a0}songs · 112\u{a0}albums");
+        assert_eq!(day_one_counts(1, 1), "1\u{a0}song · 1\u{a0}album");
         assert_eq!(hi_res_line(38), Some("38 of them hi-res".into()));
         assert_eq!(hi_res_line(0), None);
     }
@@ -383,6 +389,7 @@ mod tests {
             "A year ago this week"
         );
         assert_eq!(on_this_day_subtitle("Midnatt", 9), "Midnatt, 9 plays");
+        assert_eq!(on_this_day_subtitle("Midnatt", 1), "Midnatt, 1 play");
     }
 
     #[test]
@@ -395,11 +402,11 @@ mod tests {
 
     #[test]
     fn c13_week_delta_line_pairs_the_chip_with_the_plays() {
-        assert_eq!(week_delta_line(PeriodDelta::Up(12), 214), "▲ 12% · 214");
-        assert_eq!(week_delta_line(PeriodDelta::Down(8), 9), "▼ 8% · 9");
-        assert_eq!(week_delta_line(PeriodDelta::Even, 5), "Even · 5");
-        assert_eq!(week_delta_line(PeriodDelta::New, 5), "New · 5");
-        assert_eq!(week_delta_line(PeriodDelta::None, 5), "5");
+        assert_eq!(week_delta_line(PeriodDelta::Up(12), 1_214), "▲ 12% · 1,214 plays");
+        assert_eq!(week_delta_line(PeriodDelta::Down(8), 9), "▼ 8% · 9 plays");
+        assert_eq!(week_delta_line(PeriodDelta::Even, 5), "Even · 5 plays");
+        assert_eq!(week_delta_line(PeriodDelta::New, 1), "New · 1 play");
+        assert_eq!(week_delta_line(PeriodDelta::None, 5), "5 plays");
     }
 
     #[test]
@@ -440,6 +447,6 @@ mod tests {
         assert_eq!(MORE_MIXES_PLACEHOLDER, "More mixes appear as you listen");
         assert_eq!(queue_title(), "Your Queue");
         assert_eq!(song_count(5), "5 songs");
-        assert_eq!(song_count(1_500), "1\u{202f}500 songs");
+        assert_eq!(song_count(1_500), "1,500 songs");
     }
 }

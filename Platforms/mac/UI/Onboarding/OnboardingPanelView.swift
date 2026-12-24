@@ -14,16 +14,32 @@ import FlaccyServerEmbed
 final class OnboardingPanelView: NSView {
 
     private enum Metrics {
-        static let welcomeWidth: CGFloat = 476
+        static let leastWelcomeWidth: CGFloat = 476
         static let debutWidth: CGFloat = 640
         static let debutHeight: CGFloat = 420
         static let resize: TimeInterval = 0.45
         static let crossfade: TimeInterval = 0.35
+        /// What stays free between the welcome and the toolbar above it, and the player below it.
+        static let clearance: CGFloat = 16
     }
 
     private enum Presentation {
         case welcome
         case debut
+    }
+
+    /// How much air the welcome's icon and edges take. A low window gets the tight one, so the panel stands clear of the
+    /// toolbar and the player.
+    private struct WelcomeShape: Equatable {
+        let iconSide: CGFloat
+        let top: CGFloat
+        let bottom: CGFloat
+
+        static let roomy = WelcomeShape(iconSide: 96, top: 40, bottom: 36)
+        static let tight = WelcomeShape(iconSide: 64, top: 26, bottom: 22)
+
+        var height: CGFloat { iconSide + top + bottom }
+        var insets: NSEdgeInsets { NSEdgeInsets(top: top, left: 48, bottom: bottom, right: 48) }
     }
 
     var isPresentingDebut: Bool { presentation != .welcome }
@@ -39,14 +55,24 @@ final class OnboardingPanelView: NSView {
 
     private let scrim = NSView()
     private let host = NSView()
+    private let icon = NSImageView(image: NSApp.applicationIconImage ?? NSImage())
+    private lazy var iconSide = icon.heightAnchor.constraint(equalToConstant: welcomeShape.iconSide)
     private lazy var welcomeContent: NSStackView = Self.makeWelcomeContent(
-        spinner: spinner, progressLabel: progressLabel, sampleButton: sampleButton, serverButton: serverButton,
+        icon: icon, spinner: spinner, progressLabel: progressLabel, sampleButton: sampleButton, serverButton: serverButton,
         notNowButton: notNowButton, trialStartsLabel: trialStartsLabel, movingLibrary: isMovingLibrary
     )
     private let debutView = MacLibraryDebutView()
     private var hostWidth: NSLayoutConstraint!
     private var hostHeight: NSLayoutConstraint!
     private var presentation: Presentation = .welcome
+    private var welcomeShape = WelcomeShape.roomy {
+        didSet {
+            guard welcomeShape != oldValue else { return }
+            iconSide.constant = welcomeShape.iconSide
+            welcomeContent.edgeInsets = welcomeShape.insets
+            fitWelcome()
+        }
+    }
 
     enum Visibility {
         case show
@@ -120,13 +146,15 @@ final class OnboardingPanelView: NSView {
         welcomeContent.translatesAutoresizingMaskIntoConstraints = false
         debutView.translatesAutoresizingMaskIntoConstraints = false
         debutView.alphaValue = 0
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([iconSide, icon.widthAnchor.constraint(equalTo: icon.heightAnchor)])
+        welcomeContent.edgeInsets = welcomeShape.insets
+        welcomeContent.keepInsetsAcross()
         host.addSubview(welcomeContent)
         host.addSubview(debutView)
 
-        hostWidth = host.widthAnchor.constraint(equalToConstant: Metrics.welcomeWidth)
-        hostHeight = host.heightAnchor.constraint(
-            equalToConstant: welcomeContent.fittingSize.height
-        )
+        hostWidth = host.widthAnchor.constraint(equalToConstant: welcomeSize.width)
+        hostHeight = host.heightAnchor.constraint(equalToConstant: welcomeSize.height)
 
         let panel = MacLiquidGlass.surface(hosting: host, cornerRadius: 26)
         panel.translatesAutoresizingMaskIntoConstraints = false
@@ -145,7 +173,7 @@ final class OnboardingPanelView: NSView {
             debutView.trailingAnchor.constraint(equalTo: host.trailingAnchor),
             debutView.bottomAnchor.constraint(equalTo: host.bottomAnchor),
             panel.centerXAnchor.constraint(equalTo: centerXAnchor),
-            panel.centerYAnchor.constraint(equalTo: centerYAnchor, constant: -20),
+            panel.centerYAnchor.constraint(equalTo: safeAreaLayoutGuide.centerYAnchor),
         ])
 
         NotificationCenter.default.addObserver(
@@ -163,6 +191,25 @@ final class OnboardingPanelView: NSView {
         refreshTrialStartsLabel()
     }
 
+    override func layout() {
+        let roomyHeight = welcomeSize.height - welcomeShape.height + WelcomeShape.roomy.height
+        let room = safeAreaLayoutGuide.frame.height - 2 * Metrics.clearance
+        if room > 0 { welcomeShape = room < roomyHeight ? .tight : .roomy }
+        super.layout()
+    }
+
+    /// The welcome is as wide as its longest row and keeps its margins in every language.
+    private var welcomeSize: NSSize {
+        let content = welcomeContent.fittingSize
+        return NSSize(width: max(content.width, Metrics.leastWelcomeWidth), height: content.height)
+    }
+
+    private func fitWelcome() {
+        guard presentation == .welcome else { return }
+        hostWidth.constant = welcomeSize.width
+        hostHeight.constant = welcomeSize.height
+    }
+
     /// The line only belongs while free days wait on a play, the trial's or a
     /// second look's, and the welcome panel is sized to its content, so the
     /// host follows when it comes or goes.
@@ -172,8 +219,7 @@ final class OnboardingPanelView: NSView {
         if let waitingLine, trialStartsLabel.stringValue != waitingLine { trialStartsLabel.stringValue = waitingLine }
         guard trialStartsLabel.isHidden != hidden else { return }
         trialStartsLabel.isHidden = hidden
-        guard presentation == .welcome else { return }
-        hostHeight.constant = welcomeContent.fittingSize.height
+        fitWelcome()
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -197,8 +243,7 @@ final class OnboardingPanelView: NSView {
         presentation = next
 
         let incoming = next == .welcome ? welcomeContent : debutView
-        let width = next == .welcome ? Metrics.welcomeWidth : Metrics.debutWidth
-        let height = next == .welcome ? welcomeContent.fittingSize.height : Metrics.debutHeight
+        let size = next == .welcome ? welcomeSize : NSSize(width: Metrics.debutWidth, height: Metrics.debutHeight)
         let isStill = superview == nil || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
 
         scrim.isHidden = next == .welcome && scrim.alphaValue == 0
@@ -206,8 +251,8 @@ final class OnboardingPanelView: NSView {
             context.duration = isStill ? 0 : Metrics.resize
             context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             context.allowsImplicitAnimation = true
-            hostWidth.animator().constant = width
-            hostHeight.animator().constant = height
+            hostWidth.animator().constant = size.width
+            hostHeight.animator().constant = size.height
             scrim.animator().alphaValue = next == .welcome ? 0 : 1
             layoutSubtreeIfNeeded()
         } completionHandler: { [weak self] in
@@ -223,6 +268,7 @@ final class OnboardingPanelView: NSView {
     }
 
     private static func makeWelcomeContent(
+        icon: NSImageView,
         spinner: NSProgressIndicator,
         progressLabel: NSTextField,
         sampleButton: GlassCapsuleButton,
@@ -231,11 +277,6 @@ final class OnboardingPanelView: NSView {
         trialStartsLabel: NSTextField,
         movingLibrary: Bool
     ) -> NSStackView {
-        let icon = NSImageView(image: NSApp.applicationIconImage ?? NSImage())
-        icon.translatesAutoresizingMaskIntoConstraints = false
-        icon.widthAnchor.constraint(equalToConstant: 96).isActive = true
-        icon.heightAnchor.constraint(equalToConstant: 96).isActive = true
-
         let title = NSTextField(labelWithString: String(localized: "Welcome to Flaccy"))
         title.font = .systemFont(ofSize: 26, weight: .bold)
 
@@ -272,16 +313,16 @@ final class OnboardingPanelView: NSView {
             systemSymbolName: "square.and.arrow.down.on.square", accessibilityDescription: nil
         ) ?? NSImage())
         hintIcon.symbolConfiguration = .init(pointSize: 12, weight: .medium)
-        hintIcon.contentTintColor = NSColor.flaccyTertiaryLabel
+        hintIcon.contentTintColor = NSColor.flaccySecondaryLabel
         let hintLabel = NSTextField(labelWithString: String(localized: "Or drop audio files and folders anywhere in this window."))
         hintLabel.font = .systemFont(ofSize: 12)
-        hintLabel.textColor = MacColors.tertiaryLabel
+        hintLabel.textColor = MacColors.secondaryLabel
         let hint = NSStackView(views: [hintIcon, hintLabel])
         hint.orientation = .horizontal
         hint.spacing = 6
 
         trialStartsLabel.font = .systemFont(ofSize: 11)
-        trialStartsLabel.textColor = MacColors.tertiaryLabel
+        trialStartsLabel.textColor = MacColors.secondaryLabel
         trialStartsLabel.alignment = .center
         trialStartsLabel.preferredMaxLayoutWidth = 380
 
@@ -308,7 +349,6 @@ final class OnboardingPanelView: NSView {
         content.setCustomSpacing(6, after: title)
         content.setCustomSpacing(22, after: subtitle)
         content.setCustomSpacing(10, after: buttons)
-        content.edgeInsets = NSEdgeInsets(top: 40, left: 48, bottom: 36, right: 48)
         return content
     }
 

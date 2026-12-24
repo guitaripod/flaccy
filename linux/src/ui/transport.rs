@@ -1,9 +1,10 @@
 use crate::events::AppEvent;
 use crate::library::format_time;
 use crate::ui::controls::{
-    apply_repeat, attach_label_nav, build_equalizer_indicator, build_volume_control,
+    apply_repeat, build_equalizer_indicator, build_volume_control,
     drive_equalizer, set_adaptive_accent, set_love_appearance,
 };
+use crate::ui::press::{link, pressable};
 use crate::ui::seek_bar;
 use crate::ui::slider::SliderMetrics;
 use crate::ui::Ui;
@@ -44,24 +45,24 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
     art_overlay.set_child(Some(&art_frame));
     art_overlay.add_overlay(&artwork);
     art_overlay.add_overlay(&equalizer);
-    art_overlay.set_visible(false);
     artwork.set_visible(true);
-    art_overlay.add_css_class("mini-art");
-    art_overlay.set_cursor_from_name(Some("pointer"));
-    art_overlay.set_tooltip_text(Some("Now Playing"));
+    let cover = pressable(&art_overlay);
+    cover.add_css_class("mini-art");
+    cover.set_valign(gtk::Align::Center);
+    cover.set_tooltip_text(Some("Now Playing (Ctrl+Shift+F)"));
+    cover.update_property(&[gtk::accessible::Property::Label("Now Playing")]);
+    cover.set_visible(false);
     let play_on_button = crate::play_on::popover::button(ui);
     {
         let ui = Rc::clone(ui);
         let play_on_button = play_on_button.clone();
-        let click = gtk::GestureClick::new();
-        click.connect_released(move |_, _, _, _| {
+        cover.connect_clicked(move |_| {
             if controls_another(&ui) {
                 play_on_button.popup();
             } else if ui.core.player.current_track().is_some() {
                 crate::ui::now_playing::present(&ui);
             }
         });
-        art_overlay.add_controller(click);
     }
 
     let title = gtk::Label::builder()
@@ -79,22 +80,26 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
         .build();
     artist.add_css_class("dim");
     artist.add_css_class("caption");
-    title.set_halign(gtk::Align::Start);
-    artist.set_halign(gtk::Align::Start);
-    attach_label_nav(ui, &title, "Go to Album", |ui| {
-        if let Some(song) = remote_song(ui) {
-            crate::ui::goto_album_named(ui, &song.album, &song.artist);
-        } else if let Some(track) = ui.core.player.current_track() {
-            crate::ui::goto_album_of_track(ui, &track.rel_path);
+    let album_link = link(&title, "Go to Album");
+    album_link.set_sensitive(false);
+    album_link.connect_clicked({
+        let ui = Rc::clone(ui);
+        move |_| {
+            if let Some(song) = remote_song(&ui) {
+                crate::ui::goto_album_named(&ui, &song.album, &song.artist);
+            } else if let Some(track) = ui.core.player.current_track() {
+                crate::ui::goto_album_of_track(&ui, &track.rel_path);
+            }
         }
     });
-    attach_label_nav(ui, &artist, "Go to Artist", {
-        let play_on_button = play_on_button.clone();
-        move |ui| {
-            if controls_another(ui) {
+    let artist_link = link(&artist, "Go to Artist");
+    artist_link.connect_clicked({
+        let (ui, play_on_button) = (Rc::clone(ui), play_on_button.clone());
+        move |_| {
+            if controls_another(&ui) {
                 play_on_button.popup();
             } else if let Some(track) = ui.core.player.current_track() {
-                crate::ui::goto_artist(ui, &track.artist);
+                crate::ui::goto_artist(&ui, &track.artist);
             }
         }
     });
@@ -102,10 +107,8 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
     let labels = gtk::Box::new(gtk::Orientation::Vertical, 1);
     labels.set_valign(gtk::Align::Center);
     labels.set_hexpand(true);
-    // Allow labels to shrink inside the left column instead of inflating it.
-    labels.set_overflow(gtk::Overflow::Hidden);
-    labels.append(&title);
-    labels.append(&artist);
+    labels.append(&album_link);
+    labels.append(&artist_link);
 
     let love = gtk::Button::from_icon_name("flaccy-heart-symbolic");
     love.add_css_class("flat");
@@ -131,7 +134,7 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
         .valign(gtk::Align::Center)
         .build();
     left.add_css_class("transport-left");
-    left.append(&art_overlay);
+    left.append(&cover);
     left.append(&labels);
     left.append(&love);
 
@@ -213,55 +216,24 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
     let quality = gtk::Label::new(None);
     quality.add_css_class("quality-badge");
     quality.add_css_class("transport-wide-only");
+    quality.set_valign(gtk::Align::Center);
     quality.set_visible(false);
 
-    let lyrics_toggle = gtk::ToggleButton::builder()
-        .icon_name("flaccy-lyrics-symbolic")
-        .tooltip_text("Lyrics")
-        .build();
-    lyrics_toggle.add_css_class("flat");
+    let lyrics_toggle = panel_toggle(ui, "flaccy-lyrics-symbolic", "Lyrics", "Ctrl+Shift+L", AppEvent::LyricsToggled);
     lyrics_toggle.add_css_class("transport-extra");
-    {
-        let ui = Rc::clone(ui);
-        lyrics_toggle.connect_toggled(move |button| {
-            ui.core
-                .hub
-                .emit(&AppEvent::LyricsToggled(button.is_active()));
-        });
-    }
-
-    let notes_toggle = gtk::ToggleButton::builder()
-        .icon_name("flaccy-behind-the-song-symbolic")
-        .tooltip_text("Behind the Song")
-        .build();
-    notes_toggle.add_css_class("flat");
+    let notes_toggle = panel_toggle(
+        ui,
+        "flaccy-behind-the-song-symbolic",
+        "Behind the Song",
+        "Ctrl+Shift+N",
+        AppEvent::BehindTheSongToggled,
+    );
     notes_toggle.add_css_class("transport-extra");
     lyrics_toggle
         .bind_property("visible", &notes_toggle, "visible")
         .sync_create()
         .build();
-    {
-        let ui = Rc::clone(ui);
-        notes_toggle.connect_toggled(move |button| {
-            ui.core
-                .hub
-                .emit(&AppEvent::BehindTheSongToggled(button.is_active()));
-        });
-    }
-
-    let queue_toggle = gtk::ToggleButton::builder()
-        .icon_name("flaccy-queue-symbolic")
-        .tooltip_text("Queue")
-        .build();
-    queue_toggle.add_css_class("flat");
-    {
-        let ui = Rc::clone(ui);
-        queue_toggle.connect_toggled(move |button| {
-            ui.core
-                .hub
-                .emit(&AppEvent::QueueToggled(button.is_active()));
-        });
-    }
+    let queue_toggle = panel_toggle(ui, "flaccy-queue-symbolic", "Queue", "Ctrl+K", AppEvent::QueueToggled);
 
     let sleep_menu = gio::Menu::new();
     for minutes in [15, 30, 45, 60, 90] {
@@ -335,7 +307,8 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
     {
         let ui_ref = Rc::clone(ui);
         let artwork = artwork.clone();
-        let art_overlay = art_overlay.clone();
+        let cover = cover.clone();
+        let album_link = album_link.clone();
         let equalizer = equalizer.clone();
         let bar_ref = root.clone();
         let title = title.clone();
@@ -363,6 +336,7 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
                 AppEvent::TrackChanged(track) | AppEvent::PlayingDetailsChanged(track) => match track {
                     Some(track) => {
                         title.set_label(&track.title);
+                        album_link.set_sensitive(true);
                         title.set_tooltip_text(Some(&track.title));
                         artist.set_label(&track.artist);
                         artist.set_tooltip_text(Some(&track.artist));
@@ -380,7 +354,7 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
                         love.set_sensitive(true);
                         set_love_appearance(&love, track.loved);
                         *current_rel.borrow_mut() = Some(track.rel_path.clone());
-                        art_overlay.set_visible(true);
+                        cover.set_visible(true);
                         artwork.set_paintable(Some(
                             &ui_ref
                                 .core
@@ -411,10 +385,12 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
                     }
                     None => {
                         title.set_label("Not Playing");
+                        title.set_tooltip_text(None);
+                        album_link.set_sensitive(false);
                         artist.set_label("");
                         quality.set_visible(false);
                         love.set_sensitive(false);
-                        art_overlay.set_visible(false);
+                        cover.set_visible(false);
                         drive_mini_equalizer(&equalizer, false);
                         bar_ref.remove_css_class("playing");
                         set_adaptive_accent(None);
@@ -494,7 +470,7 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
                         sleep_button.add_css_class("accent-toggle");
                     }
                     (None, true) => {
-                        sleep_label.set_label("EOT");
+                        sleep_label.set_label("End");
                         if !bar_ref.has_css_class("transport-compact")
                             && !bar_ref.has_css_class("transport-slim")
                         {
@@ -553,6 +529,19 @@ fn is_local_playback(event: &AppEvent) -> bool {
             | AppEvent::SleepTimerChanged { .. }
             | AppEvent::AlbumArtworkChanged { .. }
     )
+}
+
+/// One of the bar's buttons for the panel at the window's end, pressed while that panel is open.
+fn panel_toggle(ui: &Rc<Ui>, icon: &str, name: &str, keys: &str, toggled: fn(bool) -> AppEvent) -> gtk::ToggleButton {
+    let toggle = gtk::ToggleButton::builder()
+        .icon_name(icon)
+        .tooltip_text(format!("{name} ({keys})"))
+        .build();
+    toggle.update_property(&[gtk::accessible::Property::Label(name)]);
+    toggle.add_css_class("flat");
+    let hub = Rc::clone(&ui.core.hub);
+    toggle.connect_toggled(move |button| hub.emit(&toggled(button.is_active())));
+    toggle
 }
 
 /// What the transport needs to draw the device Play On controls over its own handlers.

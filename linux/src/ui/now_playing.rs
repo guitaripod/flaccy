@@ -2,9 +2,10 @@ use crate::events::AppEvent;
 use crate::musicvideo::playback::StageState;
 use crate::ui::comments_panel;
 use crate::ui::controls::{
-    apply_repeat, attach_label_nav, build_volume_control, set_love_appearance,
+    apply_repeat, build_volume_control, set_love_appearance,
 };
 use crate::ui::lyrics_panel::{self, LyricsOptions, Presentation};
+use crate::ui::press::link;
 use crate::ui::queue_panel::{self, QueueOptions};
 use crate::ui::seek_bar;
 use crate::ui::slider::SliderMetrics;
@@ -29,6 +30,15 @@ pub const SKIP_SECONDS: f64 = 15.0;
 /// The dock's side padding plus some slack: an optional control only comes
 /// back once it fits with room to spare, so the dock never flickers at the edge.
 const DOCK_CHROME: i32 = 64;
+/// The space between the dock's controls, and in a window with no room for it.
+const DOCK_SPACING: i32 = 16;
+const TIGHT_DOCK_SPACING: i32 = 6;
+/// The space between the panels' buttons, also between a button's symbol and
+/// its word, the space in a window with no room for it, and the slack the
+/// header keeps for a queue whose count grows by a digit.
+const TOGGLE_SPACING: i32 = 8;
+const TIGHT_TOGGLE_SPACING: i32 = 2;
+const HEADER_SLACK: i32 = 16;
 /// How long the header, the dock and the pointer stay up over a playing video
 /// after the pointer last moved.
 const CHROME_LINGER: Duration = Duration::from_millis(2500);
@@ -130,10 +140,13 @@ pub fn present(ui: &Rc<Ui>) {
     // panel layout the user actually chose.
     let syncing = Rc::new(Cell::new(true));
 
-    let (lyrics_toggle, _) = toggle_button("flaccy-lyrics-symbolic", "Lyrics");
+    let (lyrics_toggle, lyrics_label) = toggle_button("flaccy-lyrics-symbolic", "Lyrics");
+    lyrics_toggle.set_tooltip_text(Some("Lyrics (Ctrl+Shift+L)"));
     let (queue_toggle, queue_label) = toggle_button("flaccy-queue-symbolic", "Up Next");
-    let (notes_toggle, _) = toggle_button("flaccy-behind-the-song-symbolic", "Behind the Song");
-    let (comments_toggle, _) = toggle_button("flaccy-comments-symbolic", "Comments");
+    queue_toggle.set_tooltip_text(Some("Up Next (Ctrl+K)"));
+    let (notes_toggle, notes_label) = toggle_button("flaccy-behind-the-song-symbolic", "Behind the Song");
+    notes_toggle.set_tooltip_text(Some("Behind the Song (Ctrl+Shift+N)"));
+    let (comments_toggle, comments_label) = toggle_button("flaccy-comments-symbolic", "Comments");
     comments_toggle.set_tooltip_text(Some("What people say under the song\u{2019}s music video"));
     comments_toggle.set_visible(crate::musicvideo::available());
 
@@ -141,7 +154,7 @@ pub fn present(ui: &Rc<Ui>) {
     fullscreen.add_css_class("flat");
     fullscreen.set_tooltip_text(Some("Full Screen (F11)"));
 
-    let toggles = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let toggles = gtk::Box::new(gtk::Orientation::Horizontal, TOGGLE_SPACING);
     toggles.set_halign(gtk::Align::Center);
     toggles.add_css_class("np-toggles");
     toggles.append(&lyrics_toggle);
@@ -167,6 +180,7 @@ pub fn present(ui: &Rc<Ui>) {
     side.add_named(&notes.widget, Some("notes"));
 
     let controls_row = gtk::CenterBox::new();
+    volume.container.set_margin_start(DOCK_SPACING);
     controls_row.set_center_widget(Some(&transport.container));
     controls_row.set_end_widget(Some(&volume.container));
 
@@ -285,7 +299,19 @@ pub fn present(ui: &Rc<Ui>) {
         skip_width: Cell::new(0),
         volume_width: Cell::new(0),
     };
-    install_now_playing_width_adaptation(ui, &stage, &layout, dock, &syncing);
+    let head = HeaderFit::new(
+        &header,
+        &toggles,
+        [
+            (&lyrics_toggle, &lyrics_label),
+            (&notes_toggle, &notes_label),
+            (&queue_toggle, &queue_label),
+            (&comments_toggle, &comments_label),
+        ],
+        &fullscreen,
+        &video.tools,
+    );
+    install_now_playing_width_adaptation(ui, &overlay, &layout, dock, head, &syncing);
 
     {
         let layout = Rc::clone(&layout);
@@ -338,25 +364,34 @@ pub fn present(ui: &Rc<Ui>) {
         .tag("now-playing")
         .child(&overlay)
         .build();
-    page.insert_action_group("np", Some(&toggle_actions(&notes_toggle)));
+    page.insert_action_group(
+        "np",
+        Some(&toggle_actions(&[
+            ("lyrics", &lyrics_toggle),
+            ("queue", &queue_toggle),
+            ("behind-the-song", &notes_toggle),
+        ])),
+    );
     ui.shell.push(&page);
 }
 
 /// Writes whether a side panel is open into the config.
 type Remember = fn(&mut crate::config::Config, bool);
 
-/// The view's own actions: `np.behind-the-song` shows or hides the Behind the Song
-/// column, which is what the window's shortcut does while the view is open.
-fn toggle_actions(notes_toggle: &gtk::ToggleButton) -> gio::SimpleActionGroup {
+/// The view's own actions: `np.lyrics`, `np.queue` and `np.behind-the-song` show or hide their column, which is what the
+/// window's shortcuts do while the view is open.
+fn toggle_actions(toggles: &[(&str, &gtk::ToggleButton)]) -> gio::SimpleActionGroup {
     let group = gio::SimpleActionGroup::new();
-    let behind_the_song = gio::SimpleAction::new("behind-the-song", None);
-    let toggle = notes_toggle.downgrade();
-    behind_the_song.connect_activate(move |_, _| {
-        if let Some(toggle) = toggle.upgrade() {
-            toggle.set_active(!toggle.is_active());
-        }
-    });
-    group.add_action(&behind_the_song);
+    for (name, toggle) in toggles {
+        let action = gio::SimpleAction::new(name, None);
+        let toggle = toggle.downgrade();
+        action.connect_activate(move |_, _| {
+            if let Some(toggle) = toggle.upgrade() {
+                toggle.set_active(!toggle.is_active());
+            }
+        });
+        group.add_action(&action);
+    }
     group
 }
 
@@ -565,13 +600,17 @@ fn follow_the_stage(
             (layout.set_lyrics_insets)(top.max(0.0) as i32, bottom.max(0.0) as i32);
         }
         for widget in [picture.upcast_ref::<gtk::Widget>(), cover.upcast_ref()] {
-            if arrangement.floating {
-                widget.add_css_class("floating");
-            } else {
-                widget.remove_css_class("floating");
-            }
+            set_class(widget, "floating", arrangement.floating);
         }
     });
+}
+
+fn set_class(widget: &impl IsA<gtk::Widget>, class: &str, wanted: bool) {
+    if wanted {
+        widget.add_css_class(class);
+    } else {
+        widget.remove_css_class(class);
+    }
 }
 
 /// The title card: artist, title (with the New mix chip), album and the
@@ -583,7 +622,10 @@ struct TitleCard {
     widget: gtk::Revealer,
     body: gtk::Box,
     lines: Vec<gtk::Label>,
-    title_row: gtk::Box,
+    /// The title with its chip and the album: as wide as their text, at the edge the words start from. The artist has the
+    /// card's whole width: Pango counts the space after a spaced-out last letter only when it cuts, so a line of them as wide
+    /// as it asks for loses its end.
+    rows: [gtk::Widget; 2],
 }
 
 impl TitleCard {
@@ -592,11 +634,7 @@ impl TitleCard {
         if cover == self.body.has_css_class("under-cover") {
             return;
         }
-        if cover {
-            self.body.add_css_class("under-cover");
-        } else {
-            self.body.remove_css_class("under-cover");
-        }
+        set_class(&self.body, "under-cover", cover);
         let (xalign, justify, align) = if cover {
             (0.5, gtk::Justification::Center, gtk::Align::Center)
         } else {
@@ -606,7 +644,9 @@ impl TitleCard {
             label.set_xalign(xalign);
             label.set_justify(justify);
         }
-        self.title_row.set_halign(align);
+        for row in &self.rows {
+            row.set_halign(align);
+        }
     }
 }
 
@@ -630,14 +670,23 @@ fn title_card(ui: &Rc<Ui>) -> TitleCard {
         .ellipsize(pango::EllipsizeMode::End)
         .build();
     meta.add_css_class("np-card-meta");
-    attach_label_nav(ui, &artist, "Go to Artist", |ui| {
-        if let Some(track) = ui.core.player.current_track() {
-            crate::ui::goto_artist(ui, &track.artist);
+    let artist_link = link(&artist, "Go to Artist");
+    artist_link.set_halign(gtk::Align::Fill);
+    artist_link.connect_clicked({
+        let ui = Rc::clone(ui);
+        move |_| {
+            if let Some(track) = ui.core.player.current_track() {
+                crate::ui::goto_artist(&ui, &track.artist);
+            }
         }
     });
-    attach_label_nav(ui, &meta, "Go to Album", |ui| {
-        if let Some(track) = ui.core.player.current_track() {
-            crate::ui::goto_album_of_track(ui, &track.rel_path);
+    let album_link = link(&meta, "Go to Album");
+    album_link.connect_clicked({
+        let ui = Rc::clone(ui);
+        move |_| {
+            if let Some(track) = ui.core.player.current_track() {
+                crate::ui::goto_album_of_track(&ui, &track.rel_path);
+            }
         }
     });
     let mix = VersionBadge::new();
@@ -648,9 +697,9 @@ fn title_card(ui: &Rc<Ui>) -> TitleCard {
     title_row.append(&mix.chip);
     let body = gtk::Box::new(gtk::Orientation::Vertical, 2);
     body.add_css_class("np-card");
-    body.append(&artist);
+    body.append(&artist_link);
     body.append(&title_row);
-    body.append(&meta);
+    body.append(&album_link);
     body.append(&mix.exported);
     let widget = gtk::Revealer::builder()
         .transition_type(gtk::RevealerTransitionType::Crossfade)
@@ -702,7 +751,7 @@ fn title_card(ui: &Rc<Ui>) -> TitleCard {
         widget,
         body,
         lines: vec![artist, title, meta, exported],
-        title_row,
+        rows: [title_row.upcast(), album_link.upcast()],
     };
     card.set_cover(true);
     card
@@ -1029,13 +1078,13 @@ impl DockFit {
     /// already have folded away.
     fn apply(&self, width: i32) {
         let horizontal = gtk::Orientation::Horizontal;
+        self.transport.set_spacing(DOCK_SPACING);
         let skips_shown = self.skips.iter().all(|skip| skip.is_visible());
         if skips_shown {
-            let spacing = self.transport.spacing();
             let skips = self
                 .skips
                 .iter()
-                .map(|skip| skip.measure(horizontal, -1).0 + spacing)
+                .map(|skip| skip.measure(horizontal, -1).0 + DOCK_SPACING)
                 .sum();
             self.skip_width.set(skips);
         }
@@ -1051,6 +1100,97 @@ impl DockFit {
             skip.set_visible(show_skips);
         }
         self.volume.set_visible(show_volume);
+        if width < core + DOCK_CHROME {
+            self.transport.set_spacing(TIGHT_DOCK_SPACING);
+        }
+    }
+}
+
+/// What the header still shows in one of its arrangements.
+#[derive(Clone, Copy)]
+struct HeaderStep {
+    words: bool,
+    fullscreen: bool,
+    roomy: bool,
+}
+
+/// What the header gives up as the window narrows, in this order: the words
+/// beside the panels' symbols, since the tooltips say them too, the full
+/// screen button, which F11 stands in for, and the air in and between the
+/// panels' buttons.
+const HEADER_STEPS: [HeaderStep; 4] = [
+    HeaderStep { words: true, fullscreen: true, roomy: true },
+    HeaderStep { words: false, fullscreen: true, roomy: true },
+    HeaderStep { words: false, fullscreen: false, roomy: true },
+    HeaderStep { words: false, fullscreen: false, roomy: false },
+];
+
+/// Fits the header into the window. A header bar never gets narrower than its
+/// parts together, and the whole page, picture and transport included, is laid
+/// out at the width of its widest part, so a header too wide for the window
+/// pushes all of it past the right edge. It decides again when a music video
+/// brings its tools into the header or the queue's count changes.
+struct HeaderFit {
+    header: adw::HeaderBar,
+    row: gtk::Box,
+    toggles: Vec<(gtk::ToggleButton, gtk::Label)>,
+    fullscreen: gtk::Button,
+    width: Cell<i32>,
+}
+
+impl HeaderFit {
+    fn new(
+        header: &adw::HeaderBar,
+        row: &gtk::Box,
+        toggles: [(&gtk::ToggleButton, &gtk::Label); 4],
+        fullscreen: &gtk::Button,
+        tools: &gtk::MenuButton,
+    ) -> Rc<Self> {
+        let this = Rc::new(Self {
+            header: header.clone(),
+            row: row.clone(),
+            toggles: toggles.map(|(toggle, words)| (toggle.clone(), words.clone())).to_vec(),
+            fullscreen: fullscreen.clone(),
+            width: Cell::new(0),
+        });
+        let weak = Rc::downgrade(&this);
+        let decide_again = move || {
+            if let Some(this) = weak.upgrade().filter(|this| this.width.get() > 0) {
+                this.apply(this.width.get());
+            }
+        };
+        {
+            let decide_again = decide_again.clone();
+            tools.connect_visible_notify(move |_| decide_again());
+        }
+        for (_, words) in &this.toggles {
+            let decide_again = decide_again.clone();
+            words.connect_label_notify(move |_| decide_again());
+        }
+        this
+    }
+
+    fn apply(&self, width: i32) {
+        self.width.set(width);
+        for step in HEADER_STEPS {
+            self.show(step);
+            if self.needed() <= width {
+                return;
+            }
+        }
+    }
+
+    fn needed(&self) -> i32 {
+        self.header.measure(gtk::Orientation::Horizontal, -1).0 + HEADER_SLACK
+    }
+
+    fn show(&self, step: HeaderStep) {
+        for (_, label) in &self.toggles {
+            label.set_visible(step.words);
+        }
+        self.fullscreen.set_visible(step.fullscreen);
+        self.row.set_spacing(if step.roomy { TOGGLE_SPACING } else { TIGHT_TOGGLE_SPACING });
+        set_class(&self.row, "np-toggles-tight", !step.roomy);
     }
 }
 
@@ -1063,6 +1203,7 @@ fn install_now_playing_width_adaptation(
     content: &impl IsA<gtk::Widget>,
     layout: &Rc<Layout>,
     dock: DockFit,
+    head: Rc<HeaderFit>,
     syncing: &Rc<Cell<bool>>,
 ) {
     let ui = Rc::clone(ui);
@@ -1085,6 +1226,7 @@ fn install_now_playing_width_adaptation(
             syncing.set(false);
         }
         dock.apply(width);
+        head.apply(width);
     });
 }
 
@@ -1144,7 +1286,7 @@ fn park_video_off_screen(ui: &Rc<Ui>, host: &gtk::Overlay) {
 fn toggle_button(icon: &str, text: &str) -> (gtk::ToggleButton, gtk::Label) {
     let image = gtk::Image::from_icon_name(icon);
     let label = gtk::Label::new(Some(text));
-    let content = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let content = gtk::Box::new(gtk::Orientation::Horizontal, TOGGLE_SPACING);
     content.append(&image);
     content.append(&label);
     let button = gtk::ToggleButton::builder().child(&content).build();
@@ -1226,7 +1368,7 @@ impl TransportControls {
 
         let container = gtk::Box::builder()
             .orientation(gtk::Orientation::Horizontal)
-            .spacing(16)
+            .spacing(DOCK_SPACING)
             .halign(gtk::Align::Center)
             .build();
         container.append(&shuffle);
@@ -1341,7 +1483,7 @@ fn exported_text(track: &Track) -> Option<String> {
         copy::EXPORTED_AT,
         &[
             &modified.format("%-d %b %Y").to_string(),
-            &modified.format("%H:%M").to_string(),
+            &flaccy_shared::listening_hour::time(chrono::Timelike::hour(&modified), chrono::Timelike::minute(&modified)),
         ],
     ))
 }

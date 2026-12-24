@@ -50,10 +50,12 @@ pub fn matches_text(text: &str, needle: &str) -> bool {
     FILTER_NEEDLE.with(|filter| filter.matches_haystack(needle, text))
 }
 
-/// The page shell both song pages share: a hero, a scrolling body, and — in a
-/// wide window — the hero moved into a rail of its own beside the body.
+/// The page shell the song pages share: a hero, a scrolling body, and — in a
+/// wide window — the hero moved into a rail of its own beside the body. The
+/// root asks for no width of its own, so the arrangement follows the room there
+/// is and not what the last one asked for.
 pub struct Frame {
-    pub root: gtk::Box,
+    pub root: gtk::Overlay,
     pub scroll: gtk::ScrolledWindow,
     pub body: gtk::Box,
     content: gtk::Box,
@@ -119,9 +121,12 @@ impl Frame {
             .child(&rail_box)
             .build();
 
-        let root = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        root.append(&rail);
-        root.append(&scroll);
+        let sides = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        sides.append(&rail);
+        sides.append(&scroll);
+        let root = gtk::Overlay::new();
+        root.set_child(Some(&gtk::Box::new(gtk::Orientation::Horizontal, 0)));
+        root.add_overlay(&sides);
 
         let frame = Rc::new(Frame {
             root: root.clone(),
@@ -211,14 +216,16 @@ impl ControlBar {
             .build();
         widget.add_css_class("track-controls");
 
+        let filtered = match kind {
+            PageKind::Album => "Filter this album",
+            PageKind::Playlist => "Filter this playlist",
+        };
         let filter = gtk::SearchEntry::builder()
-            .placeholder_text(match kind {
-                PageKind::Album => "Filter this album",
-                PageKind::Playlist => "Filter this playlist",
-            })
+            .placeholder_text(filtered)
             .hexpand(true)
             .visible(false)
             .build();
+        crate::ui::press::named(&filter, filtered);
         let status = gtk::Label::builder().visible(false).build();
         status.add_css_class("dim");
         status.add_css_class("caption");
@@ -352,6 +359,7 @@ impl TrackTable {
         };
         let filtered = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
         let column_view = gtk::ColumnView::builder()
+            .tab_behavior(gtk::ListTabBehavior::Item)
             .reorderable(false)
             .show_row_separators(false)
             .single_click_activate(true)
@@ -506,7 +514,9 @@ impl TrackTable {
             .propagate_natural_height(true)
             .child(&column_view)
             .build();
+        widget.set_overflow(gtk::Overflow::Hidden);
         widget.add_css_class("detail-table");
+        widget.add_css_class("card");
         TrackTable {
             widget,
             column_view,

@@ -56,15 +56,11 @@ pub fn shade(light: f64) -> f64 {
     1.0 - 0.35 / light.max(0.35)
 }
 
-/// How strongly a page may wear a wash that light behind its top, for its words
-/// and links to stand out from it: a white cover would light up a dark page,
-/// and a black one put out a light one.
-pub fn strength(light: f64, is_dark: bool) -> f64 {
-    if is_dark {
-        (0.28 / light.max(0.01)).min(0.6)
-    } else {
-        (0.2 / (1.0 - light).max(0.01)).min(0.4)
-    }
+/// How strongly a dark page may wear a wash that light behind its top, for its
+/// words and links to stand out from it: a white cover would light it up. A
+/// light page wears a `CoverWash` instead.
+pub fn strength(light: f64) -> f64 {
+    (0.28 / light.max(0.01)).min(0.6)
 }
 
 #[cfg(test)]
@@ -91,12 +87,9 @@ mod tests {
         near(shade(0.2), 0.0);
         near(shade(0.6), 0.417);
         near(shade(1.0), 0.65);
-        near(strength(0.3, true), 0.6);
-        near(strength(1.0, true), 0.28);
-        near(strength(0.0, true), 0.6);
-        near(strength(0.8, false), 0.4);
-        near(strength(0.0, false), 0.2);
-        near(strength(1.0, false), 0.4);
+        near(strength(0.0), 0.6);
+        near(strength(0.3), 0.6);
+        near(strength(1.0), 0.28);
     }
 
     #[test]

@@ -481,14 +481,14 @@ extension ArtistDetailViewController {
 
     /// "2016 · Album · 12 songs".
     func latestDetail(_ album: Album) -> String {
-        [ArtistPageCopy.releaseSubtitle(album, kind: library.kind(of: album)), ArtistPageCopy.songs(album.tracks.count)].joined(separator: " \u{00B7} ")
+        [ArtistPageCopy.releaseSubtitle(album, kind: library.kind(of: album)), ArtistPageCopy.songs(album.tracks.count)].joinedByDots()
     }
 
     /// "1,204 plays · 1991".
     func favouriteDetail(_ album: Album) -> String {
         let plays = ArtistPageCopy.plays(album.tracks.reduce(0) { $0 + max(0, $1.playCount) })
         guard let year = ArtistDiscography.year(of: album.year) else { return plays }
-        return plays + " \u{00B7} " + String(year)
+        return plays + " \u{00B7} " + year.asYear()
     }
 
     /// "3 albums" for a similar artist the library holds.

@@ -11,7 +11,7 @@ enum PlaylistCopy {
         var parts = [HomeCopy.songCount(songs)]
         if seconds > 0 { parts.append(HomeCopy.duration(seconds)) }
         if missing > 0 { parts.append(String(localized: "\(missing) missing")) }
-        return parts.joined(separator: " · ")
+        return parts.joinedByDots()
     }
 
     static var emptyTitle: String { String(localized: "No Songs Yet") }

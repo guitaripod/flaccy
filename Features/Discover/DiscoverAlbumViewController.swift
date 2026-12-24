@@ -50,13 +50,13 @@ final class DiscoverAlbumViewController: UIViewController, CoverZoomPage {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        setNavigationBarDark(true)
+        setBarsDark(true)
         FlaccyLifestream.opened(.discoverAlbum)
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        setNavigationBarDark(false)
+        setBarsDark(false)
         if model.isPlaying, isMovingFromParent { PreviewPlayer.shared.stop() }
     }
 

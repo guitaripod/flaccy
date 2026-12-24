@@ -4,7 +4,7 @@ use crate::history_sync::group_thousands;
 use crate::lastfm::{self, LastFmClient, SessionRefusal};
 use crate::meaning;
 use crate::musicvideo;
-use crate::ui::{ui_scale, Ui};
+use crate::ui::{press, ui_scale, Ui};
 use adw::prelude::*;
 use flaccy_shared::enrichment_job::{copy as job_copy, Activity, JobProgress, Scope};
 use flaccy_shared::library_debut::copy as debut_copy;
@@ -51,6 +51,10 @@ impl WeakPrefsDialog {
         })
     }
 }
+
+/// The pages a button elsewhere in the window opens by name.
+pub const LIBRARY_PAGE: &str = "library";
+pub const SERVERS_PAGE: &str = "servers";
 
 /// One entry of the Preferences sidebar and the page it opens.
 struct Section {
@@ -134,14 +138,14 @@ fn sections(ui: &Rc<Ui>, dialog: &PrefsDialog) -> Vec<Section> {
         vec![prepare_group(ui)],
     ));
     sections.push(section(
-        "library",
+        LIBRARY_PAGE,
         "Library",
         "flaccy-library-symbolic",
         "sound-tint-orange",
         vec![library_group(ui), metadata_group(ui)],
     ));
     sections.push(Section {
-        id: "servers",
+        id: SERVERS_PAGE,
         title: "Servers",
         icon: "flaccy-server-symbolic",
         tint: "sound-tint-green",
@@ -208,7 +212,7 @@ fn sidebar_row(section: &Section) -> gtk::ListBoxRow {
     tile.add_css_class("prefs-tile");
     row_box.append(&tile);
     row_box.append(&gtk::Label::builder().label(section.title).xalign(0.0).build());
-    gtk::ListBoxRow::builder().child(&row_box).build()
+    crate::ui::press::row(&row_box)
 }
 
 /// A page of Preferences under a header bar that names it, ready to be the
@@ -231,8 +235,17 @@ const COLLAPSE_BELOW: f64 = 660.0;
 /// Preferences, laid out the way a system's own settings are: a searchable
 /// list of pages on the left, each led by a colored icon, and the chosen page
 /// on the right. In a narrow window the list and the page take turns.
-/// `FLACCY_DEMO_PREFS` names the page a demo opens on.
 pub fn present(ui: &Rc<Ui>) {
+    open(ui, None);
+}
+
+/// Opens Preferences on one of its pages, for a button or a demo (`FLACCY_DEMO_PREFS`) that names it. Where the list and
+/// the page take turns, the page comes first and Back leads to the list.
+pub fn present_page(ui: &Rc<Ui>, page: &str) {
+    open(ui, Some(page));
+}
+
+fn open(ui: &Rc<Ui>, page: Option<&str>) {
     let pages = adw::NavigationView::new();
     let split = adw::NavigationSplitView::builder()
         .min_sidebar_width(220.0)
@@ -251,6 +264,7 @@ pub fn present(ui: &Rc<Ui>) {
     let sections = sections(ui, &handle);
 
     let list = gtk::ListBox::builder()
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .selection_mode(gtk::SelectionMode::Single)
         .build();
     list.add_css_class("navigation-sidebar");
@@ -277,6 +291,7 @@ pub fn present(ui: &Rc<Ui>) {
         .margin_end(10)
         .margin_bottom(6)
         .build();
+    crate::ui::press::named(&search, "Search Preferences");
     let query = Rc::new(RefCell::new(flaccy_shared::library_search::Query::default()));
     {
         let (texts, query) = (Rc::clone(&texts), Rc::clone(&query));
@@ -349,17 +364,14 @@ pub fn present(ui: &Rc<Ui>) {
     narrow.add_setter(&split, "collapsed", Some(&true.to_value()));
     dialog.add_breakpoint(narrow);
 
-    let wanted = std::env::var("FLACCY_DEMO_PREFS").unwrap_or_default();
-    let opening = match wanted.as_str() {
-        "song-volumes" => "sound",
+    let opening = match page {
+        Some("song-volumes") => Some("sound"),
         other => other,
     };
-    let start = sections
-        .iter()
-        .position(|section| section.id == opening)
-        .unwrap_or(0);
-    list.select_row(list.row_at_index(start as i32).as_ref());
-    if wanted == "song-volumes" {
+    let start = opening.and_then(|id| sections.iter().position(|section| section.id == id));
+    list.select_row(list.row_at_index(start.unwrap_or(0) as i32).as_ref());
+    split.set_show_content(start.is_some());
+    if page == Some("song-volumes") {
         crate::ui::prefs_sound::seed_demo_song_volumes(ui);
         let (ui, handle) = (Rc::clone(ui), handle.clone());
         glib::timeout_add_local_once(std::time::Duration::from_millis(600), move || {
@@ -506,12 +518,11 @@ impl PlayCounter {
 }
 
 fn hero_identity() -> gtk::Box {
-    let glyph = gtk::Image::from_icon_name("flaccy-song-symbolic");
-    glyph.set_pixel_size(24);
-    glyph.add_css_class("flaccy-hero-glyph");
-    glyph.set_valign(gtk::Align::Center);
+    let icon = gtk::Image::from_icon_name("cc.midgarcorp.Flaccy");
+    icon.set_pixel_size(56);
+    icon.set_valign(gtk::Align::Center);
 
-    let wordmark = gtk::Label::builder().label("flaccy").xalign(0.0).build();
+    let wordmark = gtk::Label::builder().label("Flaccy").xalign(0.0).build();
     wordmark.add_css_class("flaccy-hero-title");
     let tagline = gtk::Label::builder()
         .label("Your lossless library")
@@ -525,7 +536,7 @@ fn hero_identity() -> gtk::Box {
     labels.append(&tagline);
 
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 14);
-    row.append(&glyph);
+    row.append(&icon);
     row.append(&labels);
     row
 }
@@ -568,6 +579,7 @@ fn startup_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
         .model(&model)
         .build();
     row.set_selected(if ui.core.config.borrow().opens_on_home() { 0 } else { 1 });
+    press::say_choice(&row);
     {
         let ui = Rc::clone(ui);
         row.connect_selected_notify(move |row| {
@@ -669,7 +681,7 @@ fn lyrics_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
 /// computer or the network, and which of its models reads the lyrics.
 fn add_meaning_rows(ui: &Rc<Ui>, group: &adw::PreferencesGroup) {
     let server = adw::EntryRow::builder()
-        .title(format!("Meaning Model Server (empty: {})", meaning::local_model::DEFAULT_SERVER))
+        .title("Meaning Model Server")
         .text(ui.core.config.borrow().meaning_server.as_str())
         .show_apply_button(true)
         .build();
@@ -680,6 +692,7 @@ fn add_meaning_rows(ui: &Rc<Ui>, group: &adw::PreferencesGroup) {
         server: RefCell::new(String::new()),
         filling: Cell::new(false),
     });
+    press::say_choice(&picker.row);
     {
         let ui = Rc::clone(ui);
         let picker = Rc::clone(&picker);
@@ -811,7 +824,7 @@ fn music_video_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
 
     let quality = adw::ComboRow::builder()
         .title("Quality")
-        .subtitle("The tallest stream Now Playing will ask for")
+        .subtitle("The highest resolution Now Playing asks for")
         .sensitive(auto.is_active())
         .model(&gtk::StringList::new(
             &musicvideo::QUALITY_HEIGHTS
@@ -823,6 +836,7 @@ fn music_video_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
                 .collect::<Vec<_>>(),
         ))
         .build();
+    press::say_choice(&quality);
     let configured = ui.core.config.borrow().music_video_quality;
     quality.set_selected(
         musicvideo::QUALITY_HEIGHTS
@@ -882,6 +896,7 @@ fn music_video_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
         .sensitive(auto.is_active())
         .build();
     group.add(&model);
+    press::say_choice(&model);
     let ollama = Rc::new(Cell::new(false));
     probe_models(ui, &judge, &model, &ollama);
 
@@ -1046,7 +1061,7 @@ fn prepare_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
     video_status.add_suffix(&clear);
     group.add(&video_status);
 
-    render_prepare_status(ui, &lyrics_status, &video_status);
+    render_prepare_status(ui, &lyrics_status, &video_status, &clear);
     {
         let ui = Rc::clone(ui);
         let lyrics_status = lyrics_status.clone();
@@ -1055,15 +1070,16 @@ fn prepare_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
             if lyrics_status.root().is_none() {
                 return glib::ControlFlow::Break;
             }
-            render_prepare_status(&ui, &lyrics_status, &video_status);
+            render_prepare_status(&ui, &lyrics_status, &video_status, &clear);
             glib::ControlFlow::Continue
         });
     }
     group
 }
 
-fn render_prepare_status(ui: &Rc<Ui>, lyrics: &adw::ActionRow, videos: &adw::ActionRow) {
+fn render_prepare_status(ui: &Rc<Ui>, lyrics: &adw::ActionRow, videos: &adw::ActionRow, clear: &gtk::Button) {
     let status = crate::precache::status::snapshot();
+    clear.set_sensitive(status.video_files > 0);
     let now = chrono::Utc::now().timestamp();
     lyrics.set_subtitle(&crate::precache::status::lyrics_line(&status, now));
     let enabled = {
@@ -1071,15 +1087,12 @@ fn render_prepare_status(ui: &Rc<Ui>, lyrics: &adw::ActionRow, videos: &adw::Act
         config.precache_video && config.music_video_auto
     };
     let line = crate::precache::status::video_line(&status, enabled, now);
-    let held = match status.video_files {
-        0 => "nothing prepared yet".to_string(),
-        1 => format!("1 video, {}", crate::ui::servers::format_bytes(status.video_bytes)),
-        count => format!(
-            "{count} videos, {}",
-            crate::ui::servers::format_bytes(status.video_bytes)
-        ),
-    };
-    videos.set_subtitle(&format!("{line}\n{held}"));
+    let size = crate::ui::servers::format_bytes(status.video_bytes);
+    videos.set_subtitle(&match status.video_files {
+        0 => line,
+        1 => format!("{line}\n1 video, {size}"),
+        count => format!("{line}\n{count} videos, {size}"),
+    });
 }
 
 /// Asks Ollama for its models off the main thread — a slow or unreachable
@@ -1203,7 +1216,7 @@ fn library_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
 
     let rescan_row = adw::ActionRow::builder()
         .title("Rescan Library")
-        .subtitle("Diff the folder against the database")
+        .subtitle("Look for songs added, changed or removed in your music folder")
         .build();
     let rescan = gtk::Button::builder()
         .child(
@@ -1298,6 +1311,7 @@ fn metadata_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
     let gave_up = adw::ExpanderRow::builder()
         .title(job_copy::GAVE_UP_LIST)
         .build();
+    press::named_by_title(&gave_up);
     let listed: Rc<RefCell<Vec<adw::ActionRow>>> = Rc::new(RefCell::new(Vec::new()));
     group.add(&gave_up);
     fill_gave_up(ui, &gave_up, &listed);

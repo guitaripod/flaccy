@@ -96,12 +96,10 @@ nonisolated enum EnrichmentJobCopy {
     /// the all-clear.
     static func settled(remaining: Int, gaveUp: Int) -> String {
         if remaining > 0 {
-            let count = LibraryLoadPhaseCopy.number(remaining)
-            return String(localized: "\(count) albums are still missing artwork.")
+            return String(localized: "\(remaining) albums are still missing artwork.")
         }
         if gaveUp > 0 {
-            let count = LibraryLoadPhaseCopy.number(gaveUp)
-            return String(localized: "Flaccy gave up on \(count) albums — no source has them.")
+            return String(localized: "Flaccy gave up on \(gaveUp) albums — no source has them.")
         }
         return String(localized: "Up to date — every album has artwork and a year.")
     }
@@ -132,12 +130,11 @@ nonisolated enum EnrichmentJobCopy {
     /// One report row. `lastAttempt` is not optional because a row only reaches
     /// the report after `EnrichmentPolicy.apply` stamped an attempt on it.
     static func reportRow(_ missing: MissingMetadata, attempts: Int, lastAttempt: Date) -> String {
-        let tries = LibraryLoadPhaseCopy.number(attempts)
         let day = LibraryLoadPhaseCopy.day(lastAttempt)
         switch missing {
-        case .cover: return String(localized: "No cover found · \(tries) tries · \(day)")
-        case .releaseDate: return String(localized: "No release date found · \(tries) tries · \(day)")
-        case .artistPhoto: return String(localized: "No artist photo found · \(tries) tries · \(day)")
+        case .cover: return String(localized: "No cover found · \(attempts) tries · \(day)")
+        case .releaseDate: return String(localized: "No release date found · \(attempts) tries · \(day)")
+        case .artistPhoto: return String(localized: "No artist photo found · \(attempts) tries · \(day)")
         }
     }
 
@@ -168,8 +165,7 @@ nonisolated enum EnrichmentJobCopy {
         case .serviceUnavailable:
             return String(localized: "\(headline), AI is unavailable right now")
         case .idle, .running, .needsEntitlement:
-            let count = LibraryLoadPhaseCopy.number(progress.remaining)
-            return String(localized: "\(headline), \(count) albums left")
+            return String(localized: "\(headline), \(progress.remaining) albums left")
         }
     }
 }

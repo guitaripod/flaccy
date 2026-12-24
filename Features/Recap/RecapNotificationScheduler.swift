@@ -203,9 +203,9 @@ final class RecapNotificationScheduler {
     private func periodicPieces(frequency: RecapNotificationFrequency) async -> (title: String, body: String) {
         switch frequency {
         case .monthly:
-            return (String(localized: "Your Monthly Recap 🎧"), await teaserBody(period: .month, fallback: String(localized: "A whole month of listening, wrapped up and ready.")))
+            return (String(localized: "Your Monthly Recap 🎧"), await RecapTeaser.body(for: .month, fallback: String(localized: "A whole month of listening, wrapped up and ready.")))
         case .weekly, .off:
-            return (String(localized: "Your Weekly Recap 🎧"), await teaserBody(period: .week, fallback: String(localized: "Seven days of listening, wrapped up and ready.")))
+            return (String(localized: "Your Weekly Recap 🎧"), await RecapTeaser.body(for: .week, fallback: String(localized: "Seven days of listening, wrapped up and ready.")))
         }
     }
 
@@ -229,7 +229,7 @@ final class RecapNotificationScheduler {
         let year = Calendar.listening.component(.year, from: fireDate)
 
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "Your \(year) Year in Music is here ✨")
+        content.title = RecapTeaser.yearlyTitle(year)
         content.body = String(localized: "Minutes, top artists, obsessions — your whole year, ready to share.")
         content.sound = .default
         content.userInfo = [Self.destinationUserInfoKey: Self.yearInMusicDestination]
@@ -237,19 +237,6 @@ final class RecapNotificationScheduler {
             content.attachments = [attachment]
         }
         await schedule(content: content, identifier: Self.yearlyIdentifier, at: fireDate)
-    }
-
-    private func teaserBody(period: ChartPeriod, fallback: String) async -> String {
-        let cutoff = period.cutoffDate
-        let now = Date()
-        let topArtist = await Task.detached(priority: .utility) {
-            let rows = (try? DatabaseManager.shared.fetchScrobbleRows(from: cutoff, to: now)) ?? []
-            var counts: [String: Int] = [:]
-            for row in rows { counts[row.artist, default: 0] += 1 }
-            return (counts.max(by: { $0.value < $1.value })?.key, rows.count)
-        }.value
-        guard let artist = topArtist.0 else { return fallback }
-        return String(localized: "\(artist) has been on repeat — \(RecapFormat.count(topArtist.1)) plays and counting. See your recap.")
     }
 
     /// The story card a periodic or yearly request attaches: the year's whole history aggregated, its top covers

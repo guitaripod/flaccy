@@ -110,7 +110,7 @@ extension MacEqualizerViewController: NSTableViewDataSource, NSTableViewDelegate
         let band = profile.bands[row]
         switch identifier {
         case "index":
-            let label = NSTextField(labelWithString: "  \(row + 1)")
+            let label = NSTextField(labelWithString: "  " + (row + 1).formatted())
             label.font = .monospacedDigitSystemFont(ofSize: 12.5, weight: .bold)
             label.textColor = EqualizerTheme.bandColor(row)
             return verticallyCentered(label)
@@ -120,10 +120,7 @@ extension MacEqualizerViewController: NSTableViewDataSource, NSTableViewDelegate
             check.tag = row
             return verticallyCentered(check)
         case "type":
-            let popup = NSPopUpButton(frame: .zero, pullsDown: false)
-            popup.controlSize = .small
-            popup.font = .systemFont(ofSize: 12)
-            for type in EqualizerFilterType.allCases { popup.addItem(withTitle: EqualizerCopy.typeName(type)) }
+            let popup = typePopUp()
             popup.selectItem(at: EqualizerFilterType.allCases.firstIndex(of: band.type) ?? 0)
             popup.tag = row
             popup.target = self
@@ -132,12 +129,21 @@ extension MacEqualizerViewController: NSTableViewDataSource, NSTableViewDelegate
         case "frequency":
             return verticallyCentered(field(text: EqualizerCopy.hertz(band.frequency), row: row, kind: .frequency, enabled: true))
         case "gain":
-            return verticallyCentered(field(text: band.type.hasGain ? "\(EqualizerCopy.decibels(band.gain)) dB" : "—", row: row, kind: .gain, enabled: band.type.hasGain))
+            return verticallyCentered(field(text: band.type.hasGain ? EqualizerCopy.level(band.gain) : "—", row: row, kind: .gain, enabled: band.type.hasGain))
         case "q":
             return verticallyCentered(field(text: EqualizerCopy.q(band.q), row: row, kind: .q, enabled: true))
         default:
             return nil
         }
+    }
+
+    /// A menu of every filter type, as wide as its longest name.
+    func typePopUp() -> NSPopUpButton {
+        let popup = NSPopUpButton(frame: .zero, pullsDown: false)
+        popup.controlSize = .small
+        popup.font = .systemFont(ofSize: 12)
+        for type in EqualizerFilterType.allCases { popup.addItem(withTitle: EqualizerCopy.typeName(type)) }
+        return popup
     }
 
     /// A table cell that holds `control` on the row's vertical centre: row views
@@ -194,33 +200,12 @@ extension MacEqualizerViewController: NSTableViewDataSource, NSTableViewDelegate
         guard parts.count == 2, let rawKind = Int(parts[0]), let kind = FieldKind(rawValue: rawKind), let row = Int(parts[1]) else { return }
         switch kind {
         case .frequency:
-            if let value = Self.parseFrequency(sender.stringValue) { editBand(row) { $0.frequency = value } }
+            if let value = EqualizerEntry.frequency(sender.stringValue) { editBand(row) { $0.frequency = value } }
         case .gain:
-            if let value = Self.parseNumber(sender.stringValue) { editBand(row) { $0.gain = value } }
+            if let value = EqualizerEntry.number(sender.stringValue) { editBand(row) { $0.gain = value } }
         case .q:
-            if let value = Self.parseNumber(sender.stringValue) { editBand(row) { $0.q = value } }
+            if let value = EqualizerEntry.number(sender.stringValue) { editBand(row) { $0.q = value } }
         }
         refresh(animated: false)
-    }
-
-    static func parseNumber(_ text: String) -> Double? {
-        let cleaned = text.lowercased().replacingOccurrences(of: "db", with: "").replacingOccurrences(of: "\u{2212}", with: "-").trimmingCharacters(in: .whitespaces)
-        return Double(decimalPoint(cleaned))
-    }
-
-    static func parseFrequency(_ text: String) -> Double? {
-        var cleaned = text.lowercased().replacingOccurrences(of: "hz", with: "").trimmingCharacters(in: .whitespaces)
-        var factor = 1.0
-        if cleaned.hasSuffix("k") {
-            factor = 1_000
-            cleaned.removeLast()
-        }
-        return Double(decimalPoint(cleaned.trimmingCharacters(in: .whitespaces))).map { $0 * factor }
-    }
-
-    /// The number typed with a decimal point, so "2,5" from a German keyboard reads as 2.5 like
-    /// the "2.5" an English one types.
-    private static func decimalPoint(_ text: String) -> String {
-        text.replacingOccurrences(of: ",", with: ".")
     }
 }

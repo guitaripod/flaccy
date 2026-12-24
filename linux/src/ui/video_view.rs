@@ -691,6 +691,7 @@ fn icon_button(icon: &str, tooltip: &str) -> gtk::Button {
 /// it. The correction is remembered.
 pub fn present_chooser(ui: &Rc<Ui>) {
     let list = gtk::ListBox::builder()
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .selection_mode(gtk::SelectionMode::None)
         .build();
     list.add_css_class("boxed-list");

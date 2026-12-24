@@ -55,7 +55,7 @@ extension MacEqualizerViewController {
             topAnchorInset,
             deckCard.topAnchor.constraint(equalTo: top.topAnchor),
             deckCard.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 24),
-            deckCard.widthAnchor.constraint(equalToConstant: 236),
+            deckCard.widthAnchor.constraint(equalToConstant: 268),
             deckCard.bottomAnchor.constraint(equalTo: status.topAnchor, constant: -14),
             middle.topAnchor.constraint(equalTo: top.bottomAnchor, constant: 14),
             lower.topAnchor.constraint(equalTo: middle.bottomAnchor, constant: 14),
@@ -86,6 +86,8 @@ extension MacEqualizerViewController {
         outputButton.target = self
         outputButton.action = #selector(showOutputMenu(_:))
         outputButton.setAccessibilityHelp(String(localized: "Choose the profile for this output"))
+        outputButton.cell?.lineBreakMode = .byTruncatingTail
+        outputButton.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         compareButton.title = String(localized: "Hold to compare")
         compareButton.bezelStyle = .rounded
@@ -189,11 +191,24 @@ extension MacEqualizerViewController {
 
         let card = glassCard(hosting: rail)
         NSLayoutConstraint.activate([
-            card.widthAnchor.constraint(equalToConstant: 96),
+            card.widthAnchor.constraint(equalToConstant: max(96, widestInPreampRail(under: tag) + 24)),
             preampSlider.heightAnchor.constraint(greaterThanOrEqualToConstant: 170),
             meterLeft.heightAnchor.constraint(equalTo: preampSlider.heightAnchor),
         ])
         return card
+    }
+
+    /// What the button under the preamp says.
+    func preampMode(isAuto: Bool) -> String {
+        isAuto ? String(localized: "Auto") : String(localized: "Manual")
+    }
+
+    /// The width the preamp's column needs inside its margins: that of its heading, or of the button's longer word.
+    private func widestInPreampRail(under heading: NSTextField) -> CGFloat {
+        [true, false].reduce(heading.intrinsicContentSize.width) { widest, isAuto in
+            autoButton.title = preampMode(isAuto: isAuto)
+            return max(widest, autoButton.intrinsicContentSize.width)
+        }
     }
 
     func makeCurveCard() -> NSView {
@@ -201,6 +216,7 @@ extension MacEqualizerViewController {
         hintLabel.font = .systemFont(ofSize: 11.5)
         hintLabel.textColor = .white.withAlphaComponent(0.42)
         hintLabel.alignment = .center
+        hintLabel.wrap(atMost: 2)
         hintLabel.translatesAutoresizingMaskIntoConstraints = false
 
         profileTitle.font = .systemFont(ofSize: 17, weight: .bold)
@@ -285,14 +301,15 @@ extension MacEqualizerViewController {
         let columns: [(String, String, CGFloat)] = [
             ("index", String(localized: "Band"), 64),
             ("enabled", String(localized: "On"), 48),
-            ("type", String(localized: "Type"), 140),
+            ("type", String(localized: "Type"), max(140, typePopUp().intrinsicContentSize.width)),
             ("frequency", String(localized: "Frequency"), 120),
             ("gain", String(localized: "Gain"), 110),
             ("q", "Q", 90),
         ]
-        for (identifier, title, width) in columns {
+        for (identifier, title, least) in columns {
             let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(identifier))
             column.title = title
+            let width = max(least, column.headingWidth)
             column.width = width
             column.minWidth = width
             table.addTableColumn(column)

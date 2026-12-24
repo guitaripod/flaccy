@@ -5,13 +5,23 @@ import FlaccyCore
 /// a small look at the curve, the presets, and a way into the full window.
 final class MacEqualizerQuickPanel: NSViewController {
 
+    /// The panel in a popover that is dark in light mode too, like the equalizer's own window: its curves are drawn in light.
+    static func popover() -> NSPopover {
+        let popover = NSPopover()
+        popover.behavior = .transient
+        popover.appearance = NSAppearance(named: .darkAqua)
+        popover.contentViewController = MacEqualizerQuickPanel()
+        return popover
+    }
+
     private let engine = EqualizerEngine.shared
     private let enableSwitch = NSSwitch()
     private let statusLabel = NSTextField(labelWithString: "")
     private let thumbnail = MacCurveThumbnailView()
     private let rows = NSStackView()
     private let outputLabel = NSTextField(labelWithString: "")
-    private var accent = NowPlayingPaletteService.shared.current.dominant
+    private let accent = EqualizerTheme.accent(from: NowPlayingPaletteService.shared.current)
+    private weak var currentRow: NSView?
 
     override func loadView() {
         let root = NSView()
@@ -21,6 +31,7 @@ final class MacEqualizerQuickPanel: NSViewController {
         let title = NSTextField(labelWithString: EqualizerCopy.title)
         title.font = .systemFont(ofSize: 17, weight: .bold)
         statusLabel.font = .systemFont(ofSize: 12, weight: .semibold)
+        giveWay(statusLabel)
         let titles = NSStackView(views: [title, statusLabel])
         titles.orientation = .vertical
         titles.alignment = .leading
@@ -40,16 +51,28 @@ final class MacEqualizerQuickPanel: NSViewController {
         rows.spacing = 1
         rows.alignment = .leading
         rows.translatesAutoresizingMaskIntoConstraints = false
+        let list = MacPageDocumentView()
+        list.translatesAutoresizingMaskIntoConstraints = false
+        list.addSubview(rows)
         let scroll = NSScrollView()
-        scroll.documentView = rows
+        scroll.documentView = list
         scroll.drawsBackground = false
         scroll.hasVerticalScroller = true
         scroll.translatesAutoresizingMaskIntoConstraints = false
-        scroll.heightAnchor.constraint(equalToConstant: 200).isActive = true
-        rows.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor).isActive = true
+        NSLayoutConstraint.activate([
+            scroll.heightAnchor.constraint(equalToConstant: 200),
+            list.topAnchor.constraint(equalTo: scroll.contentView.topAnchor),
+            list.leadingAnchor.constraint(equalTo: scroll.contentView.leadingAnchor),
+            list.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor),
+            rows.topAnchor.constraint(equalTo: list.topAnchor),
+            rows.leadingAnchor.constraint(equalTo: list.leadingAnchor),
+            rows.trailingAnchor.constraint(equalTo: list.trailingAnchor),
+            rows.bottomAnchor.constraint(equalTo: list.bottomAnchor),
+        ])
 
         outputLabel.font = .systemFont(ofSize: 12)
         outputLabel.textColor = .secondaryLabelColor
+        giveWay(outputLabel)
         let open = NSButton(title: String(localized: "Open Equalizer…"), target: self, action: #selector(openWindow))
         open.bezelStyle = .rounded
         let footer = NSStackView(views: [outputLabel, NSView(), open])
@@ -77,6 +100,19 @@ final class MacEqualizerQuickPanel: NSViewController {
         refresh()
     }
 
+    override func viewWillAppear() {
+        super.viewWillAppear()
+        view.layoutSubtreeIfNeeded()
+        guard let currentRow else { return }
+        currentRow.scrollToVisible(currentRow.bounds.insetBy(dx: 0, dy: -currentRow.bounds.height * 2))
+    }
+
+    /// Lets a line go on below itself, so the switch or the button beside it keeps its size and the line loses no word.
+    private func giveWay(_ label: NSTextField) {
+        label.wrap(atMost: 2)
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+    }
+
     @objc private func stateChanged() {
         refresh()
     }
@@ -90,6 +126,7 @@ final class MacEqualizerQuickPanel: NSViewController {
         statusLabel.textColor = status == .processing ? accent : EqualizerTheme.lossless
         thumbnail.set(bands: profile.resolvedBands(), accent: accent, isEnabled: running)
         outputLabel.stringValue = engine.output?.name ?? ""
+        outputLabel.toolTip = engine.output?.name
         rebuildRows(current: profile.id)
     }
 
@@ -104,6 +141,7 @@ final class MacEqualizerQuickPanel: NSViewController {
             ) { [weak self] in self?.engine.select(profileID: profile.id) }
             rows.addArrangedSubview(row)
             row.widthAnchor.constraint(equalTo: rows.widthAnchor).isActive = true
+            if profile.id == current { currentRow = row }
         }
     }
 
@@ -153,14 +191,21 @@ private final class MacPresetRow: NSView {
             row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
             row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
         ])
+        setAccessibilityElement(true)
         setAccessibilityRole(.button)
         setAccessibilityLabel(name)
+        setAccessibilitySelected(isCurrent)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     override func mouseDown(with event: NSEvent) {
         onClick()
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        onClick()
+        return true
     }
 
     override func updateTrackingAreas() {
@@ -178,7 +223,7 @@ private final class MacPresetRow: NSView {
     }
 }
 
-/// A small non-interactive picture of a curve.
+/// A small picture of a curve. With nothing of its own to do it leaves a click to the row it stands in.
 final class MacCurveThumbnailView: NSView {
 
     var onClick: (() -> Void)?
@@ -205,7 +250,8 @@ final class MacCurveThumbnailView: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
-        onClick?()
+        guard let onClick else { return super.mouseDown(with: event) }
+        onClick()
     }
 
     override func draw(_ dirtyRect: NSRect) {

@@ -58,10 +58,10 @@ extension Discover {
             1 - 0.35 / max(light, 0.35)
         }
 
-        /// How strongly a page may wear a wash that light behind its top, for its words and links to stand out from it: a
-        /// white cover would light up a dark page, and a black one put out a light one.
-        public static func strength(_ light: Double, isDark: Bool) -> Double {
-            isDark ? min(0.28 / max(light, 0.01), 0.6) : min(0.2 / max(1 - light, 0.01), 0.4)
+        /// How strongly a dark page may wear a wash that light behind its top, for its words and links to stand out from it:
+        /// a white cover would light it up. A light page wears a `CoverWash` instead.
+        public static func strength(_ light: Double) -> Double {
+            min(0.28 / max(light, 0.01), 0.6)
         }
     }
 }

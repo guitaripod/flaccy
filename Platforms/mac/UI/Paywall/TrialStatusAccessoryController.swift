@@ -8,7 +8,7 @@ final class TrialStatusAccessoryController: NSTitlebarAccessoryViewController {
     private static let initialWidth: CGFloat = 110
     private static let urgentAtDaysRemaining = 2
 
-    private let pill = NSView()
+    private let pill = MacPressView()
     private let label = NSTextField(labelWithString: "")
 
     override func loadView() {
@@ -38,6 +38,7 @@ final class TrialStatusAccessoryController: NSTitlebarAccessoryViewController {
 
         let click = NSClickGestureRecognizer(target: self, action: #selector(openPaywall))
         pill.addGestureRecognizer(click)
+        pill.onPress = { [weak self] in self?.openPaywall() }
         pill.toolTip = String(localized: "Get Flaccy Lifetime")
         applyTint(urgent: false)
     }
@@ -67,6 +68,7 @@ final class TrialStatusAccessoryController: NSTitlebarAccessoryViewController {
         }
         setShown(true)
         label.stringValue = line
+        pill.speak(as: .button, line)
         applyTint(urgent: Self.isUrgent(manager.state))
         sizeToPill()
     }
@@ -79,7 +81,7 @@ final class TrialStatusAccessoryController: NSTitlebarAccessoryViewController {
     private func applyTint(urgent: Bool) {
         let tint: NSColor = urgent ? .systemOrange : .flaccyAccent
         pill.layer?.backgroundColor = tint.withAlphaComponent(urgent ? 0.22 : 0.14).cgColor
-        label.textColor = urgent ? .systemOrange : .secondaryLabelColor
+        label.textColor = urgent ? MacColors.words(in: .systemOrange) : .secondaryLabelColor
     }
 
     /// A titlebar accessory is laid out by its view's *frame*, not by the

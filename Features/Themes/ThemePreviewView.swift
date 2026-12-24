@@ -59,6 +59,10 @@ final class ThemePreviewView: UIView {
     override func draw(_ rect: CGRect) {
         guard let look, let context = UIGraphicsGetCurrentContext() else { return }
         let design = ThemePreviewView.designSize
+        if effectiveUserInterfaceLayoutDirection == .rightToLeft {
+            context.translateBy(x: bounds.width, y: 0)
+            context.scaleBy(x: -1, y: 1)
+        }
         context.scaleBy(x: bounds.width / design.width, y: bounds.height / design.height)
         let dark = drawsDark(look)
         Painter(look: look, palette: palette(for: look, dark: dark), dark: dark).paint()

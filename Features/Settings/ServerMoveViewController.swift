@@ -273,7 +273,7 @@ final class ServerMoveViewController: UIViewController, UIAdaptivePresentationCo
         let detail = label("", style: .subheadline, color: .flaccySecondaryLabel)
         detail.tag = Self.progressTextTag
         stack.addArrangedSubview(detail)
-        stack.addArrangedSubview(label(ServerMoveCopy.closeHint, style: .footnote, color: .flaccyTertiaryLabel))
+        stack.addArrangedSubview(label(ServerMoveCopy.closeHint, style: .footnote, color: .flaccySecondaryLabel))
         updateProgress(done: done, total: total)
     }
 

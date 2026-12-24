@@ -21,7 +21,7 @@ extension NowPlayingViewController {
         artistButton.setContentCompressionResistancePriority(.required, for: .vertical)
 
         albumLabel.font = .systemFont(ofSize: 12)
-        albumLabel.textColor = MacColors.tertiaryLabel
+        albumLabel.textColor = MacColors.secondaryLabel
         albumLabel.lineBreakMode = .byTruncatingTail
         albumLabel.alignment = .center
         albumLabel.setContentCompressionResistancePriority(.required, for: .vertical)
@@ -106,7 +106,7 @@ extension NowPlayingViewController {
     }
 
     @objc func equalizerChanged() {
-        equalizerButton.isActiveToggle = EqualizerEngine.shared.isRunning
+        equalizerButton.show(isOn: EqualizerEngine.shared.isRunning)
     }
 
     @objc func showEqualizerPanel() {
@@ -114,9 +114,7 @@ extension NowPlayingViewController {
             popover.close()
             return
         }
-        let popover = NSPopover()
-        popover.behavior = .transient
-        popover.contentViewController = MacEqualizerQuickPanel()
+        let popover = MacEqualizerQuickPanel.popover()
         popover.show(relativeTo: equalizerButton.bounds, of: equalizerButton, preferredEdge: .maxY)
         equalizerPopover = popover
     }
@@ -124,7 +122,7 @@ extension NowPlayingViewController {
     func refreshVolume() {
         let volume = player.volume
         volumeSlider.doubleValue = Double(volume)
-        volumeLabel.stringValue = "\(Int((volume * 100).rounded()))%"
+        volumeLabel.stringValue = Double(volume).formatted(.percent.precision(.fractionLength(0)))
         let symbol: String
         if volume == 0 {
             symbol = "speaker.slash.fill"
@@ -151,7 +149,7 @@ extension NowPlayingViewController {
         }
     }
 
-    func buildActionCapsules() -> NSView {
+    func buildActionCapsules() -> NSStackView {
         sleepCapsule = CapsuleButton(symbolName: "moon.zzz", title: String(localized: "Sleep")) { [weak self] button in
             self?.showSleepMenu(from: button)
         }
@@ -165,7 +163,7 @@ extension NowPlayingViewController {
         )
         equalizerButton.widthAnchor.constraint(equalToConstant: 30).isActive = true
         equalizerButton.heightAnchor.constraint(equalToConstant: 26).isActive = true
-        equalizerButton.isActiveToggle = EqualizerEngine.shared.isRunning
+        equalizerButton.show(isOn: EqualizerEngine.shared.isRunning)
 
         routePicker.translatesAutoresizingMaskIntoConstraints = false
         routePicker.widthAnchor.constraint(equalToConstant: 34).isActive = true

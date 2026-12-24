@@ -1,3 +1,4 @@
+import FlaccyCore
 #if canImport(UIKit)
 import UIKit
 #else
@@ -23,8 +24,8 @@ nonisolated enum StoryCardRenderer {
 
     private static func draw(slide: StorySlide, data: YearInMusicData, artwork: StoryArtwork, format: StoryFormat, on canvas: StoryCanvas) {
         canvas.drawBackground(backdrop: artwork.backdrop)
-        canvas.drawWatermark(yearText(data.year), fontSize: format == .post ? 104 : 150)
-        canvas.drawChrome(corner: yearText(data.year), footer: String(localized: "YEAR IN MUSIC"))
+        canvas.drawWatermark(data.year.asYear(), fontSize: format == .post ? 104 : 150)
+        canvas.drawChrome(corner: data.year.asYear(), footer: String(localized: "YEAR IN MUSIC"))
 
         var cursor: CGFloat = format == .post ? 62 : 74
         switch slide {
@@ -35,7 +36,7 @@ nonisolated enum StoryCardRenderer {
                 canvas, caption: String(localized: "MY TOP ARTISTS"),
                 entries: data.topArtists.map { ($0.name, nil, $0.playCount) },
                 rowArt: artwork.artistRows,
-                footnote: String(localized: "\(RecapFormat.count(data.distinctArtists)) artists this year"),
+                footnote: String(localized: "\(data.distinctArtists) artists this year"),
                 totalPlays: data.totalPlays,
                 cursor: &cursor
             )
@@ -44,7 +45,7 @@ nonisolated enum StoryCardRenderer {
                 canvas, caption: String(localized: "MY TOP TRACKS"),
                 entries: data.topTracks.map { ($0.name, $0.artistName, $0.playCount) },
                 rowArt: artwork.trackRows,
-                footnote: String(localized: "\(RecapFormat.count(data.distinctTracks)) tracks this year"),
+                footnote: String(localized: "\(data.distinctTracks) tracks this year"),
                 totalPlays: data.totalPlays,
                 cursor: &cursor
             )
@@ -57,7 +58,7 @@ nonisolated enum StoryCardRenderer {
 
     private static func drawOverview(_ canvas: StoryCanvas, data: YearInMusicData, artwork: StoryArtwork, cursor: inout CGFloat) {
         cursor = canvas.text(String(localized: "MY YEAR IN MUSIC"), style: .caption, at: cursor) + 2
-        cursor = canvas.display(yearText(data.year), size: 96, color: .white, at: cursor) + 16
+        cursor = canvas.display(data.year.asYear(), size: 96, color: .white, at: cursor) + 16
 
         let collageSide: CGFloat = 148
         canvas.drawCollage(artwork: artwork, albums: data.topAlbums, side: collageSide, x: margin, y: cursor)
@@ -116,7 +117,7 @@ nonisolated enum StoryCardRenderer {
             blockY = canvas.text(subtitle, style: .subtitle(14), at: blockY, x: blockX, maxWidth: blockWidth) + 2
         }
         canvas.line(
-            String(localized: "\(RecapFormat.count(first.plays)) plays"), size: 13, weight: .bold,
+            String(localized: "\(first.plays) plays"), size: 13, weight: .bold,
             color: canvas.theme.accent, at: blockY + 4, x: blockX
         )
         cursor += heroSide + 22
@@ -159,12 +160,12 @@ nonisolated enum StoryCardRenderer {
         if let peakDay = data.peakDay {
             cursor = canvas.factRow(
                 symbol: "calendar",
-                text: String(localized: "Biggest day: \(dayLabel(peakDay)) — \(RecapFormat.count(data.peakDayPlays)) plays"),
+                text: String(localized: "Biggest day: \(dayLabel(peakDay)) — \(data.peakDayPlays) plays"),
                 topY: cursor
             ) + 9
         }
         if let peakHour = data.peakHour {
-            cursor = canvas.factRow(symbol: "clock.fill", text: String(localized: "Power hour: \(hourLabel(peakHour))"), topY: cursor) + 9
+            cursor = canvas.factRow(symbol: "clock.fill", text: String(localized: "Power hour: \(ListeningHour.label(peakHour))"), topY: cursor) + 9
         }
         if data.longestStreak > 1 {
             cursor = canvas.factRow(symbol: "flame.fill", text: String(localized: "Longest streak: \(data.longestStreak) days"), topY: cursor) + 9
@@ -175,7 +176,7 @@ nonisolated enum StoryCardRenderer {
         if !compact {
             cursor = canvas.text(String(localized: "MY YEAR IN MUSIC"), style: .caption, at: cursor) + 2
         }
-        cursor = canvas.display(yearText(data.year), size: compact ? 40 : 52, color: .white, at: cursor) + (compact ? 10 : 14)
+        cursor = canvas.display(data.year.asYear(), size: compact ? 40 : 52, color: .white, at: cursor) + (compact ? 10 : 14)
 
         let side: CGFloat = compact ? 86 : 104
         canvas.drawCollage(artwork: artwork, albums: data.topAlbums, side: side, x: margin, y: cursor)
@@ -187,7 +188,7 @@ nonisolated enum StoryCardRenderer {
         ) + 2
         statY = canvas.text(String(localized: "MINUTES LISTENED"), style: .caption, at: statY, x: statX) + 8
         canvas.text(
-            String(localized: "\(RecapFormat.count(data.totalPlays)) plays · \(RecapFormat.count(data.distinctArtists)) artists"),
+            String(localized: "\(data.totalPlays) plays · \(data.distinctArtists) artists"),
             style: .subtitle(13), at: statY, x: statX
         )
         cursor += side + (compact ? 12 : 16)
@@ -215,7 +216,7 @@ nonisolated enum StoryCardRenderer {
             if let peakDay = data.peakDay {
                 cursor = canvas.factRow(
                     symbol: "calendar",
-                    text: String(localized: "Biggest day: \(dayLabel(peakDay)) — \(RecapFormat.count(data.peakDayPlays)) plays"),
+                    text: String(localized: "Biggest day: \(dayLabel(peakDay)) — \(data.peakDayPlays) plays"),
                     topY: cursor
                 ) + 7
             }
@@ -225,11 +226,6 @@ nonisolated enum StoryCardRenderer {
             cursor += 7
             canvas.drawPersonaPill(data.persona, x: margin, topY: cursor)
         }
-    }
-
-    /// The year in the digits the card's other numbers wear, which in Arabic are not the Latin ones.
-    private static func yearText(_ year: Int) -> String {
-        year.formatted(.number.grouping(.never))
     }
 
     /// The year's listening time in days, to one decimal place below ten days and whole above it.
@@ -249,14 +245,5 @@ nonisolated enum StoryCardRenderer {
         let formatter = DateFormatter()
         formatter.setLocalizedDateFormatFromTemplate("MMMMd")
         return formatter.string(from: day)
-    }
-
-    private static func hourLabel(_ hour: Int) -> String {
-        var components = DateComponents()
-        components.hour = hour
-        let date = Calendar.current.date(from: components) ?? Date(timeIntervalSince1970: 0)
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        return formatter.string(from: date)
     }
 }

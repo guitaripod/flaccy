@@ -11,7 +11,7 @@ nonisolated enum RemoteCopy {
     }
 
     static func songs(_ count: Int) -> String {
-        count == 1 ? String(localized: "1 song") : String(localized: "\(LibraryLoadPhaseCopy.number(count)) songs")
+        String(localized: "\(count) songs")
     }
 
     /// "Synced 5 min ago", "Syncing…", the reason the last sync failed, or "Not synced yet".
@@ -26,15 +26,15 @@ nonisolated enum RemoteCopy {
     }
 
     static func detail(for server: RemoteServerRow, now: Date = Date()) -> String {
-        [server.address, songs(server.songCount), syncLine(for: server, now: now)].joined(separator: " \u{00B7} ")
+        [server.address, songs(server.songCount), syncLine(for: server, now: now)].joinedByDots()
     }
 
     static func removalMessage(songCount: Int) -> String {
-        String(localized: "This removes \(songs(songCount)) from your library and any playlists, and deletes the copies cached or downloaded on this device. The server itself is not changed.")
+        String(localized: "This removes \(songCount) songs from your library and any playlists, and deletes the copies cached or downloaded on this device. The server itself is not changed.")
     }
 
     static func removed(name: String, songCount: Int) -> String {
-        String(localized: "Removed \u{201C}\(name)\u{201D} and \(songs(songCount)) from your library.")
+        String(localized: "Removed \u{201C}\(name)\u{201D} and \(songCount) songs from your library.")
     }
 
     static func cacheUsage(cached: Int64, downloaded: Int64) -> String {
@@ -86,9 +86,8 @@ nonisolated enum RemoteCopy {
     }
 
     static func syncDetail(for progress: RemoteSyncProgress) -> String {
-        let read = LibraryLoadPhaseCopy.number(progress.songsRead)
         guard let total = progress.songTotal, total >= progress.songsRead else { return songs(progress.songsRead) }
-        return String(localized: "\(read) of \(LibraryLoadPhaseCopy.number(total)) songs")
+        return String(localized: "\(progress.songsRead) of \(total) songs")
     }
 
     static func syncAccessibilityValue(for progress: RemoteSyncProgress) -> String {
@@ -98,24 +97,24 @@ nonisolated enum RemoteCopy {
     }
 
     static func downloading(_ count: Int) -> String {
-        String(localized: "Downloading \(songs(count))")
+        String(localized: "Downloading \(count) songs")
     }
 
     static func downloading(done: Int, of total: Int) -> String {
-        String(localized: "Downloading \(LibraryLoadPhaseCopy.number(done)) of \(songs(total))")
+        String(localized: "Downloading \(done) of \(total) songs")
     }
 
     static func downloaded(_ count: Int) -> String {
-        String(localized: "Downloaded \(songs(count)).")
+        String(localized: "Downloaded \(count) songs.")
     }
 
     static func downloadFailed(done: Int, total: Int, reason: String) -> String {
         if total == 1 { return reason }
-        return String(localized: "Downloaded \(LibraryLoadPhaseCopy.number(done)) of \(songs(total)). \(reason)")
+        return String(localized: "Downloaded \(done) of \(total) songs. \(reason)")
     }
 
     static func downloadsRemoved(_ count: Int) -> String {
-        String(localized: "Removed \(songs(count)) from your downloads.")
+        String(localized: "Removed \(count) songs from your downloads.")
     }
 
     /// Why a download was refused before it started: the number that decided it, and the thing the
@@ -138,7 +137,7 @@ nonisolated enum RemoteCopy {
     }
 
     static func downloadsRemoved(songs count: Int, bytes: Int64) -> String {
-        String(localized: "Removed \(songs(count)) and freed \(byteText(bytes)).")
+        String(localized: "Removed \(count) songs and freed \(byteText(bytes)).")
     }
 
     static var removeAllDownloads: String { String(localized: "Remove All Downloads") }
@@ -146,7 +145,7 @@ nonisolated enum RemoteCopy {
     static func downloadsFooter(_ usage: RemoteDownloads.Usage) -> String {
         String(
             localized:
-                "\(songs(usage.songs)) downloaded, \(byteText(usage.bytes)). Downloads stay on this device until you remove them, and are kept outside the cache limit."
+                "\(usage.songs) songs downloaded, \(byteText(usage.bytes)). Downloads stay on this device until you remove them, and are kept outside the cache limit."
         )
     }
 
@@ -169,7 +168,7 @@ nonisolated enum RemoteCopy {
         let formatter = ByteCountFormatter()
         formatter.countStyle = .file
         formatter.allowsNonnumericFormatting = false
-        return formatter.string(fromByteCount: bytes)
+        return formatter.size(bytes)
     }
 }
 

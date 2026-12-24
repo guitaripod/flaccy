@@ -9,7 +9,9 @@ final class MacHomeCard: MacHomeInteractiveView {
 
     static let lift: CGFloat = 3
 
-    var onPlay: (() -> Void)?
+    var onPlay: (() -> Void)? {
+        didSet { offer(HomeCopy.play, onPlay) }
+    }
 
     let side: CGFloat
     private let lifted = NSView()
@@ -33,7 +35,7 @@ final class MacHomeCard: MacHomeInteractiveView {
         cover = MacHomeCoverView(cornerRadius: cornerRadius, shadow: true)
         play = MacHomeCircleButton(symbol: "play.fill", label: HomeCopy.play, style: .solid, diameter: side > 150 ? 32 : 28, pointSize: 12)
         more = MacHomeCircleButton(symbol: "ellipsis", label: HomeCopy.more, style: .scrim, diameter: side > 150 ? 32 : 28, pointSize: 13)
-        self.badge = badge.map { MacHomeBadge(text: $0) }
+        self.badge = badge.map { MacHomeBadge(text: $0, liesOnCover: true) }
         super.init(frame: .zero)
         wantsLayer = true
 
@@ -54,10 +56,12 @@ final class MacHomeCard: MacHomeInteractiveView {
         titleLabel.font = .systemFont(ofSize: 13, weight: .semibold)
         titleLabel.textColor = .labelColor
         titleLabel.lineBreakMode = .byTruncatingTail
+        titleLabel.toolTip = title
         let subtitleLabel = NSTextField(labelWithString: subtitle)
         subtitleLabel.font = .systemFont(ofSize: 12)
         subtitleLabel.textColor = .secondaryLabelColor
         subtitleLabel.wrap(atMost: subtitleLines)
+        subtitleLabel.toolTip = subtitle
         subtitleLabel.isHidden = subtitle.isEmpty
         let text = NSStackView(views: [titleLabel, subtitleLabel])
         text.orientation = .vertical
@@ -105,8 +109,7 @@ final class MacHomeCard: MacHomeInteractiveView {
             (self.onPlay ?? self.onClick)?()
         }
         more.menuOnClick = { [weak self] in self?.menuProvider?() }
-        setAccessibilityRole(.button)
-        setAccessibilityLabel(subtitle.isEmpty ? title : "\(title), \(subtitle)")
+        speak(as: .button, subtitle.isEmpty ? title : "\(title), \(subtitle)")
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

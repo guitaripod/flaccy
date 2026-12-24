@@ -74,7 +74,7 @@ final class LyricCell: UITableViewCell {
         accessibilityValue = isCurrent ? String(localized: "Current line") : nil
         let apply = { [self] in
             lyricLabel.alpha = isCurrent ? 1 : Self.dimmedAlpha
-            lyricLabel.transform = isCurrent ? .identity : Self.dimmedTransform(width: lyricLabel.bounds.width)
+            lyricLabel.transform = isCurrent ? .identity : dimmedTransform()
         }
         if animated, !UIAccessibility.isReduceMotionEnabled {
             let animator = UIViewPropertyAnimator(duration: 0.28, dampingRatio: 0.86, animations: apply)
@@ -87,15 +87,16 @@ final class LyricCell: UITableViewCell {
     override func layoutSubviews() {
         super.layoutSubviews()
         if !isCurrentLine, lyricLabel.transform != .identity {
-            lyricLabel.transform = Self.dimmedTransform(width: lyricLabel.bounds.width)
+            lyricLabel.transform = dimmedTransform()
         }
     }
 
     /// Scales the label down around its leading edge so dimmed lines shrink
     /// toward the margin the way Apple Music's lyrics do.
-    static func dimmedTransform(width: CGFloat) -> CGAffineTransform {
-        CGAffineTransform(translationX: -width * (1 - dimmedScale) / 2, y: 0)
-            .scaledBy(x: dimmedScale, y: dimmedScale)
+    private func dimmedTransform() -> CGAffineTransform {
+        let inset = lyricLabel.bounds.width * (1 - Self.dimmedScale) / 2
+        let towardMargin = effectiveUserInterfaceLayoutDirection == .rightToLeft ? inset : -inset
+        return CGAffineTransform(translationX: towardMargin, y: 0).scaledBy(x: Self.dimmedScale, y: Self.dimmedScale)
     }
 }
 
@@ -121,7 +122,10 @@ final class InterludeCell: UITableViewCell {
         backgroundColor = .clear
         contentView.backgroundColor = .clear
         selectionStyle = .none
-        isAccessibilityElement = false
+        isAccessibilityElement = true
+        accessibilityLabel = String(localized: "Instrumental")
+        accessibilityHint = String(localized: "Plays from this line")
+        accessibilityTraits = .button
 
         let stack = UIStackView(arrangedSubviews: beats)
         stack.axis = .horizontal
@@ -151,6 +155,7 @@ final class InterludeCell: UITableViewCell {
 
     func setCurrent(_ isCurrent: Bool, animated: Bool) {
         isCurrentLine = isCurrent
+        accessibilityValue = isCurrent ? String(localized: "Current line") : nil
         let apply = { [self] in
             contentView.alpha = isCurrent ? 1 : Self.dimmedAlpha
         }

@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 
 /// One selectable capsule: a stable id, the words on it and its glyph, or no
 /// glyph when `icon` is empty. A chip that carries `hasMenu` shows a chevron
@@ -23,8 +24,11 @@ struct FilterChip: Equatable {
 
 /// Horizontal row of quick-pivot filter chips mirroring the iOS
 /// FilterChipsView: one selected capsule, hover brightening, adaptive colors
-/// that hold up in both appearances.
+/// that hold up in both appearances. A row with more chips than room scrolls,
+/// and fades out at the edge the others lie behind.
 final class FilterChipsBar: NSView {
+
+    private static let fadeWidth: CGFloat = 28
 
     var onSelect: ((LibraryFilter) -> Void)?
     var onSelectChip: ((String) -> Void)?
@@ -37,11 +41,17 @@ final class FilterChipsBar: NSView {
 
     private let scrollView = NSScrollView()
     private let stack = NSStackView()
-    private let edges = CAGradientLayer()
+    private let fade = CAGradientLayer()
     private var buttons: [ChipButton] = []
+    private var follows: [AnyCancellable] = []
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
+
+        wantsLayer = true
+        fade.startPoint = CGPoint(x: 0, y: 0.5)
+        fade.endPoint = CGPoint(x: 1, y: 0.5)
+        layer?.mask = fade
 
         stack.orientation = .horizontal
         stack.spacing = 8
@@ -72,41 +82,40 @@ final class FilterChipsBar: NSView {
             clipDocument.trailingAnchor.constraint(equalTo: stack.trailingAnchor),
             clipDocument.heightAnchor.constraint(equalTo: scrollView.heightAnchor),
         ])
-        fadeEdges()
-    }
-
-    /// Lets a chip that runs out of the bar fade on that side instead of ending in a cut.
-    private func fadeEdges() {
-        wantsLayer = true
-        edges.startPoint = CGPoint(x: 0, y: 0.5)
-        edges.endPoint = CGPoint(x: 1, y: 0.5)
-        layer?.mask = edges
-        scrollView.contentView.postsBoundsChangedNotifications = true
-        scrollView.contentView.postsFrameChangedNotifications = true
-        for name in [NSView.boundsDidChangeNotification, NSView.frameDidChangeNotification] {
-            NotificationCenter.default.addObserver(self, selector: #selector(followEdges), name: name, object: scrollView.contentView)
-        }
-    }
-
-    override func layout() {
-        super.layout()
-        followEdges()
-    }
-
-    @objc private func followEdges() {
-        let clip = scrollView.contentView.bounds
-        let end = scrollView.documentView?.frame.width ?? 0
-        let share = NSNumber(value: Double(min(24 / max(bounds.width, 1), 0.5)))
-        let (hasBefore, hasAfter) = (clip.minX > 1, clip.maxX < end - 1)
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        edges.frame = bounds
-        edges.locations = [0, share, NSNumber(value: 1 - share.doubleValue), 1]
-        edges.colors = [hasBefore ? 0.0 : 1, 1, 1, hasAfter ? 0.0 : 1].map { CGColor(gray: 0, alpha: $0) }
-        CATransaction.commit()
+        follow(clipDocument)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func layout() {
+        super.layout()
+        fadeEdges()
+    }
+
+    /// Keeps the fade in step with the row as it scrolls and as its chips change their words.
+    private func follow(_ document: NSView) {
+        let clip = scrollView.contentView
+        clip.postsBoundsChangedNotifications = true
+        document.postsFrameChangedNotifications = true
+        follows = [(NSView.boundsDidChangeNotification, clip), (NSView.frameDidChangeNotification, document)].map { name, view in
+            NotificationCenter.default.publisher(for: name, object: view).sink { [weak self] _ in self?.fadeEdges() }
+        }
+    }
+
+    /// Fades the row out over the last stretch of an edge that hides chips, less and less as its end comes into view.
+    private func fadeEdges() {
+        guard bounds.width > 0, let document = scrollView.documentView else { return }
+        let seen = scrollView.contentView.bounds
+        let left = min(max(seen.minX - document.frame.minX, 0), Self.fadeWidth)
+        let right = min(max(document.frame.maxX - seen.maxX, 0), Self.fadeWidth)
+        let ink = { (hidden: CGFloat) in NSColor.black.withAlphaComponent(1 - hidden / Self.fadeWidth).cgColor }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        fade.frame = bounds
+        fade.colors = [ink(left), ink(0), ink(0), ink(right)]
+        fade.locations = [0, left / bounds.width, 1 - right / bounds.width, 1].map { NSNumber(value: Double($0)) }
+        CATransaction.commit()
+    }
 
     func configure(filters: [LibraryFilter], selected: LibraryFilter) {
         configure(chips: filters.map(FilterChip.init(filter:)), selected: selected.rawValue)
@@ -159,7 +168,7 @@ final class FilterChipsBar: NSView {
 
     private func reveal(_ id: String) {
         guard let button = buttons.first(where: { $0.chip.id == id }) else { return }
-        button.scrollToVisible(button.bounds.insetBy(dx: -8, dy: 0))
+        button.scrollToVisible(button.bounds.insetBy(dx: -Self.fadeWidth, dy: 0))
     }
 
     private func choose(_ id: String) {
@@ -179,7 +188,10 @@ private final class ChipButton: NSControl {
     var menuProvider: (() -> NSMenu?)?
 
     var isChosen = false {
-        didSet { applyColors() }
+        didSet {
+            applyColors()
+            setAccessibilityValue(isChosen ? 1 : 0)
+        }
     }
 
     /// True while clicking the chip goes back to All; a chip without a menu of
@@ -220,7 +232,7 @@ private final class ChipButton: NSControl {
             stack.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
 
-        setAccessibilityRole(.button)
+        speak(as: .radioButton, chip.title)
         apply(chip)
     }
 
@@ -267,11 +279,21 @@ private final class ChipButton: NSControl {
     override func mouseUp(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
         guard bounds.contains(point) else { return }
-        if chip.hasMenu, point.x > bounds.width - Self.chevronHitWidth, let menu = menuProvider?() {
+        if chip.hasMenu, isOnChevron(point), let menu = menuProvider?() {
             menu.popUp(positioning: nil, at: NSPoint(x: 0, y: -4), in: self)
         } else {
             onClick?()
         }
+    }
+
+    /// Whether a click fell on the chevron at the chip's far end, which is its left end where one reads from the right.
+    private func isOnChevron(_ point: NSPoint) -> Bool {
+        let fromTheEnd = userInterfaceLayoutDirection == .rightToLeft ? point.x : bounds.width - point.x
+        return fromTheEnd < Self.chevronHitWidth
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak self] in self?.onClick?() }
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {

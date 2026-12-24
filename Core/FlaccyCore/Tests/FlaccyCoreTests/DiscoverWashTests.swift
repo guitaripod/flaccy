@@ -24,11 +24,8 @@ final class DiscoverWashTests: XCTestCase {
         XCTAssertEqual(Discover.Wash.shade(0.2), 0, accuracy: 0.001)
         XCTAssertEqual(Discover.Wash.shade(0.6), 0.417, accuracy: 0.001)
         XCTAssertEqual(Discover.Wash.shade(1), 0.65, accuracy: 0.001)
-        let strengths: [(light: Double, isDark: Bool, strength: Double)] = [
-            (0.3, true, 0.6), (1, true, 0.28), (0, true, 0.6), (0.8, false, 0.4), (0, false, 0.2), (1, false, 0.4),
-        ]
-        for (light, isDark, strength) in strengths {
-            XCTAssertEqual(Discover.Wash.strength(light, isDark: isDark), strength, accuracy: 0.001)
-        }
+        XCTAssertEqual(Discover.Wash.strength(0), 0.6, accuracy: 0.001)
+        XCTAssertEqual(Discover.Wash.strength(0.3), 0.6, accuracy: 0.001)
+        XCTAssertEqual(Discover.Wash.strength(1), 0.28, accuracy: 0.001)
     }
 }

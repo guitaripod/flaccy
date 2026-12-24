@@ -101,15 +101,13 @@ final class SoundSettingsPane: SettingsPane {
         signalPath.configure(path)
         renderGuideCards(for: path.outputKind)
         equalizerSummary.stringValue = EqualizerCopy.settingsSummary
-        let selected = Set(songVolumesTable.selectedRowIndexes.compactMap { songs.indices.contains($0) ? songs[$0].track.fileURL : nil })
+        let before = songs.map(\.track.fileURL)
         songs = SongVolumeStore.shared.adjustedSongs(in: Library.shared.allTracks)
         songVolumesSummary.stringValue = songs.isEmpty
             ? String(localized: "Every song plays at its own level")
             : String(localized: "\(songs.count) songs have a volume of their own")
         songVolumesScroll.isHidden = songs.isEmpty
-        songVolumesTable.reloadData()
-        let kept = IndexSet(songs.indices.filter { selected.contains(songs[$0].track.fileURL) })
-        songVolumesTable.selectRowIndexes(kept, byExtendingSelection: false)
+        songVolumesTable.reloadData(keepingSelectionFrom: before, to: songs.map(\.track.fileURL))
         resetAllButton.isEnabled = !songs.isEmpty
         resetButton.isEnabled = !songVolumesTable.selectedRowIndexes.isEmpty
         thisSongButton.isEnabled = AudioPlayer.shared.currentTrack != nil
@@ -153,7 +151,7 @@ final class SoundSettingsPane: SettingsPane {
         songColumn.width = 380
         let levelColumn = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("level"))
         levelColumn.title = String(localized: "Volume")
-        levelColumn.width = 90
+        levelColumn.width = max(90, levelColumn.headingWidth)
         songVolumesTable.addTableColumn(songColumn)
         songVolumesTable.addTableColumn(levelColumn)
         songVolumesTable.dataSource = self
@@ -233,8 +231,8 @@ extension SoundSettingsPane: NSTableViewDataSource, NSTableViewDelegate {
         let text: String
         let color: NSColor
         if column.identifier.rawValue == "level" {
-            text = SongGain.label(song.tenths)
-            color = song.tenths > 0 ? .systemOrange : .secondaryLabelColor
+            text = SongVolumeCopy.level(song.tenths)
+            color = song.tenths > 0 ? MacColors.words(in: .systemOrange) : .secondaryLabelColor
         } else {
             text = "\(song.track.title) — \(song.track.artist)"
             color = .labelColor

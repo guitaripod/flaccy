@@ -10,7 +10,7 @@ use super::deeds::Deeds;
 use super::ink::{self, px, Font, Frame, Ink, BLACK, WHITE};
 use super::marks::{self, VERDICT};
 use super::touch::{self, Touch};
-use crate::ui::ui_scale;
+use crate::ui::{home_backdrop, ui_scale};
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use flaccy_shared::discover::album::Album;
@@ -239,7 +239,7 @@ impl TodayCard {
     /// Lays the cover's colours behind the words.
     pub fn set_wash(&self, wash: Option<gdk::Texture>) {
         if let Some(wash) = &wash {
-            self.imp().shade.set(covers::shade(super::wash::light(wash)) as f32);
+            self.imp().shade.set(covers::shade(home_backdrop::light(wash)) as f32);
         }
         *self.imp().wash.borrow_mut() = wash;
         self.queue_draw();

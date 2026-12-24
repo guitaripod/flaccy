@@ -47,6 +47,9 @@ final class DetailTrackRowView: NSView {
     var onToggleLove: (() -> Void)?
     var onMenu: (() -> NSMenu?)?
 
+    /// What VoiceOver's press does in a row whose double clicks its table answers.
+    var onPress: (() -> Void)?
+
     private let numberLabel = NSTextField(labelWithString: "")
     private let playingIcon = NSImageView()
     private let titleLabel = NSTextField(labelWithString: "")
@@ -84,7 +87,7 @@ final class DetailTrackRowView: NSView {
         titleStack.alignment = .centerY
 
         subtitleLabel.font = .systemFont(ofSize: 12)
-        subtitleLabel.textColor = MacColors.tertiaryLabel
+        subtitleLabel.textColor = MacColors.secondaryLabel
         subtitleLabel.lineBreakMode = .byTruncatingTail
         subtitleLabel.isHidden = true
         subtitleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -134,7 +137,7 @@ final class DetailTrackRowView: NSView {
         downloaded: Bool = false,
         unavailable: Bool = false
     ) {
-        numberLabel.stringValue = "\(number)"
+        numberLabel.stringValue = number.formatted()
         subtitleLabel.stringValue = subtitle ?? ""
         subtitleLabel.isHidden = subtitle?.isEmpty ?? true
         numberLabel.isHidden = isPlaying
@@ -143,12 +146,27 @@ final class DetailTrackRowView: NSView {
         titleLabel.toolTip = title
         badges.apply(newMix: newMix, downloaded: downloaded)
         alphaValue = unavailable ? 0.45 : 1
-        titleLabel.setAccessibilityLabel(TrackVersionCopy.accessibilityLabel(title, newMix: newMix, downloaded: downloaded) ?? title)
         titleLabel.font = .systemFont(ofSize: 13, weight: isPlaying ? .semibold : .regular)
         durationLabel.stringValue = PlaybackFormat.duration(duration)
         self.isPlaying = isPlaying
         self.loved = loved
         refreshHeart()
+        let spokenTitle = TrackVersionCopy.accessibilityLabel(title, newMix: newMix, downloaded: downloaded) ?? title
+        speak(as: .button, [spokenTitle, subtitle, durationLabel.stringValue]
+            .compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: ", "))
+        speakState()
+    }
+
+    /// Tells VoiceOver whether the song is playing and loved, and offers the heart, which is only drawn under the pointer.
+    private func speakState() {
+        let state = [isPlaying ? String(localized: "Now playing") : nil, loved ? String(localized: "Loved") : nil]
+        setAccessibilityValue(state.compactMap(\.self).joined(separator: ", "))
+        offer(loved ? String(localized: "Unlove") : String(localized: "Love")) { [weak self] in self?.onToggleLove?() }
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        guard let open = onPress ?? onDoubleClick else { return false }
+        return press(open)
     }
 
     func setPlaying(_ playing: Bool) {
@@ -157,12 +175,14 @@ final class DetailTrackRowView: NSView {
         numberLabel.isHidden = playing
         playingIcon.isHidden = !playing
         titleLabel.font = .systemFont(ofSize: 13, weight: playing ? .semibold : .regular)
+        speakState()
     }
 
     func setLoved(_ loved: Bool) {
         guard loved != self.loved else { return }
         self.loved = loved
         refreshHeart()
+        speakState()
     }
 
     override func updateTrackingAreas() {
@@ -235,7 +255,7 @@ final class DiscHeaderView: NSView {
         icon.symbolConfiguration = .init(pointSize: 11, weight: .semibold)
         icon.contentTintColor = .flaccyAccent
 
-        let name = NSTextField(labelWithString: label.uppercased())
+        let name = NSTextField(labelWithString: DiscCopy.name(label).localizedUppercase)
         name.font = .systemFont(ofSize: 11, weight: .bold)
         name.textColor = .flaccyAccent
 
@@ -244,7 +264,7 @@ final class DiscHeaderView: NSView {
             ? String(localized: "1 song · \(minutes) min")
             : String(localized: "\(count) songs · \(minutes) min"))
         meta.font = .systemFont(ofSize: 11)
-        meta.textColor = MacColors.tertiaryLabel
+        meta.textColor = MacColors.secondaryLabel
         meta.setContentHuggingPriority(.required, for: .horizontal)
 
         let spacer = NSView()
@@ -277,6 +297,7 @@ final class RoundedRowsView: NSView {
         wantsLayer = true
         layer?.themedCornerRadius = 12
         layer?.cornerCurve = .continuous
+        layer?.borderWidth = 0.5
         stack.orientation = .vertical
         stack.spacing = 0
         stack.edgeInsets = NSEdgeInsets(top: 4, left: 4, bottom: 4, right: 4)
@@ -300,7 +321,8 @@ final class RoundedRowsView: NSView {
 
     private func refreshFill() {
         effectiveAppearance.performAsCurrentDrawingAppearance {
-            layer?.backgroundColor = MacColors.fill(0.06, light: 0.04).cgColor
+            layer?.backgroundColor = MacColors.card(0.06).cgColor
+            layer?.borderColor = MacColors.cardEdge().cgColor
         }
     }
 }
@@ -394,11 +416,13 @@ private final class ArtistBubbleView: NSView {
         tile.showPlaceholder(seed: name, shimmering: false)
 
         label.stringValue = name
+        label.toolTip = name
         label.font = .systemFont(ofSize: 11, weight: .medium)
         label.textColor = MacColors.primaryLabel
         label.alignment = .center
         label.lineBreakMode = .byTruncatingTail
         label.translatesAutoresizingMaskIntoConstraints = false
+        speak(as: .button, name)
 
         addSubview(tile)
         addSubview(label)
@@ -431,12 +455,11 @@ private final class ArtistBubbleView: NSView {
         onClick?()
     }
 
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak self] in self?.onClick?() }
+    }
+
     override func resetCursorRects() {
         addCursorRect(bounds, cursor: .pointingHand)
     }
-}
-
-/// Flipped document view so scroll content lays out top-down.
-final class DetailDocumentView: NSView {
-    override var isFlipped: Bool { true }
 }

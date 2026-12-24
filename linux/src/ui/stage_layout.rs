@@ -27,6 +27,13 @@ const KEEP_SHARE: f64 = 0.85;
 /// The same for the cover, which is there to be recognised rather than
 /// watched, so it gives way to the columns far sooner.
 const COVER_KEEP_SHARE: f64 = 0.3;
+/// The least a cover is drawn beside or above a panel. It is also the least
+/// place a cover takes beside a column, so that the title under it, which may
+/// be wider than the cover, reaches half into the gutter and no further.
+const COVER_LEAST: f64 = COVER_TITLE_MIN - GUTTER;
+/// The least height lyrics are given under a title that has lost its cover;
+/// below it they take the title's place too.
+const LYRICS_LEAST: f64 = 160.0;
 /// The widest the cover is drawn, in logical pixels at 100 % zoom: past this
 /// a cover only shows its pixels, and the stage reads as empty around it.
 pub const COVER_MAX: f64 = 600.0;
@@ -300,6 +307,8 @@ pub struct Arrangement {
     /// standing beside the picture.
     pub queue: Option<(Rect, bool)>,
     pub card: Option<Anchor>,
+    /// The panels stand in the cover's place, so it is not drawn.
+    pub covered: bool,
 }
 
 impl Arrangement {
@@ -316,7 +325,8 @@ impl Arrangement {
 /// Lays the stage out so the picture is as large as the window allows: a
 /// column moves beside or under it when that costs the picture little, lies
 /// over it under a shade when it does not, and gives way to captions when
-/// even that would hide too much of the picture.
+/// even that would hide too much of the picture. A cover has rules of its own
+/// (`arrange_cover`).
 pub fn arrange(input: StageInput) -> Arrangement {
     if input.width < 1.0 || input.height < 1.0 {
         return Arrangement::default();
@@ -328,10 +338,6 @@ pub fn arrange(input: StageInput) -> Arrangement {
             DEFAULT_ASPECT
         },
         zoom: input.zoom.max(0.25),
-        lyrics: match input.lyrics {
-            Some(_) if input.framed => Some(LyricsStyle::Column),
-            lyrics => lyrics,
-        },
         ..input
     };
     let stage = Rect::new(0.0, 0.0, input.width, input.height);
@@ -339,30 +345,28 @@ pub fn arrange(input: StageInput) -> Arrangement {
     let column = (input.width * COLUMN_SHARE)
         .clamp(COLUMN_MIN * input.zoom, COLUMN_MAX * input.zoom)
         .min(input.width * COLUMN_CEILING);
-    let queue = input.queue.then(|| {
-        (input.width * QUEUE_SHARE)
-            .clamp(QUEUE_MIN * input.zoom, QUEUE_MAX * input.zoom)
-            .min(input.width * COLUMN_CEILING)
-    });
+    if input.framed {
+        return arrange_cover(&input, alone, column);
+    }
+    let least = KEEP_SHARE * alone;
+    let queue = input.queue.then(|| queue_width(&input));
 
     if matches!(input.lyrics, Some(LyricsStyle::Auto | LyricsStyle::Column)) {
         if let Some(queue) = queue {
-            if let Some(both) = beside(&input, alone, column, queue) {
+            if let Some(both) = beside(&input, least, column, queue) {
                 return both;
             }
         }
-        if let Some(arrangement) = beside(&input, alone, column, 0.0) {
+        if let Some(arrangement) = beside(&input, least, column, 0.0) {
             return arrangement;
         }
-        if let Some(arrangement) = below(&input, alone) {
+        if let Some(arrangement) = below(&input, least) {
             return arrangement;
         }
-        let over = over(&input, column, queue);
-        let covering = over.scrim.map_or(0.0, |_| {
-            let visible = over.visible_video(input.width, input.height);
-            let column_rect = over.lyrics.map(|(_, rect)| rect).unwrap_or_default();
-            visible.intersection(column_rect).width / visible.width.max(1.0)
-        });
+        let over = over(&input, column);
+        let visible = over.visible_video(input.width, input.height);
+        let column_rect = over.lyrics.map(|(_, rect)| rect).unwrap_or_default();
+        let covering = visible.intersection(column_rect).width / visible.width.max(1.0);
         if input.lyrics == Some(LyricsStyle::Column) || covering <= CAPTIONS_WHEN_COVERING {
             return over;
         }
@@ -370,7 +374,7 @@ pub fn arrange(input: StageInput) -> Arrangement {
 
     let captions = input.lyrics.is_some();
     if let Some(queue) = queue {
-        if let Some(arrangement) = beside_queue(&input, alone, queue, captions) {
+        if let Some(arrangement) = beside_queue(&input, least, queue, captions) {
             return arrangement;
         }
     }
@@ -380,9 +384,93 @@ pub fn arrange(input: StageInput) -> Arrangement {
         video,
         None,
         None,
-        queue.map(|width| sheet(&input, width)),
+        queue.map(|_| sheet(&input)),
         captions,
     )
+}
+
+/// Lays the stage out around the album cover. It makes room for the panels,
+/// beside them or above the lyrics, down to the size a cover can still be
+/// told at, and below that the panels stand in its place. No panel ever lies
+/// half on the cover, where the ground under its words would change in the
+/// middle of a line.
+fn arrange_cover(input: &StageInput, alone: f64, column: f64) -> Arrangement {
+    let clear = COVER_KEEP_SHARE * alone;
+    let least = clear.min((COVER_LEAST * input.zoom).powi(2));
+    let arrangement = match (input.lyrics.is_some(), input.queue) {
+        (false, false) => {
+            return finish(input, alone_picture(input), None, None, None, false);
+        }
+        (true, true) => beside(input, least, column, queue_width(input)),
+        (true, false) => beside(input, clear, column, 0.0)
+            .or_else(|| below(input, clear))
+            .or_else(|| {
+                [beside(input, least, column, 0.0), below(input, least)]
+                    .into_iter()
+                    .flatten()
+                    .max_by(|a, b| a.video.area().total_cmp(&b.video.area()))
+            }),
+        (false, true) => beside_queue(input, least, queue_width(input), false),
+    };
+    arrangement.unwrap_or_else(|| in_place_of_the_cover(input))
+}
+
+/// The panels where the cover was: the lyrics under the song's title, or
+/// without it on a low stage, Up Next across the stage, or the two next to
+/// each other.
+fn in_place_of_the_cover(input: &StageInput) -> Arrangement {
+    let zoom = input.zoom;
+    let gap = SHEET_GAP * zoom;
+    let whole = column_between_chrome(
+        input,
+        Rect::new(gap, 0.0, input.width - 2.0 * gap, input.height),
+    );
+    let half = Rect {
+        width: (whole.width - GUTTER * zoom) / 2.0,
+        ..whole
+    };
+    let other_half = Rect {
+        x: whole.right() - half.width,
+        ..half
+    };
+    let title = Anchor {
+        x: input.width / 2.0,
+        y: whole.y,
+        align_right: false,
+        centered: true,
+        from_top: true,
+        max_width: whole.width,
+    };
+    let taken = input.title_height + GUTTER * zoom / 2.0;
+    let under_title = Rect::new(whole.x, whole.y + taken, whole.width, whole.height - taken);
+    let (lyrics, queue, card) = match (input.lyrics.is_some(), input.queue) {
+        (true, true) if input.lyrics_side == Side::Left => (Some(half), Some(other_half), None),
+        (true, true) => (Some(other_half), Some(half), None),
+        (true, false) if under_title.height >= LYRICS_LEAST * zoom => {
+            (Some(under_title), None, Some(title))
+        }
+        (true, false) => (Some(whole), None, None),
+        _ => (None, Some(whole), None),
+    };
+    let placement = if queue.is_some() {
+        Placement::Beside
+    } else {
+        Placement::Below
+    };
+    Arrangement {
+        lyrics: lyrics.map(|rect| (placement, rect)),
+        queue: queue.map(|rect| (rect, false)),
+        card,
+        covered: true,
+        ..finish(input, alone_picture(input), None, None, None, false)
+    }
+}
+
+/// How wide Up Next stands beside the picture.
+fn queue_width(input: &StageInput) -> f64 {
+    (input.width * QUEUE_SHARE)
+        .clamp(QUEUE_MIN * input.zoom, QUEUE_MAX * input.zoom)
+        .min(input.width * COLUMN_CEILING)
 }
 
 /// The picture with nothing beside it: edge to edge when that crops little,
@@ -465,11 +553,13 @@ fn fit_picture(input: &StageInput, room: Rect) -> Rect {
     )
 }
 
-fn keep_share(input: &StageInput) -> f64 {
+/// The width a picture beside a column takes up: its own, and for a cover at
+/// least what the title under it needs.
+fn slot_width(input: &StageInput, picture: Rect) -> f64 {
     if input.framed {
-        COVER_KEEP_SHARE
+        picture.width.max(COVER_LEAST * input.zoom)
     } else {
-        KEEP_SHARE
+        picture.width
     }
 }
 
@@ -486,8 +576,8 @@ fn side_column(input: &StageInput, x: f64, width: f64) -> Rect {
 }
 
 /// Lyrics and, when `queue` is wider than nothing, Up Next as columns either
-/// side of a framed picture, if the picture keeps enough of its size.
-fn beside(input: &StageInput, alone: f64, lyrics: f64, queue: f64) -> Option<Arrangement> {
+/// side of a framed picture, if that leaves the picture an area of `least`.
+fn beside(input: &StageInput, least: f64, lyrics: f64, queue: f64) -> Option<Arrangement> {
     let zoom = input.zoom;
     let gutter = GUTTER * zoom;
     let margin = MARGIN * zoom;
@@ -498,37 +588,33 @@ fn beside(input: &StageInput, alone: f64, lyrics: f64, queue: f64) -> Option<Arr
         return None;
     }
     let picture = fit_picture(input, room);
-    if picture.area() < keep_share(input) * alone {
+    let slot = slot_width(input, picture);
+    if picture.area() < least || slot > room.width {
         return None;
     }
-    let group = used + picture.width;
+    let group = used + slot;
     let start = ((input.width - group) / 2.0).max(margin);
     let (left_width, right_width) = match input.lyrics_side {
         Side::Left => (lyrics, queue),
         Side::Right => (queue, lyrics),
     };
     let left = (left_width > 0.0).then(|| side_column(input, start, left_width));
-    let picture_x = start + left.map_or(0.0, |rect| rect.width + gutter);
+    let slot_x = start + left.map_or(0.0, |rect| rect.width + gutter);
     let video = Rect::new(
-        picture_x,
+        slot_x + (slot - picture.width) / 2.0,
         picture_top(input, picture.height),
         picture.width,
         picture.height,
     );
     let right =
-        (right_width > 0.0).then(|| side_column(input, video.right() + gutter, right_width));
+        (right_width > 0.0).then(|| side_column(input, slot_x + slot + gutter, right_width));
     let (lyrics_rect, queue_rect) = match input.lyrics_side {
         Side::Left => (left, right),
         Side::Right => (right, left),
     };
     let queue = match queue_rect {
         Some(rect) => Some((column_between_chrome(input, rect), false)),
-        None => input.queue.then(|| {
-            let width = (input.width * QUEUE_SHARE)
-                .clamp(QUEUE_MIN * zoom, QUEUE_MAX * zoom)
-                .min(input.width * COLUMN_CEILING);
-            sheet(input, width)
-        }),
+        None => input.queue.then(|| sheet(input)),
     };
     Some(finish(
         input,
@@ -542,7 +628,7 @@ fn beside(input: &StageInput, alone: f64, lyrics: f64, queue: f64) -> Option<Arr
 
 /// Up Next beside a picture that has the lyrics over it as captions, or no
 /// lyrics at all.
-fn beside_queue(input: &StageInput, alone: f64, queue: f64, captions: bool) -> Option<Arrangement> {
+fn beside_queue(input: &StageInput, least: f64, queue: f64, captions: bool) -> Option<Arrangement> {
     let zoom = input.zoom;
     let gutter = GUTTER * zoom;
     let margin = MARGIN * zoom;
@@ -552,17 +638,18 @@ fn beside_queue(input: &StageInput, alone: f64, queue: f64, captions: bool) -> O
         return None;
     }
     let picture = fit_picture(input, room);
-    if picture.area() < keep_share(input) * alone {
+    let slot = slot_width(input, picture);
+    if picture.area() < least || slot > room.width {
         return None;
     }
-    let group = queue + gutter + picture.width;
+    let group = queue + gutter + slot;
     let start = ((input.width - group) / 2.0).max(margin);
-    let (video_x, queue_x) = match input.lyrics_side {
-        Side::Left => (start, start + picture.width + gutter),
+    let (slot_x, queue_x) = match input.lyrics_side {
+        Side::Left => (start, start + slot + gutter),
         Side::Right => (start + queue + gutter, start),
     };
     let video = Rect::new(
-        video_x,
+        slot_x + (slot - picture.width) / 2.0,
         picture_top(input, picture.height),
         picture.width,
         picture.height,
@@ -580,7 +667,7 @@ fn beside_queue(input: &StageInput, alone: f64, queue: f64, captions: bool) -> O
 
 /// The picture across the top with the lyrics under it, for a window taller
 /// than the picture needs.
-fn below(input: &StageInput, alone: f64) -> Option<Arrangement> {
+fn below(input: &StageInput, least: f64) -> Option<Arrangement> {
     let zoom = input.zoom;
     let margin = MARGIN * zoom;
     let top = if input.framed {
@@ -603,7 +690,7 @@ fn below(input: &StageInput, alone: f64) -> Option<Arrangement> {
         return None;
     }
     let picture = fit_picture(input, room);
-    if picture.area() < keep_share(input) * alone {
+    if picture.area() < least {
         return None;
     }
     let video = Rect::new(
@@ -620,12 +707,7 @@ fn below(input: &StageInput, alone: f64) -> Option<Arrangement> {
         lyrics_width,
         input.height - foot - lyrics_top,
     );
-    let queue = input.queue.then(|| {
-        let width = (input.width * QUEUE_SHARE)
-            .clamp(QUEUE_MIN * zoom, QUEUE_MAX * zoom)
-            .min(input.width * COLUMN_CEILING);
-        sheet(input, width)
-    });
+    let queue = input.queue.then(|| sheet(input));
     Some(finish(
         input,
         video,
@@ -638,7 +720,7 @@ fn below(input: &StageInput, alone: f64) -> Option<Arrangement> {
 
 /// The picture as large as the stage allows, shifted away from the column
 /// as far as it can go, with the column over it under a shade.
-fn over(input: &StageInput, column: f64, queue: Option<f64>) -> Arrangement {
+fn over(input: &StageInput, column: f64) -> Arrangement {
     let mut video = alone_picture(input);
     let free = match input.lyrics_side {
         Side::Left => Rect::new(column, 0.0, input.width - column, input.height),
@@ -648,32 +730,36 @@ fn over(input: &StageInput, column: f64, queue: Option<f64>) -> Arrangement {
         let centred = free.x + (free.width - video.width) / 2.0;
         video.x = centred.clamp(0.0, input.width - video.width);
     }
-    let lyrics = match input.lyrics_side {
-        Side::Left => side_column(input, 0.0, column),
-        Side::Right => side_column(input, input.width - column, column),
-    };
     let reach = (column * SCRIM_REACH).min(input.width);
-    let scrim = (!input.framed).then(|| Scrim {
-        rect: match input.lyrics_side {
-            Side::Left => Rect::new(0.0, 0.0, reach, input.height),
-            Side::Right => Rect::new(input.width - reach, 0.0, reach, input.height),
-        },
+    let along_the_side = |width: f64| match input.lyrics_side {
+        Side::Left => Rect::new(0.0, 0.0, width, input.height),
+        Side::Right => Rect::new(input.width - width, 0.0, width, input.height),
+    };
+    let scrim = Scrim {
+        rect: along_the_side(reach),
         side: input.lyrics_side,
-    });
+    };
     finish(
         input,
         video,
-        Some((Placement::Over, lyrics)),
-        scrim,
-        queue.map(|width| sheet(input, width)),
+        Some((Placement::Over, along_the_side(column))),
+        Some(scrim),
+        input.queue.then(|| sheet(input)),
         false,
     )
 }
 
 /// Up Next floating over the stage on the side away from the lyrics, clear of
-/// the header and the dock.
-fn sheet(input: &StageInput, width: f64) -> (Rect, bool) {
+/// the header and the dock. A stage too narrow for a column people can read
+/// gives it the whole width.
+fn sheet(input: &StageInput) -> (Rect, bool) {
     let gap = SHEET_GAP * input.zoom;
+    let column = queue_width(input);
+    let width = if column < QUEUE_MIN * input.zoom {
+        input.width - 2.0 * gap
+    } else {
+        column
+    };
     let x = match input.lyrics_side {
         Side::Left => input.width - width - gap,
         Side::Right => gap,
@@ -735,6 +821,7 @@ fn finish(
         scrim,
         queue,
         card,
+        covered: false,
     }
 }
 
@@ -1023,6 +1110,23 @@ mod tests {
     }
 
     #[test]
+    fn up_next_takes_the_whole_width_of_a_phone_wide_stage() {
+        for stage in [cover(410.0, 800.0), input(410.0, 800.0)] {
+            let arrangement = arrange(StageInput {
+                queue: true,
+                ..stage
+            });
+            let (queue, floating) = arrangement.queue.unwrap();
+            assert_eq!(floating, !stage.framed);
+            assert_eq!(arrangement.covered, stage.framed);
+            assert_eq!(queue.x, SHEET_GAP);
+            assert_eq!(queue.right(), 410.0 - SHEET_GAP);
+            assert!(queue.y >= stage.top_inset);
+            assert!(queue.bottom() <= 800.0 - stage.bottom_inset);
+        }
+    }
+
+    #[test]
     fn a_sheet_keeps_its_place_while_the_chrome_rests() {
         let shown = StageInput {
             queue: true,
@@ -1161,6 +1265,129 @@ mod tests {
         let card = arrangement.card.unwrap();
         assert!(lyrics.y >= card.y + stage.title_height);
         assert!(lyrics.bottom() <= 1400.0 - stage.bottom_inset);
+    }
+
+    /// The title under a cover, as tall as it is measured and as wide as it
+    /// may grow.
+    fn title_rect(stage: &StageInput, card: Anchor) -> Rect {
+        Rect::new(
+            card.x - card.max_width / 2.0,
+            card.y,
+            card.max_width,
+            stage.title_height,
+        )
+    }
+
+    fn every_panel_choice() -> impl Iterator<Item = (Option<LyricsStyle>, bool, Side)> {
+        [
+            (Some(LyricsStyle::Auto), false),
+            (None, true),
+            (Some(LyricsStyle::Auto), true),
+        ]
+        .into_iter()
+        .flat_map(|(lyrics, queue)| {
+            [Side::Left, Side::Right].map(|side| (lyrics, queue, side))
+        })
+    }
+
+    #[test]
+    fn no_panel_ever_lies_on_a_cover_its_title_or_another_panel() {
+        for width in (330..1500).step_by(13) {
+            for height in (400..1300).step_by(37) {
+                for (lyrics, queue, lyrics_side) in every_panel_choice() {
+                    let stage = StageInput {
+                        lyrics,
+                        queue,
+                        lyrics_side,
+                        ..cover(f64::from(width), f64::from(height))
+                    };
+                    let arrangement = arrange(stage);
+                    let mut shown: Vec<Rect> = arrangement
+                        .lyrics
+                        .map(|(_, rect)| rect)
+                        .into_iter()
+                        .chain(arrangement.queue.map(|(rect, _)| rect))
+                        .collect();
+                    assert_eq!(shown.len(), usize::from(lyrics.is_some()) + usize::from(queue));
+                    shown.extend(arrangement.card.map(|card| title_rect(&stage, card)));
+                    if !arrangement.covered {
+                        assert!(arrangement.card.is_some());
+                        shown.push(arrangement.video);
+                    }
+                    let at = format!("{width}x{height} {lyrics:?} {queue} {lyrics_side:?} {shown:?}");
+                    for (index, rect) in shown.iter().enumerate() {
+                        assert!(rect.x >= -1e-9 && rect.right() <= stage.width + 1e-9, "{at}");
+                        assert!(rect.y >= stage.top_inset, "{at}");
+                        assert!(rect.bottom() <= stage.height - stage.bottom_inset + 1e-9, "{at}");
+                        for other in &shown[index + 1..] {
+                            assert!(rect.intersection(*other).area() < 1.0, "{at}: {rect:?} {other:?}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_cover_beside_a_panel_is_large_enough_to_be_told() {
+        for width in (330..1500).step_by(13) {
+            for (lyrics, queue, lyrics_side) in every_panel_choice() {
+                let stage = StageInput {
+                    lyrics,
+                    queue,
+                    lyrics_side,
+                    ..cover(f64::from(width), 900.0)
+                };
+                let arrangement = arrange(stage);
+                assert!(
+                    arrangement.covered || arrangement.video.width >= COVER_LEAST - 1e-9,
+                    "{width} {lyrics:?} {queue}: {:?}",
+                    arrangement.video
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_middling_window_keeps_the_cover_beside_the_lyrics() {
+        let arrangement = arrange(StageInput {
+            lyrics: Some(LyricsStyle::Auto),
+            ..cover(630.0, 770.0)
+        });
+        assert_eq!(arrangement.placement(), Some(Placement::Beside));
+        assert!(!arrangement.covered);
+    }
+
+    #[test]
+    fn a_small_window_keeps_the_title_over_the_lyrics_when_the_cover_is_gone() {
+        let small = arrange(StageInput {
+            lyrics: Some(LyricsStyle::Auto),
+            ..cover(410.0, 600.0)
+        });
+        assert!(small.covered && small.card.is_some());
+        assert_eq!(small.placement(), Some(Placement::Below));
+        let low = arrange(StageInput {
+            lyrics: Some(LyricsStyle::Auto),
+            ..cover(410.0, 440.0)
+        });
+        assert!(low.covered && low.card.is_none());
+    }
+
+    #[test]
+    fn two_panels_share_a_stage_with_no_room_for_the_cover_between_them() {
+        for lyrics_side in [Side::Left, Side::Right] {
+            let arrangement = arrange(StageInput {
+                lyrics: Some(LyricsStyle::Auto),
+                queue: true,
+                lyrics_side,
+                ..cover(760.0, 800.0)
+            });
+            let (_, lyrics) = arrangement.lyrics.unwrap();
+            let (queue, _) = arrangement.queue.unwrap();
+            assert!(arrangement.covered && arrangement.card.is_none());
+            assert!((lyrics.width - queue.width).abs() < 1e-9);
+            assert_eq!(lyrics.x < queue.x, lyrics_side == Side::Left);
+        }
     }
 
     #[test]

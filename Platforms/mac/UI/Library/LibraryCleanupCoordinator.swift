@@ -55,7 +55,7 @@ enum LibraryCleanup {
         alert.icon = NSImage(systemSymbolName: "sparkles", accessibilityDescription: nil)
         var summary: [String] = []
         if plan.duplicateFileCount > 0 {
-            let size = ByteCountFormatter.string(fromByteCount: plan.reclaimedBytes, countStyle: .file)
+            let size = ByteCountFormatter.size(plan.reclaimedBytes)
             summary.append(String(localized: "Remove \(plan.duplicateFileCount) duplicate files, keeping the highest-quality copy and reclaiming \(size)."))
         }
         if plan.albumMergeCount > 0 {

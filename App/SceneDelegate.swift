@@ -316,6 +316,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         playerContainer.externalDockIsInline = { [weak tabs] in
             tabs?.accessoryIsInline ?? false
         }
+        playerContainer.externalDockStyle = { [weak tabs] in
+            tabs?.accessoryStyle ?? .unspecified
+        }
         tabs.onAccessoryLayoutChange = { [weak playerContainer] in
             playerContainer?.refreshExternalDock()
         }

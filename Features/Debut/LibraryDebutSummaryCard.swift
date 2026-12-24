@@ -141,7 +141,7 @@ final class LibraryDebutSummaryCard: UIView {
         guard aiSkippedForEntitlement else {
             label.text = LibraryDebutCopy.paywallLine
             label.font = .preferredFont(forTextStyle: .footnote)
-            label.textColor = .flaccyTertiaryLabel
+            label.textColor = .flaccySecondaryLabel
             return label
         }
         label.text = LibraryDebutCopy.aiSkippedHeadline

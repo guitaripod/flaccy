@@ -30,7 +30,11 @@ final class MacHomeTopRow: NSView {
         addSubview(view)
     }
 
-    func setWide(_ wide: Bool) {
+    /// Arranges the row for a page `width` points wide between its margins.
+    func fit(in width: CGFloat, wide: Bool) {
+        let sideBySide = wide && hero != nil && panel != nil
+        (hero as? MacHomeHeroView)?.fit(in: sideBySide ? width - MacHomeJumpBackInPanel.width - Self.gap : width)
+        panel?.fit(in: sideBySide ? MacHomeJumpBackInPanel.width : width)
         guard wide != isWide else { return }
         isWide = wide
         NSLayoutConstraint.deactivate(modeConstraints)
@@ -87,7 +91,7 @@ final class MacHomeTopRow: NSView {
                 hero.bottomAnchor.constraint(equalTo: bottomAnchor),
             ]
         case let (nil, panel?):
-            return panelAlone(panel) + [panel.trailingAnchor.constraint(equalTo: trailingAnchor)]
+            return panelAlone(panel)
         case (nil, nil):
             return [heightAnchor.constraint(equalToConstant: 0)]
         }
@@ -97,8 +101,8 @@ final class MacHomeTopRow: NSView {
         [
             panel.topAnchor.constraint(equalTo: topAnchor),
             panel.leadingAnchor.constraint(equalTo: leadingAnchor),
+            panel.trailingAnchor.constraint(equalTo: trailingAnchor),
             panel.bottomAnchor.constraint(equalTo: bottomAnchor),
-            panel.widthAnchor.constraint(equalToConstant: MacHomeJumpBackInPanel.width),
         ]
     }
 }
@@ -145,7 +149,7 @@ extension MacHomeViewController {
         model.onCoverClick = { [weak self] in self?.goToContext(context, album: album) }
         if isAlbum, let album {
             model.badge = hiResBadge(for: album)
-            model.metaText = [album.year, album.genre].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+            model.metaText = [album.year, album.genre].compactMap { $0 }.filter { !$0.isEmpty }.joinedByDots()
         } else {
             model.metaText = HomeCopy.songCount(point.trackCount)
         }
@@ -198,14 +202,14 @@ extension MacHomeViewController {
         return menu
     }
 
+    /// Opens the album or playlist the song in hand comes from, or the player when it comes from neither.
     private func goToContext(_ context: PlaybackContext, album: Album?) {
-        switch context.kind {
-        case .album:
-            if let album { LibraryNavigator.revealAlbum(title: album.title, artist: album.artist) }
-        case .playlist:
-            if let id = Int64(context.id) { LibraryNavigator.revealPlaylist(id: id) }
-        default:
-            break
+        if context.kind == .album, let album {
+            LibraryNavigator.revealAlbum(title: album.title, artist: album.artist)
+        } else if context.kind == .playlist, let id = Int64(context.id) {
+            LibraryNavigator.revealPlaylist(id: id)
+        } else {
+            NotificationCenter.default.post(name: .flaccyToggleNowPlaying, object: nil)
         }
     }
 
@@ -264,6 +268,11 @@ extension MacHomeViewController {
             title: HomeCopy.dayOneTitle,
             lines: lines
         )
+        model.onCoverClick = {
+            NotificationCenter.default.post(
+                name: .flaccyShowSection, object: nil, userInfo: [SectionNotificationKey.section: SidebarSection.albums.rawValue]
+            )
+        }
         model.actions = [
             .init(kind: .primary(title: HomeCopy.shuffleLibrary, symbol: "shuffle"), run: { MacHomeActions.shuffleLibrary() }),
             .init(kind: .secondary(title: HomeCopy.radio, symbol: "dot.radiowaves.left.and.right"), run: {
@@ -288,7 +297,7 @@ extension MacHomeViewController {
         return panel
     }
 
-    func memoryCard(_ feed: HomeFeed) -> NSView? {
+    func memoryCard(_ feed: HomeFeed) -> MacHomeStripCard? {
         guard let memory = feed.onThisDay else { return nil }
         let album = memory.album
         return MacHomeMemoryCard(
@@ -298,7 +307,7 @@ extension MacHomeViewController {
         )
     }
 
-    func weekCard(_ feed: HomeFeed) -> NSView? {
+    func weekCard(_ feed: HomeFeed) -> MacHomeStripCard? {
         guard let week = feed.week else { return nil }
         return MacHomeWeekCard(week: week, onOpenRecap: { MacHomeActions.openRecap() })
     }
@@ -322,7 +331,7 @@ extension MacHomeViewController {
             let card = MacHomeCard(
                 side: 164, cornerRadius: 10,
                 subject: .init(albums: index.albums(for: mix.tracks), seed: mix.id, playlistID: nil),
-                title: mix.title, subtitle: mix.subtitle, subtitleLines: 2, hasMenu: true
+                title: mix.title, subtitle: mix.subtitle, subtitleLines: 3, hasMenu: true
             )
             card.onClick = { MacHomeActions.play(mix, shuffled: false) }
             card.menuProvider = { [weak self] in self?.mixMenu(mix, window: window) }

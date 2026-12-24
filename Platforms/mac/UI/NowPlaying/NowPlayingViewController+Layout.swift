@@ -102,7 +102,7 @@ extension NowPlayingViewController {
     func applyBackdropTone() {
         let dark = view.effectiveAppearance.isDark
         let base: NSColor = dark ? .black : .white
-        let alphas: [CGFloat] = dark ? [0.62, 0.34, 0.68] : [0.74, 0.6, 0.78]
+        let alphas: [CGFloat] = dark ? [0.62, 0.34, 0.68] : [0.4, 0.15, 0.4]
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         scrim.colors = alphas.map { base.withAlphaComponent($0).cgColor }
@@ -110,14 +110,10 @@ extension NowPlayingViewController {
     }
 
     func buildHeader() -> NSView {
-        let container = NSView()
-
         let closeButton = TransportButton(
             symbolName: "chevron.down", pointSize: 14, accessibilityLabel: String(localized: "Close Now Playing"),
             target: self, action: #selector(closeTapped)
         )
-        closeButton.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(closeButton)
 
         lyricsCapsule = CapsuleButton(symbolName: "quote.bubble", title: String(localized: "Lyrics")) { [weak self] _ in
             self?.togglePanel(.lyrics)
@@ -139,24 +135,7 @@ extension NowPlayingViewController {
         let toggles = NSStackView(views: [lyricsCapsule, notesCapsule, queueCapsule, swapCapsule])
         toggles.orientation = .horizontal
         toggles.spacing = 8
-        toggles.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(toggles)
-
-        let aux = buildActionCapsules()
-        aux.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(aux)
-
-        NSLayoutConstraint.activate([
-            closeButton.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 60),
-            closeButton.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-            toggles.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-            toggles.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-            toggles.topAnchor.constraint(equalTo: container.topAnchor),
-            toggles.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-            aux.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            aux.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-        ])
-        return container
+        return NowPlayingHeaderView(close: closeButton, panels: toggles, actions: buildActionCapsules())
     }
 
     func buildTransportDock() -> NSView {
@@ -261,11 +240,11 @@ extension NowPlayingViewController {
         volumeSlider.heightAnchor.constraint(equalToConstant: 30).isActive = true
 
         volumeLabel.font = .monospacedDigitSystemFont(ofSize: 10.5, weight: .medium)
-        volumeLabel.textColor = MacColors.tertiaryLabel
+        volumeLabel.textColor = MacColors.secondaryLabel
         volumeLabel.alignment = .trailing
         volumeLabel.setContentHuggingPriority(.required, for: .horizontal)
         volumeLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
-        volumeLabel.widthAnchor.constraint(equalToConstant: 34).isActive = true
+        volumeLabel.widthAnchor.constraint(equalToConstant: 40).isActive = true
 
         let row = NSStackView(views: [volumeButton, volumeSlider, volumeLabel])
         row.orientation = .horizontal

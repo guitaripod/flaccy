@@ -92,7 +92,7 @@ final class AlbumDetailViewController: NSViewController {
         headerText.setCustomSpacing(4, after: titleLabel)
 
         footerLabel.font = .systemFont(ofSize: 12)
-        footerLabel.textColor = MacColors.tertiaryLabel
+        footerLabel.textColor = MacColors.secondaryLabel
 
         similarRow.onSelectArtist = { [weak self] name in
             self?.onSelectArtist?(name)
@@ -179,7 +179,7 @@ final class AlbumDetailViewController: NSViewController {
         var metaParts: [String] = []
         if let year = album.year, !year.isEmpty { metaParts.append(year) }
         if let genre = album.genre, !genre.isEmpty { metaParts.append(genre) }
-        metaLabel.stringValue = metaParts.joined(separator: " · ")
+        metaLabel.stringValue = metaParts.joinedByDots()
         metaLabel.isHidden = metaParts.isEmpty || isAwaitingMetadata
 
         rebuildChips(playCount: listenCount)
@@ -421,7 +421,7 @@ final class AlbumDetailViewController: NSViewController {
         )) ?? nil
         guard record?.lastFailure == .transport else { return }
         metaLabel.stringValue = String(localized: "Couldn't reach the metadata sources. Year and genre will load once you're online.")
-        metaLabel.textColor = MacColors.tertiaryLabel
+        metaLabel.textColor = MacColors.secondaryLabel
         metaLabel.isHidden = false
     }
 

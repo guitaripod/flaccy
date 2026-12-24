@@ -17,6 +17,7 @@ final class PlaylistListSurface: NSObject, TrackPageSurface {
     private let table = SongsTableView()
     private let height: NSLayoutConstraint
     private var displayed: [Int] = []
+    private var names: [String] = []
 
     var view: NSView { host }
 
@@ -33,8 +34,7 @@ final class PlaylistListSurface: NSObject, TrackPageSurface {
         table.allowsMultipleSelection = true
         table.dataSource = self
         table.delegate = self
-        table.target = self
-        table.doubleAction = #selector(rowDoubleClicked)
+        table.onOpenRow = { [weak self] row in self?.play(from: row) }
         table.registerForDraggedTypes([Self.dragType])
         table.onDeleteRows = { [weak self] rows in self?.removeRows(at: rows) }
         table.menuProvider = { [weak self] row in self?.contextMenu(forRow: row) }
@@ -61,7 +61,9 @@ final class PlaylistListSurface: NSObject, TrackPageSurface {
 
     func reload() {
         displayed = model.entries.indices.filter(model.matches)
-        table.reloadData()
+        let before = names
+        names = displayed.map { model.entries[$0].name }
+        table.reloadData(keepingSelectionFrom: before, to: names)
         height.constant = CGFloat(displayed.count) * Self.rowHeight
     }
 
@@ -92,8 +94,7 @@ final class PlaylistListSurface: NSObject, TrackPageSurface {
         )
     }
 
-    @objc private func rowDoubleClicked() {
-        let row = table.clickedRow
+    private func play(from row: Int) {
         guard displayed.indices.contains(row) else { return }
         let tracks = model.entries.map(\.track)
         MidgarLog.info("Playing \(tracks[displayed[row]].title) from \(model.pageName())", category: .playback)
@@ -176,6 +177,7 @@ extension PlaylistListSurface: NSTableViewDelegate {
         cell.row.onToggleLove = {
             Task { _ = await LovedTracksService.shared.toggleLove(track: entry.track) }
         }
+        cell.row.onPress = { [weak self] in self?.play(from: row) }
         return cell
     }
 

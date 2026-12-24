@@ -28,7 +28,19 @@ const CROSSFADE_MS: u32 = 450;
 const NAME_SIZES: [f64; 6] = [96.0, 80.0, 66.0, 54.0, 44.0, 36.0];
 /// A heavy display face runs about this wide per character, in ems.
 const NAME_EM_PER_CHAR: f64 = 0.58;
-const TEXT_INSET: i32 = 40;
+/// How far the page's words and pictures stand from its sides, and how far in a
+/// window with no room to give away.
+pub(super) const SIDE_INSET: i32 = 40;
+const NARROW_SIDE_INSET: i32 = 16;
+const NARROW_WIDTH: i32 = 520;
+
+pub(super) fn side_inset(width: i32) -> i32 {
+    if width <= NARROW_WIDTH {
+        NARROW_SIDE_INSET
+    } else {
+        SIDE_INSET
+    }
+}
 
 mod imp {
     use super::*;
@@ -302,12 +314,14 @@ impl NameFit {
             return;
         }
         let zoom = crate::ui::ui_scale::current();
+        let leading = side_inset(width);
         let trailing = match sleeve_side(width as f32, hero_height(width, zoom) as f32) {
             Some(side) if self.sleeve.get() => (side + SLEEVE_INSET) as i32 + 32,
-            _ => TEXT_INSET,
+            _ => leading,
         };
+        text.set_margin_start(leading);
         text.set_margin_end(trailing);
-        let room = (width - TEXT_INSET - trailing).max(120) as f64;
+        let room = (width - leading - trailing).max(120) as f64;
         let size = name_size(&self.name, room / zoom) * zoom;
         let attributes = pango::AttrList::new();
         attributes.insert(pango::AttrSize::new_size_absolute(
@@ -370,8 +384,8 @@ impl Hero {
             .spacing(4)
             .valign(gtk::Align::End)
             .halign(gtk::Align::Fill)
-            .margin_start(TEXT_INSET)
-            .margin_end(TEXT_INSET)
+            .margin_start(SIDE_INSET)
+            .margin_end(SIDE_INSET)
             .margin_bottom(30)
             .build();
         text.append(&eyebrow);
@@ -497,6 +511,14 @@ impl Hero {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_phone_wide_page_gives_its_margins_to_what_it_shows() {
+        assert_eq!(side_inset(1400), SIDE_INSET);
+        assert_eq!(side_inset(NARROW_WIDTH + 1), SIDE_INSET);
+        assert_eq!(side_inset(NARROW_WIDTH), NARROW_SIDE_INSET);
+        assert_eq!(side_inset(360), NARROW_SIDE_INSET);
+    }
 
     #[test]
     fn hero_height_follows_the_width_within_its_bounds() {

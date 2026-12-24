@@ -33,9 +33,9 @@ enum DebugSongVolumeShot {
             MidgarLog.error("DebugDrive: no popover to capture for \(name)", category: .general)
             return
         }
-        let path = NSTemporaryDirectory() + name + ".png"
-        try? data.write(to: URL(fileURLWithPath: path))
-        MidgarLog.info("DebugDrive: captured popover to \(path)", category: .general)
+        let picture = DebugDrive.pictureURL(name)
+        try? data.write(to: picture)
+        MidgarLog.info("DebugDrive: captured popover to \(picture.path)", category: .general)
     }
 }
 #endif

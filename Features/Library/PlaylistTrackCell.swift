@@ -10,7 +10,7 @@ final class PlaylistTrackCell: UITableViewCell {
     static let reuseID = "PlaylistTrackCell"
     static let artworkSide: CGFloat = 44
 
-    private let artworkView = UIImageView()
+    private let artworkView = CoverImageView()
     private let titleLabel = UILabel()
     private lazy var titleRow = TitleWithChipView(titleLabel: titleLabel)
     private let subtitleLabel = UILabel()
@@ -54,7 +54,7 @@ final class PlaylistTrackCell: UITableViewCell {
         durationLabel.font = UIFontMetrics(forTextStyle: .footnote)
             .scaledFont(for: .monospacedDigitSystemFont(ofSize: 13, weight: .regular))
         durationLabel.adjustsFontForContentSizeCategory = true
-        durationLabel.textColor = .flaccyTertiaryLabel
+        durationLabel.textColor = .flaccySecondaryLabel
         durationLabel.textAlignment = .trailing
         durationLabel.setContentHuggingPriority(.required, for: .horizontal)
         durationLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -115,7 +115,7 @@ final class PlaylistTrackCell: UITableViewCell {
     func configure(with track: Track, isCurrent: Bool, isPlaying: Bool, isSuggestion: Bool = false) {
         titleLabel.text = track.title
         let album = track.albumTitle.trimmingCharacters(in: .whitespaces)
-        subtitleLabel.text = album.isEmpty ? track.artist : "\(track.artist) · \(album)"
+        subtitleLabel.text = album.isEmpty ? track.artist : [track.artist, album].joinedByDots()
         let newMix = track.showsNewMix
         let downloaded = track.isDownloadedRemote
         titleRow.setNewMix(newMix)

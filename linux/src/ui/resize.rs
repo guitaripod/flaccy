@@ -16,28 +16,40 @@ use std::rc::Rc;
 /// callback shows or hides is laid out in the same frame, with no flash of the
 /// old arrangement.
 pub fn watch_width(widget: &impl IsA<gtk::Widget>, on_change: impl Fn(i32, i32) + 'static) {
-    watch(widget, move |(width, _), (previous, _)| {
-        if width != previous {
-            on_change(width, previous);
-        }
-    });
+    watch(widget.as_ref(), |widget| laid_out(widget.width()), on_change);
 }
 
-/// [`watch_width`] for a page whose arrangement depends on its height too:
-/// `on_change(width, height)` runs whenever either is a new one.
+/// The same for the height. What a list pads itself with by its own height
+/// belongs here and not in its adjustment's signals: those fire in the middle
+/// of the layout, after the list was given its room, so the padding they
+/// change squeezes the rows until the next frame.
+pub fn watch_height(widget: &impl IsA<gtk::Widget>, on_change: impl Fn(i32, i32) + 'static) {
+    watch(widget.as_ref(), |widget| laid_out(widget.height()), on_change);
+}
+
+/// The same for a page whose arrangement depends on both: `on_change(width,
+/// height)` runs whenever either is a new one.
 pub fn watch_size(widget: &impl IsA<gtk::Widget>, on_change: impl Fn(i32, i32) + 'static) {
-    watch(widget, move |(width, height), _| on_change(width, height));
+    let size = |widget: &gtk::Widget| laid_out(widget.width()).map(|width| (width, widget.height()));
+    watch(widget.as_ref(), size, move |(width, height), _| on_change(width, height));
 }
 
-type Size = (i32, i32);
+/// A widget that was given no room yet is one pixel wide or none.
+fn laid_out(extent: i32) -> Option<i32> {
+    Some(extent).filter(|extent| *extent > 1)
+}
 
-fn watch(widget: &impl IsA<gtk::Widget>, on_change: impl Fn(Size, Size) + 'static) {
+fn watch<T: Copy + Default + PartialEq + 'static>(
+    widget: &gtk::Widget,
+    extent: fn(&gtk::Widget) -> Option<T>,
+    on_change: impl Fn(T, T) + 'static,
+) {
     let watch = Rc::new(Watch {
-        last: Cell::new((0, 0)),
+        extent,
+        last: Cell::new(T::default()),
         on_change: Box::new(on_change),
         attached: RefCell::new(None),
     });
-    let widget = widget.as_ref();
     {
         let watch = Rc::clone(&watch);
         widget.connect_realize(move |widget| watch.attach(widget));
@@ -51,15 +63,16 @@ fn watch(widget: &impl IsA<gtk::Widget>, on_change: impl Fn(Size, Size) + 'stati
     }
 }
 
-struct Watch {
-    last: Cell<Size>,
-    on_change: Box<dyn Fn(Size, Size)>,
+struct Watch<T> {
+    extent: fn(&gtk::Widget) -> Option<T>,
+    last: Cell<T>,
+    on_change: Box<dyn Fn(T, T)>,
     attached: RefCell<Option<(gtk::gdk::FrameClock, glib::SignalHandlerId)>>,
 }
 
-impl Watch {
+impl<T: Copy + PartialEq + 'static> Watch<T> {
     /// Listens to the toplevel's frame clock. The handler is connected after
-    /// the toolkit's own layout handler, so it reads the widths that layout
+    /// the toolkit's own layout handler, so it reads the sizes that layout
     /// just assigned.
     fn attach(self: &Rc<Self>, widget: &gtk::Widget) {
         self.detach();
@@ -88,11 +101,10 @@ impl Watch {
     }
 
     fn check(&self, widget: &gtk::Widget) {
-        let size = (widget.width(), widget.height());
-        if size.0 <= 1 || size == self.last.get() {
+        let Some(extent) = (self.extent)(widget).filter(|extent| *extent != self.last.get()) else {
             return;
-        }
-        let previous = self.last.replace(size);
-        (self.on_change)(size, previous);
+        };
+        let previous = self.last.replace(extent);
+        (self.on_change)(extent, previous);
     }
 }

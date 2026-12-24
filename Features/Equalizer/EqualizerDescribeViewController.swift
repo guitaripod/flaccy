@@ -562,8 +562,8 @@ final class EqualizerDescribeViewController: UIViewController, UITextViewDelegat
         curveLine.path = line.cgPath
         curveFill.path = fill.cgPath
         for layer in [curveZero, curveLine, curveFill] { layer.frame = rect }
-        curveTopLabel.text = "+\(Int(span)) dB"
-        curveBottomLabel.text = "\u{2212}\(Int(span)) dB"
+        curveTopLabel.text = EqualizerCopy.wholeLevel(span)
+        curveBottomLabel.text = EqualizerCopy.wholeLevel(-span)
     }
 
     #if DEBUG

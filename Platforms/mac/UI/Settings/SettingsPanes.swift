@@ -73,7 +73,7 @@ final class GeneralSettingsPane: SettingsPane {
         formStack.addArrangedSubview(remindersCheckbox)
         remindersExplanation.stringValue = PaywallCopy.reminderSummary
         remindersExplanation.font = .systemFont(ofSize: 11)
-        remindersExplanation.textColor = .tertiaryLabelColor
+        remindersExplanation.textColor = .secondaryLabelColor
         addFullWidth(remindersExplanation)
         formStack.addArrangedSubview(separator())
 
@@ -93,7 +93,8 @@ final class GeneralSettingsPane: SettingsPane {
         launchTitle.font = .systemFont(ofSize: 13)
         let customizeHomeButton = NSButton(title: HomeCopy.customizeHomeMenu, target: self, action: #selector(customizeHomeTapped))
         customizeHomeButton.bezelStyle = .rounded
-        addRow([launchTitle, launchPopUp, customizeHomeButton], spacing: 8)
+        addRow([launchTitle, launchPopUp], spacing: 8)
+        formStack.addArrangedSubview(customizeHomeButton)
         loginCheckbox.target = self
         loginCheckbox.action = #selector(loginToggled)
         formStack.addArrangedSubview(loginCheckbox)

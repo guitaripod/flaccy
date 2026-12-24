@@ -75,6 +75,8 @@ final class AddServerPanelViewController: NSViewController, NSTextFieldDelegate 
         grid.columnSpacing = 12
         grid.column(at: 0).xPlacement = .trailing
         grid.column(at: 1).width = 300
+        grid.column(at: 1).xPlacement = .fill
+        grid.cell(for: kindControl)?.xPlacement = .leading
         usernameRow = grid.row(at: 2)
         passwordRow = grid.row(at: 3)
         apiKeyRow = grid.row(at: 4)
@@ -158,6 +160,7 @@ final class AddServerPanelViewController: NSViewController, NSTextFieldDelegate 
 
     private func configure(_ field: NSTextField, placeholder: String, id: String) {
         field.placeholderString = placeholder
+        field.writeFromTheLeadingEdge()
         field.delegate = self
         field.lineBreakMode = .byTruncatingTail
         field.setAccessibilityIdentifier(id)

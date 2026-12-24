@@ -257,7 +257,7 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
     private static func configure(_ cell: ListArtworkCell, with track: Track) {
         var content = UIListContentConfiguration.subtitleCell()
         content.text = track.title
-        content.secondaryText = "\(track.artist) · \(track.albumTitle)"
+        content.secondaryText = [track.artist, track.albumTitle].joinedByDots()
         content.textProperties.numberOfLines = 1
         content.secondaryTextProperties.numberOfLines = 1
         content.secondaryTextProperties.color = .flaccySecondaryLabel

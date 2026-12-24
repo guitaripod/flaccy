@@ -4,23 +4,6 @@ import MidgarCore
 import FlaccyCore
 import FlaccyEngine
 
-/// A flipped document view that reports when its width changes.
-final class MacHomeDocumentView: NSView {
-
-    var onWidthChange: ((CGFloat) -> Void)?
-
-    private var reportedWidth: CGFloat = -1
-
-    override var isFlipped: Bool { true }
-
-    override func layout() {
-        super.layout()
-        guard bounds.width != reportedWidth else { return }
-        reportedWidth = bounds.width
-        onWidthChange?(bounds.width)
-    }
-}
-
 /// The first thing the Mac shows: where you left off, what to go back to, what
 /// was made for you and what is new, put together from a `HomeFeed` that is
 /// built off the main actor and rebuilt when anything it reads changes.
@@ -29,19 +12,18 @@ final class MacHomeViewController: NSViewController {
     static let sidePadding: CGFloat = 32
     static let maximumContentWidth: CGFloat = 1500
     static let wideBreakpoint: CGFloat = 1100
-    static let stackedStripBreakpoint: CGFloat = 680
 
     private let backdrop = MacHomeBackdropView()
     private let launchPlaceholder = MacHomeLaunchPlaceholderView()
     private let scrollView = NSScrollView()
-    private let document = MacHomeDocumentView()
+    private let document = MacPageDocumentView()
     private let column = NSStackView()
     private var emptyHost: NSView?
     private var backdropTop: NSLayoutConstraint?
     private var columnFill: NSLayoutConstraint?
-    private var topRow: MacHomeTopRow?
+    private var topRows: [MacHomeTopRow] = []
     private var heroRow: MacHomeTopRow?
-    private var strips: [NSStackView] = []
+    private var strips: [MacHomeStrip] = []
     private var observers: [NSObjectProtocol] = []
     private var surfaceCancellable: AnyCancellable?
     private var feed: HomeFeed?
@@ -200,12 +182,9 @@ final class MacHomeViewController: NSViewController {
     }
 
     private func widthDidChange(_ width: CGFloat) {
-        topRow?.setWide(isWide)
+        topRows.forEach { $0.fit(in: contentWidth, wide: isWide) }
+        strips.forEach { $0.fit(in: contentWidth) }
         todaysAlbum.fit(contentWidth)
-        let stacked = contentWidth < Self.stackedStripBreakpoint
-        for strip in strips {
-            strip.orientation = stacked ? .vertical : .horizontal
-        }
     }
 
     private func startObserving() {
@@ -350,7 +329,7 @@ final class MacHomeViewController: NSViewController {
             column.removeArrangedSubview(view)
             view.removeFromSuperview()
         }
-        topRow = nil
+        topRows = []
         heroRow = nil
         strips = []
     }
@@ -407,23 +386,23 @@ final class MacHomeViewController: NSViewController {
             addFull(recentlyAdded(feed))
         case .single(.todaysAlbum):
             addFull(todaysAlbumSection(feed))
-        case .single(.onThisDay):
-            if let card = memoryCard(feed) { addFull(card) }
-        case .single(.thisWeek):
-            if let card = weekCard(feed) { addFull(card) }
+        case .single(let section):
+            addStrip([section], feed: feed)
         case .pair(let first, let second):
-            let cards = [first, second].compactMap { card(for: $0, feed: feed) }
-            guard !cards.isEmpty else { return }
-            let strip = NSStackView(views: cards)
-            strip.orientation = .horizontal
-            strip.distribution = .fillEqually
-            strip.spacing = 16
-            strips.append(strip)
-            addFull(strip)
+            addStrip([first, second], feed: feed)
         }
     }
 
-    private func card(for section: HomeSection, feed: HomeFeed) -> NSView? {
+    private func addStrip(_ sections: [HomeSection], feed: HomeFeed) {
+        let cards = sections.compactMap { card(for: $0, feed: feed) }
+        guard !cards.isEmpty else { return }
+        let strip = MacHomeStrip(cards)
+        strip.fit(in: contentWidth)
+        strips.append(strip)
+        addFull(strip)
+    }
+
+    private func card(for section: HomeSection, feed: HomeFeed) -> MacHomeStripCard? {
         switch section {
         case .onThisDay: memoryCard(feed)
         case .thisWeek: weekCard(feed)
@@ -440,8 +419,8 @@ final class MacHomeViewController: NSViewController {
         let row = MacHomeTopRow()
         if hero { row.setHero(heroView(feed)) }
         if panel { row.setPanel(jumpBackInPanel(feed)) }
-        row.setWide(isWide)
-        topRow = row
+        row.fit(in: contentWidth, wide: isWide)
+        topRows.append(row)
         if hero { heroRow = row }
         addFull(row)
     }

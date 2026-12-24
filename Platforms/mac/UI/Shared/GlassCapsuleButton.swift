@@ -6,23 +6,62 @@ final class GlassCapsuleButton: NSControl {
 
     var onClick: (() -> Void)?
 
+    /// Called when the button is shown or hidden or gets another title, for the row that shares its width out.
+    var onWidthChange: (() -> Void)?
+
+    private static let wordsInset: CGFloat = 16
+    private static let symbolInset: CGFloat = 12
+    private static let spacing: CGFloat = 6
+
     private let iconView = NSImageView()
     private let label = NSTextField(labelWithString: "")
+    private let row = NSStackView()
     private let highlightView = NSView()
-    private var host: NSView?
+    private let hasSymbol: Bool
+    private let iconOnly: Bool
 
     override var isEnabled: Bool {
-        didSet { alphaValue = isEnabled ? 1 : 0.4 }
+        didSet {
+            alphaValue = isEnabled ? 1 : 0.4
+            setAccessibilityEnabled(isEnabled)
+        }
+    }
+
+    override var isHidden: Bool {
+        didSet { if isHidden != oldValue { onWidthChange?() } }
     }
 
     var title: String {
         get { label.stringValue }
-        set { label.stringValue = newValue }
+        set {
+            guard newValue != label.stringValue else { return }
+            label.stringValue = newValue
+            setAccessibilityLabel(newValue)
+            onWidthChange?()
+        }
+    }
+
+    /// Whether a row without room for the words asked for the symbol alone. The title is the tooltip then.
+    var isCompact = false {
+        didSet { if isCompact != oldValue { showWords() } }
+    }
+
+    /// How wide the button is with everything it has to show.
+    var fullWidth: CGFloat {
+        iconOnly ? symbolWidth : Self.wordsInset * 2 + label.intrinsicContentSize.width
+            + (hasSymbol ? iconView.intrinsicContentSize.width + Self.spacing : 0)
+    }
+
+    /// How wide it is with its symbol alone. A button without a symbol keeps its words.
+    var symbolWidth: CGFloat {
+        hasSymbol ? Self.symbolInset * 2 + iconView.intrinsicContentSize.width : fullWidth
     }
 
     /// `iconOnly` drops the words and keeps the glyph, with the title still
     /// serving as the tooltip and the accessibility label.
     init(title: String, symbolName: String?, prominent: Bool = false, iconOnly: Bool = false) {
+        hasSymbol = symbolName != nil
+        self.iconOnly = iconOnly && symbolName != nil
         super.init(frame: .zero)
         wantsLayer = true
 
@@ -30,27 +69,21 @@ final class GlassCapsuleButton: NSControl {
         label.font = .systemFont(ofSize: 13, weight: .semibold)
         label.textColor = .labelColor
 
-        var views: [NSView] = []
         if let symbolName {
             iconView.image = MacSymbolImage.image(symbolName, accessibilityDescription: title)
             iconView.symbolConfiguration = .init(pointSize: 12, weight: .semibold)
             iconView.contentTintColor = .flaccyLabel
-            views.append(iconView)
+            row.addArrangedSubview(iconView)
         }
-        if !(iconOnly && symbolName != nil) {
-            views.append(label)
-        }
-
-        let stack = NSStackView(views: views)
-        stack.orientation = .horizontal
-        stack.spacing = 6
-        stack.edgeInsets = NSEdgeInsets(top: 8, left: iconOnly ? 12 : 16, bottom: 8, right: iconOnly ? 12 : 16)
+        row.addArrangedSubview(label)
+        row.orientation = .horizontal
+        row.spacing = Self.spacing
+        showWords()
 
         let tint: NSColor? = prominent ? MacColors.fill(0.12) : nil
-        let surface = MacLiquidGlass.surface(hosting: stack, cornerRadius: 16, tint: tint)
+        let surface = MacLiquidGlass.surface(hosting: row, cornerRadius: 16, tint: tint)
         surface.translatesAutoresizingMaskIntoConstraints = false
         addSubview(surface)
-        host = surface
 
         highlightView.wantsLayer = true
         highlightView.layer?.backgroundColor = MacColors.fill(0.12).cgColor
@@ -72,14 +105,22 @@ final class GlassCapsuleButton: NSControl {
             heightAnchor.constraint(equalToConstant: 32),
         ])
 
-        setAccessibilityRole(.button)
-        setAccessibilityLabel(title)
-        if iconOnly {
-            toolTip = title
-        }
+        speak(as: .button, title)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    private func showWords() {
+        let symbolAlone = iconOnly || (isCompact && hasSymbol)
+        let inset = symbolAlone ? Self.symbolInset : Self.wordsInset
+        label.isHidden = symbolAlone
+        row.edgeInsets = NSEdgeInsets(top: 8, left: inset, bottom: 8, right: inset)
+        if symbolAlone {
+            toolTip = title
+        } else if toolTip == title {
+            toolTip = nil
+        }
+    }
 
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
@@ -113,6 +154,11 @@ final class GlassCapsuleButton: NSControl {
         if isEnabled, bounds.contains(convert(event.locationInWindow, from: nil)) {
             onClick?()
         }
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        guard isEnabled else { return false }
+        return press { [weak self] in self?.onClick?() }
     }
 
     override func resetCursorRects() {

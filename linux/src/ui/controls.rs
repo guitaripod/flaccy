@@ -131,6 +131,29 @@ pub fn hero_backdrop(dominant: &Rc<RefCell<Option<(u8, u8, u8)>>>) -> gtk::Drawi
     backdrop
 }
 
+/// Repaints a widget that draws itself when the light/dark setting or the
+/// palette changes, and lets go of the global dark-mode handler with it: pages
+/// redraw their charts on every update, so handlers left behind would pile up
+/// for as long as the app runs.
+pub fn redraw_on_theme_change(widget: &impl IsA<gtk::Widget>) {
+    let widget = widget.upcast_ref::<gtk::Widget>();
+    let weak = widget.downgrade();
+    let handler = adw::StyleManager::default().connect_dark_notify(move |_| {
+        if let Some(widget) = weak.upgrade() {
+            widget.queue_draw();
+        }
+    });
+    let handler = RefCell::new(Some(handler));
+    widget.connect_destroy(move |_| {
+        if let Some(handler) = handler.borrow_mut().take() {
+            adw::StyleManager::default().disconnect(handler);
+        }
+    });
+    if let Some(controller) = crate::theme::ThemeController::current() {
+        controller.connect_changed_widget(widget, |widget| widget.queue_draw());
+    }
+}
+
 /// Reflects Last.fm love state on a heart button; shared by the mini transport
 /// and the full-window player so both stay identical.
 pub fn set_love_appearance(button: &gtk::Button, loved: bool) {
@@ -162,23 +185,6 @@ pub fn apply_repeat(repeat: &gtk::Button, mode: RepeatMode) {
             repeat.add_css_class("accent-toggle");
         }
     }
-}
-
-/// Turns a metadata label into a click-to-navigate affordance: pointer cursor,
-/// hover underline, and a destination tooltip.
-pub fn attach_label_nav(
-    ui: &Rc<Ui>,
-    label: &gtk::Label,
-    tooltip: &str,
-    go: impl Fn(&Rc<Ui>) + 'static,
-) {
-    label.add_css_class("nav-link");
-    label.set_cursor_from_name(Some("pointer"));
-    label.set_tooltip_text(Some(tooltip));
-    let click = gtk::GestureClick::new();
-    let ui = Rc::clone(ui);
-    click.connect_released(move |_, _, _, _| go(&ui));
-    label.add_controller(click);
 }
 
 pub fn volume_icon_name(volume: f64) -> &'static str {
@@ -404,7 +410,9 @@ pub fn build_equalizer_indicator() -> gtk::DrawingArea {
     let area = gtk::DrawingArea::builder()
         .content_width(15)
         .content_height(14)
+        .accessible_role(gtk::AccessibleRole::Img)
         .build();
+    area.update_property(&[gtk::accessible::Property::Label("Now playing")]);
     area.add_css_class("eq-indicator");
     area.set_draw_func(draw_equalizer);
     area.connect_map(|area| {

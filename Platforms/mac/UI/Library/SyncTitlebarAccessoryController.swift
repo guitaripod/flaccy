@@ -14,7 +14,7 @@ final class SyncTitlebarAccessoryController: NSTitlebarAccessoryViewController {
 
     private static let initialWidth: CGFloat = 76
 
-    private let pill = NSView()
+    private let pill = MacPressView()
     private let icon = NSImageView()
     private let label = NSTextField(labelWithString: "")
     private var cancellable: AnyCancellable?
@@ -59,6 +59,7 @@ final class SyncTitlebarAccessoryController: NSTitlebarAccessoryViewController {
 
         let click = NSClickGestureRecognizer(target: self, action: #selector(showMenu))
         pill.addGestureRecognizer(click)
+        pill.onPress = { [weak self] in self?.showMenu() }
     }
 
     override func viewDidLoad() {
@@ -86,7 +87,7 @@ final class SyncTitlebarAccessoryController: NSTitlebarAccessoryViewController {
             label.stringValue = EnrichmentJobCopy.pause(for: job).headline
             pill.toolTip = EnrichmentJobCopy.line(for: job)
         }
-        view.setAccessibilityLabel(EnrichmentJobCopy.accessibilityValue(for: job))
+        pill.speak(as: .button, EnrichmentJobCopy.accessibilityValue(for: job))
         sizeToChip()
     }
 

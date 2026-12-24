@@ -14,7 +14,7 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
     var discSections: [DiscSection<Track>] = []
     let backdropView = AmbientPaletteBackdropView()
     let artworkCard = UIView()
-    let artworkView = UIImageView()
+    let artworkView = CoverImageView()
     let titleMarquee = MarqueeLabel()
     var accentColor: UIColor = .white
     let genreChipsHolder = UIView()
@@ -85,13 +85,13 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        setNavigationBarDark(true)
+        setBarsDark(true)
         applyBarFoot()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        setNavigationBarDark(false)
+        setBarsDark(false)
     }
 
     deinit {

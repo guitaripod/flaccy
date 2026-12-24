@@ -215,7 +215,7 @@ extension LibraryViewController {
             content.secondaryText = unseen > 0
                 ? String(localized: "\(unseen) new suggestions")
                 : String(localized: "Music to get & discoveries")
-            content.secondaryTextProperties.color = unseen > 0 ? .systemTeal : .flaccySecondaryLabel
+            content.secondaryTextProperties.color = unseen > 0 ? UIColor.systemTeal.forWords : .flaccySecondaryLabel
             content.image = UIImage(systemName: "sparkle.magnifyingglass")
             content.imageProperties.tintColor = .systemTeal
             content.imageProperties.maximumSize = CGSize(width: 44, height: 44)
@@ -236,7 +236,7 @@ extension LibraryViewController {
 
         let songRegistration = UICollectionView.CellRegistration<ListArtworkCell, Track> { [weak self] cell, _, track in
             self?.configureArtworkRow(
-                cell: cell, title: track.title, subtitle: "\(track.artist) · \(track.albumTitle)",
+                cell: cell, title: track.title, subtitle: [track.artist, track.albumTitle].joinedByDots(),
                 albumTitle: track.albumTitle, artist: track.artist, cornerRadius: 4
             )
             let downloaded = track.isDownloadedRemote

@@ -109,7 +109,7 @@ private final class MacSuggestionRow: NSView {
         title.font = .systemFont(ofSize: 13, weight: .medium)
         title.lineBreakMode = .byTruncatingTail
         let album = track.albumTitle.trimmingCharacters(in: .whitespaces)
-        let detail = NSTextField(labelWithString: album.isEmpty ? track.artist : "\(track.artist) · \(album)")
+        let detail = NSTextField(labelWithString: album.isEmpty ? track.artist : [track.artist, album].joinedByDots())
         detail.font = .systemFont(ofSize: 11)
         detail.textColor = MacColors.secondaryLabel
         detail.lineBreakMode = .byTruncatingTail

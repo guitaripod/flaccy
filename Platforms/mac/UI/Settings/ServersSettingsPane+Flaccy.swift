@@ -78,10 +78,10 @@ extension ServersSettingsPane {
         status.font = .systemFont(ofSize: 11)
         status.textColor = flaccy.needsPro ? .flaccyAccent : .secondaryLabelColor
         status.setAccessibilityIdentifier("settings.flaccyServer.status")
-        let counts = [flaccy.songs, flaccy.deviceCount.map(FlaccyServerRowModel.devices)].compactMap { $0 }.joined(separator: " \u{00B7} ")
+        let counts = [flaccy.songs, flaccy.deviceCount.map(FlaccyServerRowModel.devices)].compactMap { $0 }.joinedByDots()
         let detail = NSTextField(wrappingLabelWithString: counts)
         detail.font = .systemFont(ofSize: 11)
-        detail.textColor = .tertiaryLabelColor
+        detail.textColor = .secondaryLabelColor
         let text = NSStackView(views: [title, status, detail])
         text.orientation = .vertical
         text.alignment = .leading

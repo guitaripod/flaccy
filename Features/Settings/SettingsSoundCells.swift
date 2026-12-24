@@ -232,7 +232,7 @@ final class LibraryOverviewCell: UITableViewCell {
 
     private static func tags(for overview: LibraryOverviewSummary) -> [UIView] {
         guard overview.songs > 0 else { return [] }
-        var tags = [Tag(String(localized: "\(overview.losslessPercent)% lossless"), color: QualityBadgeView.losslessDynamicTint)]
+        var tags = [Tag(overview.losslessText, color: QualityBadgeView.losslessDynamicTint)]
         if overview.hiRes > 0 {
             tags.append(Tag(String(localized: "\(overview.hiRes.formatted()) hi-res"), color: .systemPurple))
         }
@@ -240,7 +240,7 @@ final class LibraryOverviewCell: UITableViewCell {
             tags.append(Tag(String(localized: "\(overview.serverSongs) from servers"), color: .systemTeal))
         }
         if overview.musicBytes > 0 {
-            tags.append(Tag(ByteCountFormatter.string(fromByteCount: overview.musicBytes, countStyle: .file), color: .systemGray))
+            tags.append(Tag(ByteCountFormatter.size(overview.musicBytes), color: .systemGray))
         }
         return tags
     }
@@ -302,7 +302,7 @@ final class LibraryOverviewCell: UITableViewCell {
             adjustsFontForContentSizeCategory = true
             adjustsFontSizeToFitWidth = true
             minimumScaleFactor = 0.7
-            textColor = Self.legible(color)
+            textColor = color.forWords
             textAlignment = .center
             backgroundColor = color.withAlphaComponent(0.16)
             layer.cornerCurve = .continuous
@@ -329,15 +329,6 @@ final class LibraryOverviewCell: UITableViewCell {
         override func layoutSubviews() {
             super.layoutSubviews()
             layer.cornerRadius = bounds.height / 2
-        }
-
-        /// A system colour for small words on a pale ground of its own: in light mode the darker one Apple keeps for
-        /// increased contrast, since the plain teal can hardly be read there.
-        private static func legible(_ color: UIColor) -> UIColor {
-            UIColor { traits in
-                guard traits.userInterfaceStyle != .dark else { return color.resolvedColor(with: traits) }
-                return color.resolvedColor(with: traits.modifyingTraits { $0.accessibilityContrast = .high })
-            }
         }
     }
 

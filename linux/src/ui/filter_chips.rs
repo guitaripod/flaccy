@@ -1,5 +1,6 @@
 use crate::filters::{LibraryFilter, LOCAL_SOURCE};
 use crate::recap::{Period, ALL_PERIODS};
+use crate::ui::edge_fade::{self, EdgeFade};
 use adw::prelude::*;
 use gtk::glib;
 use std::cell::{Cell, RefCell};
@@ -28,6 +29,13 @@ struct Chip {
 }
 
 impl ChipBar {
+    /// The row in a [`scroller`] beside the page's controls.
+    pub fn scroller(&self) -> EdgeFade {
+        let scroller = scroller(&self.widget);
+        scroller.set_margin_end(8);
+        scroller
+    }
+
     pub fn new(
         filters: &[LibraryFilter],
         selected: LibraryFilter,
@@ -74,9 +82,13 @@ impl ChipBar {
                         .build();
                     pair.append(&chip.button);
                     pair.append(menu);
+                    show_when_focused(&pair);
                     row.append(&pair);
                 }
-                _ => row.append(&chip.button),
+                _ => {
+                    show_when_focused(&chip.button);
+                    row.append(&chip.button);
+                }
             }
         }
 
@@ -170,13 +182,11 @@ impl ChipBar {
         }
     }
 
-    /// Scrolls the row just far enough to show the lit chip, once it has a size.
     fn reveal_selected(&self) {
         let selected = self.selected.get();
-        let Some(chip) = self.chips.iter().find(|chip| chip.filter == selected) else {
-            return;
-        };
-        reveal(&chip.button);
+        if let Some(chip) = self.chips.iter().find(|chip| chip.filter == selected) {
+            show(chip.button.upcast_ref());
+        }
     }
 
     pub fn set_range(&self, range: Period) {
@@ -222,20 +232,27 @@ pub fn chip(words: &str) -> (gtk::ToggleButton, gtk::Label, gtk::Image) {
     content.append(&label);
     content.append(&cross);
     let button = gtk::ToggleButton::builder().child(&content).build();
+    crate::ui::press::named_by_content(&button);
     button.add_css_class("pill");
     button.add_css_class("chip");
     (button, label, cross)
 }
 
-/// Scrolls the row a chip stands in just far enough to show it, once it has a
-/// size.
-pub fn reveal(chip: &gtk::ToggleButton) {
-    let chip = chip.clone();
-    glib::idle_add_local_once(move || {
-        if let Some(viewport) = chip.ancestor(gtk::Viewport::static_type()).and_downcast::<gtk::Viewport>() {
-            viewport.scroll_to(&chip, None);
-        }
-    });
+/// A row of chips in a strip that scrolls sideways where the page has no room for all of it, and fades out at the edge that
+/// hides some.
+pub fn scroller(row: &impl IsA<gtk::Widget>) -> EdgeFade {
+    let strip = gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::External)
+        .vscrollbar_policy(gtk::PolicyType::Never)
+        .child(row)
+        .build();
+    strip.add_css_class("chip-scroller");
+    if let Some(viewport) = strip.child().and_downcast::<gtk::Viewport>() {
+        viewport.set_scroll_to_focus(false);
+    }
+    let scroller = EdgeFade::new(&strip);
+    scroller.set_hexpand(true);
+    scroller
 }
 
 /// The small arrow beside Most Played and the popover it opens. A plain
@@ -311,6 +328,51 @@ fn wire_range_choices(bar: &Rc<ChipBar>, menu: &gtk::MenuButton, on_range: Rc<dy
             on_range(period);
         });
     }
+}
+
+/// Scrolls the strip just far enough for a chip to stand clear of the fade at either edge, once it has a size.
+pub fn show(chip: &gtk::Widget) {
+    let chip = chip.clone();
+    glib::idle_add_local_once(move || {
+        let strip = chip.ancestor(gtk::ScrolledWindow::static_type()).and_downcast::<gtk::ScrolledWindow>();
+        let row = chip.ancestor(gtk::Viewport::static_type()).and_then(|viewport| viewport.first_child());
+        let (Some(strip), Some(row)) = (strip, row) else { return };
+        if let Some(place) = chip.compute_bounds(&row) {
+            let (start, end) = (place.x() - edge_fade::REACH, place.x() + place.width() + edge_fade::REACH);
+            strip.hadjustment().clamp_page(start.into(), end.into());
+        }
+    });
+}
+
+/// Brings `chip` into view when the keyboard reaches it.
+pub fn show_when_focused(chip: &impl IsA<gtk::Widget>) {
+    let focus = gtk::EventControllerFocus::new();
+    focus.connect_enter(|focus| {
+        if let Some(chip) = focus.widget() {
+            show(&chip);
+        }
+    });
+    chip.add_controller(focus);
+}
+
+/// Where a row holds the chips and the page's controls side by side; in a narrower one the controls go under the chips.
+const BESIDE_CONTROLS_WIDTH: i32 = 520;
+
+/// Gives the chips in `row` a line of their own while there is no room for them beside `controls`.
+pub fn make_way(row: &gtk::Box, controls: &gtk::Box) {
+    let (weak_row, weak_controls) = (row.downgrade(), controls.downgrade());
+    crate::ui::resize::watch_width(row, move |width, _| {
+        let (Some(row), Some(controls)) = (weak_row.upgrade(), weak_controls.upgrade()) else {
+            return;
+        };
+        let (orientation, place) = if width < BESIDE_CONTROLS_WIDTH {
+            (gtk::Orientation::Vertical, gtk::Align::End)
+        } else {
+            (gtk::Orientation::Horizontal, gtk::Align::Fill)
+        };
+        row.set_orientation(orientation);
+        controls.set_halign(place);
+    });
 }
 
 /// Chips naming where songs come from: this computer and each server. At most

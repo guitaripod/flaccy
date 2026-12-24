@@ -548,6 +548,7 @@ fn build_track_list(
     len: usize,
 ) -> (gtk::ListBox, Rc<Cell<usize>>) {
     let list = gtk::ListBox::builder()
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .selection_mode(gtk::SelectionMode::None)
         .build();
     list.add_css_class("boxed-list");
@@ -626,13 +627,14 @@ fn append_track_rows(
         if let Some(badge_text) = track.quality_badge() {
             let badge = gtk::Label::new(Some(&badge_text));
             badge.add_css_class("quality-badge");
+            badge.set_valign(gtk::Align::Center);
             row_box.append(&badge);
         }
         let duration = gtk::Label::new(Some(&format_time(track.duration)));
         duration.add_css_class("duration-label");
         row_box.append(&duration);
 
-        let row = gtk::ListBoxRow::builder().child(&row_box).build();
+        let row = crate::ui::press::row(&row_box);
         context::attach_track_context_menu(&row, &ui.core, track.rel_path.clone());
         crate::ui::controls::attach_now_playing_row(
             ui,

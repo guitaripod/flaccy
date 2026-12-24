@@ -3,6 +3,7 @@ use super::read::ArtistNotes;
 use crate::library::Track;
 use crate::lyrics::Lyrics;
 use crate::ui::prefs_sound::{PathNow, SignalPathCard};
+use crate::ui::press::pressable;
 use crate::ui::Ui;
 use flaccy_shared::behind_the_song::{
     lyrics_window, year_chart_slots, Card, CreditLine, LYRICS_WINDOW_SIZE,
@@ -309,8 +310,10 @@ impl YearBars {
                 self.labels.remove(label);
             }
         }
-        self.labels.attach(&self.first, start, 0, slots - start, 1);
-        self.labels.attach(&self.last, 0, 0, slots, 1);
+        if count > 0 {
+            self.labels.attach(&self.first, start, 0, slots - start, 1);
+            self.labels.attach(&self.last, 0, 0, slots, 1);
+        }
     }
 }
 
@@ -563,9 +566,11 @@ impl UpNextCard {
             self.rows.remove(&child);
         }
         for (offset, track) in tracks.iter().enumerate() {
-            let row = up_next_row(ui, track);
+            let row = pressable(&up_next_row(ui, track));
+            row.add_css_class("behind-row");
+            row.set_tooltip_text(Some(&format!("{} — {}", track.title, track.artist)));
             let jump = Rc::clone(&jump);
-            on_press(&row, move || jump(offset));
+            row.connect_clicked(move |_| jump(offset));
             self.rows.append(&row);
         }
         let more = count.saturating_sub(tracks.len());
@@ -579,7 +584,6 @@ impl UpNextCard {
 
 fn up_next_row(ui: &Rc<Ui>, track: &Track) -> gtk::Box {
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-    row.add_css_class("behind-row");
     let art = gtk::Picture::builder()
         .width_request(ROW_ART)
         .height_request(ROW_ART)
@@ -613,6 +617,5 @@ fn up_next_row(ui: &Rc<Ui>, track: &Track) -> gtk::Box {
     words.append(&artist);
     row.append(&art);
     row.append(&words);
-    row.set_tooltip_text(Some(&format!("{} — {}", track.title, track.artist)));
     row
 }

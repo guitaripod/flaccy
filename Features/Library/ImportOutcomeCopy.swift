@@ -13,7 +13,7 @@ enum ImportOutcomeCopy {
         var deadEnd: DeadEnd? = nil
 
         /// The whole report as the one line of a toast.
-        var message: String { parts.joined(separator: " · ") }
+        var message: String { parts.joinedByDots() }
         /// The same report with a line for each part, where there is room to read it.
         var reason: String { parts.joined(separator: "\n") }
         var isDeadEnd: Bool { deadEnd != nil }
@@ -92,8 +92,8 @@ enum ImportOutcomeCopy {
     }
 
     private static func shortfallReport(_ shortfall: StorageShortfall) -> Report {
-        let needed = ByteCountFormatter.string(fromByteCount: shortfall.needed, countStyle: .file)
-        let available = ByteCountFormatter.string(fromByteCount: shortfall.available, countStyle: .file)
+        let needed = ByteCountFormatter.size(shortfall.needed)
+        let available = ByteCountFormatter.size(shortfall.available)
         return Report(
             parts: [
                 String(localized: "Not enough space — this import needs \(needed), only \(available) is free."),

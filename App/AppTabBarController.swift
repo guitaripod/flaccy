@@ -77,6 +77,13 @@ final class AppTabBarController: UITabBarController {
     /// Whether the accessory is wearing its inline layout right now.
     var accessoryIsInline: Bool { accessoryMiniPlayer.isCompact }
 
+    /// Whether the system draws the accessory light or dark right now, which goes by what lies under its glass and not
+    /// by the phone's appearance alone.
+    var accessoryStyle: UIUserInterfaceStyle { accessoryMiniPlayer.traitCollection.userInterfaceStyle }
+
+    /// The pages on screen that are dark in every appearance.
+    private let darkPages = NSHashTable<UIViewController>.weakObjects()
+
     /// Whether the system holds a bottom accessory at all, laid out or not.
     var hasBottomAccessory: Bool {
         if #available(iOS 26.0, *) { return bottomAccessory != nil }
@@ -281,6 +288,7 @@ final class AppTabBarController: UITabBarController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         keepMiniPlayerInItsHome()
+        dressBars()
         notifyAccessoryLayoutIfNeeded()
     }
 
@@ -295,6 +303,39 @@ final class AppTabBarController: UITabBarController {
         let wantsAccessory = usesSystemMiniPlayerAccessory && lastMiniPlayerTrack != nil && !suppressesMiniPlayer
         guard wantsAccessory != (bottomAccessory != nil) else { return }
         updateMiniPlayer(track: lastMiniPlayerTrack, isPlaying: lastMiniPlayerIsPlaying)
+    }
+
+    /// Keeps the tab bar and the small player dark for as long as a page that is dark in every appearance lies under
+    /// them. The glass follows what passes under it, and in light mode one bright card on such a page turned it light for
+    /// good: pale grey behind white symbols, or black symbols on dark glass.
+    func keepBarsDark(_ dark: Bool, for page: UIViewController) {
+        if dark { darkPages.add(page) } else { darkPages.remove(page) }
+        dressBars()
+    }
+
+    /// Gives the bars the look the pages on screen ask for. The system builds them anew when the sidebar comes or goes and
+    /// when the window changes, so this is asked again on every layout pass.
+    func dressBars() {
+        guard #available(iOS 26.0, *) else { return }
+        let pages = [selectedViewController, homeNavigation, libraryNavigation, recapNavigation, searchNavigation]
+        let style: UIUserInterfaceStyle = darkPages.allObjects.isEmpty ? .unspecified : .dark
+        let bars = Self.bars(in: view, around: pages.compactMap { $0?.viewIfLoaded }, sparingSidebar: padSidebar != nil)
+        for bar in bars where bar.overrideUserInterfaceStyle != style {
+            bar.overrideUserInterfaceStyle = style
+        }
+    }
+
+    /// What the glass of the bars takes its style from: the system's own views beside the pages, and nothing as long as no
+    /// page lies in `view`. A tab bar inside one can be dressed too, but then only its symbols and words follow. An iPad
+    /// keeps its sidebar in the same place, which stays as it is: a surface that large is not to flip with every page.
+    static func bars(in view: UIView, around pages: [UIView], sparingSidebar: Bool) -> [UIView] {
+        let holdsPage = { (candidate: UIView) in pages.contains { $0.isDescendant(of: candidate) } }
+        guard view.subviews.contains(where: holdsPage) else { return [] }
+        let containers = view.subviews.filter { !holdsPage($0) }
+        guard sparingSidebar else { return containers }
+        return containers.flatMap { container in
+            container.subviews.filter { $0.bounds.height < container.bounds.height / 2 }
+        }
     }
 
     private func notifyAccessoryLayoutIfNeeded() {

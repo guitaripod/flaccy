@@ -62,13 +62,39 @@ final class CapsuleButton: NSControl {
 
     var onTap: ((CapsuleButton) -> Void)?
 
+    /// Called when the button gets another title, for the header that shares its width out.
+    var onWidthChange: (() -> Void)?
+
+    private static let inset: CGFloat = 12
+    private static let spacing: CGFloat = 5
+
     var title: String {
         get { label.stringValue }
-        set { label.stringValue = newValue }
+        set {
+            guard newValue != label.stringValue else { return }
+            label.stringValue = newValue
+            setAccessibilityLabel(newValue)
+            showWords()
+            onWidthChange?()
+        }
     }
 
+    /// Whether the header has no room for the words. The title is the tooltip then.
+    var isCompact = false {
+        didSet { if isCompact != oldValue { showWords() } }
+    }
+
+    /// How wide the button is with its words.
+    var fullWidth: CGFloat { symbolWidth + Self.spacing + label.intrinsicContentSize.width }
+
+    /// How wide it is with its symbol alone.
+    var symbolWidth: CGFloat { Self.inset * 2 + icon.intrinsicContentSize.width }
+
     var isActiveToggle = false {
-        didSet { refreshBackground() }
+        didSet {
+            refreshBackground()
+            setAccessibilityValue(isActiveToggle ? String(localized: "On") : String(localized: "Off"))
+        }
     }
 
     let icon = NSImageView()
@@ -97,8 +123,8 @@ final class CapsuleButton: NSControl {
 
         let stack = NSStackView(views: [icon, label])
         stack.orientation = .horizontal
-        stack.spacing = 5
-        stack.edgeInsets = NSEdgeInsets(top: 7, left: 12, bottom: 7, right: 12)
+        stack.spacing = Self.spacing
+        stack.edgeInsets = NSEdgeInsets(top: 7, left: Self.inset, bottom: 7, right: Self.inset)
         stack.keepInsetsAcross()
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
@@ -113,8 +139,7 @@ final class CapsuleButton: NSControl {
             stack.trailingAnchor.constraint(equalTo: trailingAnchor),
             stack.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
-        setAccessibilityRole(.button)
-        setAccessibilityLabel(title)
+        speak(as: .button, title)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -141,8 +166,20 @@ final class CapsuleButton: NSControl {
         onTap?(self)
     }
 
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak self] in
+            guard let self else { return }
+            onTap?(self)
+        }
+    }
+
     override func resetCursorRects() {
         addCursorRect(bounds, cursor: .pointingHand)
+    }
+
+    private func showWords() {
+        label.isHidden = isCompact
+        toolTip = isCompact ? title : nil
     }
 
     func refreshBackground() {

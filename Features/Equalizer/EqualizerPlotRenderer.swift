@@ -64,8 +64,7 @@ enum EqualizerPlotRenderer {
                 context.addLine(to: CGPoint(x: plot.maxX, y: y))
                 context.strokePath()
             }
-            let text = decibels > 0 ? "+\(Int(decibels))" : (decibels < 0 ? "\u{2212}\(Int(abs(decibels)))" : "0")
-            drawText(text, in: context, at: CGPoint(x: plot.minX - 6, y: y), anchor: .trailing, size: 10, weight: .regular, color: labelColor)
+            drawText(EqualizerCopy.wholeDecibels(decibels), in: context, at: CGPoint(x: plot.minX - 6, y: y), anchor: .trailing, size: 10, weight: .regular, color: labelColor)
         }
         for frequency in [100.0, 1_000, 10_000] {
             let x = plot.minX + CGFloat(EqualizerPlot.x(forFrequency: frequency, width: Double(plot.width)))
@@ -245,7 +244,7 @@ enum EqualizerPlotRenderer {
                 context.fillEllipse(in: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
                 context.setShadow(offset: .zero, blur: 0, color: nil)
                 if isSelected {
-                    drawText("\(index + 1)", in: context, at: center, anchor: .center, size: 11, weight: .heavy, color: CGColor(red: 0.1, green: 0.07, blue: 0.15, alpha: 1))
+                    drawText((index + 1).formatted(), in: context, at: center, anchor: .center, size: 11, weight: .heavy, color: CGColor(red: 0.1, green: 0.07, blue: 0.15, alpha: 1))
                 }
             }
         }
@@ -257,11 +256,11 @@ enum EqualizerPlotRenderer {
         let text: String
         switch model.content.mode {
         case .simple:
-            text = "\(EqualizerCopy.decibels(model.displayTargets[index])) dB"
+            text = EqualizerCopy.level(model.displayTargets[index])
         case .advanced:
             let band = model.content.bands[index]
             text = band.type.hasGain
-                ? "\(EqualizerCopy.hertz(band.frequency))  \(EqualizerCopy.decibels(band.gain)) dB"
+                ? "\(EqualizerCopy.hertz(band.frequency))  \(EqualizerCopy.level(band.gain))"
                 : EqualizerCopy.hertz(band.frequency)
         }
         let width = textWidth(text, size: 13, weight: .bold) + 22
@@ -310,8 +309,14 @@ enum EqualizerPlotRenderer {
         case heavy
     }
 
+    /// One line of the plot's own numbers, laid out from the left in every language so a sign stands before its number.
     private static func line(_ text: String, size: CGFloat, weight: CTFontWeight, color: CGColor) -> CTLine {
-        let attributes: [CFString: Any] = [kCTFontAttributeName: font(size: size, weight: weight), kCTForegroundColorAttributeName: color]
+        let fromTheLeft = [Int(CTWritingDirection.leftToRight.rawValue) | Int(kCTWritingDirectionEmbedding)]
+        let attributes: [CFString: Any] = [
+            kCTFontAttributeName: font(size: size, weight: weight),
+            kCTForegroundColorAttributeName: color,
+            kCTWritingDirectionAttributeName: fromTheLeft,
+        ]
         let string = CFAttributedStringCreate(nil, text as CFString, attributes as CFDictionary)!
         return CTLineCreateWithAttributedString(string)
     }

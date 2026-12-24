@@ -130,7 +130,7 @@ pub(crate) fn release_grid() -> gtk::FlowBox {
         .homogeneous(true)
         .column_spacing(4)
         .row_spacing(10)
-        .min_children_per_line(2)
+        .min_children_per_line(1)
         .max_children_per_line(12)
         .valign(gtk::Align::Start)
         .activate_on_single_click(false)

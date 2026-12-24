@@ -10,4 +10,24 @@ final class CoverImageView: UIImageView {
     }
 
     override var alignmentRectInsets: UIEdgeInsets { .zero }
+
+    override var image: UIImage? {
+        didSet { applyGround() }
+    }
+
+    /// The square behind the note of an album without a cover. It goes while a cover is shown: UIKit stretches the
+    /// background of a cover over the page that opens out of it, so a light grey square flew along as a pale slab.
+    override var backgroundColor: UIColor? {
+        get { super.backgroundColor }
+        set {
+            ground = newValue
+            applyGround()
+        }
+    }
+
+    private var ground: UIColor?
+
+    private func applyGround() {
+        super.backgroundColor = shownCover == nil ? ground : nil
+    }
 }

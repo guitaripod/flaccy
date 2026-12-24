@@ -28,7 +28,6 @@ pub fn page(ui: &Rc<Ui>) -> adw::PreferencesPage {
 fn servers_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder()
         .title("Servers")
-        .description("Play a library from a Subsonic or OpenSubsonic server such as Navidrome. Its songs join your library next to the ones on this computer.")
         .build();
     let refresh_all = gtk::Button::builder()
         .child(
@@ -38,6 +37,7 @@ fn servers_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
                 .build(),
         )
         .valign(gtk::Align::Center)
+        .visible(false)
         .tooltip_text("Pull every server's songs again")
         .build();
     refresh_all.add_css_class("flat");
@@ -65,14 +65,14 @@ fn servers_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
     group.set_header_suffix(Some(&header));
 
     let listed: Rc<RefCell<Vec<adw::ActionRow>>> = Rc::new(RefCell::new(Vec::new()));
-    fill(ui, &group, &listed);
+    fill(ui, &group, &refresh_all, &listed);
     {
         let ui = Rc::clone(ui);
         let listed = Rc::clone(&listed);
-        let target = group.clone();
+        let (target, refresh_all) = (group.clone(), refresh_all.clone());
         ui.core.hub.clone().subscribe_widget(&header, move |_, event| {
             if matches!(event, AppEvent::RemoteChanged | AppEvent::LibraryReloaded) {
-                fill(&ui, &target, &listed);
+                fill(&ui, &target, &refresh_all, &listed);
             }
         });
     }
@@ -80,8 +80,8 @@ fn servers_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
 }
 
 /// Rebuilds the server rows from the saved list, with the song counts and
-/// whether each server answered last.
-fn fill(ui: &Rc<Ui>, group: &adw::PreferencesGroup, listed: &RefCell<Vec<adw::ActionRow>>) {
+/// whether each server answered last. Refresh shows once there is a server.
+fn fill(ui: &Rc<Ui>, group: &adw::PreferencesGroup, refresh_all: &gtk::Button, listed: &RefCell<Vec<adw::ActionRow>>) {
     for old in listed.borrow_mut().drain(..) {
         group.remove(&old);
     }
@@ -94,10 +94,11 @@ fn fill(ui: &Rc<Ui>, group: &adw::PreferencesGroup, listed: &RefCell<Vec<adw::Ac
         .into_iter()
         .filter(|server| !server.flaccy_server)
         .collect();
+    refresh_all.set_visible(!servers.is_empty());
     if servers.is_empty() {
         let row = adw::ActionRow::builder()
             .title("No servers yet")
-            .subtitle("Add one to stream its library. Your own music keeps working either way.")
+            .subtitle("Add a Subsonic or OpenSubsonic server such as Navidrome. Its songs join your library next to the ones on this computer.")
             .build();
         group.add(&row);
         listed.borrow_mut().push(row);
@@ -439,6 +440,7 @@ fn on_click(form: &Rc<AddForm>, button: &gtk::Button, act: impl Fn(&Rc<AddForm>)
 
 fn present_rename(ui: &Rc<Ui>, server: &Server) {
     let entry = gtk::Entry::builder().text(&server.name).activates_default(true).build();
+    crate::ui::press::named(&entry, "Server name");
     let dialog = adw::AlertDialog::builder()
         .heading("Rename Server")
         .body("The name shows in the Songs filter and in messages. Its songs stay where they are.")
@@ -577,6 +579,8 @@ fn download_quality_row(ui: &Rc<Ui>) -> adw::ComboRow {
     let current = ui.core.config.borrow().remote_download_quality();
     row.set_selected(DownloadQuality::ALL.iter().position(|quality| *quality == current).unwrap_or(1) as u32);
     row.set_subtitle(download_quality_detail(current));
+    show_whole_value(&row);
+    crate::ui::press::say_choice(&row);
     {
         let ui = Rc::clone(ui);
         row.connect_selected_notify(move |row| {
@@ -594,6 +598,28 @@ fn download_quality_row(ui: &Rc<Ui>) -> adw::ComboRow {
         });
     }
     row
+}
+
+/// Shows a row's chosen value whole. The row's own look cuts it to a few letters in a narrow window, where the sentence
+/// under the title takes the room; the list it opens keeps that look and its tick.
+fn show_whole_value(row: &adw::ComboRow) {
+    let whole = gtk::SignalListItemFactory::new();
+    whole.connect_setup(|_, item| {
+        if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
+            item.set_child(Some(&gtk::Label::new(None)));
+        }
+    });
+    whole.connect_bind(|_, item| {
+        let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
+            return;
+        };
+        let value = item.item().and_downcast::<gtk::StringObject>();
+        if let (Some(label), Some(value)) = (item.child().and_downcast::<gtk::Label>(), value) {
+            label.set_label(&value.string());
+        }
+    });
+    row.set_list_factory(row.factory().as_ref());
+    row.set_factory(Some(&whole));
 }
 
 fn download_quality_detail(quality: flaccy_shared::remote::download_quality::DownloadQuality) -> &'static str {

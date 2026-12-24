@@ -455,6 +455,7 @@ impl Mosaic {
         });
 
         let grid = gtk::GridView::builder()
+            .tab_behavior(gtk::ListTabBehavior::Item)
             .model(&selection)
             .factory(&factory)
             .min_columns(4)

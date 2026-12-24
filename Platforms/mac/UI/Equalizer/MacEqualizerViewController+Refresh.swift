@@ -69,12 +69,12 @@ extension MacEqualizerViewController {
 
     func updatePreamp(profile: EqualizerProfile) {
         let preamp = profile.preamp()
-        preampValue.stringValue = "\(EqualizerCopy.decibels(preamp)) dB"
+        preampValue.stringValue = EqualizerCopy.level(preamp)
         if !preampSlider.isHighlighted { preampSlider.doubleValue = preamp }
-        autoButton.title = profile.isAutoPreamp ? String(localized: "Auto") : String(localized: "Manual")
+        autoButton.title = preampMode(isAuto: profile.isAutoPreamp)
         autoButton.state = profile.isAutoPreamp ? .on : .off
         preampSlider.trackFillColor = profile.isAutoPreamp ? accent.withAlphaComponent(0.6) : accent
-        preampSlider.setAccessibilityValue("\(EqualizerCopy.decibels(preamp)) dB")
+        preampSlider.setAccessibilityValue(EqualizerCopy.level(preamp))
     }
 
     func updateStatus(profile: EqualizerProfile, running: Bool) {
@@ -118,7 +118,7 @@ extension MacEqualizerViewController {
         let color: NSColor = decibels > -1 ? EqualizerTheme.danger : (decibels > -3 ? EqualizerTheme.caution : EqualizerTheme.lossless)
         meterLeft.set(peakDecibels: decibels, color: color)
         meterRight.set(peakDecibels: decibels - 0.6, color: color)
-        peakLabel.stringValue = meter == nil ? "—" : "\(EqualizerCopy.decibels(Double(decibels))) dB"
+        peakLabel.stringValue = meter == nil ? "—" : EqualizerCopy.level(Double(decibels))
         peakLabel.textColor = meter == nil ? .white.withAlphaComponent(0.42) : color
         let reduced = meter?.guardReduced ?? false
         if reduced != guardActive {

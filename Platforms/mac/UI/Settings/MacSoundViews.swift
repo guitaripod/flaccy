@@ -269,11 +269,11 @@ final class MacLibraryOverviewView: NSView {
 
         var tagParts: [String] = []
         if overview.songs > 0 {
-            tagParts.append(String(localized: "\(overview.losslessPercent)% lossless"))
+            tagParts.append(overview.losslessText)
             if overview.hiRes > 0 { tagParts.append(String(localized: "\(overview.hiRes.formatted()) hi-res")) }
             if overview.serverSongs > 0 { tagParts.append(String(localized: "\(overview.serverSongs) from servers")) }
             if overview.musicBytes > 0 {
-                tagParts.append(ByteCountFormatter.string(fromByteCount: overview.musicBytes, countStyle: .file))
+                tagParts.append(ByteCountFormatter.size(overview.musicBytes))
             }
         }
         tags.stringValue = tagParts.joined(separator: "  ·  ")

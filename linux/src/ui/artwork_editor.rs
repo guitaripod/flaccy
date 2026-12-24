@@ -19,6 +19,12 @@ const TILE_SIDE: i32 = 80;
 const LOCAL_THUMBNAIL: u32 = 192;
 const ONLINE_THUMBNAIL_BYTES: u64 = 6 * 1024 * 1024;
 const THUMBNAIL_WORKERS: usize = 4;
+const FRAMING_WIDTH: i32 = 420;
+const SOURCES_WIDTH: i32 = 360;
+const COLUMN_GAP: i32 = 28;
+const EDGE: i32 = 24;
+const NARROW_EDGE: i32 = 16;
+const STACKED_COVER_SIDE: i32 = 300;
 
 /// Where a picture for the editor comes from, before it has been read.
 #[derive(Clone, Debug)]
@@ -558,18 +564,20 @@ impl Editor {
             &self.subject.subtitle(),
         )));
 
-        let columns = gtk::Box::new(gtk::Orientation::Horizontal, 28);
-        columns.set_margin_start(24);
-        columns.set_margin_end(24);
+        let columns = gtk::Box::new(gtk::Orientation::Horizontal, COLUMN_GAP);
+        columns.set_margin_start(EDGE);
+        columns.set_margin_end(EDGE);
         columns.set_margin_top(8);
         columns.set_margin_bottom(16);
-        columns.append(&self.left_column());
-        columns.append(&self.right_column());
+        let (left, right) = (self.left_column(), self.right_column());
+        columns.append(&left);
+        columns.append(&right);
+        let scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).child(&columns).build();
 
         let layers = gtk::Overlay::new();
         layers.set_child(Some(&self.backdrop));
-        layers.add_overlay(&columns);
-        layers.set_measure_overlay(&columns, true);
+        layers.add_overlay(&scroll);
+        layers.set_measure_overlay(&scroll, true);
         layers.add_css_class("artwork-editor");
 
         let toolbar = adw::ToolbarView::new();
@@ -578,12 +586,13 @@ impl Editor {
         toolbar.add_bottom_bar(&self.footer());
         self.dialog.set_child(Some(&toolbar));
         self.dialog.set_default_widget(Some(&self.save));
+        self.dialog.add_breakpoint(one_under_the_other(&columns, &left, self.crop.area(), &right));
     }
 
     fn left_column(self: &Rc<Self>) -> gtk::Box {
         let column = gtk::Box::new(gtk::Orientation::Vertical, 12);
         column.set_hexpand(true);
-        column.set_width_request(420);
+        column.set_width_request(FRAMING_WIDTH);
 
         let frame = gtk::AspectFrame::new(0.5, 0.5, 1.0, false);
         frame.set_vexpand(true);
@@ -605,7 +614,7 @@ impl Editor {
         column.append(&self.info);
 
         let warning = gtk::Image::from_icon_name("flaccy-warning-symbolic");
-        let text = gtk::Label::new(Some(SOFT_WARNING));
+        let text = gtk::Label::builder().label(SOFT_WARNING).wrap(true).build();
         text.add_css_class("caption");
         self.soft.append(&warning);
         self.soft.append(&text);
@@ -714,7 +723,7 @@ impl Editor {
         let scroll = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
             .vexpand(true)
-            .width_request(360)
+            .width_request(SOURCES_WIDTH)
             .child(&column)
             .build();
         scroll.add_css_class("artwork-sources");
@@ -764,6 +773,7 @@ impl Editor {
         let section = gtk::Box::new(gtk::Orientation::Vertical, 8);
         section.append(&section_header("Find Online", Some(&self.online_spinner)));
         let search_row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        crate::ui::press::named(&self.search_entry, "Search for artwork");
         self.search_entry.set_text(&self.subject.default_query());
         self.search_entry
             .set_placeholder_text(Some(self.subject.search_placeholder()));
@@ -1744,6 +1754,25 @@ fn new_flow() -> gtk::FlowBox {
         .build();
     flow.add_css_class("artwork-shelf");
     flow
+}
+
+/// Where the cover and the places it can come from have no room side by side, the places go under it and one scroller
+/// holds both.
+fn one_under_the_other(columns: &gtk::Box, framing: &gtk::Box, cover: &gtk::DrawingArea, sources: &gtk::ScrolledWindow) -> adw::Breakpoint {
+    let side_by_side = FRAMING_WIDTH + COLUMN_GAP + SOURCES_WIDTH + 2 * EDGE;
+    let narrow = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
+        adw::BreakpointConditionLengthType::MaxWidth,
+        f64::from(side_by_side - 1),
+        adw::LengthUnit::Px,
+    ));
+    narrow.add_setter(columns, "orientation", Some(&gtk::Orientation::Vertical.to_value()));
+    narrow.add_setter(columns, "margin-start", Some(&NARROW_EDGE.to_value()));
+    narrow.add_setter(columns, "margin-end", Some(&NARROW_EDGE.to_value()));
+    narrow.add_setter(framing, "width-request", Some(&(-1).to_value()));
+    narrow.add_setter(cover, "content-height", Some(&STACKED_COVER_SIDE.to_value()));
+    narrow.add_setter(sources, "width-request", Some(&(-1).to_value()));
+    narrow.add_setter(sources, "vscrollbar-policy", Some(&gtk::PolicyType::Never.to_value()));
+    narrow
 }
 
 fn section_header(title: &str, spinner: Option<&gtk::Spinner>) -> gtk::Box {

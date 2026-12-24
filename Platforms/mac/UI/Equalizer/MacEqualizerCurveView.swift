@@ -220,10 +220,10 @@ final class MacEqualizerCurveView: NSView {
             element.setAccessibilityLabel(EqualizerCopy.hertz(frequency))
             let value: String
             if model.content.mode == .simple {
-                value = "\(EqualizerCopy.decibels(content.targets[index])) dB"
+                value = EqualizerCopy.level(content.targets[index])
             } else {
                 let band = content.bands[index]
-                value = band.type.hasGain ? "\(EqualizerCopy.decibels(band.gain)) dB" : EqualizerCopy.typeName(band.type)
+                value = band.type.hasGain ? EqualizerCopy.level(band.gain) : EqualizerCopy.typeName(band.type)
             }
             element.setAccessibilityValue(value)
             return element

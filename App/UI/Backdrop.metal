@@ -5,7 +5,8 @@ struct BackdropUniforms {
     float4 colors[8];
     float time;
     float fade;
-    float2 padding;
+    float light;
+    float padding;
 };
 
 struct BackdropVaryings {
@@ -67,8 +68,7 @@ fragment float4 backdrop_fragment(
     float3 colorA = paletteField(uniforms.colors, n1, n2, blend);
     float3 colorB = paletteField(uniforms.colors + 4, n1, n2, blend);
     float3 color = mix(colorA, colorB, uniforms.fade);
-    color *= 0.5 + 0.3 * n2;
     float vignette = smoothstep(1.4, 0.3, length(in.uv - 0.5) * 1.6);
-    color *= mix(0.55, 1.0, vignette);
+    color *= mix((0.5 + 0.3 * n2) * mix(0.55, 1.0, vignette), 1.0, uniforms.light);
     return float4(color, 1.0);
 }

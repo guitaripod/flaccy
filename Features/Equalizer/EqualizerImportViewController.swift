@@ -14,6 +14,7 @@ final class EqualizerImportViewController: UIViewController {
     private let stack = UIStackView()
     private let textView = UITextView()
     private let placeholder = UILabel()
+    private let unreadableLabel = UILabel()
     private let previewCard = UIView()
     private let detectedLabel = UILabel()
     private let warningLabel = UILabel()
@@ -133,6 +134,12 @@ final class EqualizerImportViewController: UIViewController {
             placeholder.trailingAnchor.constraint(equalTo: textView.trailingAnchor, constant: -17),
         ])
 
+        unreadableLabel.text = String(localized: "That isn’t a profile Flaccy can read. It understands Equalizer APO and AutoEq text.")
+        unreadableLabel.font = .scaled(.footnote, size: 13, weight: .regular)
+        unreadableLabel.adjustsFontForContentSizeCategory = true
+        unreadableLabel.textColor = EqualizerTheme.caution
+        unreadableLabel.numberOfLines = 0
+
         let paste = pill(String(localized: "Paste"), symbol: "doc.on.clipboard") { [weak self] in self?.pasteFromClipboard() }
         let file = pill(String(localized: "Choose File"), symbol: "doc") { [weak self] in self?.chooseFile() }
         let site = pill("autoeq.app", symbol: "arrow.up.right") {
@@ -142,7 +149,7 @@ final class EqualizerImportViewController: UIViewController {
         buttons.spacing = 8
         buttons.distribution = .fillEqually
 
-        let block = UIStackView(arrangedSubviews: [textView, buttons])
+        let block = UIStackView(arrangedSubviews: [textView, unreadableLabel, buttons])
         block.axis = .vertical
         block.spacing = 10
         return block
@@ -261,6 +268,7 @@ final class EqualizerImportViewController: UIViewController {
         placeholder.isHidden = !text.isEmpty
         parsed = EqualizerProfileText.parse(text, fallbackName: String(localized: "Imported profile"))
         previewCard.isHidden = parsed == nil
+        unreadableLabel.isHidden = parsed != nil || text.isEmpty
         guard let parsed else { return }
         let filters = parsed.profile.kind == .graphic ? GraphicSolver.centres.count : parsed.profile.bands.count
         detectedLabel.text = String(localized: "Profile detected · \(filters) filters")

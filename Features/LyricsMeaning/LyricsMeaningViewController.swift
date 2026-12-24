@@ -119,7 +119,7 @@ final class LyricsMeaningViewController: UIViewController {
 
         configure(bodyLabel, style: .body, color: .flaccyLabel)
         stack.addArrangedSubview(bodyLabel)
-        configure(noteLabel, style: .footnote, color: .flaccyTertiaryLabel)
+        configure(noteLabel, style: .footnote, color: .flaccySecondaryLabel)
         noteLabel.text = LyricsMeaningCopy.writtenByAI
         stack.addArrangedSubview(noteLabel)
         configure(failureLabel, style: .callout, color: .flaccySecondaryLabel)

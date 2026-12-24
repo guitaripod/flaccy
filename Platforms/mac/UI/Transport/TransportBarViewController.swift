@@ -213,7 +213,7 @@ final class TransportBarViewController: NSViewController {
             symbolName: "slider.vertical.3", pointSize: 13, accessibilityLabel: EqualizerCopy.title,
             target: self, action: #selector(showEqualizerPanel)
         )
-        equalizerButton.isActiveToggle = EqualizerEngine.shared.isRunning
+        equalizerButton.show(isOn: EqualizerEngine.shared.isRunning)
         playOnButton = TransportButton(
             symbolName: PlayOnCopy.buttonSymbol, pointSize: 13, accessibilityLabel: PlayOnCopy.title,
             target: self, action: #selector(showPlayOn)
@@ -269,7 +269,7 @@ final class TransportBarViewController: NSViewController {
 
         for label in [elapsedLabel, remainingLabel] {
             label.font = .monospacedDigitSystemFont(ofSize: 10, weight: .regular)
-            label.textColor = .tertiaryLabelColor
+            label.textColor = .secondaryLabelColor
             label.keepNumberOrder()
         }
 
@@ -304,6 +304,7 @@ final class TransportBarViewController: NSViewController {
         volumeSlider.target = self
         volumeSlider.action = #selector(volumeChanged)
         volumeSlider.toolTip = String(localized: "Volume")
+        volumeSlider.setAccessibilityLabel(String(localized: "Volume"))
         volumeSlider.translatesAutoresizingMaskIntoConstraints = false
         routePicker.translatesAutoresizingMaskIntoConstraints = false
     }
@@ -337,22 +338,22 @@ final class TransportBarViewController: NSViewController {
             let total = Int(remaining)
             sleepCountdownLabel.stringValue = String(format: "%d:%02d", total / 60, total % 60)
             sleepCountdownLabel.isHidden = false
-            sleepTimerButton.isActiveToggle = true
+            sleepTimerButton.show(isOn: true)
             sleepTimerButton.setSymbol("moon.zzz.fill", pointSize: 13)
         } else if AudioPlayer.shared.sleepAtEndOfTrack {
-            sleepCountdownLabel.stringValue = "end"
+            sleepCountdownLabel.stringValue = String(localized: "End")
             sleepCountdownLabel.isHidden = false
-            sleepTimerButton.isActiveToggle = true
+            sleepTimerButton.show(isOn: true)
             sleepTimerButton.setSymbol("moon.zzz.fill", pointSize: 13)
         } else {
             sleepCountdownLabel.isHidden = true
-            sleepTimerButton.isActiveToggle = false
+            sleepTimerButton.show(isOn: false)
             sleepTimerButton.setSymbol("moon.zzz", pointSize: 13)
         }
     }
 
     @objc private func equalizerChanged() {
-        equalizerButton.isActiveToggle = EqualizerEngine.shared.isRunning
+        equalizerButton.show(isOn: EqualizerEngine.shared.isRunning)
     }
 
     @objc private func equalizerOutputChanged(_ notification: Notification) {
@@ -366,9 +367,7 @@ final class TransportBarViewController: NSViewController {
             popover.close()
             return
         }
-        let popover = NSPopover()
-        popover.behavior = .transient
-        popover.contentViewController = MacEqualizerQuickPanel()
+        let popover = MacEqualizerQuickPanel.popover()
         popover.show(relativeTo: equalizerButton.bounds, of: equalizerButton, preferredEdge: .maxY)
         equalizerPopover = popover
     }
@@ -410,7 +409,7 @@ final class TransportBarViewController: NSViewController {
     }
 
     @objc private func stateChanged() {
-        playPauseButton.setSymbol(player.isPlaying ? "pause.fill" : "play.fill", pointSize: 22)
+        playPauseButton.show(isPlaying: player.isPlaying, pointSize: 22)
     }
 
     @objc private func progressChanged() {
@@ -422,9 +421,8 @@ final class TransportBarViewController: NSViewController {
     }
 
     @objc private func modesChanged() {
-        shuffleButton.isActiveToggle = player.shuffleEnabled
-        repeatButton.isActiveToggle = player.repeatMode != .off
-        repeatButton.setSymbol(player.repeatMode == .one ? "repeat.1" : "repeat", pointSize: 13)
+        shuffleButton.show(isOn: player.shuffleEnabled)
+        repeatButton.show(player.repeatMode, pointSize: 13)
     }
 
     @objc private func queueChanged() {
@@ -446,16 +444,7 @@ final class TransportBarViewController: NSViewController {
     }
 
     private func refreshLove() {
-        guard let track = player.currentTrack else {
-            loveButton.setSymbol("heart", pointSize: 13)
-            loveButton.isActiveToggle = false
-            return
-        }
-        let loved = LovedTracksService.shared.isLoved(track: track)
-        loveButton.setSymbol(loved ? "heart.fill" : "heart", pointSize: 13)
-        loveButton.contentTintColor = loved
-            ? NSColor(red: 1.0, green: 0.28, blue: 0.42, alpha: 1)
-            : .secondaryLabelColor
+        loveButton.show(isLoved: player.currentTrack.map(LovedTracksService.shared.isLoved(track:)) ?? false, pointSize: 13)
     }
 
     private func refreshArtwork(for track: Track) {

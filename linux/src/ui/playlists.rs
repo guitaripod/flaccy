@@ -123,19 +123,19 @@ impl GridItem {
 }
 
 impl PlaylistCard {
+    /// The line under a playlist's name. Where a small tile has no room for all of it, it wraps between its parts and
+    /// never inside "12 songs" or "1 min".
     pub(crate) fn subtitle(&self) -> String {
+        let mut parts = Vec::new();
         if self.smart {
-            let size = if self.tracks == 0 {
-                "No songs match".to_string()
-            } else {
-                format!("{} · {}", songs_text(self.tracks), span_text(self.duration))
-            };
-            format!("Smart · {size}")
-        } else if self.tracks == 0 {
-            "Empty".to_string()
-        } else {
-            format!("{} · {}", songs_text(self.tracks), span_text(self.duration))
+            parts.push("Smart".to_string());
         }
+        if self.tracks > 0 {
+            parts.extend([songs_text(self.tracks), span_text(self.duration)]);
+        } else {
+            parts.push(if self.smart { "No songs match" } else { "Empty" }.to_string());
+        }
+        parts.iter().map(|part| part.replace(' ', "\u{a0}")).collect::<Vec<_>>().join("\u{a0}· ")
     }
 }
 
@@ -672,6 +672,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     }
 
     let grid = gtk::GridView::builder()
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .model(&selection)
         .factory(&factory)
         .min_columns(1)
@@ -1124,6 +1125,8 @@ fn build_card_cell(ui: &Rc<Ui>) -> gtk::Box {
 
     let subtitle = gtk::Label::builder()
         .xalign(0.0)
+        .wrap(true)
+        .lines(2)
         .ellipsize(pango::EllipsizeMode::End)
         .max_width_chars(18)
         .hexpand(true)
@@ -1345,6 +1348,7 @@ pub fn present_add_to_playlist(ui: &Rc<Ui>, rel_path: &str) {
         let search = gtk::SearchEntry::builder()
             .placeholder_text("Find a playlist")
             .build();
+        crate::ui::press::named(&search, "Find a playlist");
         {
             let list = list.clone();
             let query = Rc::clone(&query);
@@ -1398,6 +1402,7 @@ pub(crate) fn prompt_new_playlist_in_folder(
         .placeholder_text("Playlist name")
         .activates_default(true)
         .build();
+    crate::ui::press::named(&entry, "Playlist name");
     dialog.set_extra_child(Some(&entry));
 
     let window = ui.window.clone();
@@ -1452,6 +1457,7 @@ pub fn prompt_save_tracks(ui: &Rc<Ui>, default_name: &str, rel_paths: Vec<String
         .text(default_name)
         .activates_default(true)
         .build();
+    crate::ui::press::named(&entry, "Playlist name");
     dialog.set_extra_child(Some(&entry));
 
     let window = ui.window.clone();
@@ -2236,7 +2242,7 @@ impl DetailView {
         handle.set_tooltip_text(Some("Drag to reorder"));
         row_box.append(&handle);
 
-        let row = gtk::ListBoxRow::builder().child(&row_box).build();
+        let row = crate::ui::press::row(&row_box);
         attach_playlist_row_menu(ui, &row, self.playlist_id, row_id, track);
         self.attach_reorder_dnd(&row);
         crate::ui::controls::attach_now_playing_row(
@@ -2454,11 +2460,7 @@ pub(crate) fn push_playlist_detail(ui: &Rc<Ui>, playlist_id: i64) {
             button.set_menu_model(Some(&menu));
         });
     }
-    let buttons = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .spacing(10)
-        .margin_top(12)
-        .build();
+    let buttons = adw::WrapBox::builder().child_spacing(10).line_spacing(10).margin_top(12).build();
     buttons.append(&resume);
     buttons.append(&play);
     buttons.append(&shuffle);
@@ -2503,7 +2505,7 @@ pub(crate) fn push_playlist_detail(ui: &Rc<Ui>, playlist_id: i64) {
     empty.add_css_class("compact");
 
     let hint = gtk::Label::new(Some("Drag rows to reorder · right-click to remove"));
-    hint.add_css_class("dim-more");
+    hint.add_css_class("dim");
     hint.add_css_class("caption");
     hint.set_xalign(0.0);
 
@@ -3083,6 +3085,7 @@ pub fn prompt_rename_playlist(ui: &Rc<Ui>, playlist_id: i64) {
         .text(&current)
         .activates_default(true)
         .build();
+    crate::ui::press::named(&entry, "Playlist name");
     dialog.set_extra_child(Some(&entry));
 
     let window = ui.window.clone();
@@ -3186,6 +3189,16 @@ mod tests {
             smart: false,
             folder_id: None,
         }
+    }
+
+    #[test]
+    fn the_line_under_a_playlist_wraps_between_its_parts_only() {
+        let mut card = card(1, "Road Trip", 0, 12, 60.0);
+        assert_eq!(card.subtitle(), "12\u{a0}songs\u{a0}· 1\u{a0}min");
+        card.smart = true;
+        assert_eq!(card.subtitle(), "Smart\u{a0}· 12\u{a0}songs\u{a0}· 1\u{a0}min");
+        card.tracks = 0;
+        assert_eq!(card.subtitle(), "Smart\u{a0}· No\u{a0}songs\u{a0}match");
     }
 
     fn playlist_row(id: i64, name: &str, created_at: i64, folder_id: Option<i64>) -> PlaylistRow {

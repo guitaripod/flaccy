@@ -5,6 +5,7 @@
 
 use std::sync::{Mutex, MutexGuard};
 
+use flaccy_shared::load_progress::group_digits;
 use serde::Serialize;
 
 /// One kind of thing being looked up: how many there are, how many have what
@@ -135,19 +136,18 @@ impl Snapshot {
         if !self.enabled {
             return "off (online_lookups = false)".to_owned();
         }
-        let grouped = crate::setup::grouped;
         let mut line = format!(
             "covers for {} of {} albums, photos of {} of {} artists, lyrics for {} of {} songs",
-            grouped(self.albums.found),
-            grouped(self.albums.total),
-            grouped(self.artists.found),
-            grouped(self.artists.total),
-            grouped(self.lyrics.found),
-            grouped(self.lyrics.total),
+            group_digits(self.albums.found),
+            group_digits(self.albums.total),
+            group_digits(self.artists.found),
+            group_digits(self.artists.total),
+            group_digits(self.lyrics.found),
+            group_digits(self.lyrics.total),
         );
         let waiting = self.albums.waiting + self.artists.waiting + self.lyrics.waiting;
         if waiting > 0 {
-            line.push_str(&format!("; {} still to look up", grouped(waiting)));
+            line.push_str(&format!("; {} still to look up", group_digits(waiting)));
         }
         line
     }

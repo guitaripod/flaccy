@@ -25,6 +25,7 @@ final class MainWindowController: NSWindowController {
         window.title = "Flaccy"
         window.titleVisibility = .hidden
         window.toolbarStyle = .unified
+        Self.letThePageReachTheTop(of: window)
         window.minSize = Self.minimumSize(at: MacInterfaceScale.current)
         window.center()
         if Self.debugWindowSize() == nil {
@@ -60,6 +61,12 @@ final class MainWindowController: NSWindowController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(sectionDidChange), name: .flaccySectionDidChange, object: nil
         )
+    }
+
+    /// Every page runs up under the toolbar in its own colours. Left to itself the system paints a plain band there, white
+    /// or grey, over each page whose list starts below a heading and over all of them once the queue stands beside.
+    private static func letThePageReachTheTop(of window: NSWindow) {
+        window.titlebarAppearsTransparent = true
     }
 
     /// Imports and plays music the Finder or another app handed over.
@@ -102,7 +109,7 @@ final class MainWindowController: NSWindowController {
             window.setFrame(frame, display: true, animate: true)
         }
         window.contentView?.needsLayout = true
-        MacToast.show(String(localized: "Interface \(MacInterfaceScale.percent)%"), in: window)
+        MacToast.show(String(localized: "Interface \(MacInterfaceScale.percent.formatted(.percent))"), in: window)
     }
 
     isolated deinit {
@@ -161,11 +168,17 @@ final class MainWindowController: NSWindowController {
                   event.window === self.window,
                   event.charactersIgnoringModifiers == " ",
                   event.modifierFlags.intersection([.command, .option, .control]).isEmpty,
-                  !(self.window?.firstResponder is NSText)
+                  !Self.keepsSpace(self.window?.firstResponder)
             else { return event }
             AudioPlayer.shared.togglePlayPause()
             return nil
         }
+    }
+
+    /// Whether Space belongs to what has the keyboard: a text being typed, or a button, switch or slider someone went to
+    /// with Tab, which Space presses. In a list of songs it plays and pauses.
+    private static func keepsSpace(_ responder: NSResponder?) -> Bool {
+        responder is NSText || (responder is NSControl && !(responder is NSTableView))
     }
 }
 

@@ -4,7 +4,7 @@ use crate::lyrics::{Lyrics, LyricsResult, Pace};
 use crate::ui::lyric_captions::CaptionStrip;
 use crate::ui::lyric_line::LyricLine;
 use crate::ui::screen::is_watched;
-use crate::ui::Ui;
+use crate::ui::{press, Ui};
 use adw::prelude::*;
 use flaccy_shared::lyrics::{
     failure_status, idle_status, instrumental_status, missing_status, searching_status,
@@ -146,7 +146,7 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
     subtitle.add_css_class("caption");
 
     let list = gtk::ListBox::builder()
-        .selection_mode(gtk::SelectionMode::None)
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .margin_top(8)
         .margin_bottom(opts.bottom_margin)
         .margin_start(12)
@@ -196,13 +196,11 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
     {
         let head_spacer = head_spacer.clone();
         let tail_spacer = tail_spacer.clone();
-        synced_scroll
-            .vadjustment()
-            .connect_page_size_notify(move |adjustment| {
-                let page = adjustment.page_size();
-                head_spacer.set_height_request(spacer_height(page * ACTIVE_LINE_ANCHOR));
-                tail_spacer.set_height_request(spacer_height(page * (1.0 - ACTIVE_LINE_ANCHOR)));
-            });
+        crate::ui::resize::watch_height(&synced_scroll, move |height, _| {
+            let page = f64::from(height);
+            head_spacer.set_height_request(spacer_height(page * ACTIVE_LINE_ANCHOR));
+            tail_spacer.set_height_request(spacer_height(page * (1.0 - ACTIVE_LINE_ANCHOR)));
+        });
     }
 
     let resume = gtk::Button::builder()
@@ -326,15 +324,22 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
         let last_user_scroll = Rc::clone(&last_user_scroll);
         let resume_reveal = resume_reveal.clone();
         let scroller = Rc::clone(&scroller);
-        let scroll_controller =
-            gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
-        scroll_controller.connect_scroll(move |_, _, _| {
+        let read_ahead = Rc::new(move || {
             last_user_scroll.set(Some(Instant::now()));
             scroller.cancel();
             resume_reveal.set_reveal_child(true);
-            glib::Propagation::Proceed
         });
+        let scroll_controller =
+            gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
+        {
+            let read_ahead = Rc::clone(&read_ahead);
+            scroll_controller.connect_scroll(move |_, _, _| {
+                read_ahead();
+                glib::Propagation::Proceed
+            });
+        }
         synced_scroll.add_controller(scroll_controller);
+        list.connect_move_cursor(move |_, _, _, _, _| read_ahead());
     }
 
     let follow_now: Rc<dyn Fn()> = {
@@ -1094,7 +1099,9 @@ impl LineRow {
             }
             (text.clone().upcast(), Body::Text(text))
         };
-        let row = gtk::ListBoxRow::builder().child(&child).build();
+        let row = gtk::ListBoxRow::builder().child(&child).selectable(false).build();
+        let said = if line.is_interlude() { "Instrumental" } else { line.text.as_str() };
+        row.update_property(&[gtk::accessible::Property::Label(said)]);
         row.set_cursor_from_name(Some("pointer"));
         Self { row, body }
     }
@@ -1160,11 +1167,7 @@ fn line_row(list: &gtk::ListBox, index: usize) -> Option<gtk::ListBoxRow> {
 fn spacer_row() -> gtk::ListBoxRow {
     let filler = gtk::Box::new(gtk::Orientation::Vertical, 0);
     filler.add_css_class("lyrics-spacer");
-    let row = gtk::ListBoxRow::builder()
-        .child(&filler)
-        .activatable(false)
-        .selectable(false)
-        .build();
+    let row = press::room(&filler);
     row.set_height_request(96);
     row
 }
@@ -1355,6 +1358,9 @@ impl Follower {
         };
         if primary_changed {
             if let Some(current) = primary {
+                if let Some(row) = line_row(&self.list, current) {
+                    press::enter_at(&self.list, &row);
+                }
                 let user_recent = self
                     .last_user_scroll
                     .get()

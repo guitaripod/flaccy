@@ -42,57 +42,28 @@ nonisolated enum LibraryLoadPhaseCopy {
             return ""
         case .openingLibrary:
             return progress.tracksIndexed > 0
-                ? countLine(progress.tracksIndexed, unit: .tracks)
+                ? tracks(progress.tracksIndexed)
                 : ""
         case .findingFiles:
             return progress.filesFound > 0
-                ? countLine(progress.filesFound, unit: .files)
+                ? filesFound(progress.filesFound)
                 : String(localized: "Searching…")
         case .readingTags:
-            guard progress.total > 0 else { return countLine(progress.tracksIndexed, unit: .tracks) }
-            return ofLine(progress.completed, progress.total, unit: .files)
+            guard progress.total > 0 else { return tracks(progress.tracksIndexed) }
+            return String(localized: "\(min(progress.completed, progress.total)) of \(progress.total) files")
         case .buildingAlbums:
             return progress.tracksIndexed > 0
-                ? countLine(progress.tracksIndexed, unit: .tracks)
+                ? tracks(progress.tracksIndexed)
                 : ""
         }
     }
 
-    private enum Unit {
-        case files, tracks, albums, folders
+    private static func tracks(_ count: Int) -> String {
+        String(localized: "\(count) tracks")
     }
 
-    private static func countLine(_ count: Int, unit: Unit) -> String {
-        let value = number(count)
-        switch unit {
-        case .files:
-            return count == 1
-                ? String(localized: "1 file found")
-                : String(localized: "\(value) files found")
-        case .tracks:
-            return count == 1
-                ? String(localized: "1 track")
-                : String(localized: "\(value) tracks")
-        case .albums:
-            return count == 1
-                ? String(localized: "1 album")
-                : String(localized: "\(value) albums")
-        case .folders:
-            return count == 1
-                ? String(localized: "1 folder")
-                : String(localized: "\(value) folders")
-        }
-    }
-
-    private static func ofLine(_ completed: Int, _ total: Int, unit: Unit) -> String {
-        let done = number(min(completed, total))
-        let all = number(total)
-        switch unit {
-        case .files: return String(localized: "\(done) of \(all) files")
-        case .tracks: return String(localized: "\(done) of \(all) tracks")
-        case .albums: return String(localized: "\(done) of \(all) albums")
-        case .folders: return String(localized: "\(done) of \(all) folders")
-        }
+    private static func filesFound(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 file found") : String(localized: "\(count) files found")
     }
 
     static func number(_ value: Int) -> String {

@@ -5,6 +5,22 @@ import FlaccyCore
 
 extension DebugDrive {
 
+    /// Shows the end of the page that fills the window, where what stands below its first screen is seen.
+    static func scrollPageToItsEnd(in window: NSWindow?) {
+        guard let content = window?.contentView else { return }
+        content.layoutSubtreeIfNeeded()
+        let pages = scrollViews(in: content).filter { ($0.documentView?.frame.height ?? 0) > $0.contentView.bounds.height }
+        guard let page = pages.max(by: { $0.frame.width < $1.frame.width }), let document = page.documentView else { return }
+        let clip = page.contentView
+        let end = document.frame.height - clip.bounds.height + page.contentInsets.bottom
+        clip.scroll(to: NSPoint(x: clip.bounds.minX, y: document.isFlipped ? end : -page.contentInsets.bottom))
+        page.reflectScrolledClipView(clip)
+    }
+
+    private static func scrollViews(in view: NSView) -> [NSScrollView] {
+        view.subviews.flatMap { ($0 as? NSScrollView).map { [$0] } ?? scrollViews(in: $0) }
+    }
+
     /// Applies the `--detail-*` arguments to the album or playlist page that is
     /// on screen: a filter, a table sort, a song playing from the page, a jump
     /// to the playing song and a timing of every layout switch.
@@ -118,14 +134,16 @@ extension DebugDrive {
     }
 
     /// Section switches can shrink the window below the requested capture
-    /// size; re-apply the `--window-size` content size right before capture.
+    /// size; re-apply the `--window-size` content size right before capture. A
+    /// window that needs more room than that keeps the least size a person can
+    /// give it, so no picture shows what nobody can see.
     static func reassertWindowSizeIfRequested(_ window: NSWindow?) {
         guard let window,
               let index = CommandLine.arguments.firstIndex(of: "--window-size"),
               index + 1 < CommandLine.arguments.count else { return }
         let parts = CommandLine.arguments[index + 1].lowercased().split(separator: "x")
         guard parts.count == 2, let width = Double(parts[0]), let height = Double(parts[1]) else { return }
-        window.setContentSize(NSSize(width: width, height: height))
+        window.setContentSize(NSSize(width: max(width, window.minSize.width), height: max(height, window.minSize.height)))
     }
 }
 #endif

@@ -8,26 +8,28 @@ final class MacArtistListeningCard: NSView {
     var onPlayUnheard: (() -> Void)?
 
     private let body = NSStackView()
+    private let grid: NSGridView
 
     init(artist: String, facts: ArtistListeningFacts, listening: ArtistListening, unheard: Int, accent: NSColor) {
-        super.init(frame: .zero)
-        wantsLayer = true
-        layer?.cornerRadius = 20
-        let title = NSTextField(wrappingLabelWithString: String(localized: "You & \(artist)"))
-        title.font = .systemFont(ofSize: 20, weight: .bold)
-        title.textColor = MacColors.primaryLabel
-
         var tiles: [(String, String)] = [
             (facts.plays.formatted(), String(localized: "Plays")),
             (ArtistPageCopy.listened(facts.seconds), String(localized: "Listened")),
         ]
         if let rank = facts.rank { tiles.append(("#\(rank.formatted())", String(localized: "Of Your Artists"))) }
         if facts.owned > 0 { tiles.append(("\(facts.heard.formatted()) / \(facts.owned.formatted())", String(localized: "Of Their Songs Heard"))) }
-        let grid = NSGridView(views: stride(from: 0, to: tiles.count, by: 2).map { start in
+        grid = NSGridView(views: stride(from: 0, to: tiles.count, by: 2).map { start in
             tiles[start..<min(start + 2, tiles.count)].map { Self.tile(value: $0.0, caption: $0.1) } + (tiles.count - start == 1 ? [NSGridCell.emptyContentView] : [])
         })
+        super.init(frame: .zero)
+        wantsLayer = true
+        layer?.cornerRadius = 20
+        layer?.borderWidth = 0.5
+        let title = NSTextField(wrappingLabelWithString: String(localized: "You & \(artist)"))
+        title.font = .systemFont(ofSize: 20, weight: .bold)
+        title.textColor = MacColors.primaryLabel
+
         grid.rowSpacing = 16
-        grid.columnSpacing = 36
+        grid.columnSpacing = Self.columnSpacing(wide: true)
         grid.setContentHuggingPriority(.required, for: .vertical)
         grid.setContentHuggingPriority(.required, for: .horizontal)
 
@@ -57,6 +59,7 @@ final class MacArtistListeningCard: NSView {
         stack.alignment = .leading
         stack.spacing = 18
         stack.edgeInsets = NSEdgeInsets(top: 22, left: 24, bottom: 22, right: 24)
+        stack.keepInsetsAcross()
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
         NSLayoutConstraint.activate([
@@ -80,12 +83,18 @@ final class MacArtistListeningCard: NSView {
         if body.orientation != orientation {
             body.orientation = orientation
             body.alignment = wide ? .centerY : .leading
+            grid.columnSpacing = Self.columnSpacing(wide: wide)
         }
+    }
+
+    private static func columnSpacing(wide: Bool) -> CGFloat {
+        wide ? 36 : 24
     }
 
     private func refreshFill() {
         effectiveAppearance.performAsCurrentDrawingAppearance {
-            layer?.backgroundColor = MacColors.fill(0.07, light: 0.05).cgColor
+            layer?.backgroundColor = MacColors.card(0.07).cgColor
+            layer?.borderColor = MacColors.cardEdge().cgColor
         }
     }
 
@@ -101,8 +110,10 @@ final class MacArtistListeningCard: NSView {
         let captionLabel = NSTextField(labelWithString: "")
         captionLabel.attributedStringValue = NSAttributedString(
             string: caption.localizedUppercase,
-            attributes: [.kern: 0.8, .foregroundColor: MacColors.tertiaryLabel, .font: NSFont.systemFont(ofSize: 10.5, weight: .semibold)]
+            attributes: [.kern: 0.8, .foregroundColor: MacColors.secondaryLabel, .font: NSFont.systemFont(ofSize: 10.5, weight: .semibold)]
         )
+        captionLabel.wrap(atMost: 2)
+        captionLabel.setContentCompressionResistancePriority(NSLayoutConstraint.Priority(490), for: .horizontal)
         let stack = NSStackView(views: [valueLabel, captionLabel])
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -168,7 +179,7 @@ final class MacYearChartView: NSView {
         let labelEvery = max(1, Int(ceil(CGFloat(years.count) * 34 / max(1, bounds.width))))
         let attributes: [NSAttributedString.Key: Any] = [
             .font: NSFont.monospacedDigitSystemFont(ofSize: 10, weight: .medium),
-            .foregroundColor: MacColors.tertiaryLabel,
+            .foregroundColor: MacColors.secondaryLabel,
         ]
         for (index, year) in years.enumerated() {
             let x = edge(of: index, in: bars)
@@ -178,14 +189,14 @@ final class MacYearChartView: NSView {
             (lit ? accent : MacColors.fill(year.plays > 0 ? 0.32 : 0.12, light: year.plays > 0 ? 0.25 : 0.1)).setFill()
             NSBezierPath(roundedRect: rect, xRadius: min(4, bars.width / 2), yRadius: min(4, bars.width / 2)).fill()
             if index == 0 || index == years.count - 1 || index % labelEvery == 0 || year.year == peak {
-                let text = NSAttributedString(string: "'" + String(String(year.year).suffix(2)), attributes: attributes)
+                let text = NSAttributedString(string: "'" + String(year.year.asYear().suffix(2)), attributes: attributes)
                 let size = text.size()
                 text.draw(at: NSPoint(x: x + (bars.width - size.width) / 2, y: area.maxY + 4))
             }
         }
         if let hovered, years.indices.contains(hovered) {
             let year = years[hovered]
-            let text = NSAttributedString(string: "\(String(year.year)) \u{00B7} \(ArtistPageCopy.plays(year.plays))", attributes: [
+            let text = NSAttributedString(string: [year.year.asYear(), ArtistPageCopy.plays(year.plays)].joinedByDots(), attributes: [
                 .font: NSFont.monospacedDigitSystemFont(ofSize: 11.5, weight: .semibold),
                 .foregroundColor: MacColors.primaryLabel,
             ])

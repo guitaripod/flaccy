@@ -277,7 +277,7 @@ final class PlayOnService {
     /// What a device is doing now, as a list says it: its song and artist, or that it is quiet.
     func summary(of device: PlayOn.Device) -> String {
         guard let song = device.song, device.state != .idle else { return String(localized: "Not playing") }
-        let line = song.artist.isEmpty ? song.title : "\(song.title) · \(song.artist)"
+        let line = song.artist.isEmpty ? song.title : [song.title, song.artist].joinedByDots()
         return device.state == .paused ? String(localized: "Paused: \(line)") : line
     }
 

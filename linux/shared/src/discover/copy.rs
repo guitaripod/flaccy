@@ -443,7 +443,7 @@ mod tests {
 
     #[test]
     fn counts_are_words() {
-        assert_eq!((albums(1), albums(35_199), songs(10)), ("1 album".into(), "35\u{202f}199 albums".into(), "10 songs".into()));
+        assert_eq!((albums(1), albums(35_199), songs(10)), ("1 album".into(), "35,199 albums".into(), "10 songs".into()));
         assert_eq!((length(10, 2_550), length(0, 30), length(12, 4_350)), ("10 songs · 42 min".into(), "1 min".into(), "12 songs · 1 hr 12 min".into()));
         assert_eq!((clock(296), clock(3_725)), ("4:56".into(), "1:02:05".into()));
         assert_eq!((age(1), age(50)), ("1 year".into(), "50 years".into()));

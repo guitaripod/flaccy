@@ -527,7 +527,7 @@ final class ArtworkEditorViewController: UIViewController {
     private func describe(_ image: UIImage, source: String) -> String {
         let width = Int(image.size.width * image.scale)
         let height = Int(image.size.height * image.scale)
-        return "\(source) · \(width) × \(height)"
+        return [source, "\(width) × \(height)"].joinedByDots()
     }
 
     private func setBackdrop(_ image: UIImage) {

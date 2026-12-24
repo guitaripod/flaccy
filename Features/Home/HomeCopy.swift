@@ -77,7 +77,7 @@ enum HomeCopy {
     }
 
     static func trackLine(index: Int, title: String) -> String {
-        "\(index) · \(title)"
+        [index.formatted(), title].joinedByDots()
     }
 
     /// "18 min left", "1 h 5 min left": minutes rounded up, never zero.
@@ -151,7 +151,7 @@ enum HomeCopy {
 
     static func onThisDayHeadline(_ pick: OnThisDayPick) -> String {
         switch pick.kind {
-        case .sameDay: String(localized: "On this day in \(String(pick.year))")
+        case .sameDay: String(localized: "On this day in \(pick.year.asYear())")
         case .yearAgoThisWeek: String(localized: "A year ago this week")
         }
     }
@@ -163,7 +163,7 @@ enum HomeCopy {
     /// The iPhone card's detail under the album title.
     static func onThisDayDetail(_ pick: OnThisDayPick) -> String {
         switch pick.kind {
-        case .sameDay: String(localized: "\(pick.plays) plays in \(String(pick.year))")
+        case .sameDay: String(localized: "\(pick.plays) plays in \(pick.year.asYear())")
         case .yearAgoThisWeek: String(localized: "A year ago this week")
         }
     }
@@ -180,8 +180,8 @@ enum HomeCopy {
     static func delta(_ delta: PeriodDelta) -> String? {
         switch delta {
         case .none: nil
-        case .up(let percent): "▲ \(percent)%"
-        case .down(let percent): "▼ \(percent)%"
+        case .up(let percent): "▲ \(percent.formatted(.percent))"
+        case .down(let percent): "▼ \(percent.formatted(.percent))"
         case .even: String(localized: "Even")
         case .new: String(localized: "New")
         }

@@ -3,13 +3,31 @@ import UIKit
 
 /// The hero's cover, enlarged and blurred once, fading into the page by about
 /// 640 pt. The blur is rendered a single time per cover and cached, never per
-/// frame, and again when the cover is found or changed.
+/// frame, and again when the cover is found or changed. A light page gets the
+/// cover's colours as a pastel.
 final class HomeBackdropView: UIView {
+
+    /// One cover's wash for a dark page and for a light one.
+    nonisolated private final class Wash: Sendable {
+
+        let dark: UIImage
+        let light: UIImage
+        /// How strongly a dark page may wear its own for its words to stand out from it.
+        let strength: Double
+
+        init?(of cover: UIImage) {
+            guard let blurred = CoverBlur.blurred(cover), let colours = blurred.cgImage, let pastel = CoverWash.picture(of: colours) else { return nil }
+            dark = blurred
+            light = UIImage(cgImage: pastel)
+            strength = Discover.Wash.strength(CoverLight.of(colours))
+        }
+    }
 
     static let fadeHeight: CGFloat = 640
 
-    nonisolated(unsafe) private static let cache: NSCache<NSString, UIImage> = {
-        let cache = NSCache<NSString, UIImage>()
+    /// An `NSCache` takes calls from any thread.
+    nonisolated(unsafe) private static let cache: NSCache<NSString, Wash> = {
+        let cache = NSCache<NSString, Wash>()
         cache.countLimit = 12
         return cache
     }()
@@ -17,9 +35,8 @@ final class HomeBackdropView: UIView {
     private let imageView = UIImageView()
     private let fade = CAGradientLayer()
     private var album: Album?
+    private var wash: Wash?
     private var shownKey: String?
-    /// How light the blur is, which says how strongly the page may wear it.
-    private var light = 0.0
     private var token = UUID()
     private var artworkObserver: ArtworkChangeObserver?
 
@@ -47,8 +64,8 @@ final class HomeBackdropView: UIView {
         fade.startPoint = CGPoint(x: 0.5, y: 0)
         fade.endPoint = CGPoint(x: 0.5, y: 1)
         layer.mask = fade
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: HomeBackdropView, _) in
-            if view.imageView.alpha > 0 { view.imageView.alpha = view.strength }
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: HomeBackdropView, _) in
+            self.paint()
         }
     }
 
@@ -65,6 +82,7 @@ final class HomeBackdropView: UIView {
         self.album = album
         guard let album else {
             shownKey = nil
+            wash = nil
             token = UUID()
             UIView.animate(withDuration: 0.3) { self.imageView.alpha = 0 }
             return
@@ -95,22 +113,25 @@ final class HomeBackdropView: UIView {
     private func blur(_ image: UIImage, _ current: UUID) {
         guard let key = shownKey, token == current else { return }
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard let blurred = CoverBlur.blurred(image) else { return }
-            Self.cache.setObject(blurred, forKey: key as NSString)
+            guard let wash = Wash(of: image) else { return }
+            Self.cache.setObject(wash, forKey: key as NSString)
             DispatchQueue.main.async {
                 guard let self, self.token == current else { return }
-                self.present(blurred)
+                self.present(wash)
             }
         }
     }
 
-    private var strength: CGFloat {
-        Discover.Wash.strength(light, isDark: traitCollection.userInterfaceStyle == .dark)
+    private func present(_ wash: Wash) {
+        self.wash = wash
+        UIView.animate(withDuration: 0.4) { self.paint() }
     }
 
-    private func present(_ image: UIImage) {
-        imageView.image = image
-        light = image.cgImage.map(CoverLight.of) ?? 0
-        UIView.animate(withDuration: 0.4) { self.imageView.alpha = self.strength }
+    /// Lays the wash that belongs to the page's look, light or dark.
+    private func paint() {
+        guard let wash else { return }
+        let isDark = traitCollection.userInterfaceStyle == .dark
+        imageView.image = isDark ? wash.dark : wash.light
+        imageView.alpha = isDark ? wash.strength : 0.9
     }
 }

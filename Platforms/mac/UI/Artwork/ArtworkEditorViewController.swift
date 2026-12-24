@@ -221,7 +221,7 @@ final class ArtworkEditorViewController: NSViewController {
         infoLabel.textColor = MacColors.onArtwork(0.6)
         infoLabel.lineBreakMode = .byTruncatingTail
         softLabel.font = .systemFont(ofSize: 12, weight: .medium)
-        softLabel.textColor = .systemOrange
+        softLabel.textColor = MacColors.words(in: .systemOrange)
         softLabel.lineBreakMode = .byTruncatingTail
         softLabel.stringValue = String(localized: "Low resolution — this will look soft on large displays")
         softLabel.isHidden = true
@@ -325,6 +325,7 @@ final class ArtworkEditorViewController: NSViewController {
             ? String(localized: "Search for cover art")
             : String(localized: "Artist and album")
         searchField.stringValue = defaultQuery
+        searchField.writeFromTheLeadingEdge()
         searchField.sendsWholeSearchString = true
         searchField.sendsSearchStringImmediately = false
         searchField.setAccessibilityLabel(String(localized: "Search online covers"))
@@ -342,7 +343,7 @@ final class ArtworkEditorViewController: NSViewController {
         content.spacing = 22
         content.translatesAutoresizingMaskIntoConstraints = false
 
-        let document = DetailDocumentView()
+        let document = MacPageDocumentView()
         document.translatesAutoresizingMaskIntoConstraints = false
         document.addSubview(content)
         scroll.documentView = document
@@ -470,7 +471,7 @@ final class ArtworkEditorViewController: NSViewController {
     }
 
     private func describe(_ image: CGImage, source: String) -> String {
-        "\(source) · \(image.width) × \(image.height)"
+        [source, "\(image.width) × \(image.height)"].joinedByDots()
     }
 
     private func setBackdrop(_ image: CGImage) {

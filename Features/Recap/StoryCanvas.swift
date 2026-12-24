@@ -22,9 +22,7 @@ nonisolated final class StoryCanvas {
     let isRightToLeft: Bool
 
     /// Whether the app speaks a language written from right to left, such as Arabic.
-    static let speaksRightToLeft = Bundle.main.preferredLocalizations.first.map {
-        Locale.Language(identifier: $0).characterDirection == .rightToLeft
-    } ?? false
+    static let speaksRightToLeft = ReadingOrder.startsAtTheRight
 
     /// An opaque bitmap of `size` points at `scale`, drawn by `draw` into a canvas whose y grows downward, the same on
     /// iPhone, iPad and Mac.

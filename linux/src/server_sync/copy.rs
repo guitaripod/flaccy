@@ -1,5 +1,7 @@
 //! Every word the person reads about Flaccy Server, from `docs/server/UX.md`. Nothing outside this module spells a user-visible string of the feature, so a translation later changes one file.
 
+use flaccy_shared::load_progress::group_digits;
+
 pub const GROUP_TITLE: &str = "Flaccy Server";
 pub const NOT_CONNECTED: &str = "Not connected";
 pub const NOT_CONNECTED_DETAIL: &str = "Add one to keep playlists, loves and history in sync.";
@@ -70,7 +72,7 @@ pub const LYRICS_TITLE: &str = "Lyrics";
 
 /// "598 of 612"
 pub fn found_of(found: usize, total: usize) -> String {
-    format!("{} of {}", grouped(found), grouped(total))
+    format!("{} of {}", group_digits(found), group_digits(total))
 }
 
 /// The line under "Looked up for you": what the server does for every device, or how to have it start.
@@ -82,7 +84,7 @@ pub fn lookups_line(name: &str, lookups: Option<&flaccy_library::remote::client:
         ),
         Some(lookups) if lookups.waiting() > 0 => format!(
             "{name} is finding covers, artist photos and lyrics for {} more…",
-            grouped(lookups.waiting())
+            group_digits(lookups.waiting())
         ),
         Some(_) => format!("{name} looked these up once for all your devices."),
     }
@@ -99,20 +101,7 @@ pub fn show_music_title(name: &str) -> String {
 /// "7,412 songs"
 pub fn songs_text(count: usize) -> String {
     let noun = if count == 1 { "song" } else { "songs" };
-    format!("{} {noun}", grouped(count))
-}
-
-/// "7,412"
-pub fn grouped(count: usize) -> String {
-    let digits = count.to_string();
-    let mut grouped = String::new();
-    for (index, digit) in digits.chars().enumerate() {
-        if index > 0 && (digits.len() - index) % 3 == 0 {
-            grouped.push(',');
-        }
-        grouped.push(digit);
-    }
-    grouped
+    format!("{} {noun}", group_digits(count))
 }
 
 /// Why the server's music cannot be fetched right now.
@@ -294,7 +283,16 @@ pub fn device_subtitle(platform: &str, seen: &str) -> String {
 
 /// The line under Devices when the list could not be read.
 pub fn devices_failed(cause: &str) -> String {
-    format!("Couldn't load the device list. {cause}")
+    format!("Couldn't load the device list. {}", sentence(cause))
+}
+
+/// A cause as a sentence of its own, since the library's own errors are fragments such as "no Flaccy Server is
+/// configured".
+fn sentence(cause: &str) -> String {
+    let mut letters = cause.trim().chars();
+    let Some(first) = letters.next() else { return String::new() };
+    let said: String = first.to_uppercase().chain(letters).collect();
+    if said.ends_with(['.', '!', '?', '…']) { said } else { format!("{said}.") }
 }
 
 /// "Can't reach arch"
@@ -361,7 +359,7 @@ pub fn generic_title(name: &str) -> String {
 
 /// The body of a failure with no entry of its own: the cause, then the next step.
 pub fn generic_body(cause: &str) -> String {
-    format!("{cause} Try again, or run `flaccy-server doctor` on the server.")
+    format!("{} Try again, or run `flaccy-server doctor` on the server.", sentence(cause))
 }
 
 /// Shown under the fields when an address answered as a Flaccy Server but no code was typed.
@@ -389,6 +387,18 @@ mod tests {
 
     fn names(values: &[&str]) -> Vec<String> {
         values.iter().map(|value| (*value).to_owned()).collect()
+    }
+
+    #[test]
+    fn a_cause_reads_as_a_sentence_before_the_next_step() {
+        assert_eq!(
+            generic_body("no Flaccy Server is configured"),
+            "No Flaccy Server is configured. Try again, or run `flaccy-server doctor` on the server."
+        );
+        assert_eq!(
+            devices_failed("The server failed with status 500."),
+            "Couldn't load the device list. The server failed with status 500."
+        );
     }
 
     #[test]

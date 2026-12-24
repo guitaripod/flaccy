@@ -11,12 +11,12 @@ use crate::home_data::{
 };
 use crate::ui::mosaic::{Mosaic, OnColor};
 use crate::ui::playlist_cover::PlaylistArt;
-use crate::ui::{albums, context, controls, playlists, Ui};
+use crate::ui::{albums, context, controls, playlists, press, Ui};
 use adw::prelude::*;
 use flaccy_shared::home::{ContextKind, PlaybackContext, WeekGlance};
 use flaccy_shared::home_copy;
 use flaccy_shared::track_page_layout::PageMode;
-use gtk::{gdk, glib, pango};
+use gtk::pango;
 use std::f64::consts::PI;
 use std::rc::Rc;
 
@@ -84,34 +84,6 @@ fn pill(icon: Option<&str>, label: &str, suggested: bool) -> gtk::Button {
     }
     button.set_valign(gtk::Align::Center);
     button
-}
-
-/// Makes a plain widget behave like a button: it takes focus, Enter and Space
-/// activate it, and so does a click.
-fn make_activatable(widget: &impl IsA<gtk::Widget>, activate: impl Fn() + 'static) {
-    let widget = widget.as_ref();
-    widget.set_focusable(true);
-    widget.set_cursor_from_name(Some("pointer"));
-    let activate = Rc::new(activate);
-    let click = gtk::GestureClick::new();
-    {
-        let activate = Rc::clone(&activate);
-        click.connect_released(move |gesture, _, _, _| {
-            gesture.set_state(gtk::EventSequenceState::Claimed);
-            activate();
-        });
-    }
-    widget.add_controller(click);
-    let keys = gtk::EventControllerKey::new();
-    keys.connect_key_pressed(move |_, key, _, _| {
-        if matches!(key, gdk::Key::Return | gdk::Key::KP_Enter | gdk::Key::space) {
-            activate();
-            glib::Propagation::Stop
-        } else {
-            glib::Propagation::Proceed
-        }
-    });
-    widget.add_controller(keys);
 }
 
 /// Opens where a row or card leads: the album or playlist page, and for a
@@ -335,14 +307,18 @@ fn hero_text(ui: &Rc<Ui>, lines: HeroLines, compact: bool) -> HeroText {
         let artist = text(lines.line, &["home-artist"]);
         match lines.artist_link {
             Some(name) => {
-                artist.set_halign(gtk::Align::Start);
-                controls::attach_label_nav(ui, &artist, "Go to Artist", move |ui| {
-                    crate::ui::goto_artist(ui, &name);
-                });
+                let ui = Rc::clone(ui);
+                let artist_link = press::link(&artist, "Go to Artist");
+                artist_link.connect_clicked(move |_| crate::ui::goto_artist(&ui, &name));
+                column.append(&artist_link);
             }
-            None => artist.add_css_class("dim"),
+            None => {
+                artist.add_css_class("dim");
+                artist.set_wrap(true);
+                artist.set_lines(2);
+                column.append(&artist);
+            }
         }
-        column.append(&artist);
     }
     if lines.badge.is_some() || lines.meta.is_some() {
         let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
@@ -371,6 +347,34 @@ fn track_time_line(left: &str, right: &str) -> gtk::Box {
     right.add_css_class("caption");
     line.append(&right);
     line
+}
+
+/// The big cover as something to press. `tooltip` says what a click on it does.
+fn cover_button(cover: &gtk::Widget, tooltip: &str, act: impl Fn() + 'static) -> gtk::Widget {
+    let button = press::pressable(cover);
+    button.set_halign(gtk::Align::Start);
+    button.set_valign(gtk::Align::Start);
+    button.set_tooltip_text(Some(tooltip));
+    button.connect_clicked(move |_| act());
+    button.upcast()
+}
+
+/// The cover of the song in hand opens the album or playlist it comes from, or the player when it comes from neither.
+fn resume_cover(ui: &Rc<Ui>, cover: &gtk::Widget, target: &Target) -> gtk::Widget {
+    let ui = Rc::clone(ui);
+    match target {
+        Target::Album(album) => {
+            let album = album.clone();
+            cover_button(cover, "Go to Album", move || albums::push_album_detail(&ui, &album))
+        }
+        Target::Playlist(id) => {
+            let id = *id;
+            cover_button(cover, "Go to Playlist", move || playlists::push_playlist_detail(&ui, id))
+        }
+        Target::Mix { .. } | Target::Radio(_) => cover_button(cover, "Now Playing (Ctrl+Shift+F)", move || {
+            let _ = gtk::prelude::WidgetExt::activate_action(&ui.window, "win.now-playing", None);
+        }),
+    }
 }
 
 fn cover_side(mode: PageMode) -> i32 {
@@ -473,7 +477,7 @@ pub fn resume_hero(
         buttons.append(&more);
     }
     arrange_hero(
-        cover,
+        resume_cover(ui, &cover, &hero.target),
         text_column,
         vec![bar.upcast(), line.upcast(), buttons.upcast()],
         mode,
@@ -522,16 +526,15 @@ pub fn mix_hero(ui: &Rc<Ui>, hero: &MixHero, mode: PageMode, on_color: OnColor) 
     buttons.set_margin_top(if compact { 0 } else { 10 });
     let play = pill(Some("flaccy-play-symbolic"), home_copy::PLAY, true);
     play.set_hexpand(compact);
-    {
+    let play_it: Rc<dyn Fn()> = {
         let ui = Rc::clone(ui);
         let tracks = hero.tracks.clone();
         let id = hero.id.clone();
         let context = context.clone();
-        play.connect_clicked(move |_| {
-            ui.core
-                .play_list_in(tracks.clone(), false, &id, Some(context.clone()));
-        });
-    }
+        Rc::new(move || ui.core.play_list_in(tracks.clone(), false, &id, Some(context.clone())))
+    };
+    let from_the_button = Rc::clone(&play_it);
+    play.connect_clicked(move |_| from_the_button());
     buttons.append(&play);
     let next = icon_button("flaccy-add-symbolic", home_copy::PLAY_NEXT_TOOLTIP);
     {
@@ -556,7 +559,7 @@ pub fn mix_hero(ui: &Rc<Ui>, hero: &MixHero, mode: PageMode, on_color: OnColor) 
     }
     buttons.append(&shuffle);
     body.push(buttons.upcast());
-    arrange_hero(cover, text_column, body, mode)
+    arrange_hero(cover_button(&cover, home_copy::PLAY, move || play_it()), text_column, body, mode)
 }
 
 pub fn mix_context(id: &str, title: &str, subtitle: &str) -> PlaybackContext {
@@ -610,7 +613,7 @@ pub fn day_one_hero(
         radio.connect_clicked(move |_| ui.core.start_library_radio());
     }
     buttons.append(&radio);
-    arrange_hero(cover, text_column, vec![buttons.upcast()], mode)
+    arrange_hero(cover_button(&cover, "Albums", show_page(ui, "albums")), text_column, vec![buttons.upcast()], mode)
 }
 
 /// A heading's optional link: its label and what it does.
@@ -642,6 +645,7 @@ pub fn jump_list(
     on_expand: Rc<dyn Fn()>,
 ) -> gtk::Widget {
     let list = gtk::ListBox::builder()
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .selection_mode(gtk::SelectionMode::None)
         .build();
     list.add_css_class("boxed-list");
@@ -660,7 +664,7 @@ pub fn jump_list(
         more.set_margin_top(14);
         more.set_margin_bottom(14);
         more.set_halign(gtk::Align::Center);
-        let row = gtk::ListBoxRow::builder().child(&more).build();
+        let row = press::row(&more);
         row.set_activatable(true);
         list.append(&row);
     }
@@ -712,7 +716,7 @@ fn jump_row(ui: &Rc<Ui>, item: &JumpItem) -> gtk::ListBoxRow {
         play.connect_clicked(move |_| play_target(&ui, &target, &context));
     }
     row_box.append(&play);
-    let row = gtk::ListBoxRow::builder().child(&row_box).build();
+    let row = press::row(&row_box);
     row.add_css_class("home-row");
     crate::ui::context::attach_jump_back_in_menu(&row, item.context.key());
     row
@@ -731,7 +735,9 @@ pub struct TileWords<'a> {
 }
 
 /// A square cover over a title and subtitle: clicking opens, the round button
-/// that appears on hover or focus plays.
+/// that appears on hover or focus plays. The tile is as wide as its cover
+/// whatever its words ask for, and a shelf, which asks how high it is before
+/// giving it any width, hears the height its words need at that width.
 pub fn tile(
     ui: &Rc<Ui>,
     cover_model: &Cover,
@@ -768,7 +774,12 @@ pub fn tile(
     content.append(&title_label);
     content.append(&fitted_over(subtitle_lines, subtitle, &["dim", "caption"]));
 
-    let open_button = gtk::Button::builder().child(&content).build();
+    let as_wide_as_its_cover = adw::Clamp::builder()
+        .maximum_size(side)
+        .tightening_threshold(side)
+        .child(&content)
+        .build();
+    let open_button = gtk::Button::builder().child(&as_wide_as_its_cover).build();
     open_button.add_css_class("flat");
     open_button.add_css_class("home-tile");
     open_button.update_property(&[gtk::accessible::Property::Label(title)]);
@@ -909,14 +920,21 @@ pub fn shelf(tiles: Vec<gtk::Widget>, page: &gtk::ScrolledWindow) -> gtk::Widget
     scroller.upcast()
 }
 
-fn strip_card() -> gtk::Box {
-    let card = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-    card.add_css_class("card");
-    card.add_css_class("activatable");
+/// The room a card leaves at its end for the round button that lies on it.
+const STRIP_PLAY_ROOM: i32 = 46;
+
+/// A small card that opens a page, with `content` in a row.
+fn strip_card(content: &gtk::Box, open: impl Fn() + 'static) -> gtk::Button {
+    let card = press::card(content);
     card.add_css_class("home-strip-card");
     card.set_size_request(250, 60);
     card.set_valign(gtk::Align::Start);
+    card.connect_clicked(move |_| open());
     card
+}
+
+fn strip_row() -> gtk::Box {
+    gtk::Box::new(gtk::Orientation::Horizontal, 12)
 }
 
 fn card_text(title: &str, subtitle: &str) -> gtk::Box {
@@ -929,7 +947,7 @@ fn card_text(title: &str, subtitle: &str) -> gtk::Box {
 }
 
 pub fn on_this_day_card(ui: &Rc<Ui>, card: &OtdCard) -> gtk::Widget {
-    let strip = strip_card();
+    let strip = strip_row();
     let art = cover(
         ui,
         &Cover::Album((card.album.title.clone(), card.album.artist.clone())),
@@ -943,20 +961,25 @@ pub fn on_this_day_card(ui: &Rc<Ui>, card: &OtdCard) -> gtk::Widget {
     play.add_css_class("circular");
     play.add_css_class("suggested-action");
     play.set_valign(gtk::Align::Center);
+    play.set_halign(gtk::Align::End);
+    play.set_margin_end(14);
     play.set_tooltip_text(Some(&format!("Play {}", card.album.title)));
     {
         let ui = Rc::clone(ui);
         let key = card.album.key();
         play.connect_clicked(move |_| ui.core.play_album_key(&key, false));
     }
-    strip.append(&play);
+    strip.set_margin_end(STRIP_PLAY_ROOM);
     let (open_ui, album) = (Rc::clone(ui), card.album.clone());
-    make_activatable(&strip, move || albums::push_album_detail(&open_ui, &album));
-    strip.upcast()
+    let host = gtk::Overlay::new();
+    host.set_child(Some(&strip_card(&strip, move || albums::push_album_detail(&open_ui, &album))));
+    host.add_overlay(&play);
+    host.set_valign(gtk::Align::Start);
+    host.upcast()
 }
 
 pub fn this_week_card(ui: &Rc<Ui>, week: &WeekGlance) -> gtk::Widget {
-    let strip = strip_card();
+    let strip = strip_row();
     let column = gtk::Box::new(gtk::Orientation::Vertical, 1);
     column.set_valign(gtk::Align::Center);
     column.set_hexpand(true);
@@ -975,17 +998,16 @@ pub fn this_week_card(ui: &Rc<Ui>, week: &WeekGlance) -> gtk::Widget {
     column.append(&figures);
     strip.append(&column);
     strip.append(&spark(week));
-    strip.set_tooltip_text(Some(home_copy::OPEN_STATS));
-    strip.update_property(&[gtk::accessible::Property::Label(home_copy::OPEN_STATS)]);
+    let card = strip_card(&strip, show_page(ui, "stats"));
+    card.set_tooltip_text(Some(home_copy::OPEN_STATS));
+    card.upcast()
+}
+
+fn show_page(ui: &Rc<Ui>, page: &'static str) -> impl Fn() + 'static {
     let ui = Rc::clone(ui);
-    make_activatable(&strip, move || {
-        let _ = gtk::prelude::WidgetExt::activate_action(
-            &ui.window,
-            "win.show-page",
-            Some(&"stats".to_variant()),
-        );
-    });
-    strip.upcast()
+    move || {
+        let _ = gtk::prelude::WidgetExt::activate_action(&ui.window, "win.show-page", Some(&page.to_variant()));
+    }
 }
 
 /// The Downloads card and the two labels a progress event rewrites in place.
@@ -996,7 +1018,7 @@ pub struct DownloadsCard {
 }
 
 pub fn downloads_card(ui: &Rc<Ui>, count: usize, fraction: f64) -> DownloadsCard {
-    let strip = strip_card();
+    let strip = strip_row();
     let column = gtk::Box::new(gtk::Orientation::Vertical, 6);
     column.set_valign(gtk::Align::Center);
     column.set_hexpand(true);
@@ -1012,16 +1034,10 @@ pub fn downloads_card(ui: &Rc<Ui>, count: usize, fraction: f64) -> DownloadsCard
     bar.add_css_class("home-download-bar");
     column.append(&bar);
     strip.append(&column);
-    let ui = Rc::clone(ui);
-    make_activatable(&strip, move || {
-        let _ = gtk::prelude::WidgetExt::activate_action(
-            &ui.window,
-            "win.show-page",
-            Some(&"downloads".to_variant()),
-        );
-    });
+    let card = strip_card(&strip, show_page(ui, "downloads"));
+    card.set_tooltip_text(Some("Open Downloads"));
     DownloadsCard {
-        widget: strip.upcast(),
+        widget: card.upcast(),
         percent,
         bar,
     }

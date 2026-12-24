@@ -2,6 +2,7 @@
 //! They work as the library's own do: a lit one shows a cross, and a click on
 //! it goes back to all of it.
 
+use crate::ui::edge_fade::EdgeFade;
 use crate::ui::filter_chips;
 use flaccy_shared::discover::album::Family;
 use flaccy_shared::discover::copy;
@@ -16,7 +17,7 @@ struct Chip {
 }
 
 pub struct Chips {
-    root: gtk::ScrolledWindow,
+    root: EdgeFade,
     row: gtk::Box,
     chips: RefCell<Vec<Chip>>,
     chosen: Cell<Option<Family>>,
@@ -27,16 +28,11 @@ pub struct Chips {
 impl Chips {
     pub fn new(on_choice: impl Fn(Option<Family>) + 'static) -> Rc<Self> {
         let row = gtk::Box::builder().spacing(8).build();
-        let root = gtk::ScrolledWindow::builder()
-            .hscrollbar_policy(gtk::PolicyType::External)
-            .vscrollbar_policy(gtk::PolicyType::Never)
-            .hexpand(true)
-            .child(&row)
-            .build();
+        let root = filter_chips::scroller(&row);
         Rc::new(Self { root, row, chips: RefCell::default(), chosen: Cell::new(None), is_lighting: Cell::new(false), on_choice: Box::new(on_choice) })
     }
 
-    pub fn widget(&self) -> &gtk::ScrolledWindow {
+    pub fn widget(&self) -> &EdgeFade {
         &self.root
     }
 
@@ -57,6 +53,7 @@ impl Chips {
 
     fn chip(self: &Rc<Self>, family: Option<Family>) -> Chip {
         let (button, _, cross) = filter_chips::chip(family.map_or(copy::ALL, copy::family));
+        filter_chips::show_when_focused(&button);
         let chips = Rc::downgrade(self);
         button.connect_toggled(move |button| {
             let Some(chips) = chips.upgrade().filter(|chips| !chips.is_lighting.get()) else { return };
@@ -76,7 +73,7 @@ impl Chips {
             chip.cross.set_visible(is_lit && chosen.is_some());
             chip.button.set_tooltip_text((is_lit && chosen.is_some()).then_some("Click again to show everything"));
             if is_lit && was != chosen {
-                filter_chips::reveal(&chip.button);
+                filter_chips::show(chip.button.upcast_ref());
             }
         }
         self.is_lighting.set(false);

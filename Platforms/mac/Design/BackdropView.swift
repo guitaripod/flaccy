@@ -1,4 +1,5 @@
 import AppKit
+import FlaccyCore
 import MidgarCore
 import MetalKit
 
@@ -6,7 +7,8 @@ import MetalKit
 /// shader. Renders at half the window's pixel size (the field is soft by
 /// design, so half resolution is indistinguishable and four times cheaper),
 /// pauses whenever the window is occluded, and falls back to a static
-/// gradient under Reduce Motion or without Metal.
+/// gradient under Reduce Motion or without Metal. In light mode it wears the
+/// pastel `CoverWash` makes of each color, undimmed.
 final class BackdropView: NSView {
 
     private struct Uniforms {
@@ -16,7 +18,8 @@ final class BackdropView: NSView {
         )
         var time: Float
         var fade: Float
-        var padding: SIMD2<Float>
+        var light: Float
+        var padding: Float = 0
     }
 
     private var mtkView: MTKView?
@@ -29,24 +32,27 @@ final class BackdropView: NSView {
     private var colorsTo: [SIMD4<Float>]
     private var occlusionObserver: NSObjectProtocol?
     private var externallyPaused = false
+    private var palette: ArtworkPalette
 
     private static let crossfadeDuration: CFTimeInterval = 1.0
     private static let drawableScale: CGFloat = 0.5
     private static let activeFramesPerSecond = 28
     private static let idleFramesPerSecond = 6
+    private static let lightPageLift = 0.72
 
     override init(frame frameRect: NSRect) {
-        let initial = ArtworkPaletteExtractor.fallbackPalette(seed: "flaccy").simdColors
-        colorsFrom = initial
-        colorsTo = initial
+        let initial = ArtworkPaletteExtractor.fallbackPalette(seed: "flaccy")
+        palette = initial
+        colorsFrom = initial.simdColors
+        colorsTo = initial.simdColors
         super.init(frame: frameRect)
         wantsLayer = true
         layer?.masksToBounds = true
         layer?.isOpaque = true
-        layer?.backgroundColor = NSColor.black.cgColor
         if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion || !configureMetal() {
             configureFallbackGradient()
         }
+        apply(initial, animated: false)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -57,8 +63,15 @@ final class BackdropView: NSView {
         }
     }
 
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        apply(palette, animated: false)
+    }
+
     func apply(_ palette: ArtworkPalette, animated: Bool) {
-        let target = paddedColors(from: palette)
+        self.palette = palette
+        layer?.backgroundColor = (effectiveAppearance.isDark ? NSColor.black : .white).cgColor
+        let target = fieldColors(from: palette)
         if let fallbackGradient {
             CATransaction.begin()
             CATransaction.setAnimationDuration(animated ? Self.crossfadeDuration : 0)
@@ -180,20 +193,27 @@ final class BackdropView: NSView {
         fallbackGradient = gradient
     }
 
-    private func paddedColors(from palette: ArtworkPalette) -> [SIMD4<Float>] {
+    private func fieldColors(from palette: ArtworkPalette) -> [SIMD4<Float>] {
         var colors = palette.simdColors
         while colors.count < 4 {
             colors.append(colors.last ?? SIMD4<Float>(0.2, 0.2, 0.3, 1))
         }
-        return Array(colors.prefix(4))
+        let field = Array(colors.prefix(4))
+        return effectiveAppearance.isDark ? field : field.map(pastel)
+    }
+
+    private func pastel(of color: SIMD4<Float>) -> SIMD4<Float> {
+        let wash = CoverWash.pastel(of: SIMD3(Double(color.x), Double(color.y), Double(color.z)), lift: Self.lightPageLift)
+        return SIMD4(Float(wash.x), Float(wash.y), Float(wash.z), color.w)
     }
 
     private func gradientCGColors(from colors: [SIMD4<Float>]) -> [CGColor] {
-        colors.map { simd in
+        let share: CGFloat = effectiveAppearance.isDark ? 0.7 : 1
+        return colors.map { simd in
             NSColor(
-                red: CGFloat(simd.x) * 0.7,
-                green: CGFloat(simd.y) * 0.7,
-                blue: CGFloat(simd.z) * 0.7,
+                red: CGFloat(simd.x) * share,
+                green: CGFloat(simd.y) * share,
+                blue: CGFloat(simd.z) * share,
                 alpha: 1
             ).cgColor
         }
@@ -237,7 +257,7 @@ extension BackdropView: MTKViewDelegate {
             ),
             time: Float(CACurrentMediaTime() - startTime),
             fade: fadeStartTime == nil ? 0 : fade,
-            padding: .zero
+            light: effectiveAppearance.isDark ? 0 : 1
         )
         encoder.setRenderPipelineState(pipelineState)
         encoder.setFragmentBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 0)

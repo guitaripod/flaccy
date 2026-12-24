@@ -17,6 +17,9 @@ use std::time::Instant;
 
 /// How wide the preview column is.
 const PREVIEW_WIDTH: i32 = 320;
+/// From this width on, the card stands beside its choices.
+const SIDE_BY_SIDE_WIDTH: f64 = 700.0;
+const STACKED_PREVIEW_HEIGHT: i32 = 420;
 /// How long a render may take before the preview shows a spinner, so a
 /// cached or quick card never flashes one.
 const SPINNER_DELAY_MS: u64 = 120;
@@ -86,7 +89,7 @@ fn capture_window_later(ui: &Rc<Ui>, path: std::path::PathBuf) {
 fn build(ui: &Rc<Ui>, snapshot: Snapshot) -> Rc<Dialog> {
     let dialog = adw::Dialog::builder()
         .title("Share Chart")
-        .content_width(820)
+        .content_width(900)
         .content_height(700)
         .build();
 
@@ -174,11 +177,10 @@ impl Dialog {
         controls.append(&self.section("Theme", &self.swatches()));
         let spacer = gtk::Box::builder().vexpand(true).build();
         controls.append(&spacer);
-        let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        let buttons = adw::WrapBox::builder().child_spacing(8).line_spacing(8).align(1.0).halign(gtk::Align::End).build();
         for button in self.actions.iter().rev() {
             buttons.append(button);
         }
-        buttons.set_halign(gtk::Align::End);
         controls.append(&buttons);
 
         let body = gtk::Box::builder()
@@ -191,10 +193,28 @@ impl Dialog {
             .build();
         body.append(&self.aspect);
         body.append(&controls);
+        let scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).child(&body).build();
         let toolbar = adw::ToolbarView::new();
         toolbar.add_top_bar(&adw::HeaderBar::new());
-        toolbar.set_content(Some(&body));
+        toolbar.set_content(Some(&scroll));
         self.dialog.set_child(Some(&toolbar));
+        self.dialog.add_breakpoint(self.one_under_the_other(&body, &buttons));
+    }
+
+    /// Where the card and its choices have no room side by side, the choices go under it and the dialog scrolls.
+    fn one_under_the_other(&self, body: &gtk::Box, buttons: &adw::WrapBox) -> adw::Breakpoint {
+        let narrow = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
+            adw::BreakpointConditionLengthType::MaxWidth,
+            SIDE_BY_SIDE_WIDTH,
+            adw::LengthUnit::Sp,
+        ));
+        narrow.add_setter(body, "orientation", Some(&gtk::Orientation::Vertical.to_value()));
+        narrow.add_setter(body, "margin-start", Some(&16.to_value()));
+        narrow.add_setter(body, "margin-end", Some(&16.to_value()));
+        narrow.add_setter(&self.aspect, "width-request", Some(&(-1).to_value()));
+        narrow.add_setter(&self.aspect, "height-request", Some(&STACKED_PREVIEW_HEIGHT.to_value()));
+        narrow.add_setter(buttons, "halign", Some(&gtk::Align::Fill.to_value()));
+        narrow
     }
 
     fn section(&self, title: &str, content: &impl IsA<gtk::Widget>) -> gtk::Box {

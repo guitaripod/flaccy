@@ -100,6 +100,7 @@ final class TrackPageSongs: NSObject {
         searchField.placeholderString = model.filterPlaceholder ?? (model.kind == .album
             ? String(localized: "Filter this album")
             : String(localized: "Filter this playlist"))
+        searchField.writeFromTheLeadingEdge()
         searchField.sendsSearchStringImmediately = true
         searchField.target = self
         searchField.action = #selector(filterChanged)
@@ -109,7 +110,7 @@ final class TrackPageSongs: NSObject {
         searchField.widthAnchor.constraint(lessThanOrEqualToConstant: 360).isActive = true
 
         statusLabel.font = .systemFont(ofSize: 11.5)
-        statusLabel.textColor = MacColors.tertiaryLabel
+        statusLabel.textColor = MacColors.secondaryLabel
         statusLabel.isHidden = true
 
         let spacer = NSView()
@@ -145,7 +146,7 @@ final class TrackPageSongs: NSObject {
 
     private func buildView() {
         hintLabel.font = .systemFont(ofSize: 11.5)
-        hintLabel.textColor = MacColors.tertiaryLabel
+        hintLabel.textColor = MacColors.secondaryLabel
         hintLabel.isHidden = true
 
         view.orientation = .vertical

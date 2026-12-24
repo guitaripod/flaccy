@@ -232,7 +232,8 @@ impl Shelf {
         row_box.append(thumb.widget());
         row_box.append(&text);
         row_box.append(&add);
-        let row = gtk::ListBoxRow::builder().child(&row_box).activatable(false).build();
+        let row = crate::ui::press::row(&row_box);
+        row.set_activatable(false);
         crate::ui::context::attach_track_context_menu(&row, &self.ui.core, track.rel_path.clone());
         row
     }

@@ -201,7 +201,7 @@ final class ComputerTransferGuideViewController: UIViewController {
         let label = UILabel()
         label.text = (DeviceKind.isPad ? String(localized: "Songs copied in with Finder or the Files app (On My iPad › Flaccy) appear the next time Flaccy launches.") : String(localized: "Songs copied in with Finder or the Files app (On My iPhone › Flaccy) appear the next time Flaccy launches."))
         label.font = .preferredFont(forTextStyle: .footnote)
-        label.textColor = .flaccyTertiaryLabel
+        label.textColor = .flaccySecondaryLabel
         label.adjustsFontForContentSizeCategory = true
         label.numberOfLines = 0
         return label

@@ -128,6 +128,9 @@ final class ServerMoveService {
     /// Works out what a move to the server would do, syncing its songs first when they may be out of date. An offer already on
     /// screen stays while it is checked again, then gives way to the fresh one.
     func prepare(serverID: String) async {
+        #if DEBUG
+        if serverID == ServerPose.id { return set(ServerPose.move, for: serverID) }
+        #endif
         if case .moving = phase(for: serverID) { return }
         if let reason = Self.unavailableReason() {
             set(.unavailable(reason), for: serverID)

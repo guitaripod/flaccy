@@ -124,11 +124,7 @@ final class QueueViewController: UIViewController, SonglinkShareable {
         return player.queue[..<player.currentIndex]
     }
 
-    private var upNextTracks: ArraySlice<Track> {
-        let player = AudioPlayer.shared
-        guard !player.queue.isEmpty, player.currentIndex + 1 < player.queue.count else { return [] }
-        return player.queue[(player.currentIndex + 1)...]
-    }
+    private var upNextTracks: ArraySlice<Track> { AudioPlayer.shared.upNext }
 
     private var nowPlayingIndexPath: IndexPath {
         IndexPath(row: 0, section: Section.nowPlaying.rawValue)
@@ -659,7 +655,7 @@ final class QueueTrackCell: UITableViewCell {
     static let reuseID = "QueueTrackCell"
 
     private let highlightView = UIView()
-    private let artworkView = UIImageView()
+    private let artworkView = CoverImageView()
     private let trackTitleLabel = UILabel()
     private lazy var titleRow = TitleWithChipView(titleLabel: trackTitleLabel)
     private let trackArtistLabel = UILabel()

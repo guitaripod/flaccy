@@ -15,10 +15,14 @@ final class ArtistDetailViewController: NSViewController {
     /// Discover's pages on the stack this one stands on, for the records the library does not have.
     var discoverPages: MacDiscoverPages?
 
-    static let bodyMaxWidth: CGFloat = 1180
-    static let bodyInset: CGFloat = 40
     /// How wide a record's cover is.
     static let recordWidth: CGFloat = 150
+
+    /// Where the feature cards stand: in a column beside Top Songs, in a row under it, or one under the other where a row
+    /// would leave each card too little for its words.
+    private enum FeaturePlacement {
+        case beside, across, stacked
+    }
 
     let artistName: String
     private let seedMBID: String?
@@ -45,6 +49,7 @@ final class ArtistDetailViewController: NSViewController {
 
     private let backdrop = AmbientBackdropView()
     private let scrollView = NSScrollView()
+    private let document = MacPageDocumentView()
     private let hero = MacArtistHeroView()
     private let actions = NSStackView()
     private let moreButton = GlassCapsuleButton(title: String(localized: "More"), symbolName: "ellipsis", iconOnly: true)
@@ -56,6 +61,7 @@ final class ArtistDetailViewController: NSViewController {
     private let songsList = NSStackView()
     private let featuresColumn = NSStackView()
     private var featureWidths: [NSLayoutConstraint] = []
+    private var featurePlacement = FeaturePlacement.beside
     private lazy var featuresBeside = featuresColumn.widthAnchor.constraint(equalToConstant: 380)
     private lazy var featuresAcross = featuresColumn.widthAnchor.constraint(equalTo: band.widthAnchor)
     private let listeningSlot = NSStackView()
@@ -73,6 +79,7 @@ final class ArtistDetailViewController: NSViewController {
     private let linksRow = MacWrapView()
     private let footer = NSTextField(wrappingLabelWithString: "")
     private let body = NSStackView()
+    private var bodyWidth: NSLayoutConstraint!
 
     /// The page of the artist `credit` names, under the name the library lists them by. A MusicBrainz id comes with the
     /// name it belongs to, which is kept.
@@ -98,8 +105,8 @@ final class ArtistDetailViewController: NSViewController {
         backdrop.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(backdrop)
 
-        let document = DetailDocumentView()
         document.translatesAutoresizingMaskIntoConstraints = false
+        document.onWidthChange = { [weak self] _ in self?.fitBody() }
         hero.translatesAutoresizingMaskIntoConstraints = false
         hero.onPhotoClick = { [weak self] in self?.showPhoto() }
         document.addSubview(hero)
@@ -117,8 +124,8 @@ final class ArtistDetailViewController: NSViewController {
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(scrollView)
 
-        let bodyWidth = body.widthAnchor.constraint(equalTo: document.widthAnchor, constant: -Self.bodyInset * 2)
-        bodyWidth.priority = .defaultHigh
+        bodyWidth = body.widthAnchor.constraint(equalTo: document.widthAnchor, constant: -MacArtistPageMargin.inset(for: 0) * 2)
+        bodyWidth.priority = NSLayoutConstraint.Priority(999)
         NSLayoutConstraint.activate([
             backdrop.topAnchor.constraint(equalTo: view.topAnchor),
             backdrop.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -134,7 +141,6 @@ final class ArtistDetailViewController: NSViewController {
             hero.trailingAnchor.constraint(equalTo: document.trailingAnchor),
             body.topAnchor.constraint(equalTo: hero.bottomAnchor, constant: 24),
             body.centerXAnchor.constraint(equalTo: document.centerXAnchor),
-            body.widthAnchor.constraint(lessThanOrEqualToConstant: Self.bodyMaxWidth),
             bodyWidth,
             body.bottomAnchor.constraint(equalTo: document.bottomAnchor, constant: -48),
         ])
@@ -202,7 +208,7 @@ final class ArtistDetailViewController: NSViewController {
         factsGrid.itemWidth = 240
         factsGrid.rowSpacing = 14
         footer.font = .systemFont(ofSize: 11.5)
-        footer.textColor = MacColors.tertiaryLabel
+        footer.textColor = MacColors.secondaryLabel
 
         let sections: [NSView] = [
             actions, band, listeningSlot,
@@ -256,15 +262,16 @@ final class ArtistDetailViewController: NSViewController {
         PreviewPlayer.shared.stop()
     }
 
-    override func viewDidLayout() {
-        super.viewDidLayout()
-        let wide = body.bounds.width >= 980 && !featuresColumn.arrangedSubviews.isEmpty
-        let orientation: NSUserInterfaceLayoutOrientation = wide ? .horizontal : .vertical
-        if band.orientation != orientation {
-            band.orientation = orientation
-            band.alignment = wide ? .top : .leading
-            arrangeFeatures(beside: wide)
-        }
+    /// Gives the page the margins and the feature cards the place its width allows.
+    private func fitBody() {
+        let width = document.bounds.width
+        guard width > 0 else { return }
+        let inset = MacArtistPageMargin.inset(for: width)
+        if bodyWidth.constant != -inset * 2 { bodyWidth.constant = -inset * 2 }
+        let room = width - inset * 2
+        let cards = featuresColumn.arrangedSubviews.count
+        let placement: FeaturePlacement = room >= 980 && cards > 0 ? .beside : room >= 300 * CGFloat(cards) ? .across : .stacked
+        if placement != featurePlacement { placeFeatures(placement) }
     }
 
     @objc private func scrolled() {
@@ -443,7 +450,7 @@ final class ArtistDetailViewController: NSViewController {
                 duration: entry.track.duration,
                 loved: LovedTracksService.shared.isLoved(track: entry.track),
                 isPlaying: current == entry.track.fileURL,
-                subtitle: [entry.track.albumTitle, plays].compactMap { $0 }.joined(separator: " \u{00B7} "),
+                subtitle: [entry.track.albumTitle, plays].compactMap { $0 }.joinedByDots(),
                 newMix: entry.track.showsNewMix,
                 downloaded: entry.track.isDownloadedRemote,
                 unavailable: entry.track.isUnavailableOffline
@@ -470,7 +477,7 @@ final class ArtistDetailViewController: NSViewController {
         featuresColumn.arrangedSubviews.forEach { $0.removeFromSuperview() }
         featureWidths.removeAll()
         if let album = library.latest {
-            let detail = [ArtistPageCopy.releaseSubtitle(album, kind: library.kind(of: album)), ArtistPageCopy.songs(album.tracks.count)].joined(separator: " \u{00B7} ")
+            let detail = [ArtistPageCopy.releaseSubtitle(album, kind: library.kind(of: album)), ArtistPageCopy.songs(album.tracks.count)].joinedByDots()
             addFeature(album, eyebrow: String(localized: "Latest Release"), detail: detail)
         }
         if let album = library.favourite {
@@ -479,7 +486,7 @@ final class ArtistDetailViewController: NSViewController {
             addFeature(album, eyebrow: String(localized: "Your Most Played"), detail: detail)
         }
         featuresColumn.isHidden = featuresColumn.arrangedSubviews.isEmpty
-        view.needsLayout = true
+        fitBody()
     }
 
     private func addFeature(_ album: Album, eyebrow: String, detail: String) {
@@ -487,18 +494,23 @@ final class ArtistDetailViewController: NSViewController {
         card.onOpen = { [weak self] in self?.onOpenAlbum?(album) }
         featuresColumn.addArrangedSubview(card)
         let width = card.widthAnchor.constraint(equalTo: featuresColumn.widthAnchor)
-        width.isActive = band.orientation == .horizontal
+        width.isActive = featurePlacement != .across
         featureWidths.append(width)
     }
 
     /// Beside Top Songs the feature cards stack in a 380-point column; under it they share the page's width in a row,
     /// so a narrow window doesn't leave half the band empty.
-    private func arrangeFeatures(beside: Bool) {
-        NSLayoutConstraint.deactivate(beside ? [featuresAcross] : [featuresBeside] + featureWidths)
-        featuresColumn.orientation = beside ? .vertical : .horizontal
-        featuresColumn.distribution = beside ? .fill : .fillEqually
-        featuresColumn.alignment = beside ? .leading : .top
-        NSLayoutConstraint.activate(beside ? [featuresBeside] + featureWidths : [featuresAcross])
+    private func placeFeatures(_ placement: FeaturePlacement) {
+        featurePlacement = placement
+        let beside = placement == .beside
+        let inRow = placement == .across
+        NSLayoutConstraint.deactivate([featuresBeside, featuresAcross] + featureWidths)
+        band.orientation = beside ? .horizontal : .vertical
+        band.alignment = beside ? .top : .leading
+        featuresColumn.orientation = inRow ? .horizontal : .vertical
+        featuresColumn.distribution = inRow ? .fillEqually : .fill
+        featuresColumn.alignment = inRow ? .top : .leading
+        NSLayoutConstraint.activate([beside ? featuresBeside : featuresAcross] + (inRow ? [] : featureWidths))
     }
 
     private func renderListening() {

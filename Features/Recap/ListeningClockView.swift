@@ -1,3 +1,4 @@
+import FlaccyCore
 import UIKit
 
 /// A 24-hour radial visualization of listening activity: one spoke per hour of
@@ -28,7 +29,7 @@ final class ListeningClockView: UIView {
         self.buckets = buckets.count == 24 ? buckets : [Int](repeating: 0, count: 24)
         self.tint = tint
         dataVersion += 1
-        accessibilityLabel = accessibilitySummary()
+        accessibilityLabel = PlaysCopy.clock(self.buckets)
         setNeedsLayout()
     }
 
@@ -57,14 +58,6 @@ final class ListeningClockView: UIView {
         }
         layer.contents = image.cgImage
         layer.contentsScale = image.scale
-    }
-
-    private func accessibilitySummary() -> String {
-        let total = buckets.reduce(0, +)
-        guard total > 0, let peak = buckets.enumerated().max(by: { $0.element < $1.element })?.offset else {
-            return String(localized: "Listening clock, no plays yet")
-        }
-        return String(localized: "Listening clock. Peak hour \(peak) hundred hours, with \(buckets[peak]) plays.")
     }
 
     private func drawContent(in ctx: CGContext, rect: CGRect) {
@@ -103,24 +96,18 @@ final class ListeningClockView: UIView {
     }
 
     private func drawCenter(_ ctx: CGContext, center: CGPoint, radius: CGFloat) {
-        let total = buckets.reduce(0, +)
-        guard total > 0, let peak = buckets.enumerated().max(by: { $0.element < $1.element })?.offset else { return }
-        let text = String(format: "%02d:00", peak)
-        let caption = "peak"
-        let valueFont = UIFont.scaled(.title3, size: 20, weight: .bold)
-        let captionFont = UIFont.scaled(.caption2, size: 11, weight: .semibold)
-        let valueAttrs: [NSAttributedString.Key: Any] = [.font: valueFont, .foregroundColor: UIColor.white]
-        let captionAttrs: [NSAttributedString.Key: Any] = [.font: captionFont, .foregroundColor: UIColor.white.withAlphaComponent(0.6)]
-        let valueSize = (text as NSString).size(withAttributes: valueAttrs)
-        let captionSize = (caption as NSString).size(withAttributes: captionAttrs)
-        let totalHeight = valueSize.height + captionSize.height
-        (caption.localizedUppercase as NSString).draw(
-            at: CGPoint(x: center.x - captionSize.width / 2, y: center.y - totalHeight / 2),
-            withAttributes: captionAttrs
-        )
-        (text as NSString).draw(
-            at: CGPoint(x: center.x - valueSize.width / 2, y: center.y - totalHeight / 2 + captionSize.height),
-            withAttributes: valueAttrs
-        )
+        guard let peak = ListeningHour.peak(of: buckets) else { return }
+        let caption = line(String(localized: "PEAK"), .scaled(.caption2, size: 11, weight: .semibold), .white.withAlphaComponent(0.6), within: radius * 1.5)
+        let value = line(ListeningHour.label(peak), .scaled(.title3, size: 20, weight: .bold), .white, within: radius * 1.8)
+        let top = center.y - (caption.size().height + value.size().height) / 2
+        caption.draw(at: CGPoint(x: center.x - caption.size().width / 2, y: top))
+        value.draw(at: CGPoint(x: center.x - value.size().width / 2, y: top + caption.size().height))
+    }
+
+    /// A line of text in the middle of the clock, in smaller letters where it would reach the hours around it.
+    private func line(_ text: String, _ font: UIFont, _ color: UIColor, within room: CGFloat) -> NSAttributedString {
+        let width = (text as NSString).size(withAttributes: [.font: font]).width
+        let fitting = font.withSize(font.pointSize * min(1, room / max(width, 1)))
+        return NSAttributedString(string: text, attributes: [.font: fitting, .foregroundColor: color])
     }
 }

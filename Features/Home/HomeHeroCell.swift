@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarUI
 import UIKit
 
 enum HomeHeroAction {
@@ -16,7 +17,7 @@ enum HomeHeroAction {
 /// Home's lead card. One surface with three faces: Continue (where you left
 /// off, with a segmented progress bar), Up next (a mix made for now) and Day
 /// one (a library with no history yet).
-final class HomeHeroCell: UICollectionViewCell {
+final class HomeHeroCell: UICollectionViewCell, CoverZoomSource {
 
     static let reuseID = "HomeHeroCell"
     private static let coverSide: CGFloat = 132
@@ -58,6 +59,12 @@ final class HomeHeroCell: UICollectionViewCell {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    override var isHighlighted: Bool {
+        didSet { contentView.midgarShowsPress(isHighlighted) }
+    }
+
+    var zoomCover: UIView? { art.zoomCover }
 
     private func buildHierarchy() {
         glass.translatesAutoresizingMaskIntoConstraints = false

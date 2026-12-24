@@ -329,7 +329,7 @@ final class YearInMusicViewController: UIViewController {
         selectedThemeIndex = min(selectedThemeIndex, themes.count - 1)
 
         yearButton.configuration?.attributedTitle = AttributedString(
-            String(year),
+            year.asYear(),
             attributes: AttributeContainer([.font: UIFont.scaled(.headline, size: 17, weight: .bold)])
         )
         yearButton.menu = makeYearMenu()
@@ -350,7 +350,7 @@ final class YearInMusicViewController: UIViewController {
         let current = Calendar.listening.component(.year, from: Date())
         if !years.contains(current) { years.insert(current, at: 0) }
         let actions = years.map { candidate in
-            UIAction(title: String(candidate), state: candidate == year ? .on : .off) { [weak self] _ in
+            UIAction(title: candidate.asYear(), state: candidate == year ? .on : .off) { [weak self] _ in
                 guard let self, self.year != candidate else { return }
                 self.selectionFeedback.selectionChanged()
                 self.year = candidate
@@ -497,7 +497,7 @@ final class YearInMusicViewController: UIViewController {
     private func updateSlideTitle() {
         let slide = StorySlide.allCases[currentPage]
         let theme = themes.indices.contains(selectedThemeIndex) ? themes[selectedThemeIndex].name : ""
-        slideTitleLabel.text = theme.isEmpty ? slide.displayName : "\(slide.displayName) · \(theme)"
+        slideTitleLabel.text = theme.isEmpty ? slide.displayName : [slide.displayName, theme].joinedByDots()
         pageControl.currentPage = currentPage
     }
 

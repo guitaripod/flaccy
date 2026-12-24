@@ -7,6 +7,9 @@ struct TrackPageEntry {
     let track: Track
     let number: Int
     let rowID: Int64?
+
+    /// What tells it from the page's other songs: its place in a playlist, which may hold a song twice, or its file.
+    var name: String { rowID.map { "\($0)" } ?? track.fileURL.absoluteString }
 }
 
 /// A disc or vinyl side of an album: a run of entries under one name.

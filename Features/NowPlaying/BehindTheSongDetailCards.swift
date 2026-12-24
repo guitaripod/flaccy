@@ -101,7 +101,7 @@ final class BehindTheSongSoundCard: BehindTheSongCardView {
 /// of their Wikipedia article, and the way to their page.
 final class BehindTheSongArtistCard: BehindTheSongCardView {
 
-    private let portrait = UIImageView()
+    private let portrait = CoverImageView()
     private let name = BehindTheSongCardView.label(size: 22, weight: .bold, style: .title2, lines: 2)
     private let eyebrow = BehindTheSongCardView.label(size: 12, weight: .bold, alpha: 0.6, style: .caption1)
     private let life = BehindTheSongCardView.label(size: 14, weight: .medium, alpha: 0.7, style: .footnote)

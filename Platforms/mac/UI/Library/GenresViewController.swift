@@ -22,11 +22,6 @@ final class GenresViewController: NSViewController {
     override func loadView() {
         view = NSView()
 
-        layout.itemSize = NSSize(width: 170, height: 216)
-        layout.minimumInteritemSpacing = 22
-        layout.minimumLineSpacing = 26
-        layout.sectionInset = NSEdgeInsets(top: 16, left: 28, bottom: 24, right: 28)
-
         collectionView.collectionViewLayout = layout
         collectionView.isSelectable = true
         collectionView.allowsMultipleSelection = false
@@ -84,6 +79,11 @@ final class GenresViewController: NSViewController {
             emptyStateView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             emptyStateView.widthAnchor.constraint(lessThanOrEqualToConstant: 420),
         ])
+    }
+
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        MacTileGrid(wanted: 170, gap: 22, rowGap: 26, caption: 46).fit(layout, of: collectionView)
     }
 
     override func viewDidLoad() {
@@ -168,8 +168,7 @@ final class GenresViewController: NSViewController {
     }
 
     override func keyDown(with event: NSEvent) {
-        let isReturn = event.keyCode == 36 || event.keyCode == 76
-        if isReturn,
+        if event.isReturn,
            let indexPath = collectionView.selectionIndexPaths.first,
            case .genre(let genre) = dataSource?.itemIdentifier(for: indexPath) {
             onOpenGenre?(genre.key)
@@ -254,7 +253,7 @@ final class GenreGridItem: NSCollectionViewItem {
         nameLabel.toolTip = genre.name
         countLabel.stringValue = GenreCopy.size(albums: genre.albumCount, songs: genre.songCount)
         mosaic.configure(albums: genre.covers.map { (title: $0.title, artist: $0.artist) }, fallbackSeed: genre.name)
-        view.setAccessibilityLabel("\(genre.name), \(countLabel.stringValue)")
+        view.speak(as: .button, "\(genre.name), \(countLabel.stringValue)")
         view.setAccessibilityIdentifier("genres.tile.\(genre.key)")
     }
 
@@ -262,6 +261,7 @@ final class GenreGridItem: NSCollectionViewItem {
         didSet {
             mosaic.layer?.borderWidth = isSelected ? 2.5 : 0
             mosaic.layer?.borderColor = NSColor.flaccyAccent.cgColor
+            view.setAccessibilitySelected(isSelected)
         }
     }
 
@@ -294,6 +294,10 @@ private final class GenreGridItemView: NSView {
     override func mouseDown(with event: NSEvent) {
         super.mouseDown(with: event)
         if event.clickCount == 2 { owner?.open() }
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak owner] in owner?.open() }
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {

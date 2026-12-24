@@ -379,6 +379,7 @@ fn playlist_tile(ui: &Rc<Ui>, card: &PlaylistCard) -> gtk::Widget {
 /// the rest of the results follow as the queue.
 fn song_list(ui: &Rc<Ui>, songs: &[Track]) -> gtk::ListBox {
     let list = gtk::ListBox::builder()
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .selection_mode(gtk::SelectionMode::None)
         .build();
     list.add_css_class("boxed-list");
@@ -448,7 +449,7 @@ fn song_row(ui: &Rc<Ui>, track: &Track) -> gtk::ListBoxRow {
     duration.add_css_class("duration-label");
     row_box.append(&duration);
 
-    let row = gtk::ListBoxRow::builder().child(&row_box).build();
+    let row = crate::ui::press::row(&row_box);
     row.set_cursor(gdk::Cursor::from_name("pointer", None).as_ref());
     context::attach_track_context_menu(&row, &ui.core, track.rel_path.clone());
     row
@@ -480,6 +481,6 @@ mod tests {
     #[test]
     fn the_show_all_link_counts_what_matched() {
         assert_eq!(show_all_text(13), "Show All 13");
-        assert_eq!(show_all_text(1204), "Show All 1\u{202f}204");
+        assert_eq!(show_all_text(1204), "Show All 1,204");
     }
 }

@@ -22,7 +22,8 @@ LIBRARY=(home home-edit library songs artists genres genre playlists smart-playl
 RECAP=(share-cards charts chart-share year)
 SETTINGS=(settings settings-plan settings-appearance settings-notifications settings-sound settings-playback
   settings-library settings-servers settings-lastfm settings-about listening-guide themes recap-notifications enrichment
-  watch-sync watch-help watch-help-pair song-volumes remove-local-music merge-summary paywall)
+  watch-sync watch-help watch-help-pair song-volumes remove-local-music merge-summary server-detail server-move
+  server-moving server-moved paywall)
 PLAYER=(now-playing song-volume equalizer equalizer-advanced equalizer-presets equalizer-outputs equalizer-import
   equalizer-describe behind-the-song queue lyrics lyric-share play-on)
 ALL_LANGUAGES=(ar:ar_SA da:da_DK de:de_DE en:en_US es:es_ES fi:fi_FI fr:fr_FR id:id_ID is:is_IS it:it_IT ja:ja_JP ko:ko_KR

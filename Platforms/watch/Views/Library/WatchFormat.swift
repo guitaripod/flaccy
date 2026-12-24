@@ -22,7 +22,7 @@ enum WatchFormat {
     }()
 
     static func bytes(_ count: Int64) -> String {
-        byteFormatter.string(fromByteCount: max(0, count))
+        byteFormatter.size(max(0, count))
     }
 
     static func songs(_ count: Int) -> String {

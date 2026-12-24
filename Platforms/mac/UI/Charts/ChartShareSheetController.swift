@@ -243,8 +243,8 @@ final class ChartShareSheetController: NSViewController {
         spinner.stopAnimation(nil)
         preview.image = nil
         emptyLabel.stringValue = data.hasContent
-            ? String(localized: "Nothing to show for \(kind.displayName) in \(data.period.shareTitle). Try a longer period.")
-            : String(localized: "No plays in \(data.period.shareTitle) yet. Play some music, or pick a longer period.")
+            ? String(localized: "\(data.period.shareTitle) \u{00B7} \(kind.displayName): nothing to show. Try a longer period.")
+            : String(localized: "\(data.period.shareTitle): no plays yet. Play some music, or pick a longer period.")
         emptyLabel.isHidden = false
         setActionsEnabled(false)
     }

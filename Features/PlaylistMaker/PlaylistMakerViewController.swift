@@ -462,7 +462,7 @@ final class PlaylistMakerViewController: UIViewController, UITableViewDataSource
         let track = tracks[indexPath.row]
         var content = UIListContentConfiguration.subtitleCell()
         content.text = track.title
-        content.secondaryText = "\(track.artist) · \(Self.clock(track.duration))"
+        content.secondaryText = [track.artist, Self.clock(track.duration)].joinedByDots()
         content.secondaryTextProperties.color = .flaccySecondaryLabel
         content.imageProperties.maximumSize = Self.artworkSize
         content.imageProperties.reservedLayoutSize = Self.artworkSize

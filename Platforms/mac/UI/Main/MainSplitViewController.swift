@@ -8,6 +8,8 @@ import MidgarCore
 /// panels instead of the inspector.
 final class MainSplitViewController: NSSplitViewController {
 
+    private static let sidebarWidths: ClosedRange<CGFloat> = 190...280
+
     let sidebarViewController = SidebarViewController()
     let contentRouter = ContentRouter()
     private let inspectorHost = InspectorHostViewController()
@@ -32,10 +34,13 @@ final class MainSplitViewController: NSSplitViewController {
         }
 
         let sidebarItem = NSSplitViewItem(sidebarWithViewController: sidebarViewController)
-        sidebarItem.minimumThickness = 190
-        sidebarItem.maximumThickness = 280
+        sidebarItem.minimumThickness = Self.sidebarWidths.lowerBound
+        sidebarItem.maximumThickness = Self.sidebarWidths.upperBound
         addSplitViewItem(sidebarItem)
         self.sidebarItem = sidebarItem
+        sidebarViewController.onLeastWidthChange = { [weak sidebarItem] width in
+            sidebarItem?.minimumThickness = min(max(width, Self.sidebarWidths.lowerBound), Self.sidebarWidths.upperBound)
+        }
 
         let contentItem = NSSplitViewItem(viewController: contentRouter)
         contentItem.minimumThickness = 360

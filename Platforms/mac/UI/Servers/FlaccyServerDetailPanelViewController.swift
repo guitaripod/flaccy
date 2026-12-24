@@ -3,13 +3,22 @@ import FlaccyCore
 import MidgarCore
 
 /// The screen of one Flaccy Server (docs/server/UX.md section 4) as a sheet on the Mac: Status, Library, Sync, Devices and
-/// Disconnect.
+/// Disconnect. What it lists scrolls between the server's name and the buttons, since every device a person has adds a row.
 final class FlaccyServerDetailPanelViewController: NSViewController {
+
+    private static let width: CGFloat = 500
+    private static let margin: CGFloat = 24
+    /// How high the list may get before it scrolls: with the name and the buttons about as high as the Settings window.
+    private static let highestList: CGFloat = 430
 
     var onDisconnected: (() -> Void)?
 
     private let model: FlaccyServerDetailViewModel
+    private let heading = NSStackView()
     private let content = NSStackView()
+    private let scroll = NSScrollView()
+    private let line = NSBox()
+    private let buttons = NSStackView()
     private var lastStatusLine = ""
 
     init(record: RemoteServerRecord) {
@@ -22,22 +31,57 @@ final class FlaccyServerDetailPanelViewController: NSViewController {
     override func loadView() {
         view = NSView()
         view.translatesAutoresizingMaskIntoConstraints = false
-        content.orientation = .vertical
-        content.alignment = .leading
-        content.spacing = 12
-        content.edgeInsets = NSEdgeInsets(top: 20, left: 24, bottom: 20, right: 24)
-        content.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(content)
+        for stack in [heading, content] {
+            stack.orientation = .vertical
+            stack.alignment = .leading
+            stack.spacing = 12
+        }
+        content.edgeInsets = NSEdgeInsets(top: 0, left: Self.margin, bottom: 0, right: Self.margin)
+        buttons.orientation = .horizontal
+        line.boxType = .separator
+        let document = MacPageDocumentView()
+        document.addSubview(content)
+        scroll.documentView = document
+        scroll.drawsBackground = false
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        for part in [heading, content, document, scroll, line, buttons] { part.translatesAutoresizingMaskIntoConstraints = false }
+        for part in [heading, scroll, line, buttons] { view.addSubview(part) }
+        let asHighAsTheList = scroll.heightAnchor.constraint(equalTo: content.heightAnchor)
+        asHighAsTheList.priority = NSLayoutConstraint.Priority(NSLayoutConstraint.Priority.windowSizeStayPut.rawValue + 5)
         NSLayoutConstraint.activate([
-            content.topAnchor.constraint(equalTo: view.topAnchor),
-            content.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            content.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            content.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            view.widthAnchor.constraint(equalToConstant: 500),
+            heading.topAnchor.constraint(equalTo: view.topAnchor, constant: 20),
+            heading.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: Self.margin),
+            heading.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -Self.margin),
+            scroll.topAnchor.constraint(equalTo: heading.bottomAnchor, constant: 12),
+            scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            scroll.heightAnchor.constraint(lessThanOrEqualToConstant: Self.highestList),
+            asHighAsTheList,
+            line.topAnchor.constraint(equalTo: scroll.bottomAnchor),
+            line.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            line.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            buttons.topAnchor.constraint(equalTo: scroll.bottomAnchor, constant: 16),
+            buttons.leadingAnchor.constraint(equalTo: heading.leadingAnchor),
+            buttons.trailingAnchor.constraint(equalTo: heading.trailingAnchor),
+            buttons.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -20),
+            document.topAnchor.constraint(equalTo: scroll.contentView.topAnchor),
+            document.leadingAnchor.constraint(equalTo: scroll.contentView.leadingAnchor),
+            document.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor),
+            content.topAnchor.constraint(equalTo: document.topAnchor),
+            content.leadingAnchor.constraint(equalTo: document.leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: document.trailingAnchor),
+            content.bottomAnchor.constraint(equalTo: document.bottomAnchor),
+            view.widthAnchor.constraint(equalToConstant: Self.width),
         ])
         model.onChange = { [weak self] in self?.rebuild() }
         model.onProRequested = { [weak self] in self?.openPaywall() }
         rebuild()
+    }
+
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        line.isHidden = content.frame.height <= scroll.frame.height + 0.5
     }
 
     override func viewWillAppear() {
@@ -52,11 +96,11 @@ final class FlaccyServerDetailPanelViewController: NSViewController {
 
     private func rebuild() {
         guard isViewLoaded else { return }
-        content.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        let title = NSTextField(labelWithString: model.name)
+        for stack in [heading, content, buttons] { stack.arrangedSubviews.forEach { $0.removeFromSuperview() } }
+        let title = NSTextField(wrappingLabelWithString: model.name)
         title.font = .systemFont(ofSize: 15, weight: .semibold)
-        add(title)
-        add(secondary(model.address))
+        heading.addArrangedSubview(title)
+        heading.addArrangedSubview(secondary(model.address))
         add(section(String(localized: "Status")))
         let status = NSTextField(wrappingLabelWithString: model.statusLine)
         status.font = .systemFont(ofSize: 13)
@@ -64,7 +108,7 @@ final class FlaccyServerDetailPanelViewController: NSViewController {
         add(status)
         if let last = model.lastSyncedLine { add(secondary(last)) }
         add(section(String(localized: "Library")))
-        add(row(String(localized: "Songs"), trailing: secondary(model.songs)))
+        add(row(String(localized: "Songs"), trailing: secondary(model.songsValue)))
         add(toggleRow(model.libraryToggleTitle, isOn: model.isLibraryShown, id: "flaccyServer.library", action: #selector(libraryToggled(_:))))
         add(section(String(localized: "Looked Up for You")))
         add(row(String(localized: "Covers"), trailing: secondary(model.coversValue)))
@@ -94,16 +138,14 @@ final class FlaccyServerDetailPanelViewController: NSViewController {
         done.bezelStyle = .rounded
         done.keyEquivalent = "\r"
         done.setAccessibilityIdentifier("flaccyServer.done")
-        let buttons = NSStackView(views: [disconnect, NSView(), done])
-        buttons.orientation = .horizontal
-        add(buttons)
+        [disconnect, NSView(), done].forEach(buttons.addArrangedSubview)
         announceStatusIfChanged()
     }
 
     private func add(_ view: NSView) {
         content.addArrangedSubview(view)
         if view is NSStackView || view is NSTextField {
-            view.widthAnchor.constraint(equalTo: content.widthAnchor, constant: -48).isActive = true
+            view.widthAnchor.constraint(equalTo: content.widthAnchor, constant: -Self.margin * 2).isActive = true
         }
     }
 
@@ -258,7 +300,7 @@ final class FlaccyServerDetailPanelViewController: NSViewController {
         let alert = NSAlert()
         alert.messageText = String(localized: "Rename This Device")
         alert.informativeText = String(localized: "This is the name \(model.name) shows for this device.")
-        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
+        let field = NSTextField.entry(width: 260)
         field.stringValue = device.name
         field.placeholderString = String(localized: "Name")
         alert.accessoryView = field

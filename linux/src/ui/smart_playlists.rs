@@ -375,6 +375,8 @@ struct Page {
     table: RefCell<Option<Rc<TrackTable>>>,
     stack: gtk::Stack,
     shown: RefCell<Vec<String>>,
+    /// The hero follows the window for as long as somebody holds this.
+    _frame: Rc<Frame>,
 }
 
 impl Page {
@@ -517,11 +519,7 @@ pub fn push_detail(ui: &Rc<Ui>, id: i64) {
         .menu_model(&menu(id))
         .build();
     more.add_css_class("circular");
-    let buttons = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .spacing(10)
-        .margin_top(12)
-        .build();
+    let buttons = adw::WrapBox::builder().child_spacing(10).line_spacing(10).margin_top(12).build();
     buttons.append(&play);
     buttons.append(&shuffle);
     buttons.append(&edit);
@@ -598,6 +596,7 @@ pub fn push_detail(ui: &Rc<Ui>, id: i64) {
         table: RefCell::new(None),
         stack,
         shown: RefCell::new(Vec::new()),
+        _frame: frame,
     });
     *state.borrow_mut() = Some(Rc::downgrade(&page));
     page.refresh();
@@ -678,14 +677,7 @@ impl Editor {
 
     fn rule_row(self: &Rc<Self>, row: &flaccy_shared::smart_playlist::Row, removable: bool) -> gtk::ListBoxRow {
         let id = row.id;
-        let line = gtk::Box::builder()
-            .orientation(gtk::Orientation::Horizontal)
-            .spacing(8)
-            .margin_top(8)
-            .margin_bottom(8)
-            .margin_start(10)
-            .margin_end(8)
-            .build();
+        let line = adw::WrapBox::builder().child_spacing(8).line_spacing(8).hexpand(true).build();
 
         let fields: Vec<&str> = SmartField::ALL.iter().map(|field| field_label(*field)).collect();
         let field = gtk::DropDown::from_strings(&fields);
@@ -707,6 +699,7 @@ impl Editor {
         let labels: Vec<&str> = operators.iter().map(|op| operator_label(*op)).collect();
         let op = gtk::DropDown::from_strings(&labels);
         op.set_selected(operators.iter().position(|o| *o == row.op).unwrap_or(0) as u32);
+        op.set_tooltip_text(Some("How the rule compares"));
         {
             let editor = Rc::downgrade(self);
             let operators = operators.to_vec();
@@ -738,6 +731,7 @@ impl Editor {
         match row.shows() {
             Shows::Text => {
                 let value = entry(&row.text, 14, "Text");
+                crate::ui::press::named(&value, field_label(row.field));
                 let editor = Rc::downgrade(self);
                 value.connect_changed(move |entry| {
                     if let Some(editor) = editor.upgrade() {
@@ -749,6 +743,7 @@ impl Editor {
             }
             Shows::Number | Shows::Range | Shows::Period => {
                 let value = entry(&row.number, 6, "0");
+                crate::ui::press::named(&value, field_label(row.field));
                 value.set_input_purpose(gtk::InputPurpose::Digits);
                 {
                     let editor = Rc::downgrade(self);
@@ -765,6 +760,7 @@ impl Editor {
                     to.add_css_class("dim");
                     line.append(&to);
                     let upper = entry(&row.upper, 6, "0");
+                    crate::ui::press::named(&upper, &format!("{}, at most", field_label(row.field)));
                     upper.set_input_purpose(gtk::InputPurpose::Digits);
                     let editor = Rc::downgrade(self);
                     upper.connect_changed(move |entry| {
@@ -798,8 +794,6 @@ impl Editor {
             Shows::Nothing => {}
         }
 
-        let spacer = gtk::Box::builder().hexpand(true).build();
-        line.append(&spacer);
         let remove = gtk::Button::from_icon_name("flaccy-remove-symbolic");
         remove.add_css_class("flat");
         remove.add_css_class("circular");
@@ -815,9 +809,19 @@ impl Editor {
                 glib::idle_add_local_once(move || editor.rebuild());
             });
         }
-        line.append(&remove);
+        let content = gtk::Box::builder()
+            .orientation(gtk::Orientation::Horizontal)
+            .spacing(8)
+            .margin_top(8)
+            .margin_bottom(8)
+            .margin_start(10)
+            .margin_end(8)
+            .build();
+        content.append(&line);
+        content.append(&remove);
 
-        let list_row = gtk::ListBoxRow::builder().activatable(false).selectable(false).child(&line).build();
+        let list_row =
+            gtk::ListBoxRow::builder().activatable(false).selectable(false).focusable(false).child(&content).build();
         list_row.add_css_class("smart-rule");
         list_row
     }
@@ -905,6 +909,7 @@ fn open_editor(
         .enable_expansion(form.limited)
         .expanded(form.limited)
         .build();
+    crate::ui::press::named_by_title(&limit);
     let count = gtk::Entry::builder()
         .text(&form.limit_count)
         .width_chars(5)
@@ -912,6 +917,7 @@ fn open_editor(
         .valign(gtk::Align::Center)
         .input_purpose(gtk::InputPurpose::Digits)
         .build();
+    crate::ui::press::named(&count, "How much to keep");
     let limit_units: Vec<&str> = SmartLimitUnit::ALL.iter().map(|unit| limit_unit_label(*unit)).collect();
     let unit = gtk::DropDown::from_strings(&limit_units);
     unit.set_valign(gtk::Align::Center);

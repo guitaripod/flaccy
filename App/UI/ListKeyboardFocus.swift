@@ -36,21 +36,23 @@ final class ListKeyboardFocus {
     /// The keys a list answers. They carry no modifier, so a text field keeps
     /// the arrows and Return while one is being edited.
     static func keyCommands(action: Selector) -> [UIKeyCommand] {
-        [
+        let sideways = UIKeyCommand.sidewaysArrows(in: UIApplication.shared.userInterfaceLayoutDirection)
+        return [
             UIKeyCommand(title: String(localized: "Move Up"), action: action, input: UIKeyCommand.inputUpArrow, modifierFlags: []),
             UIKeyCommand(title: String(localized: "Move Down"), action: action, input: UIKeyCommand.inputDownArrow, modifierFlags: []),
-            UIKeyCommand(title: String(localized: "Previous"), action: action, input: UIKeyCommand.inputLeftArrow, modifierFlags: []),
-            UIKeyCommand(title: String(localized: "Next"), action: action, input: UIKeyCommand.inputRightArrow, modifierFlags: []),
+            UIKeyCommand(title: String(localized: "Previous Item"), action: action, input: sideways.back, modifierFlags: []),
+            UIKeyCommand(title: String(localized: "Next Item"), action: action, input: sideways.onward, modifierFlags: []),
             UIKeyCommand(title: String(localized: "Open"), action: action, input: "\r", modifierFlags: []),
         ]
     }
 
     func handle(_ command: UIKeyCommand) {
+        let sideways = UIKeyCommand.sidewaysArrows(in: scrollView.effectiveUserInterfaceLayoutDirection)
         switch command.input {
         case UIKeyCommand.inputUpArrow: move(by: -1, vertically: true)
         case UIKeyCommand.inputDownArrow: move(by: 1, vertically: true)
-        case UIKeyCommand.inputLeftArrow: move(by: -1, vertically: false)
-        case UIKeyCommand.inputRightArrow: move(by: 1, vertically: false)
+        case sideways.back: move(by: -1, vertically: false)
+        case sideways.onward: move(by: 1, vertically: false)
         case "\r": open()
         default: break
         }

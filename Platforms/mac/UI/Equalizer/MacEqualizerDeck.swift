@@ -369,7 +369,7 @@ final class MacDeckRow: NSView {
         let nameLabel = NSTextField(labelWithString: name)
         nameLabel.font = .systemFont(ofSize: 13, weight: .semibold)
         nameLabel.textColor = .white.withAlphaComponent(0.95)
-        nameLabel.lineBreakMode = .byTruncatingTail
+        nameLabel.wrap(atMost: 2)
         let noteLabel = NSTextField(labelWithString: note)
         noteLabel.font = .systemFont(ofSize: 11.5)
         noteLabel.textColor = .white.withAlphaComponent(0.5)
@@ -489,7 +489,8 @@ final class MacDeckRow: NSView {
         super.layout()
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        accentBar.frame = CGRect(x: 0, y: 8, width: 3, height: max(bounds.height - 16, 0))
+        let leading = userInterfaceLayoutDirection == .rightToLeft ? bounds.width - 3 : 0
+        accentBar.frame = CGRect(x: leading, y: 8, width: 3, height: max(bounds.height - 16, 0))
         CATransaction.commit()
     }
 

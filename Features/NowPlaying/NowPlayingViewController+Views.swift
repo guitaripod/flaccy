@@ -364,14 +364,17 @@ extension NowPlayingViewController {
         return titleRow
     }
 
-    /// Keeps the title readable in a narrow column or at an accessibility text
-    /// size: below the width that fits the title beside the quality and
-    /// equalizer badges, the badges drop to a line of their own under it
-    /// instead of squeezing the title into a scroll.
+    /// Keeps the title readable in a narrow column, beside many badges or at an
+    /// accessibility text size: where the quality, equalizer and volume badges
+    /// would leave it too little of the line, they drop to a line of their own
+    /// under it instead of squeezing the title into a scroll.
     func placeBadgeStrip() {
         let width = infoBlock.bounds.width
         guard width > 1 else { return }
-        let wraps = width < AdaptiveLayout.badgesBesideTitleMinimumWidth
+        let taken = [badgeStrip, loveButton, moreButton].reduce(0) { taken, part in
+            taken + part.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).width + titleRow.spacing
+        }
+        let wraps = !AdaptiveLayout.badgesFitBesideTitle(line: width, taken: taken)
             || traitCollection.preferredContentSizeCategory.isAccessibilityCategory
         guard wraps != (badgeStrip.superview === wrappedBadgeLine) else { return }
         badgeStrip.removeFromSuperview()
@@ -396,6 +399,7 @@ extension NowPlayingViewController {
         qualityBadge.configure(with: track)
         versionRow.configure(with: track)
         updateSongVolumeBadge()
+        updateQueueBadge()
         loveButton.isEnabled = track != nil
         let loved = track.map { LovedTracksService.shared.isLoved(track: $0) } ?? false
         loveButton.setLoved(loved, animated: false)

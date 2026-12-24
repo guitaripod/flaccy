@@ -16,11 +16,32 @@ final class SongTimesTests: XCTestCase {
         }
     }
 
+    func testTypedTimesReadInTheDigitsAndSignsOfAnyKeyboard() {
+        XCTAssertEqual(SongTimes.parse("\u{0661}:\u{0660}\u{0665}"), 65_000)
+        XCTAssertEqual(SongTimes.parse("\u{0660}:\u{0663}\u{0660}\u{066B}\u{0665}"), 30_500)
+        XCTAssertEqual(SongTimes.parse("\u{06F0}:\u{06F3}\u{06F0}\u{060C}\u{06F5}"), 30_500)
+        XCTAssertEqual(SongTimes.parse("\u{FF11}\u{FF1A}\u{FF10}\u{FF15}\u{FF0E}\u{FF15}"), 65_500)
+        XCTAssertEqual(SongTimes.parse("\u{0E51}:\u{0E50}\u{0E55}"), 65_000)
+        XCTAssertEqual(SongTimes.parse("\u{200F} 0:30\u{200F}"), 30_000)
+        for bad in ["\u{2161}:30", "\u{00BD}", "0:3\u{00B2}", "1\u{066C}5", "\u{0661}:\u{0666}\u{0660}"] {
+            XCTAssertNil(SongTimes.parse(bad), bad)
+        }
+    }
+
     func testLabelsShowTenthsOnlyWhenSet() {
-        XCTAssertEqual(SongTimes.label(ms: 0), "0:00")
-        XCTAssertEqual(SongTimes.label(ms: 65_000), "1:05")
-        XCTAssertEqual(SongTimes.label(ms: 30_550), "0:30.5")
+        let english = Locale(identifier: "en_US")
+        XCTAssertEqual(SongTimes.label(ms: 0, locale: english), "0:00")
+        XCTAssertEqual(SongTimes.label(ms: 65_000, locale: english), "1:05")
+        XCTAssertEqual(SongTimes.label(ms: 30_550, locale: english), "0:30.5")
         XCTAssertEqual(SongTimes.parse(SongTimes.label(ms: 754_300)), 754_300)
+    }
+
+    /// The comma is the reader's; in Arabic, whose own decimal sign goes with its own digits, the point stays.
+    func testLabelsWriteTheDecimalCommaOfTheReader() {
+        XCTAssertEqual(SongTimes.label(ms: 30_550, locale: Locale(identifier: "de_DE")), "0:30,5")
+        XCTAssertEqual(SongTimes.label(ms: 30_550, locale: Locale(identifier: "ja_JP")), "0:30.5")
+        XCTAssertEqual(SongTimes.label(ms: 30_550, locale: Locale(identifier: "ar_EG")), "0:30.5")
+        XCTAssertEqual(SongTimes.parse(SongTimes.label(ms: 754_300, locale: Locale(identifier: "de_DE"))), 754_300)
     }
 
     func testDocumentsRoundTripAndRefuseNonsense() {

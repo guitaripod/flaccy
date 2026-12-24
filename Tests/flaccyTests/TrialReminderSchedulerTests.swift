@@ -84,7 +84,7 @@ nonisolated final class TrialReminderSchedulerTests: XCTestCase {
 
     @MainActor func testWelcomeBackCopyNamesTheWindowEndAndNoPrice() throws {
         let content = try request(.welcomeBack).content
-        let ends = welcomeBackEnds.formatted(.dateTime.day().month())
+        let ends = welcomeBackEnds.formatted(.dateTime.day().month(.wide))
         XCTAssertEqual(content.title, String(localized: "Welcome back to Flaccy"))
         XCTAssertEqual(
             content.body,

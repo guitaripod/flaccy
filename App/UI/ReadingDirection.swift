@@ -29,6 +29,15 @@ extension UIView {
         layer.sublayerTransform = CATransform3DMakeScale(-1, 1, 1)
     }
 }
+
+extension UIKeyCommand {
+
+    /// The arrow keys that go back and onward along a line of covers. A grid begins at the right in a language read from
+    /// there, and with the left key always going back the ring moved away from where the key points.
+    static func sidewaysArrows(in direction: UIUserInterfaceLayoutDirection) -> (back: String, onward: String) {
+        direction == .rightToLeft ? (inputRightArrow, inputLeftArrow) : (inputLeftArrow, inputRightArrow)
+    }
+}
 #else
 extension NSView {
 
@@ -37,6 +46,22 @@ extension NSView {
     func fillFromTheLeadingEdge() {
         guard userInterfaceLayoutDirection == .rightToLeft else { return }
         layer?.sublayerTransform = CATransform3DMakeScale(-1, 1, 1)
+    }
+}
+
+extension NSTextField {
+
+    /// Starts what is typed at the end its language is read from. AppKit begins a field made in code at the left
+    /// whatever the language, so in Arabic a name stood at the far end of its field, away from its label.
+    func writeFromTheLeadingEdge() {
+        alignment = .natural
+    }
+
+    /// The one line an alert asks for: a name, or a sentence.
+    static func entry(width: CGFloat) -> NSTextField {
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: width, height: 24))
+        field.writeFromTheLeadingEdge()
+        return field
     }
 }
 #endif

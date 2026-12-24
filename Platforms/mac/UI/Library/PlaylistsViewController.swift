@@ -30,6 +30,14 @@ final class PlaylistsViewController: NSViewController {
     private enum Row {
         case header(folder: PlaylistFolderRecord?, count: Int)
         case entry(Entry)
+
+        /// What tells it from the list's other rows, whatever it is called.
+        var name: String {
+            switch self {
+            case .header(let folder, _): "folder \(folder?.id ?? 0)"
+            case .entry(let entry): entry.record?.id.map { "playlist \($0)" } ?? "smart \(entry.smart?.id ?? 0)"
+            }
+        }
     }
 
     private enum Column: String {
@@ -58,8 +66,7 @@ final class PlaylistsViewController: NSViewController {
         tableView.allowsMultipleSelection = true
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.target = self
-        tableView.doubleAction = #selector(rowDoubleClicked)
+        tableView.onOpenRow = { [weak self] row in self?.openRow(row) }
         tableView.onDeleteRows = { [weak self] indexes in
             self?.confirmDeleteRows(indexes)
         }
@@ -76,11 +83,12 @@ final class PlaylistsViewController: NSViewController {
         for (column, title, width, minWidth) in columns {
             let tableColumn = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(column.rawValue))
             tableColumn.title = title
-            tableColumn.width = width
             tableColumn.minWidth = minWidth
             tableColumn.sortDescriptorPrototype = NSSortDescriptor(key: column.rawValue, ascending: true)
+            tableColumn.width = max(width, tableColumn.headingWidth)
             tableView.addTableColumn(tableColumn)
         }
+        tableView.columnAutoresizingStyle = .firstColumnOnlyAutoresizingStyle
         tableView.autosaveName = "flaccy.mac.playlistsTable"
         tableView.autosaveTableColumns = true
         tableView.sortDescriptors = [NSSortDescriptor(key: sortColumn.rawValue, ascending: sortAscending)]
@@ -121,7 +129,8 @@ final class PlaylistsViewController: NSViewController {
 
         let spacer = NSView()
         spacer.setContentHuggingPriority(.init(1), for: .horizontal)
-        let header = NSStackView(views: [title, spacer, makeButton, smartButton, newFolderButton, newButton])
+        let actions = MacLiquidGlass.buttonGroup([makeButton, smartButton, newFolderButton, newButton])
+        let header = NSStackView(views: [title, spacer, actions])
         header.orientation = .horizontal
         header.alignment = .centerY
         header.translatesAutoresizingMaskIntoConstraints = false
@@ -145,6 +154,12 @@ final class PlaylistsViewController: NSViewController {
             emptyStateView.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, constant: -48),
             emptyStateView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
         ])
+    }
+
+    /// The first column takes what the others leave, so none of them ends up past the page's edge.
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        tableView.sizeToFit()
     }
 
     override func viewDidLoad() {
@@ -195,8 +210,7 @@ final class PlaylistsViewController: NSViewController {
                 guard let self, self.reloadGeneration == generation else { return }
                 self.allEntries = fetched.entries
                 self.folders = fetched.folders
-                self.rebuildRows()
-                self.tableView.reloadData()
+                self.showRows()
                 self.emptyStateView.isHidden = !self.allEntries.isEmpty || !self.folders.isEmpty || !query.isEmpty
                 MidgarLog.debug("Playlists list showing \(self.allEntries.count) playlists in \(self.folders.count) folders", category: .ui)
             }
@@ -279,6 +293,12 @@ final class PlaylistsViewController: NSViewController {
         }
     }
 
+    private func showRows() {
+        let before = rows.map(\.name)
+        rebuildRows()
+        tableView.reloadData(keepingSelectionFrom: before, to: rows.map(\.name))
+    }
+
     private func rebuildRows() {
         let folderModels = folders.compactMap { folder -> PlaylistFolders.Folder? in
             guard let id = folder.id else { return nil }
@@ -321,9 +341,8 @@ final class PlaylistsViewController: NSViewController {
         rows = built
     }
 
-    @objc private func rowDoubleClicked() {
-        let row = tableView.clickedRow
-        guard row >= 0, row < rows.count, case .entry(let entry) = rows[row] else { return }
+    private func openRow(_ row: Int) {
+        guard rows.indices.contains(row), case .entry(let entry) = rows[row] else { return }
         open(entry)
     }
 
@@ -461,7 +480,7 @@ final class PlaylistsViewController: NSViewController {
         alert.messageText = String(localized: "Rename Playlist")
         alert.addButton(withTitle: String(localized: "Rename"))
         alert.addButton(withTitle: String(localized: "Cancel"))
-        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
+        let field = NSTextField.entry(width: 240)
         field.stringValue = record.name
         alert.accessoryView = field
         alert.window.initialFirstResponder = field
@@ -511,7 +530,7 @@ final class PlaylistsViewController: NSViewController {
         alert.messageText = String(localized: "Rename Folder")
         alert.addButton(withTitle: String(localized: "Rename"))
         alert.addButton(withTitle: String(localized: "Cancel"))
-        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
+        let field = NSTextField.entry(width: 240)
         field.stringValue = folder.name
         alert.accessoryView = field
         alert.window.initialFirstResponder = field
@@ -592,8 +611,7 @@ extension PlaylistsViewController: NSTableViewDataSource {
               let column = Column(rawValue: key) else { return }
         sortColumn = column
         sortAscending = descriptor.ascending
-        rebuildRows()
-        tableView.reloadData()
+        showRows()
     }
 }
 
@@ -660,7 +678,7 @@ extension PlaylistsViewController: NSTableViewDelegate {
             ?? TextCellView(identifier: cellID)
         cell.isDimmed = true
         switch column {
-        case .count: cell.text = "\(entry.trackCount)"
+        case .count: cell.text = entry.trackCount.formatted()
         case .duration: cell.text = PlaybackFormat.duration(entry.totalDuration)
         case .created: cell.text = Self.dateFormatter.string(from: entry.createdAt)
         case .playlist: cell.text = ""
@@ -716,6 +734,7 @@ final class PlaylistFolderHeaderCellView: NSTableCellView {
     func configure(name: String, count: Int, isRoot: Bool) {
         iconView.image = MacSymbolImage.image(isRoot ? "tray" : "folder", accessibilityDescription: name)
         nameLabel.stringValue = name
+        nameLabel.toolTip = name
         countLabel.stringValue = count == 1
             ? String(localized: "1 playlist")
             : String(localized: "\(count) playlists")
@@ -740,6 +759,7 @@ final class PlaylistCellView: NSTableCellView {
         nameLabel.lineBreakMode = .byTruncatingTail
         countLabel.font = .systemFont(ofSize: 12)
         countLabel.textColor = .secondaryLabelColor
+        countLabel.wrap(atMost: 2)
 
         let labels = NSStackView(views: [nameLabel, countLabel])
         labels.orientation = .vertical
@@ -770,6 +790,7 @@ final class PlaylistCellView: NSTableCellView {
 
     func configure(name: String, trackCount: Int, tracks: [Track], playlistId: Int64?, hasCustomCover: Bool, smart: Bool = false) {
         nameLabel.stringValue = name
+        nameLabel.toolTip = name
         let songs = String(localized: "\(trackCount) songs")
         countLabel.stringValue = smart ? String(localized: "Smart · \(songs)") : songs
         if let playlistId {

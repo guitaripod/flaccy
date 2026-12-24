@@ -263,6 +263,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     }
 
     let grid = gtk::GridView::builder()
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .model(&selection)
         .factory(&factory)
         .min_columns(1)
@@ -459,6 +460,8 @@ struct Page {
     albums: gtk::Box,
     table: Rc<TrackTable>,
     shown: RefCell<Option<GenreEntry>>,
+    /// The hero follows the window for as long as somebody holds this.
+    _frame: Rc<Frame>,
 }
 
 impl Page {
@@ -652,6 +655,7 @@ pub fn push_genre_page(ui: &Rc<Ui>, key: &str) {
         albums,
         table,
         shown: RefCell::new(None),
+        _frame: frame,
     });
     *state.borrow_mut() = Some(Rc::downgrade(&page));
     page.refresh();

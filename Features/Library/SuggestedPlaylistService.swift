@@ -190,7 +190,7 @@ nonisolated enum SuggestedPlaylistService {
         guard tracks.count >= minTracks else { return nil }
         return SuggestedPlaylist(
             id: "rediscover", title: String(localized: "Rediscover"),
-            subtitle: String(localized: "Favourites you haven't heard in months"),
+            subtitle: String(localized: "Favorites you haven't heard in months"),
             systemImage: "clock.arrow.circlepath", tracks: tracks
         )
     }

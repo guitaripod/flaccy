@@ -74,8 +74,10 @@ final class RecapCardView: NSView {
     private func applyColors() {
         let reduceTransparency = NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
         effectiveAppearance.performAsCurrentDrawingAppearance {
-            layer?.backgroundColor = MacColors.fill(reduceTransparency ? 0.1 : 0.06).cgColor
-            layer?.borderColor = MacColors.fill(0.08).cgColor
+            layer?.backgroundColor = MacColors.card(
+                reduceTransparency ? 0.1 : 0.06, light: reduceTransparency ? 0.9 : 0.6
+            ).cgColor
+            layer?.borderColor = MacColors.cardEdge(0.08).cgColor
         }
     }
 }

@@ -28,11 +28,11 @@ nonisolated enum ListenHistoryStatus: Hashable, Sendable {
         case .notConnected:
             String(localized: "Not connected")
         case .backfilling(let plays, _, _):
-            String(localized: "Bringing in your history\u{2026} \(RecapFormat.count(plays)) plays")
+            String(localized: "Bringing in your history\u{2026} \(plays) plays")
         case .syncing:
             String(localized: "Syncing\u{2026}")
         case .synced(let lastSync, let plays):
-            String(localized: "Synced \(Self.relative(lastSync)) \u{00B7} \(RecapFormat.count(plays)) plays")
+            String(localized: "Synced \(Self.relative(lastSync)) \u{00B7} \(plays) plays")
         case .failed(let reason, _):
             String(localized: "Sync paused: \(reason)")
         }
@@ -41,7 +41,7 @@ nonisolated enum ListenHistoryStatus: Hashable, Sendable {
     /// "2 min. ago" in the person's language.
     static func relative(_ date: Date, now: Date = Date()) -> String {
         let formatter = RelativeDateTimeFormatter()
-        formatter.unitsStyle = .abbreviated
+        formatter.unitsStyle = .short
         return formatter.localizedString(for: date, relativeTo: now)
     }
 }

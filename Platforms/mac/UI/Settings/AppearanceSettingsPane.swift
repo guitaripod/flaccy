@@ -74,7 +74,7 @@ final class AppearanceSettingsPane: SettingsPane {
         addRow([folderButton, copyButton])
         addFullWidth(explanation(ThemeCopy.ownThemesFooter))
         style(problemsLabel)
-        problemsLabel.textColor = .systemOrange
+        problemsLabel.textColor = MacColors.words(in: .systemOrange)
         addFullWidth(problemsLabel)
     }
 
@@ -144,7 +144,7 @@ final class AppearanceSettingsPane: SettingsPane {
     }
 
     private func renderScale() {
-        scaleLabel.stringValue = "\(MacInterfaceScale.percent)%"
+        scaleLabel.stringValue = MacInterfaceScale.percent.formatted(.percent)
         scaleStepper.doubleValue = Double(MacInterfaceScale.percent)
     }
 

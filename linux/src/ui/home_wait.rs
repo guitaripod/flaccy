@@ -127,12 +127,15 @@ fn title_bar(width: i32) -> gtk::Box {
 }
 
 /// The hero's outline with the cover, three lines of words and the buttons
-/// where the real card puts them.
+/// where the real card puts them. The lines are short enough beside the cover
+/// for the narrowest window.
 fn hero_block(mode: PageMode) -> gtk::Box {
-    let cover = match mode {
-        PageMode::Wide => 200,
-        PageMode::Regular => 168,
-        PageMode::Compact => 120,
+    const LINES: [(i32, i32); 3] = [(120, 13), (220, 22), (160, 13)];
+    const SHORT_LINES: [(i32, i32); 3] = [(90, 13), (140, 22), (110, 13)];
+    let (cover, lines) = match mode {
+        PageMode::Wide => (200, LINES),
+        PageMode::Regular => (168, LINES),
+        PageMode::Compact => (120, SHORT_LINES),
     };
     let hero = block(-1, -1, &["home-wait-hero"]);
     hero.set_orientation(gtk::Orientation::Vertical);
@@ -145,7 +148,7 @@ fn hero_block(mode: PageMode) -> gtk::Box {
     let words = gtk::Box::new(gtk::Orientation::Vertical, 10);
     words.set_hexpand(true);
     words.set_margin_top(4);
-    for (width, height) in [(120, 13), (220, 22), (160, 13)] {
+    for (width, height) in lines {
         let line = inner(width, height);
         line.set_halign(gtk::Align::Start);
         line.add_css_class("home-wait-bar");

@@ -69,7 +69,7 @@ final class SettingsPlanViewController: UIViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        setNavigationBarDark(true)
+        setBarsDark(true)
         meter.start()
         selectionFeedback.prepare()
     }
@@ -81,7 +81,7 @@ final class SettingsPlanViewController: UIViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        setNavigationBarDark(false)
+        setBarsDark(false)
     }
 
     override func viewDidDisappear(_ animated: Bool) {

@@ -224,7 +224,7 @@ pub fn year_in_music_card(data: &YearData, story: bool) -> Option<Card> {
         ));
     }
     if let Some(hour) = data.peak_hour {
-        facts.push(format!("Peak hour: {hour:02}:00"));
+        facts.push(format!("Peak hour: {}", flaccy_shared::listening_hour::label(hour)));
     }
     if data.longest_streak > 1 {
         facts.push(format!("Longest streak: {} days", data.longest_streak));

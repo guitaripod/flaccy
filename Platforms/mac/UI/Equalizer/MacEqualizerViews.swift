@@ -78,7 +78,7 @@ final class MacBandCell: NSStackView, NSTextFieldDelegate {
     @objc func stepDown() { onStep?(-0.5) }
 
     @objc func valueCommitted() {
-        if let value = MacEqualizerViewController.parseNumber(valueField.stringValue) { onType?(value) }
+        if let value = EqualizerEntry.number(valueField.stringValue) { onType?(value) }
     }
 
     func controlTextDidBeginEditing(_ obj: Notification) {
@@ -104,7 +104,23 @@ final class MacHoldButton: NSButton {
             stop.pointee = true
         }
         highlight(false)
+        isHeldByPress = false
         onRelease?()
+    }
+
+    private var isHeldByPress = false
+
+    /// The keyboard and VoiceOver press and let go in one go, so there one press starts what holding does and the next one
+    /// ends it.
+    override func performClick(_ sender: Any?) {
+        isHeldByPress.toggle()
+        highlight(isHeldByPress)
+        if isHeldByPress { onPress?() } else { onRelease?() }
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        performClick(nil)
+        return true
     }
 }
 

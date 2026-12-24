@@ -99,19 +99,8 @@ impl HistoryStatus {
 
 /// `n` with thousands separators.
 pub fn group_thousands(n: i64) -> String {
-    let digits = n.unsigned_abs().to_string();
-    let len = digits.len();
-    let mut out = String::with_capacity(len + len / 3 + 1);
-    if n < 0 {
-        out.push('-');
-    }
-    for (index, digit) in digits.chars().enumerate() {
-        if index > 0 && (len - index).is_multiple_of(3) {
-            out.push(',');
-        }
-        out.push(digit);
-    }
-    out
+    let digits = flaccy_shared::load_progress::group_digits(n.unsigned_abs() as usize);
+    if n < 0 { format!("-{digits}") } else { digits }
 }
 
 /// "just now", "5 min ago", "3 h ago", "2 days ago".

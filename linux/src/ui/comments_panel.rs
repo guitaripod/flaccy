@@ -223,6 +223,7 @@ impl Panel {
         status.add_css_class("compact");
 
         let list = gtk::ListBox::builder()
+            .tab_behavior(gtk::ListTabBehavior::Item)
             .selection_mode(gtk::SelectionMode::None)
             .margin_top(8)
             .margin_bottom(12)
@@ -788,6 +789,7 @@ fn comment_row(
         .child(&content)
         .activatable(false)
         .build();
+    row.connect_activate(move |_| fold(&text));
     row.add_css_class("np-comment");
     if comment.by_uploader || comment.pinned {
         row.add_css_class("np-comment-featured");
@@ -810,15 +812,15 @@ fn fold_on_click(text: &gtk::Label, area: &gtk::Box) {
             return;
         }
         gesture.set_state(gtk::EventSequenceState::Claimed);
-        let folded = text.lines() > 0;
-        text.set_lines(if folded { -1 } else { FOLDED_LINES });
-        text.set_ellipsize(if folded {
-            pango::EllipsizeMode::None
-        } else {
-            pango::EllipsizeMode::End
-        });
+        fold(&text);
     });
     area.add_controller(click);
+}
+
+fn fold(text: &gtk::Label) {
+    let folded = text.lines() > 0;
+    text.set_lines(if folded { -1 } else { FOLDED_LINES });
+    text.set_ellipsize(if folded { pango::EllipsizeMode::None } else { pango::EllipsizeMode::End });
 }
 
 /// The comment as Pango markup: everything escaped, each time the song can

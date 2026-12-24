@@ -6,10 +6,9 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use flaccy_library::logger;
-use flaccy_shared::load_progress::{LoadPhase, LoadProgress};
+use flaccy_shared::load_progress::{group_digits, LoadPhase, LoadProgress};
 use tokio::sync::watch;
 
-use crate::setup::grouped;
 use crate::state::AppState;
 
 const FIRST_PUBLISH_AFTER: Duration = Duration::from_secs(3);
@@ -158,13 +157,13 @@ impl ScanReporter {
 fn describe_start(progress: &LoadProgress) -> String {
     format!(
         "found {} audio files, {} new to read; songs appear in the apps as they are indexed",
-        grouped(progress.files_found),
-        grouped(progress.total)
+        group_digits(progress.files_found),
+        group_digits(progress.total)
     )
 }
 
 fn describe(progress: &LoadProgress) -> String {
-    format!("indexing the music folder: {} of {} new files read", grouped(progress.completed), grouped(progress.total))
+    format!("indexing the music folder: {} of {} new files read", group_digits(progress.completed), group_digits(progress.total))
 }
 
 fn stored(progress: &LoadProgress, at: i64) -> String {
@@ -182,7 +181,7 @@ pub fn stored_progress(value: &str, now: i64) -> Option<(usize, usize)> {
 
 /// `status` text for a scan in progress.
 pub fn status_line(read: usize, total: usize) -> String {
-    format!("{} of {} new files read; songs appear in the apps as they are indexed", grouped(read), grouped(total))
+    format!("{} of {} new files read; songs appear in the apps as they are indexed", group_digits(read), group_digits(total))
 }
 
 /// The stored progress for `status`, read from the bookkeeping table.

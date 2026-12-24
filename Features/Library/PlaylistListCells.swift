@@ -169,7 +169,6 @@ final class PlaylistThumbnailView: UIView {
         }
         isAccessibilityElement = false
         clipsToBounds = true
-        backgroundColor = .flaccyTertiaryFill
         shapeAsCover(radius: 8)
 
         artworkView.contentMode = .scaleAspectFill
@@ -181,6 +180,7 @@ final class PlaylistThumbnailView: UIView {
         placeholderView.tintColor = .flaccySecondaryLabel
         placeholderView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 18, weight: .thin)
         placeholderView.contentMode = .center
+        placeholderView.backgroundColor = .flaccyTertiaryFill
         addSubview(placeholderView)
     }
 
@@ -410,6 +410,7 @@ final class StackedArtworkMosaicView: UIView {
         set { contentContainer.accessibilityLabel = newValue }
     }
 
+    /// The square of covers, which a page can grow out of. It has no background of its own: see `CoverImageView`.
     var artworkElement: UIView { contentContainer }
 
     init(cornerRadius: CGFloat = 20, showsShadow: Bool = true, placeholderPointSize: CGFloat = 56) {
@@ -424,7 +425,6 @@ final class StackedArtworkMosaicView: UIView {
 
         contentContainer.shapeAsCover(radius: cornerRadius, shadowHost: showsShadow ? self : nil)
         contentContainer.clipsToBounds = true
-        contentContainer.backgroundColor = .flaccySecondaryBackground
         contentContainer.isAccessibilityElement = true
         contentContainer.accessibilityTraits = .image
         contentContainer.translatesAutoresizingMaskIntoConstraints = false
@@ -445,6 +445,7 @@ final class StackedArtworkMosaicView: UIView {
     func setCovers(_ covers: [UIImage]) {
         contentContainer.subviews.forEach { $0.removeFromSuperview() }
         let mosaic = buildMosaic(covers: covers)
+        if covers.count > 1 { mosaic.backgroundColor = .flaccySecondaryBackground }
         mosaic.translatesAutoresizingMaskIntoConstraints = false
         contentContainer.addSubview(mosaic)
         NSLayoutConstraint.activate([

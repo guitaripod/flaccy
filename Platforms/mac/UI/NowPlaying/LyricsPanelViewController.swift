@@ -753,7 +753,7 @@ final class LyricsPanelViewController: NSViewController {
 
 /// The popover behind the timing note chip: what is missing from the lyrics'
 /// timing and where better timing comes from.
-private final class TimingNoteViewController: NSViewController {
+final class TimingNoteViewController: NSViewController {
 
     private static let contentWidth: CGFloat = 280
     private static let padding: CGFloat = 14
