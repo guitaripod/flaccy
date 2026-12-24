@@ -323,13 +323,13 @@ impl State {
     fn stand_stage(self: &Rc<Self>, page: &FrontPage, front: &Front, scene: &Scene) {
         let stage = page.stage(front);
         self.stage.set_spacing(px(front.gap));
-        self.today.set_pose(if front.has_stage() { Pose::Stage } else if front.lies { Pose::Lying } else { Pose::Standing });
+        self.today.set_pose(if front.has_stage() { Pose::Stage } else if front.lies { Pose::Lying(front.lines) } else { Pose::Standing });
         for part in [self.today.upcast_ref::<gtk::Widget>(), self.waiting.upcast_ref()] {
             part.set_hexpand(true);
         }
         let tall = if front.has_stage() { px(front.stage_height()) } else { -1 };
         self.today.set_height_request(tall);
-        self.waiting.set_height_request(if front.has_stage() { tall } else { px(300.0) });
+        self.waiting.set_height_request(if front.has_stage() { tall } else { self.today.tall(px(front.today)) });
         for (at, list) in self.lists.iter().enumerate() {
             list.widget().set_visible(at < stage.len());
             list.widget().set_width_request(px(front.list));

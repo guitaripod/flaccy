@@ -73,6 +73,7 @@ struct DiscoverMetrics: Equatable {
     /// stands on a phone.
     func todayHeight(traits: UITraitCollection) -> CGFloat {
         if front.hasStage { return front.stageHeight }
-        return front.lies ? 300 : DiscoverTodayView.standingHeight(width: usable, room: sight, traits: traits)
+        if front.lies { return DiscoverTodayView.lyingHeight(width: usable, lines: front.lines, traits: traits) }
+        return DiscoverTodayView.standingHeight(width: usable, room: sight, traits: traits)
     }
 }

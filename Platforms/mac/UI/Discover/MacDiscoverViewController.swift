@@ -252,7 +252,7 @@ extension MacDiscoverViewController {
                 height = MacDiscoverNoticeView.height
                 notice.frame = CGRect(x: front.margin, y: y, width: inner, height: height)
             case .waiting, .today:
-                height = front.hasStage ? front.stageHeight : MacDiscoverTodayView.lyingHeight
+                height = front.hasStage ? front.stageHeight : MacDiscoverTodayView.lyingHeight(inner, lines: front.lines)
                 for part in [waiting, stage] { part.frame = CGRect(x: front.margin, y: y, width: inner, height: height) }
             case .locked, .unknown:
                 height = prompt.height(in: inner)

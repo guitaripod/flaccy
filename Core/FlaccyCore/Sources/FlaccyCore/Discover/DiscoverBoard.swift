@@ -8,6 +8,8 @@ extension Discover {
         /// The least room a stage needs.
         public static let stageWidth = 1_100.0
         public static let stageHeight = 540.0
+        /// From how tall on a page can spare today's album two more lines.
+        static let tall = 700.0
         static let sideWidth = 700.0
         /// From how wide on a second, a third and a fourth list stand beside today's album, and two and three shelves share a
         /// line.
@@ -54,9 +56,12 @@ extension Discover {
         public var lanes: Int
         /// How wide a cover is on a shelf.
         public var cover: Double
+        /// How many lines of its story today's album has under its words where it lies and they leave no room beside them.
+        public var lines: Int
 
         public init(width: Double, height: Double) {
             let hasStage = width >= Board.stageWidth && height >= Board.stageHeight
+            lines = height >= Board.tall ? 4 : 2
             margin = Board.margin(width)
             gap = hasStage ? 28 : 16
             let usable = width - 2 * margin

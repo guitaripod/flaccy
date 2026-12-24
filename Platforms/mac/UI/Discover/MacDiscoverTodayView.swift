@@ -3,25 +3,44 @@ import FlaccyCore
 
 /// Today's album on the Mac: what it is, why it was picked for this person, what the critics gave it and how its story
 /// begins, over its own cover in a blur. It lies beside its cover, and stands under it on a stage nearly as tall as it is
-/// wide; what room is left over goes to the critics.
+/// wide. Across a wide page its story has a column of its own, and what room is left over goes to the critics.
 final class MacDiscoverTodayView: MacDiscoverTile {
 
-    /// How tall the card is where it has the page's width to itself.
-    static let lyingHeight: CGFloat = 300
+    /// The sizes its words are set in, and what is left under the artist and under what follows.
+    private struct Sizes {
+        let title: CGFloat
+        let artist: CGFloat
+        let reason: CGFloat
+        let facts: CGFloat
+        let story: CGFloat
+        let underArtist: CGFloat
+        let underReason: CGFloat
+
+        static let small = Sizes(title: 26, artist: 16, reason: 13, facts: 13, story: 13.5, underArtist: 9, underReason: 10)
+        static let large = Sizes(title: 34, artist: 19, reason: 14.5, facts: 14, story: 15, underArtist: 12, underReason: 16)
+    }
+
+    /// How tall the card is at least where it has the page's width to itself.
+    private static let lying: CGFloat = 300
     private static let pad: CGFloat = 22
     private static let radius: CGFloat = 22
+    private static let eyebrowSize: CGFloat = 11
+    /// What is between the cover of a card that lies and its words.
+    private static let besideCover: CGFloat = 26
+    private static let gapUnderEyebrow: CGFloat = 8
+    private static let gapUnderTitle: CGFloat = 3
     private static let gapOverButtons: CGFloat = 16
 
     private let ground = MacDiscoverGround()
     private let cover = MacDiscoverCoverView(radius: 12, hasShadow: true)
-    private let eyebrow = MacDiscoverText.label(11, .bold, .white.withAlphaComponent(0.72))
-    private let titleLabel = MacDiscoverText.label(26, .bold, .white, lines: 2)
-    private let artistLabel = MacDiscoverText.label(16, .medium, .white.withAlphaComponent(0.86))
+    private let eyebrow = MacDiscoverText.label(eyebrowSize, .bold, .white.withAlphaComponent(0.72))
+    private let titleLabel = MacDiscoverText.label(Sizes.small.title, .bold, .white, lines: 2)
+    private let artistLabel = MacDiscoverText.label(Sizes.small.artist, .medium, .white.withAlphaComponent(0.86))
     private let reasonIcon = NSImageView()
-    private let reasonLabel = MacDiscoverText.label(13, .semibold, .white)
+    private let reasonLabel = MacDiscoverText.label(Sizes.small.reason, .semibold, .white)
     private let score = MacDiscoverScoreView()
-    private let factsLabel = MacDiscoverText.label(13, .medium, .white.withAlphaComponent(0.72), lines: 3)
-    private let storyLabel = MacDiscoverText.label(13.5, .regular, .white.withAlphaComponent(0.8), lines: 2)
+    private let factsLabel = MacDiscoverText.label(Sizes.small.facts, .medium, .white.withAlphaComponent(0.72), lines: 3)
+    private let storyLabel = MacDiscoverText.label(Sizes.small.story, .regular, .white.withAlphaComponent(0.8), lines: 2)
     private let verdicts = MacDiscoverVerdictsView()
     private let actions = MacDiscoverActionRow()
     private var words: DiscoverTodayWords?
@@ -60,7 +79,7 @@ final class MacDiscoverTodayView: MacDiscoverTile {
         layer?.masksToBounds = true
         layer?.cornerCurve = .continuous
         eyebrow.attributedStringValue = NSAttributedString(string: DiscoverCopy.todaysAlbum.localizedUppercase, attributes: [
-            .kern: 0.8, .font: NSFont.systemFont(ofSize: 11, weight: .bold), .foregroundColor: NSColor.white.withAlphaComponent(0.72),
+            .kern: 0.8, .font: NSFont.systemFont(ofSize: Self.eyebrowSize, weight: .bold), .foregroundColor: NSColor.white.withAlphaComponent(0.72),
         ])
         reasonIcon.contentTintColor = .white
         reasonIcon.imageScaling = .scaleNone
@@ -84,13 +103,38 @@ final class MacDiscoverTodayView: MacDiscoverTile {
     /// The card answers for itself as one button, and the buttons on it stand beside it.
     override func accessibilityChildren() -> [Any]? { [actions] }
 
+    private var sizes: Sizes { isLarge ? .large : .small }
+
     private func dressLabels() {
-        titleLabel.font = .systemFont(ofSize: isLarge ? 34 : 26, weight: .bold)
+        titleLabel.font = .systemFont(ofSize: sizes.title, weight: .bold)
         titleLabel.maximumNumberOfLines = isLarge ? 3 : 2
-        artistLabel.font = .systemFont(ofSize: isLarge ? 19 : 16, weight: .medium)
-        reasonLabel.font = .systemFont(ofSize: isLarge ? 14.5 : 13, weight: .semibold)
-        factsLabel.font = .systemFont(ofSize: isLarge ? 14 : 13, weight: .medium)
-        storyLabel.font = .systemFont(ofSize: isLarge ? 15 : 13.5)
+        artistLabel.font = .systemFont(ofSize: sizes.artist, weight: .medium)
+        reasonLabel.font = .systemFont(ofSize: sizes.reason, weight: .semibold)
+        factsLabel.font = .systemFont(ofSize: sizes.facts, weight: .medium)
+        storyLabel.font = .systemFont(ofSize: sizes.story)
+    }
+
+    /// How tall a card `width` wide is where it has the page's width to itself: as its words ask for, a name on two lines
+    /// where its story stands beside them and `lines` of that story under them where it does not.
+    static func lyingHeight(_ width: CGFloat, lines: Int) -> CGFloat {
+        let sizes = Sizes.small
+        let title = MacDiscoverText.line(sizes.title, .bold)
+        let names = MacDiscoverText.line(eyebrowSize, .bold) + title + MacDiscoverText.line(sizes.artist, .medium) + MacDiscoverText.line(sizes.reason, .semibold)
+        let gaps = gapUnderEyebrow + gapUnderTitle + sizes.underArtist + 2 * sizes.underReason + gapOverButtons
+        let bare = 2 * pad + names + MacDiscoverScoreView.height + gaps + MacDiscoverActionRow.height
+        let tall = max(bare + title, lying)
+        let room = CGSize(width: width - 2 * pad, height: tall - 2 * pad)
+        guard shares(width, cover: lyingCover(in: room, isLarge: false), hasMore: true).aside == nil else { return tall }
+        return max(bare + CGFloat(lines) * MacDiscoverText.line(sizes.story), lying)
+    }
+
+    private static func lyingCover(in room: CGSize, isLarge: Bool) -> CGFloat {
+        min(room.height, room.width * (isLarge ? 0.5 : 0.42)).rounded()
+    }
+
+    /// How the words and what goes on from them share the room beside the cover of a card `width` wide.
+    private static func shares(_ width: CGFloat, cover: CGFloat, hasMore: Bool) -> Discover.Lying {
+        Discover.Lying(start: pad + cover + besideCover, end: width - pad, hasMore: hasMore)
     }
 
     /// Whether the words stand beside the cover and not under it.
@@ -115,20 +159,27 @@ final class MacDiscoverTodayView: MacDiscoverTile {
         return y + tall + gap
     }
 
+    /// On a stage the words have all the room beside the cover, and everywhere while the album has neither a story nor a
+    /// second critic.
     private func layLying(in room: NSRect) {
-        let side = min(room.height, room.width * (isLarge ? 0.5 : 0.42)).rounded()
+        let side = Self.lyingCover(in: room.size, isLarge: isLarge)
         album.map { cover.show($0, side: side) }
         put(cover, room.minX, room.minY + ((room.height - side) / 2).rounded(), side, side)
-        let x = room.minX + side + 26
-        let width = room.maxX - x
+        let hasMore = words.map { !$0.story.isEmpty || $0.verdicts.count > 1 } ?? false
+        let shares = Self.shares(bounds.width, cover: side, hasMore: hasMore && !isLarge)
+        let (x, width) = (shares.words.start, shares.words.width)
         let foot = room.maxY - MacDiscoverActionRow.height
         put(actions, x, foot, min(actions.width, width), MacDiscoverActionRow.height)
-        var y = stack(eyebrow, at: x, room.minY, width, gap: 8)
-        y = stack(titleLabel, at: x, y, width, gap: 3)
-        y = stack(artistLabel, at: x, y, width, gap: isLarge ? 12 : 9)
-        y = layReason(at: x, y, width, gap: isLarge ? 16 : 10)
+        var y = stack(eyebrow, at: x, room.minY, width, gap: Self.gapUnderEyebrow)
+        y = stack(titleLabel, at: x, y, width, gap: Self.gapUnderTitle)
+        y = stack(artistLabel, at: x, y, width, gap: sizes.underArtist)
+        y = layReason(at: x, y, width, gap: sizes.underReason)
         y = layGlance(at: x, y, width)
-        layRest(at: x, y, width, until: foot - Self.gapOverButtons)
+        if let aside = shares.aside {
+            layRest(at: aside.start, room.minY, aside.width, until: room.maxY)
+        } else {
+            layRest(at: x, y, width, until: foot - Self.gapOverButtons)
+        }
     }
 
     /// The score and beside it what kind of album it is.
@@ -139,7 +190,7 @@ final class MacDiscoverTodayView: MacDiscoverTile {
         guard tall > 0 else { return y }
         put(score, x, y + ((tall - MacDiscoverScoreView.height) / 2).rounded(), score.width, MacDiscoverScoreView.height)
         put(factsLabel, x + start, y + ((tall - facts) / 2).rounded(), width - start, facts)
-        return y + tall + (isLarge ? 16 : 10)
+        return y + tall + sizes.underReason
     }
 
     /// The story in as many whole lines as fit, and under it the critics in what is left.

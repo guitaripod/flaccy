@@ -21,6 +21,11 @@ enum MacDiscoverText {
         return (font.ascender - font.descender + font.leading).rounded(.up)
     }
 
+    /// How tall one line of a label's words is at this size. A label is asked, since a theme draws it in a face of its own.
+    static func line(_ size: CGFloat, _ weight: NSFont.Weight = .regular) -> CGFloat {
+        height(label(size, weight).font)
+    }
+
     /// How tall `label` is when it is `width` wide.
     static func height(of label: NSTextField, in width: CGFloat) -> CGFloat {
         guard !label.isHidden, !label.stringValue.isEmpty, width > 0 else { return 0 }

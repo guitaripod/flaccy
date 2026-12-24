@@ -26,11 +26,16 @@ pub struct Front {
     pub lanes: usize,
     /// How wide a cover is on a shelf.
     pub cover: f64,
+    /// How many lines of its story today's album has under its words where it
+    /// lies and they leave no room beside them.
+    pub lines: usize,
 }
 
 /// The least room a stage needs.
 pub const STAGE_WIDTH: f64 = 1_100.0;
 pub const STAGE_HEIGHT: f64 = 540.0;
+/// From how tall on a page can spare today's album two more lines.
+const TALL: f64 = 700.0;
 pub const SIDE_WIDTH: f64 = 700.0;
 /// From how wide on a second, a third and a fourth list stand beside today's
 /// album, and two and three shelves share a line.
@@ -53,8 +58,9 @@ impl Front {
         let gap = if has_stage { 28.0 } else { 16.0 };
         let usable = width - 2.0 * margin;
         let cover = if width >= LANES[0] { 184.0 } else if width >= SIDE_WIDTH { 172.0 } else { 152.0 };
+        let lines = if height >= TALL { 4 } else { 2 };
         if !has_stage {
-            return Self { margin, gap, today: usable, lies: width >= SIDE_WIDTH, lists: 0, list: 0.0, places: 0, lanes: 1, cover };
+            return Self { margin, gap, today: usable, lies: width >= SIDE_WIDTH, lists: 0, list: 0.0, places: 0, lanes: 1, cover, lines };
         }
         let passed = |steps: &[f64]| 1 + steps.iter().filter(|step| width >= **step).count();
         let lists = passed(&LISTS);
@@ -62,7 +68,7 @@ impl Front {
         let today = (usable - lists as f64 * (list + gap)).min(MOST_TODAY);
         let list = (usable - today) / lists as f64 - gap;
         let places = ((height * 0.62 - 44.0) / PLACE_HEIGHT).floor().clamp(5.0, 10.0) as usize;
-        Self { margin, gap, today, lies: true, lists, list, places, lanes: passed(&LANES), cover }
+        Self { margin, gap, today, lies: true, lists, list, places, lanes: passed(&LANES), cover, lines }
     }
 
     /// Whether today's album stands on a stage beside its lists.
@@ -234,6 +240,27 @@ pub struct Span {
     pub width: f64,
 }
 
+/// How the words of today's album and what goes on from them share the room
+/// beside its cover where it lies across a page without a stage: with enough of
+/// it how its story begins and what the critics gave it stand in a column of
+/// their own, and before that under the words.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Lying {
+    pub words: Span,
+    pub aside: Option<Span>,
+}
+
+impl Lying {
+    /// The words begin at `start` and the room ends at `end`, both from the
+    /// card's leading edge. `has_more` is whether there is a story or a critic
+    /// to put beside them.
+    pub fn new(start: f64, end: f64, has_more: bool) -> Self {
+        let aside = if has_more { beside(end - start) } else { None };
+        let words = end - start - aside.map_or(0.0, |aside| aside + BETWEEN);
+        Self { words: Span { start, width: words }, aside: aside.map(|width| Span { start: end - width, width }) }
+    }
+}
+
 /// How today's album lies on Home: a low card, its cover beside its words. With
 /// room to spare it goes on to how its story begins and what the critics gave
 /// it.
@@ -261,6 +288,13 @@ const LEAST_WORDS: f64 = 320.0;
 const LEAST_STORY: f64 = 260.0;
 const MOST_STORY: f64 = 560.0;
 const BETWEEN: f64 = 32.0;
+
+/// How wide a story stands beside the words it shares `room` with, unless one
+/// of the two would be too narrow to be read with ease.
+fn beside(room: f64) -> Option<f64> {
+    Some((room * 0.54).min(room - LEAST_WORDS - BETWEEN).min(MOST_STORY)).filter(|width| *width >= LEAST_STORY)
+}
+
 /// How wide a banner's cover is at most, which is the size it is brought in
 /// ahead in.
 pub const WIDEST_COVER: f64 = 148.0;
@@ -276,7 +310,7 @@ impl Banner {
         let start = pad + cover + 22.0;
         let score = (has_score && width >= SCORE_WIDTH).then_some(Span { start: width - pad - SCORE_ROOM, width: SCORE_ROOM });
         let room = score.map_or(width - pad, |score| score.start - BETWEEN) - start;
-        let story = has_story.then(|| (room * 0.54).min(room - LEAST_WORDS - BETWEEN).min(MOST_STORY)).filter(|width| *width >= LEAST_STORY);
+        let story = if has_story { beside(room) } else { None };
         let words = story.map_or(room, |story| room - story - BETWEEN);
         Self {
             pad,
@@ -315,6 +349,21 @@ mod tests {
                 assert!(banner.words.width >= 130.0, "{width}: {banner:?}");
             }
         }
+    }
+
+    #[test]
+    fn b7_a_story_stands_beside_its_album_as_soon_as_there_is_room_for_both() {
+        assert_eq!(Lying::new(304.0, 915.0, true), Lying { words: Span { start: 304.0, width: 611.0 }, aside: None });
+        assert_eq!(Lying::new(304.0, 970.0, true), Lying { words: Span { start: 304.0, width: 320.0 }, aside: Some(Span { start: 656.0, width: 314.0 }) });
+        assert_eq!(Lying::new(304.0, 970.0, false), Lying { words: Span { start: 304.0, width: 666.0 }, aside: None });
+        for end in 612..2_000 {
+            let lying = Lying::new(0.0, f64::from(end), true);
+            let aside = lying.aside.expect("a column of its own");
+            assert!((lying.words.width + BETWEEN - aside.start).abs() < 1e-9 && (aside.start + aside.width - f64::from(end)).abs() < 1e-9, "{end}: {lying:?}");
+            assert!(lying.words.width >= LEAST_WORDS && (LEAST_STORY..=MOST_STORY).contains(&aside.width), "{end}: {lying:?}");
+        }
+        let lines = |width: f64, height: f64| Front::new(width, height).lines;
+        assert_eq!([lines(970.0, 620.0), lines(970.0, 699.0), lines(970.0, 700.0), lines(744.0, 933.0)], [2, 2, 4, 4]);
     }
 
     #[test]

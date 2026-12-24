@@ -51,15 +51,37 @@ extension Discover {
                 score = Span(start: end - Self.scoreRoom, width: Self.scoreRoom)
                 end -= Self.scoreRoom + Self.between
             }
-            let told = min((end - start) * 0.54, end - start - Self.leastWords - Self.between, Self.mostStory)
-            if hasStory, told >= Self.leastStory {
+            if hasStory, let told = Self.beside(end - start) {
                 story = Span(start: end - told, width: told)
                 end -= told + Self.between
             }
             words = Span(start: start, width: end - start)
         }
 
+        /// How wide a story stands beside the words it shares `room` with, unless one of the two would be too narrow to be
+        /// read with ease.
+        static func beside(_ room: Double) -> Double? {
+            let told = min(room * 0.54, room - leastWords - between, mostStory)
+            return told >= leastStory ? told : nil
+        }
+
         /// Whether the buttons stand beside the cover.
         public var isFlat: Bool { buttons > pad }
+    }
+
+    /// How the words of today's album and what goes on from them share the room beside its cover where it lies across a page
+    /// without a stage: with enough of it how its story begins and what the critics gave it stand in a column of their own,
+    /// and before that under the words. Mirrors `Lying` in `linux/shared/src/discover/board.rs`.
+    public struct Lying: Sendable, Hashable {
+
+        public var words: Banner.Span
+        public var aside: Banner.Span?
+
+        /// The words begin at `start` and the room ends at `end`, both from the card's leading edge. `hasMore` is whether there
+        /// is a story or a critic to put beside them.
+        public init(start: Double, end: Double, hasMore: Bool) {
+            aside = hasMore ? Banner.beside(end - start).map { Banner.Span(start: end - $0, width: $0) } : nil
+            words = Banner.Span(start: start, width: (aside.map { $0.start - Banner.between } ?? end) - start)
+        }
     }
 }

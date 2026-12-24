@@ -26,7 +26,7 @@ final class DiscoverGoldenTests: XCTestCase {
                 genres: [String], decades: [String], kinds: [String]
         }
         struct Find: Decodable { var title: String, credit: String, year: Int, id: String? }
-        struct Board: Decodable { var width: Double, height: Double, front: String, sheet: String, grid: String, banners: [String] }
+        struct Board: Decodable { var width: Double, height: Double, front: String, sheet: String, grid: String, banners: [String], lying: String }
         struct Cover: Decodable { var art: String, pixels: Int, url: String?, name: String }
         struct Date: Decodable { var date: String, day: String, ahead: Int? }
         struct Shard: Decodable { var id: String, shard: String }
@@ -196,7 +196,7 @@ final class DiscoverGoldenTests: XCTestCase {
             let front = Discover.Front(width: item.width, height: item.height)
             let sizes = [front.margin, front.gap, front.today].map(fixed).joined(separator: " ")
             let covers = [front.cover, front.stageHeight, front.shelf(between: 18).cover, front.shelf(between: 18).gap].map(fixed).joined(separator: " ")
-            XCTAssertEqual("\(sizes) \(front.lies) \(front.lists) \(fixed(front.list)) \(front.places) \(front.lanes) \(covers)", item.front, label)
+            XCTAssertEqual("\(sizes) \(front.lies) \(front.lists) \(fixed(front.list)) \(front.places) \(front.lanes) \(covers) \(front.lines)", item.front, label)
             let sheet = Discover.Sheet(width: item.width, height: item.height)
             let columns = sheet.columns.map { "\(fixed($0.width)) \($0.sections.map(\.rawValue).joined(separator: "+"))" }.joined(separator: ", ")
             XCTAssertEqual("\(fixed(sheet.margin)) \(fixed(sheet.gap)) \(columns)", item.sheet, label)
@@ -207,12 +207,18 @@ final class DiscoverGoldenTests: XCTestCase {
             )
             let banners = [(true, true), (true, false), (false, true)].map { Discover.Banner(width: item.width, hasStory: $0.0, hasScore: $0.1) }
             XCTAssertEqual(banners.map(describe), item.banners, label)
+            let lying = Discover.Lying(start: 304, end: item.width - 22, hasMore: true)
+            XCTAssertEqual(describe([lying.words, lying.aside]), item.lying, label)
         }
     }
 
+    private func describe(_ parts: [Discover.Banner.Span?]) -> String {
+        parts.map { $0.map { "\(fixed($0.start))+\(fixed($0.width))" } ?? "-" }.joined(separator: " ")
+    }
+
     private func describe(_ banner: Discover.Banner) -> String {
-        let parts = [banner.words, banner.story, banner.score].map { $0.map { "\(fixed($0.start))+\(fixed($0.width))" } ?? "-" }
-        return ([banner.pad, banner.height, banner.cover, banner.buttons].map(fixed) + parts).joined(separator: " ")
+        let sizes = [banner.pad, banner.height, banner.cover, banner.buttons].map(fixed).joined(separator: " ")
+        return "\(sizes) \(describe([banner.words, banner.story, banner.score]))"
     }
 
     func testAddressesDatesAndShardsAreTheSame() {

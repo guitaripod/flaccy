@@ -1,8 +1,9 @@
 //! Today's album: what it is, why it was picked for this person, what the
 //! critics gave it and how its story begins, over its own cover in a blur. It
 //! lies beside its cover, and stands under it in a narrow window and on a stage
-//! nearly as tall as it is wide; what room is left over goes to the critics. On
-//! Home it lies lower and says less.
+//! nearly as tall as it is wide. Across a wide page its story has a column of
+//! its own, and what room is left over goes to the critics. On Home it lies
+//! lower and says less.
 
 use super::art::{self, Art};
 use super::buttons::{self, Actions};
@@ -14,7 +15,7 @@ use crate::ui::{home_backdrop, ui_scale};
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use flaccy_shared::discover::album::Album;
-use flaccy_shared::discover::board::{Banner, Span};
+use flaccy_shared::discover::board::{Banner, Lying, Span};
 use flaccy_shared::discover::person::Place;
 use flaccy_shared::discover::words::TodayWords;
 use flaccy_shared::discover::{copy, covers};
@@ -22,9 +23,13 @@ use gtk::pango::Weight;
 use gtk::{gdk, glib, graphene, gsk};
 use std::rc::Rc;
 
-/// How tall the card is where it lies across the page, in points.
+/// How tall the card is at least where it lies across the page, in points.
 const LYING: f64 = 300.0;
 const PAD: f64 = 22.0;
+/// What is between a lying card's cover and its words.
+const BESIDE_COVER: f64 = 26.0;
+const UNDER_EYEBROW: f64 = 8.0;
+const UNDER_TITLE: f64 = 3.0;
 const RADIUS: f64 = 22.0;
 const OVER_BUTTONS: f64 = 16.0;
 /// How far a score on the cover stands from its edges.
@@ -36,17 +41,23 @@ const LIFT_MS: u32 = 200;
 const EYEBROW: Font = Font::new(11.0, Weight::Bold);
 
 /// How the card stands.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Pose {
-    /// Across the page, its cover beside its words.
-    #[default]
-    Lying,
+    /// Across the page, its cover beside its words, with room for so many
+    /// lines of its story under them where none is left beside them.
+    Lying(usize),
     /// In a narrow window, its words under its cover.
     Standing,
     /// On a stage beside a ranking, where its words are larger.
     Stage,
     /// On Home, no taller than its cover, as a `Banner` lays it out.
     Low,
+}
+
+impl Default for Pose {
+    fn default() -> Self {
+        Self::Lying(2)
+    }
 }
 
 /// The sizes its words are set in.
@@ -276,11 +287,36 @@ impl TodayCard {
         Banner::new(f64::from(width) / ui_scale::current(), has(|words| !words.story.is_empty()), has(|words| words.score > 0))
     }
 
+    /// How its words and what goes on from them share the room beside its cover.
+    /// On a stage they have all of it.
+    fn shares(&self, width: i32, height: i32, has_more: bool) -> Lying {
+        let points = |pixels: i32| f64::from(pixels) / ui_scale::current();
+        let start = px(PAD) + self.cover_side(width, height) + px(BESIDE_COVER);
+        Lying::new(points(start), points(width - px(PAD)), has_more && self.imp().pose.get() != Pose::Stage)
+    }
+
+    /// How tall it is where it lies: as its words ask for, a name on two lines
+    /// where its story stands beside them and `lines` of that story under them
+    /// where it does not, and never lower than `LYING`.
+    fn lying(&self, width: i32, lines: usize) -> i32 {
+        let set = &SMALL;
+        let score = marks::score_size(self.upcast_ref(), 100, "8 reviews").1;
+        let words = EYEBROW.height(self) + set.title.height(self) + set.artist.height(self) + set.reason.height(self) + score;
+        let gaps = px(UNDER_EYEBROW) + px(UNDER_TITLE) + px(set.under_artist) + 2 * px(set.under_reason) + px(OVER_BUTTONS);
+        let bare = 2 * px(PAD) + words + gaps + px(buttons::HEIGHT);
+        let low = (bare + set.title.height(self)).max(px(LYING));
+        if width < 0 || self.shares(width, low, true).aside.is_some() {
+            return low;
+        }
+        (bare + lines as i32 * set.story.height(self)).max(px(LYING))
+    }
+
     /// How tall it is when nothing else says so: a stage does. A width below 0
     /// is any width at all.
-    fn tall(&self, width: i32) -> i32 {
+    pub fn tall(&self, width: i32) -> i32 {
         match self.imp().pose.get() {
-            Pose::Lying | Pose::Stage => return px(LYING),
+            Pose::Lying(lines) => return self.lying(width, lines),
+            Pose::Stage => return px(LYING),
             Pose::Low => return px(self.banner(if width < 0 { i32::MAX } else { width }).height),
             Pose::Standing => {}
         }
@@ -293,7 +329,7 @@ impl TodayCard {
     /// Whether the words stand beside the cover and not under it.
     fn lies(&self, width: i32, height: i32) -> bool {
         match self.imp().pose.get() {
-            Pose::Lying | Pose::Low => true,
+            Pose::Lying(_) | Pose::Low => true,
             Pose::Standing => false,
             Pose::Stage => f64::from(width) >= f64::from(height) * 1.35,
         }
@@ -302,7 +338,7 @@ impl TodayCard {
     fn cover_side(&self, width: i32, height: i32) -> i32 {
         let (wide, tall) = (f64::from(width - 2 * px(PAD)), f64::from(height - 2 * px(PAD)));
         let side = match self.imp().pose.get() {
-            Pose::Lying => tall.min(wide * 0.42),
+            Pose::Lying(_) => tall.min(wide * 0.42),
             Pose::Stage if self.lies(width, height) => tall.min(wide * 0.5),
             Pose::Stage => (tall * 0.52).min(wide * 0.54),
             Pose::Standing => (wide * 0.54).min(f64::from(px(STANDING_COVER))),
@@ -311,19 +347,14 @@ impl TodayCard {
         side.round().max(0.0) as i32
     }
 
-    /// Where the words begin and how much width they have.
-    fn words_from(&self, width: i32, height: i32) -> (i32, i32) {
-        let x = if self.lies(width, height) { px(PAD) + self.cover_side(width, height) + px(26.0) } else { px(PAD) };
-        (x, width - px(PAD) - x)
-    }
-
     /// Where the buttons begin, and what they leave free under them.
     fn buttons_from(&self, width: i32, height: i32) -> (i32, i32) {
         if self.imp().pose.get() == Pose::Low {
             let banner = self.banner(width);
             return (px(banner.buttons), px(banner.pad));
         }
-        (self.words_from(width, height).0, px(PAD))
+        let start = if self.lies(width, height) { self.cover_side(width, height) + px(BESIDE_COVER) } else { 0 };
+        (px(PAD) + start, px(PAD))
     }
 
     fn paint(&self, ink: &Ink) {
@@ -365,18 +396,16 @@ impl TodayCard {
         let (width, height) = (self.width(), self.height());
         let side = self.cover_side(width, height);
         self.paint_cover(ink, art, px(PAD), (height - side) / 2, side);
-        let (x, room) = self.words_from(width, height);
-        let mut pen = Pen { ink, x, y: px(PAD), room };
-        pen.eyebrow(8.0);
-        pen.names(self.type_(), words);
-        pen.glance(self.type_(), words);
-        let foot = height - px(PAD) - px(buttons::HEIGHT) - px(OVER_BUTTONS);
-        if pen.story(self.type_(), words, foot) {
-            pen.y += px(14.0);
-        }
-        let lines = (f64::from(foot - pen.y) / f64::from(px(VERDICT))).max(0.0) as usize;
-        if lines >= 2 {
-            marks::paint_verdicts(ink, &words.verdicts, (x, pen.y), room, lines, if room >= px(420.0) { 2 } else { 1 });
+        let shares = self.shares(width, height, !words.story.is_empty() || words.verdicts.len() > 1);
+        let pen = |span: Span| Pen { ink, x: px(span.start), y: px(PAD), room: px(span.width) };
+        let mut names = pen(shares.words);
+        names.eyebrow(UNDER_EYEBROW);
+        names.names(self.type_(), words);
+        names.glance(self.type_(), words);
+        let foot = height - px(PAD);
+        match shares.aside {
+            Some(aside) => pen(aside).rest(self.type_(), words, foot),
+            None => names.rest(self.type_(), words, foot - px(buttons::HEIGHT) - px(OVER_BUTTONS)),
         }
     }
 
@@ -466,7 +495,7 @@ impl Pen<'_, '_> {
 
     /// The title, the artist and why it was picked.
     fn names(&mut self, set: &Type, words: &TodayWords) {
-        self.put(&words.title, set.title, set.title_lines, 1.0, 3.0);
+        self.put(&words.title, set.title, set.title_lines, 1.0, UNDER_TITLE);
         self.put(&words.artist, set.artist, 1, 0.86, set.under_artist);
         let (icon, tall) = (px(17.0), set.reason.height(self.ink.widget));
         self.ink.glyph(if words.is_theirs { "flaccy-headphones-symbolic" } else { "flaccy-trending-symbolic" }, self.x, self.y + (tall - icon) / 2, icon, &WHITE);
@@ -489,6 +518,18 @@ impl Pen<'_, '_> {
         marks::paint_score(self.ink, words.score, &words.reviews, (self.x, self.y + (high - tall) / 2), wide, &WHITE, false);
         self.ink.words(&facts, self.x + start, self.y + (high - low) / 2, self.room - start, &WHITE.with_alpha(0.72));
         self.y += high + px(set.under_reason);
+    }
+
+    /// How the story begins, and under it the critics in what is left over
+    /// `foot`.
+    fn rest(&mut self, set: &Type, words: &TodayWords, foot: i32) {
+        if self.story(set, words, foot) {
+            self.y += px(14.0);
+        }
+        let lines = (f64::from(foot - self.y) / f64::from(px(VERDICT))).max(0.0) as usize;
+        if lines >= 2 {
+            marks::paint_verdicts(self.ink, &words.verdicts, (self.x, self.y), self.room, lines, if self.room >= px(420.0) { 2 } else { 1 });
+        }
     }
 
     /// The story in as many whole lines as fit over `foot`. Answers whether

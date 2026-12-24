@@ -131,7 +131,8 @@ The rule: a bigger window shows more, not the same thing larger. `DiscoverBoard`
 | Content width | What it does |
 | --- | --- |
 | Under 700 | One column. Today's Album is a card; shelves scroll sideways |
-| 700 and up | Today's Album lies on its side: cover, words, critics |
+| 700 and up | Today's Album lies on its side: its cover, and beside it the words and how its story begins, four lines of it on a page of 700 points in height, else two |
+| From about 940 | The story and the critics leave the words for a column of their own (`Lying`) |
 | From 1,100 × 540 | A **stage**: Today's Album beside a ranked list that needs no scrolling |
 | From 1,600 | Two lists beside it, the second what is coming, by its dates; two shelves to a line |
 | From 2,500 | Three lists: what the critics chose joins |

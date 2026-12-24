@@ -10,7 +10,7 @@ use std::path::PathBuf;
 use serde_json::{json, Value};
 
 use flaccy_shared::discover::album::{Album, Family, Kind};
-use flaccy_shared::discover::board::{Banner, Front, Grid, Sheet, Span};
+use flaccy_shared::discover::board::{Banner, Front, Grid, Lying, Sheet, Span};
 use flaccy_shared::discover::catalog::Catalog;
 use flaccy_shared::discover::details::{shard, AlbumDetails, Shard, StorePage};
 use flaccy_shared::discover::filter::{Filter, Sort, SCORES};
@@ -290,10 +290,13 @@ fn lacked(world: &World, person: &Person) -> Vec<Value> {
         .collect()
 }
 
+fn describe_spans(parts: &[Option<Span>]) -> String {
+    parts.iter().map(|part| part.map_or("-".into(), |span| format!("{:.2}+{:.2}", span.start, span.width))).collect::<Vec<String>>().join(" ")
+}
+
 fn describe_banner(banner: &Banner) -> String {
-    let span = |span: Span| format!("{:.2}+{:.2}", span.start, span.width);
-    let parts = [Some(banner.words), banner.story, banner.score].map(|part| part.map_or("-".into(), span));
-    format!("{:.2} {:.2} {:.2} {:.2} {}", banner.pad, banner.height, banner.cover, banner.buttons, parts.join(" "))
+    let parts = describe_spans(&[Some(banner.words), banner.story, banner.score]);
+    format!("{:.2} {:.2} {:.2} {:.2} {parts}", banner.pad, banner.height, banner.cover, banner.buttons)
 }
 
 fn boards() -> Value {
@@ -302,17 +305,19 @@ fn boards() -> Value {
         for height in [539.0, 540.0, 634.0, 852.0, 1_024.0, 1_440.0, 2_160.0] {
             let (front, sheet, grid, plain, within) = (Front::new(width, height), Sheet::new(width, height), Grid::new(width), Grid::plain(width), Grid::within(width));
             let banners = [(true, true), (true, false), (false, true)].map(|(has_story, has_score)| describe_banner(&Banner::new(width, has_story, has_score)));
+            let lying = Lying::new(304.0, width - 22.0, true);
             let columns: Vec<String> = sheet.columns.iter().map(|column| format!("{:.2} {}", column.width, column.sections.iter().map(|section| format!("{section:?}").to_lowercase()).collect::<Vec<_>>().join("+"))).collect();
             boards.push(json!({
                 "width": width, "height": height,
                 "front": format!(
-                    "{:.2} {:.2} {:.2} {} {} {:.2} {} {} {:.2} {:.2} {:.2} {:.2}",
+                    "{:.2} {:.2} {:.2} {} {} {:.2} {} {} {:.2} {:.2} {:.2} {:.2} {}",
                     front.margin, front.gap, front.today, front.lies, front.lists, front.list, front.places, front.lanes, front.cover, front.stage_height(),
-                    front.shelf(18.0).0, front.shelf(18.0).1
+                    front.shelf(18.0).0, front.shelf(18.0).1, front.lines
                 ),
                 "sheet": format!("{:.2} {:.2} {}", sheet.margin, sheet.gap, columns.join(", ")),
                 "grid": format!("{:.2} {:.2} {:.2} {} {:.2}, {} {:.2}, {} {:.2}", grid.margin, grid.gap, grid.filters, grid.columns, grid.cover, plain.columns, plain.cover, within.columns, within.cover),
                 "banners": banners,
+                "lying": describe_spans(&[Some(lying.words), lying.aside]),
             }));
         }
     }

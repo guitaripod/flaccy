@@ -107,7 +107,7 @@ final class MacDiscoverSkeletonView: NSView {
         blocks.forEach { $0.removeFromSuperlayer() }
         blocks = []
         let usable = bounds.width - 2 * front.margin
-        let height = front.hasStage ? front.stageHeight : Double(MacDiscoverTodayView.lyingHeight)
+        let height = front.hasStage ? front.stageHeight : MacDiscoverTodayView.lyingHeight(usable, lines: front.lines)
         add(CGRect(x: front.margin, y: 4, width: front.hasStage ? front.today : usable, height: height), radius: 22)
         var x = front.margin + front.today + front.gap
         for _ in 0..<front.lists {

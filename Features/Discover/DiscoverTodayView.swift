@@ -3,7 +3,8 @@ import MidgarUI
 import UIKit
 
 /// Today's album: what it is, why it was picked for this person, what the critics gave it and how its story begins, over
-/// its own cover in a blur. It stands on a phone, lies beside its cover where there is room, and fills its part of a stage.
+/// its own cover in a blur. It stands on a phone, lies beside its cover where there is room, its story in a column of its
+/// own across a wide page, and fills its part of a stage.
 final class DiscoverTodayView: UIView {
 
     struct Stance: Hashable {
@@ -11,6 +12,8 @@ final class DiscoverTodayView: UIView {
         let lies: Bool
         let isLarge: Bool
         let cover: CGFloat
+        /// Whether its story and the critics stand beside the words and not under them.
+        let hasAside: Bool
 
         /// The stance that uses `size` best. On a stage nearly as tall as it is wide the album stands, so the cover and the
         /// critics share the top and the words have the whole width.
@@ -19,6 +22,7 @@ final class DiscoverTodayView: UIView {
             isLarge = front.hasStage
             lies = isLarge ? size.width >= size.height * 1.35 : front.lies
             cover = lies ? min(room, size.width * (isLarge ? 0.55 : 0.5)) : isLarge ? min(size.height * 0.5, size.width * 0.52) : DiscoverTodayView.standingCover(in: size.width)
+            hasAside = lies && !isLarge && DiscoverTodayView.shares(size.width, cover: cover, hasMore: true).aside != nil
         }
     }
 
@@ -40,11 +44,22 @@ final class DiscoverTodayView: UIView {
 
     fileprivate static let pad: CGFloat = 18
     private static let radius: CGFloat = 24
+    /// How tall the card is at least where it lies across the page without a stage.
+    private static let lying: CGFloat = 300
+    /// What is between the cover of a card that lies and its words.
+    private static let besideCover: CGFloat = 22
+    /// How much taller than their lines the rows of its words may be together: each ends on a whole pixel, and the reason's
+    /// icon stands a little over its line.
+    private static let slack: CGFloat = 5
     private static let gapUnderEyebrow: CGFloat = 10
     private static let gapUnderCover: CGFloat = 14
     private static let gapOverButtons: CGFloat = 14
     private static let gapUnderScore: CGFloat = 14
     private static let gapUnderVerdicts: CGFloat = 8
+    /// What is between two parts of the words of a small card that lies.
+    private static let gapWhereItLies: CGFloat = 8
+    private static let gapUnderTitle: CGFloat = 2
+    private static let gapUnderStory: CGFloat = 14
     private static let storyLines: CGFloat = 3
     /// How far a name and a reason may shrink to stay whole.
     private static let smallest: CGFloat = 0.8
@@ -67,6 +82,9 @@ final class DiscoverTodayView: UIView {
     private let actions = DiscoverActionRow()
     /// What stands beside a standing cover.
     private var glance: UIStackView?
+    /// How wide the words are beside the cover of a card that lies, and the column beside them.
+    private var widths: (words: NSLayoutConstraint, aside: NSLayoutConstraint)?
+    private var critics: [DiscoverTodayWords.Verdict] = []
     private var facts: [String] = []
     /// Why it was picked, in a sentence and in fewer words.
     private var reasons = (whole: "", short: "")
@@ -134,6 +152,23 @@ final class DiscoverTodayView: UIView {
         let bare = 2 * pad + standingCover(in: width) + words + gaps + DiscoverActionRow.height
         let lines = min(((room - bare) / fonts.story.lineHeight).rounded(.down), storyLines)
         return (bare + (lines < DiscoverStoryLabel.fewestLines ? 0 : lines) * fonts.story.lineHeight).rounded(.up)
+    }
+
+    /// How tall a card `width` wide is where it lies without a stage: as its words ask for, a name on two lines where its
+    /// story stands beside them and `lines` of that story under them where it does not.
+    static func lyingHeight(width: CGFloat, lines: Int, traits: UITraitCollection) -> CGFloat {
+        let fonts = Fonts(isLarge: false, traits: traits)
+        let words = fonts.eyebrow.lineHeight + fonts.title.lineHeight + fonts.artist.lineHeight + fonts.reason.lineHeight + DiscoverScoreView.height(traits)
+        let gaps = 4 * gapWhereItLies + gapUnderTitle + gapOverButtons + slack
+        let bare = 2 * pad + words + gaps + DiscoverActionRow.height
+        let tall = max(bare + fonts.title.lineHeight, lying).rounded(.up)
+        guard shares(width, cover: min(tall - 2 * pad, width / 2), hasMore: true).aside == nil else { return tall }
+        return max(bare + CGFloat(lines) * fonts.story.lineHeight, lying).rounded(.up)
+    }
+
+    /// How the words and what goes on from them share the room beside the cover of a card `width` wide.
+    fileprivate static func shares(_ width: CGFloat, cover: CGFloat, hasMore: Bool) -> Discover.Lying {
+        Discover.Lying(start: pad + cover + besideCover, end: width - pad, hasMore: hasMore)
     }
 
     private func dressLabels() {
@@ -236,19 +271,33 @@ final class DiscoverTodayView: UIView {
         let glance = UIStackView(arrangedSubviews: [score, factsLabel, UIView()])
         glance.spacing = 18
         glance.alignment = .center
-        let words = column([eyebrow, titleLabel, artistLabel, reason, glance, storyLabel, UIView()])
-        words.setCustomSpacing(8, after: eyebrow)
-        words.setCustomSpacing(2, after: titleLabel)
-        words.setCustomSpacing(8, after: artistLabel)
-        words.setCustomSpacing(stance.isLarge ? 14 : 8, after: reason)
-        words.setCustomSpacing(stance.isLarge ? 14 : 8, after: glance)
+        let words = column([eyebrow, titleLabel, artistLabel, reason, glance] + (stance.hasAside ? [] : [storyLabel]) + [UIView()])
+        words.setCustomSpacing(Self.gapWhereItLies, after: eyebrow)
+        words.setCustomSpacing(Self.gapUnderTitle, after: titleLabel)
+        words.setCustomSpacing(Self.gapWhereItLies, after: artistLabel)
+        words.setCustomSpacing(stance.isLarge ? 14 : Self.gapWhereItLies, after: reason)
+        words.setCustomSpacing(stance.isLarge ? 14 : Self.gapWhereItLies, after: glance)
         NSLayoutConstraint.activate([
             cover.centerYAnchor.constraint(equalTo: centerYAnchor),
             words.topAnchor.constraint(equalTo: topAnchor, constant: Self.pad),
-            words.leadingAnchor.constraint(equalTo: cover.trailingAnchor, constant: Self.pad + 4),
-            words.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.pad),
+            words.leadingAnchor.constraint(equalTo: cover.trailingAnchor, constant: Self.besideCover),
             words.bottomAnchor.constraint(equalTo: actions.topAnchor, constant: -Self.gapOverButtons),
             actions.leadingAnchor.constraint(equalTo: words.leadingAnchor),
+        ])
+        guard stance.hasAside else {
+            words.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.pad).isActive = true
+            return
+        }
+        let aside = column([storyLabel, verdicts, UIView()])
+        aside.setCustomSpacing(Self.gapUnderStory, after: storyLabel)
+        let widths = (words: words.widthAnchor.constraint(equalToConstant: 0), aside: aside.widthAnchor.constraint(equalToConstant: 0))
+        for width in [widths.words, widths.aside] { width.priority = .almostRequired }
+        self.widths = widths
+        NSLayoutConstraint.activate([
+            aside.topAnchor.constraint(equalTo: topAnchor, constant: Self.pad),
+            aside.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.pad),
+            aside.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Self.pad),
+            widths.words, widths.aside,
         ])
     }
 
@@ -262,8 +311,12 @@ final class DiscoverTodayView: UIView {
         reasons = (words.reason, words.shortReason)
         reasonIcon.image = UIImage(systemName: words.isTheirs ? "headphones" : "chart.line.uptrend.xyaxis")
         storyLabel.text = words.story
+        storyLabel.isHidden = words.story.isEmpty
         score.show(words.score, reviews: words.reviews)
-        verdicts.show(words.verdicts, most: stance.cover < Self.leastForVerdicts ? 0 : Int((stance.cover - 150) / DiscoverVerdictsView.lineHeight))
+        critics = words.verdicts
+        if !stance.hasAside {
+            verdicts.show(critics, most: stance.cover < Self.leastForVerdicts ? 0 : Int((stance.cover - 150) / DiscoverVerdictsView.lineHeight))
+        }
         facts = words.facts + words.length
         factsLabel.text = stance.lies ? words.twoLines : facts.joined(separator: "\n")
         fitted = []
@@ -274,12 +327,31 @@ final class DiscoverTodayView: UIView {
     }
 
     override func layoutSubviews() {
+        shareTheRoom()
         super.layoutSubviews()
         let sizes = [bounds.width, bounds.height, reasonLabel.font.pointSize]
         guard fitted != sizes else { return }
         fitted = sizes
         fitFacts()
         fitReason()
+        fitCritics()
+    }
+
+    /// Parts the room beside the cover between the words and what goes on from them. The words have all of it while the
+    /// album has neither a story nor a second critic.
+    private func shareTheRoom() {
+        guard let widths else { return }
+        let shares = Self.shares(bounds.width, cover: stance.cover, hasMore: !storyLabel.isHidden || critics.count > 1)
+        widths.words.constant = max(shares.words.width, 0)
+        widths.aside.constant = shares.aside?.width ?? 0
+    }
+
+    /// Gives the critics beside the words the lines the story leaves free, and none where only one would fit.
+    private func fitCritics() {
+        guard let widths else { return }
+        let told = storyLabel.isHidden ? 0 : storyLabel.sizeThatFits(CGSize(width: widths.aside.constant, height: .greatestFiniteMagnitude)).height + Self.gapUnderStory
+        let lines = Int((bounds.height - 2 * Self.pad - told) / DiscoverVerdictsView.lineHeight)
+        verdicts.show(critics, most: lines < 2 ? 0 : lines)
     }
 
     /// Says why in fewer words where the sentence would end in dots.
@@ -347,6 +419,19 @@ final class DiscoverScoreView: UIStackView {
     private let numberLabel = UILabel()
     private let reviewsLabel = UILabel()
 
+    private static func numberFont(_ traits: UITraitCollection? = nil) -> UIFont {
+        UIFontMetrics(forTextStyle: .title1).scaledFont(for: .monospacedDigitSystemFont(ofSize: 34, weight: .bold), maximumPointSize: 46, compatibleWith: traits)
+    }
+
+    private static func reviewsFont(_ traits: UITraitCollection? = nil) -> UIFont {
+        .scaled(.footnote, size: 13, weight: .medium, maxSize: 19, for: traits)
+    }
+
+    /// How tall it is with a line for the number of reviews under the score.
+    static func height(_ traits: UITraitCollection) -> CGFloat {
+        numberFont(traits).lineHeight + reviewsFont(traits).lineHeight
+    }
+
     init() {
         super.init(frame: .zero)
         axis = .vertical
@@ -385,19 +470,6 @@ final class DiscoverVerdictsView: UIStackView {
 
     static let lineHeight: CGFloat = 23
     private var shown: [DiscoverTodayWords.Verdict] = []
-
-    private static func numberFont(_ traits: UITraitCollection? = nil) -> UIFont {
-        UIFontMetrics(forTextStyle: .title1).scaledFont(for: .monospacedDigitSystemFont(ofSize: 34, weight: .bold), maximumPointSize: 46, compatibleWith: traits)
-    }
-
-    private static func reviewsFont(_ traits: UITraitCollection? = nil) -> UIFont {
-        .scaled(.footnote, size: 13, weight: .medium, maxSize: 19, for: traits)
-    }
-
-    /// How tall it is with a line for the number of reviews under the score.
-    static func height(_ traits: UITraitCollection) -> CGFloat {
-        numberFont(traits).lineHeight + reviewsFont(traits).lineHeight
-    }
 
     init() {
         super.init(frame: .zero)
