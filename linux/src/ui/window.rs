@@ -2414,6 +2414,9 @@ fn schedule_demo_detail(ui: &Rc<Ui>) {
             crate::eq::exercise::run(&core, &mode);
         });
     }
+    if std::env::var_os("FLACCY_DEMO_CUT").is_some() {
+        ui::cut_labels::schedule();
+    }
     if std::env::var_os("FLACCY_DEMO_ABOUT").is_some() {
         let window = ui.window.clone();
         glib::timeout_add_local_once(std::time::Duration::from_millis(1400), move || {

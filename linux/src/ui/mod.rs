@@ -13,6 +13,7 @@ pub mod chart_share;
 pub mod comments_panel;
 pub mod context;
 pub mod controls;
+pub mod cut_labels;
 pub mod debut;
 pub mod delete;
 pub mod downloads;
