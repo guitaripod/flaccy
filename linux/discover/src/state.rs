@@ -95,6 +95,12 @@ impl State {
             .collect()
     }
 
+    /// The text of the article under `title`, if it was read.
+    pub fn article(&self, title: &str) -> Result<Option<String>> {
+        let packed: Option<Vec<u8>> = told(self.db.query_row("SELECT text FROM article WHERE title = ?1", [title], |row| row.get(0)).optional())?;
+        Ok(packed.map(|text| unpacked(&text)))
+    }
+
     /// Every stored article's title, item and revision.
     pub fn articles(&self) -> Result<Vec<(String, u64, u64)>> {
         let mut read = told(self.db.prepare("SELECT title, item, revision FROM article ORDER BY title"))?;

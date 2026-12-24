@@ -7,6 +7,7 @@ use std::path::Path;
 use rusqlite::params;
 
 use crate::apple::{self, Collection};
+use crate::article;
 use crate::http::Http;
 use crate::mb::{self, MbAlbum};
 use crate::near::{self, Neighbour};
@@ -271,11 +272,27 @@ fn by_barcodes(state: &State, http: &mut Http, albums: &[(Known, MbAlbum)], coun
     Ok(())
 }
 
+/// The titles and artists an album goes by: as its article words them, as
+/// MusicBrainz credits it, and under its artists' own names, since a credit
+/// can be "Kylie" or be drawn in letters nobody types.
+fn names(state: &State, known: &Known, album: &MbAlbum) -> Result<Vec<(String, String)>> {
+    let mut names = Vec::new();
+    if let Some(article) = state.article(&known.title)?.as_deref().and_then(article::read) {
+        names.push((article.title, article.artist));
+    }
+    names.push((album.title.clone(), album.credit.clone()));
+    names.push((album.title.clone(), album.artists.iter().map(|artist| artist.name.as_str()).collect::<Vec<_>>().join(" & ")));
+    names.retain(|(title, artist)| !title.is_empty() && !artist.is_empty());
+    Ok(names)
+}
+
 fn by_names(state: &State, http: &mut Http, albums: &[(Known, MbAlbum)], most: usize) -> Result<()> {
     let mut found = 0;
     for (known, album) in albums.iter().take(most) {
-        let answers = apple::search(http, &format!("{} {}", album.credit, album.title), "us")?;
-        let best = apple::best(&answers, &album.title, &album.credit);
+        let names = names(state, known, album)?;
+        let Some((title, artist)) = names.first() else { continue };
+        let answers = apple::search(http, &format!("{artist} {title}"), "us")?;
+        let best = names.iter().find_map(|(title, artist)| apple::best(&answers, title, artist));
         found += usize::from(best.is_some());
         keep(state, known.item, best)?;
     }
