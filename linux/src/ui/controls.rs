@@ -105,6 +105,29 @@ pub fn hero_backdrop(dominant: &Rc<RefCell<Option<(u8, u8, u8)>>>) -> gtk::Drawi
     backdrop
 }
 
+/// Repaints a widget that draws itself when the light/dark setting or the
+/// palette changes, and lets go of the global dark-mode handler with it: pages
+/// redraw their charts on every update, so handlers left behind would pile up
+/// for as long as the app runs.
+pub fn redraw_on_theme_change(widget: &impl IsA<gtk::Widget>) {
+    let widget = widget.upcast_ref::<gtk::Widget>();
+    let weak = widget.downgrade();
+    let handler = adw::StyleManager::default().connect_dark_notify(move |_| {
+        if let Some(widget) = weak.upgrade() {
+            widget.queue_draw();
+        }
+    });
+    let handler = RefCell::new(Some(handler));
+    widget.connect_destroy(move |_| {
+        if let Some(handler) = handler.borrow_mut().take() {
+            adw::StyleManager::default().disconnect(handler);
+        }
+    });
+    if let Some(controller) = crate::theme::ThemeController::current() {
+        controller.connect_changed_widget(widget, |widget| widget.queue_draw());
+    }
+}
+
 /// Reflects Last.fm love state on a heart button; shared by the mini transport
 /// and the full-window player so both stay identical.
 pub fn set_love_appearance(button: &gtk::Button, loved: bool) {

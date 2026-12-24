@@ -4,15 +4,29 @@ import UIKit
 
 /// The hero's cover, enlarged and blurred once, fading into the page by about
 /// 640 pt. The blur is rendered a single time per cover and cached, never per
-/// frame, and again when the cover is found or changed.
+/// frame, and again when the cover is found or changed. A light page gets the
+/// cover's colours as a pastel.
 final class HomeBackdropView: UIView {
+
+    /// One cover's wash for a dark page and for a light one.
+    nonisolated private final class Wash: Sendable {
+
+        let dark: UIImage
+        let light: UIImage
+
+        init(dark: UIImage, light: UIImage) {
+            self.dark = dark
+            self.light = light
+        }
+    }
 
     static let fadeHeight: CGFloat = 640
     nonisolated private static let blurSide: CGFloat = 96
     nonisolated private static let blurRadius: CGFloat = 10
 
-    nonisolated(unsafe) private static let cache: NSCache<NSString, UIImage> = {
-        let cache = NSCache<NSString, UIImage>()
+    /// An `NSCache` takes calls from any thread.
+    nonisolated(unsafe) private static let cache: NSCache<NSString, Wash> = {
+        let cache = NSCache<NSString, Wash>()
         cache.countLimit = 12
         return cache
     }()
@@ -22,6 +36,7 @@ final class HomeBackdropView: UIView {
     private let imageView = UIImageView()
     private let fade = CAGradientLayer()
     private var album: Album?
+    private var wash: Wash?
     private var shownKey: String?
     private var token = UUID()
     private var artworkObserver: ArtworkChangeObserver?
@@ -50,6 +65,9 @@ final class HomeBackdropView: UIView {
         fade.startPoint = CGPoint(x: 0.5, y: 0)
         fade.endPoint = CGPoint(x: 0.5, y: 1)
         layer.mask = fade
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: HomeBackdropView, _) in
+            self.paint()
+        }
     }
 
     @available(*, unavailable)
@@ -65,6 +83,7 @@ final class HomeBackdropView: UIView {
         self.album = album
         guard let album else {
             shownKey = nil
+            wash = nil
             token = UUID()
             UIView.animate(withDuration: 0.3) { self.imageView.alpha = 0 }
             return
@@ -91,10 +110,17 @@ final class HomeBackdropView: UIView {
         }
     }
 
-    private func present(_ image: UIImage) {
-        imageView.image = image
-        let opacity: CGFloat = traitCollection.userInterfaceStyle == .dark ? 0.6 : 0.4
-        UIView.animate(withDuration: 0.4) { self.imageView.alpha = opacity }
+    private func present(_ wash: Wash) {
+        self.wash = wash
+        UIView.animate(withDuration: 0.4) { self.paint() }
+    }
+
+    /// Lays the wash that belongs to the page's look, light or dark.
+    private func paint() {
+        guard let wash else { return }
+        let isDark = traitCollection.userInterfaceStyle == .dark
+        imageView.image = isDark ? wash.dark : wash.light
+        imageView.alpha = isDark ? 0.6 : 0.9
     }
 
     /// The rect that covers a `side` square with `size` without distorting it, centered so the
@@ -107,7 +133,7 @@ final class HomeBackdropView: UIView {
         return CGRect(x: (side - width) / 2, y: (side - height) / 2, width: width, height: height)
     }
 
-    nonisolated private static func blurred(_ image: UIImage) -> UIImage? {
+    nonisolated private static func blurred(_ image: UIImage) -> Wash? {
         let side = blurSide
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: side, height: side))
         let small = renderer.image { _ in image.draw(in: aspectFillRect(for: image.size, side: side)) }
@@ -115,7 +141,8 @@ final class HomeBackdropView: UIView {
         filter.setValue(input.clampedToExtent(), forKey: kCIInputImageKey)
         filter.setValue(blurRadius, forKey: kCIInputRadiusKey)
         guard let output = filter.outputImage?.cropped(to: input.extent),
-              let cgImage = context.createCGImage(output, from: input.extent) else { return nil }
-        return UIImage(cgImage: cgImage)
+              let cgImage = context.createCGImage(output, from: input.extent),
+              let pastel = CoverWash.picture(of: cgImage) else { return nil }
+        return Wash(dark: UIImage(cgImage: cgImage), light: UIImage(cgImage: pastel))
     }
 }

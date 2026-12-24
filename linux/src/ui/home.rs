@@ -86,7 +86,6 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     backdrop.set_hexpand(true);
     backdrop.set_valign(gtk::Align::Start);
     backdrop.set_can_target(false);
-    backdrop.add_css_class("home-backdrop");
     backdrop.set_visible(false);
     let wash = backdrop.clone();
 

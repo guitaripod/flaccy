@@ -213,7 +213,8 @@ final class MacHomeCoverView: NSView {
 }
 
 /// The soft colour wash behind the top of Home: the hero's cover, shrunk,
-/// blurred once and stretched back up, fading into the window background.
+/// blurred once and stretched back up, fading into the window background. A
+/// light page gets the cover's colours as a pastel.
 final class MacHomeBackdropView: NSView {
 
     static let height: CGFloat = 640
@@ -224,9 +225,14 @@ final class MacHomeBackdropView: NSView {
     private var currentKey: String?
     private var artworkObserver: ArtworkChangeObserver?
     private var album: Album?
+    private var blurredCover: CGImage?
 
     private static let context = CIContext(options: [.useSoftwareRenderer: false])
-    private static var blurred: [String: CGImage] = [:]
+    private static let blurred: NSCache<NSString, CGImage> = {
+        let cache = NSCache<NSString, CGImage>()
+        cache.countLimit = 12
+        return cache
+    }()
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -244,7 +250,7 @@ final class MacHomeBackdropView: NSView {
             guard let self, let album, change.concerns(album.title) else { return }
             reload()
         }
-        restyle()
+        paint()
         setAccessibilityElement(false)
     }
 
@@ -263,14 +269,20 @@ final class MacHomeBackdropView: NSView {
 
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
-        restyle()
+        paint()
     }
 
-    /// The wash is the cover's glow over the page, which a theme may ask to
-    /// go without.
-    private func restyle() {
-        let washes = !ThemePalettes.isPainting || WornTheme.look.glow
-        imageLayer.opacity = washes ? (effectiveAppearance.isDark ? 0.5 : 0.4) : 0
+    /// Lays the wash that belongs to the window's look, light or dark. It is
+    /// the cover's glow over the page, which a theme may ask to go without,
+    /// and lies thinner on a page a theme has given a colour of its own.
+    private func paint() {
+        let isDark = effectiveAppearance.isDark
+        imageLayer.contents = blurredCover.flatMap { isDark ? $0 : CoverWash.picture(of: $0) }
+        guard ThemePalettes.isPainting else {
+            imageLayer.opacity = isDark ? 0.5 : 0.9
+            return
+        }
+        imageLayer.opacity = WornTheme.look.glow ? 0.5 : 0
     }
 
     func show(_ album: Album?) {
@@ -281,24 +293,27 @@ final class MacHomeBackdropView: NSView {
 
     private func reload() {
         guard let album else {
-            imageLayer.contents = nil
+            blurredCover = nil
+            paint()
             return
         }
         let key = album.id
         generation += 1
         let token = generation
-        if let cached = Self.blurred[key], currentKey == nil || currentKey == key {
-            imageLayer.contents = cached
+        if let cached = Self.blurred.object(forKey: key as NSString), currentKey == nil || currentKey == key {
+            blurredCover = cached
+            paint()
             currentKey = key
         }
         AlbumArtworkCache.shared.loadThumbnail(forAlbum: album.title, artist: album.artist) { [weak self] image in
             guard let self, self.generation == token, let image else { return }
             guard let wash = Self.wash(of: image) else { return }
-            Self.blurred[key] = wash
+            Self.blurred.setObject(wash, forKey: key as NSString)
             self.currentKey = key
+            self.blurredCover = wash
             CATransaction.begin()
             CATransaction.setAnimationDuration(0.4)
-            self.imageLayer.contents = wash
+            self.paint()
             CATransaction.commit()
         }
     }

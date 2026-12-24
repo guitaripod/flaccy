@@ -16,6 +16,7 @@ pub mod artwork_framing;
 pub mod artwork_local;
 pub mod audio_payload;
 pub mod chart_share;
+pub mod cover_wash;
 pub mod day_order;
 pub mod enrichment_job;
 pub mod equalizer;

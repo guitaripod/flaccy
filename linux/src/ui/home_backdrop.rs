@@ -1,11 +1,14 @@
 //! The wash of the hero's colors behind the top of Home. It paints the baked
 //! backdrop texture (`ArtworkCache::request_backdrop`, a few dozen texels
 //! already blurred off the main thread) as one textured rectangle, faded
-//! toward the bottom with a gradient mask. There is no CSS `filter` and no
-//! animation: the node is built when the picture or the size changes and the
-//! frame clock is not involved.
+//! toward the bottom with a gradient mask. A light page gets the picture as a
+//! pastel (`CoverWash`), since a dark cover laid over it turns it grey. There
+//! is no CSS `filter` and no animation: the node is built when the picture,
+//! the size or the look changes and the frame clock is not involved.
 
-use gtk::prelude::WidgetExt;
+use crate::theme::{builtin, ThemeController};
+use flaccy_shared::cover_wash::CoverWash;
+use gtk::prelude::*;
 use gtk::subclass::prelude::ObjectSubclassIsExt;
 use gtk::{gdk, glib};
 
@@ -18,6 +21,24 @@ mod imp {
     #[derive(Default)]
     pub struct HomeBackdrop {
         pub paintable: RefCell<Option<gdk::Paintable>>,
+        /// The picture as a light page wears it, made when one first asks.
+        pub pastel: RefCell<Option<gdk::Paintable>>,
+    }
+
+    impl HomeBackdrop {
+        /// The picture that belongs to the page's look.
+        fn worn(&self, dark: bool) -> Option<gdk::Paintable> {
+            let paintable = self.paintable.borrow().clone()?;
+            if dark {
+                return Some(paintable);
+            }
+            let made = self.pastel.borrow().clone();
+            Some(made.unwrap_or_else(|| {
+                let pastel = super::pastel_of(&paintable);
+                *self.pastel.borrow_mut() = Some(pastel.clone());
+                pastel
+            }))
+        }
     }
 
     #[glib::object_subclass]
@@ -37,14 +58,15 @@ mod imp {
         fn snapshot(&self, snapshot: &gtk::Snapshot) {
             let widget = self.obj();
             let (width, height) = (widget.width() as f32, widget.height() as f32);
-            let paintable = self.paintable.borrow();
-            let Some(paintable) = paintable.as_ref() else {
+            let dark = adw::StyleManager::default().is_dark();
+            let Some(paintable) = self.worn(dark) else {
                 return;
             };
             if width <= 0.0 || height <= 0.0 {
                 return;
             }
             let bounds = graphene::Rect::new(0.0, 0.0, width, height);
+            snapshot.push_opacity(super::strength(dark));
             snapshot.push_mask(gsk::MaskMode::Alpha);
             snapshot.append_linear_gradient(
                 &bounds,
@@ -71,6 +93,7 @@ mod imp {
             snapshot.restore();
             snapshot.pop();
             snapshot.pop();
+            snapshot.pop();
         }
     }
 }
@@ -89,11 +112,54 @@ impl Default for HomeBackdrop {
 
 impl HomeBackdrop {
     pub fn new() -> Self {
-        glib::Object::new()
+        let backdrop: Self = glib::Object::new();
+        crate::ui::controls::redraw_on_theme_change(&backdrop);
+        backdrop
     }
 
     pub fn set_paintable(&self, paintable: Option<&gdk::Paintable>) {
         *self.imp().paintable.borrow_mut() = paintable.cloned();
+        *self.imp().pastel.borrow_mut() = None;
         self.queue_draw();
     }
+}
+
+/// How thickly the wash lies over the page. The pastel nearly covers Flaccy's
+/// own light page and lies thinner on one a theme has colored.
+fn strength(dark: bool) -> f64 {
+    if dark {
+        return 0.55;
+    }
+    let own_page = ThemeController::current()
+        .is_none_or(|controller| controller.look().pack.id == builtin::DEFAULT_ID);
+    if own_page {
+        0.9
+    } else {
+        0.5
+    }
+}
+
+/// A picture that is already down to a few dozen texels as a light page wears
+/// it, or the picture itself where its texels cannot be had.
+fn pastel_of(paintable: &gdk::Paintable) -> gdk::Paintable {
+    let Some(texture) = paintable.downcast_ref::<gdk::Texture>() else {
+        return paintable.clone();
+    };
+    let row = texture.width() as usize * 4;
+    let mut downloader = gdk::TextureDownloader::new(texture);
+    downloader.set_format(gdk::MemoryFormat::R8g8b8a8);
+    let (bytes, stride) = downloader.download_bytes();
+    let texels: Vec<u8> = bytes
+        .chunks(stride)
+        .flat_map(|line| &line[..row])
+        .copied()
+        .collect();
+    gdk::MemoryTexture::new(
+        texture.width(),
+        texture.height(),
+        gdk::MemoryFormat::R8g8b8a8,
+        &glib::Bytes::from_owned(CoverWash::picture(&texels)),
+        row,
+    )
+    .upcast()
 }

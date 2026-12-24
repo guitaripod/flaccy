@@ -5,12 +5,14 @@
 
 /* ---- ambient window wash ------------------------------------------------ */
 /* Radial accent glow pooling from the corners over the tinted window base;
-   shows through the transparent library grids. Cross-fades on palette change. */
+   shows through the transparent library grids. Cross-fades on palette change.
+   Each glow fades into its own color at zero: the software renderer takes
+   `transparent` for clear black and leaves a grey ring on a light window. */
 .flaccy-window {
   background-image:
-    radial-gradient(circle at 14% 6%, alpha(@flaccy_wash_a, 0.40), transparent 44%),
-    radial-gradient(circle at 86% 2%, alpha(@flaccy_wash_b, 0.34), transparent 48%),
-    radial-gradient(circle at 50% 118%, alpha(@flaccy_accent, 0.26), transparent 56%);
+    radial-gradient(circle at 14% 6%, alpha(@flaccy_wash_a, 0.40), alpha(@flaccy_wash_a, 0) 44%),
+    radial-gradient(circle at 86% 2%, alpha(@flaccy_wash_b, 0.34), alpha(@flaccy_wash_b, 0) 48%),
+    radial-gradient(circle at 50% 118%, alpha(@flaccy_accent, 0.26), alpha(@flaccy_accent, 0) 56%);
   transition: background-image 600ms ease, background-color 600ms ease;
 }
 
@@ -1702,13 +1704,9 @@ row:hover .playlist-drag-handle {
 }
 
 /* ---- Home ---------------------------------------------------------------- */
-/* The wash behind the top of the page is one plain textured rectangle (the
-   baked backdrop texture); nothing here uses filter, an infinite animation or
-   an animated transform, so a resting Home never wakes the frame clock. */
-.home-backdrop {
-  opacity: 0.55;
-}
-
+/* The wash behind the top of the page is drawn by `home_backdrop.rs`; nothing
+   here uses filter, an infinite animation or an animated transform, so a
+   resting Home never wakes the frame clock. */
 .home-kicker {
   font-size: 12px;
   font-weight: 700;

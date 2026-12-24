@@ -312,20 +312,7 @@ fn year_chart(listening: &ArtistListening) -> gtk::DrawingArea {
             true
         });
     }
-    {
-        let weak = area.downgrade();
-        let handler = adw::StyleManager::default().connect_dark_notify(move |_| {
-            if let Some(area) = weak.upgrade() {
-                area.queue_draw();
-            }
-        });
-        let handler = std::cell::RefCell::new(Some(handler));
-        area.connect_destroy(move |_| {
-            if let Some(handler) = handler.borrow_mut().take() {
-                adw::StyleManager::default().disconnect(handler);
-            }
-        });
-    }
+    crate::ui::controls::redraw_on_theme_change(&area);
     if crate::ui::controls::animations_enabled() {
         chart.rise.set(0.0);
         let chart = Rc::clone(&chart);
