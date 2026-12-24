@@ -116,8 +116,8 @@ final class SongsTableViewController: NSViewController {
         ])
     }
 
-    /// Chips fill the leading edge and scroll when the window is narrow; the
-    /// three actions keep their width at the trailing edge.
+    /// Chips fill the leading edge and scroll when the window is narrow. The three actions at the trailing edge keep their words
+    /// as long as two or three chips stay in view beside them, and show their symbols alone after that.
     private func buildControlsBar() -> NSView {
         chipsBar.clearChipID = SongsTableViewModel.Filter.all.rawValue
         chipsBar.configure(chips: viewModel.chips, selected: viewModel.filter.rawValue)
@@ -130,6 +130,9 @@ final class SongsTableViewController: NSViewController {
         }
         chipsBar.setContentHuggingPriority(.init(1), for: .horizontal)
         chipsBar.setContentCompressionResistancePriority(.init(1), for: .horizontal)
+        let roomForChips = chipsBar.widthAnchor.constraint(greaterThanOrEqualToConstant: 240)
+        roomForChips.priority = NSLayoutConstraint.Priority(600)
+        roomForChips.isActive = true
 
         playButton.onClick = { [weak self] in self?.playVisible(shuffled: false) }
         shuffleButton.onClick = { [weak self] in self?.playVisible(shuffled: true) }

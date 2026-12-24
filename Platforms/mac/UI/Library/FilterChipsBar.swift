@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 
 /// One selectable capsule: a stable id, the words on it and its glyph. A chip
 /// that carries `hasMenu` shows a chevron and offers a menu of its own.
@@ -22,8 +23,11 @@ struct FilterChip: Equatable {
 
 /// Horizontal row of quick-pivot filter chips mirroring the iOS
 /// FilterChipsView: one selected capsule, hover brightening, adaptive colors
-/// that hold up in both appearances.
+/// that hold up in both appearances. A row with more chips than room scrolls,
+/// and fades out at the edge the others lie behind.
 final class FilterChipsBar: NSView {
+
+    private static let fadeWidth: CGFloat = 28
 
     var onSelect: ((LibraryFilter) -> Void)?
     var onSelectChip: ((String) -> Void)?
@@ -36,10 +40,17 @@ final class FilterChipsBar: NSView {
 
     private let scrollView = NSScrollView()
     private let stack = NSStackView()
+    private let fade = CAGradientLayer()
     private var buttons: [ChipButton] = []
+    private var follows: [AnyCancellable] = []
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
+
+        wantsLayer = true
+        fade.startPoint = CGPoint(x: 0, y: 0.5)
+        fade.endPoint = CGPoint(x: 1, y: 0.5)
+        layer?.mask = fade
 
         stack.orientation = .horizontal
         stack.spacing = 8
@@ -70,9 +81,40 @@ final class FilterChipsBar: NSView {
             clipDocument.trailingAnchor.constraint(equalTo: stack.trailingAnchor),
             clipDocument.heightAnchor.constraint(equalTo: scrollView.heightAnchor),
         ])
+        follow(clipDocument)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func layout() {
+        super.layout()
+        fadeEdges()
+    }
+
+    /// Keeps the fade in step with the row as it scrolls and as its chips change their words.
+    private func follow(_ document: NSView) {
+        let clip = scrollView.contentView
+        clip.postsBoundsChangedNotifications = true
+        document.postsFrameChangedNotifications = true
+        follows = [(NSView.boundsDidChangeNotification, clip), (NSView.frameDidChangeNotification, document)].map { name, view in
+            NotificationCenter.default.publisher(for: name, object: view).sink { [weak self] _ in self?.fadeEdges() }
+        }
+    }
+
+    /// Fades the row out over the last stretch of an edge that hides chips, less and less as its end comes into view.
+    private func fadeEdges() {
+        guard bounds.width > 0, let document = scrollView.documentView else { return }
+        let seen = scrollView.contentView.bounds
+        let left = min(max(seen.minX - document.frame.minX, 0), Self.fadeWidth)
+        let right = min(max(document.frame.maxX - seen.maxX, 0), Self.fadeWidth)
+        let ink = { (hidden: CGFloat) in NSColor.black.withAlphaComponent(1 - hidden / Self.fadeWidth).cgColor }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        fade.frame = bounds
+        fade.colors = [ink(left), ink(0), ink(0), ink(right)]
+        fade.locations = [0, left / bounds.width, 1 - right / bounds.width, 1].map { NSNumber(value: Double($0)) }
+        CATransaction.commit()
+    }
 
     func configure(filters: [LibraryFilter], selected: LibraryFilter) {
         configure(chips: filters.map(FilterChip.init(filter:)), selected: selected.rawValue)
@@ -125,7 +167,7 @@ final class FilterChipsBar: NSView {
 
     private func reveal(_ id: String) {
         guard let button = buttons.first(where: { $0.chip.id == id }) else { return }
-        button.scrollToVisible(button.bounds.insetBy(dx: -8, dy: 0))
+        button.scrollToVisible(button.bounds.insetBy(dx: -Self.fadeWidth, dy: 0))
     }
 
     private func choose(_ id: String) {
