@@ -400,7 +400,7 @@ final class LibrarySettingsPane: SettingsPane {
         Task.detached(priority: .utility) { [weak self] in
             let size = Self.folderSize(root)
             await MainActor.run { [weak self] in
-                self?.storageLabel.stringValue = String(localized: "Storage: \(ByteCountFormatter.string(fromByteCount: size, countStyle: .file))")
+                self?.storageLabel.stringValue = String(localized: "Storage: \(ByteCountFormatter.size(size))")
             }
         }
     }

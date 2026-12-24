@@ -168,7 +168,7 @@ nonisolated enum RemoteCopy {
         let formatter = ByteCountFormatter()
         formatter.countStyle = .file
         formatter.allowsNonnumericFormatting = false
-        return formatter.string(fromByteCount: bytes)
+        return formatter.size(bytes)
     }
 }
 

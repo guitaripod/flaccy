@@ -127,8 +127,8 @@ nonisolated enum BehindTheSongCopy {
             if let bitDepth { parts.append(String(localized: "\(bitDepth)-bit")) }
             if let sampleRate { parts.append(kilohertz(sampleRate)) }
             if let channels { parts.append(channelName(channels)) }
-            return parts.joined(separator: " \u{00B7} ")
-        case .bytes(let bytes): return ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+            return parts.joinedByDots()
+        case .bytes(let bytes): return ByteCountFormatter.size(bytes)
         case .seconds(let seconds): return Duration.seconds(seconds).formatted(.time(pattern: seconds >= 3600 ? .hourMinuteSecond : .minuteSecond))
         }
     }

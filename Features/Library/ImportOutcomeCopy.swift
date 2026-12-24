@@ -92,8 +92,8 @@ enum ImportOutcomeCopy {
     }
 
     private static func shortfallReport(_ shortfall: StorageShortfall) -> Report {
-        let needed = ByteCountFormatter.string(fromByteCount: shortfall.needed, countStyle: .file)
-        let available = ByteCountFormatter.string(fromByteCount: shortfall.available, countStyle: .file)
+        let needed = ByteCountFormatter.size(shortfall.needed)
+        let available = ByteCountFormatter.size(shortfall.available)
         return Report(
             parts: [
                 String(localized: "Not enough space — this import needs \(needed), only \(available) is free."),

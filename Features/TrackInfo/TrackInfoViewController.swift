@@ -392,7 +392,7 @@ final class TrackInfoViewController: UITableViewController, UIAdaptivePresentati
             guard let self, let record = details.0 else { return }
             var more = self.facts
             if let size = record.fileSize ?? record.remoteSize, size > 0 {
-                more.append((TrackInfoCopy.size, ByteCountFormatter.string(fromByteCount: size, countStyle: .file)))
+                more.append((TrackInfoCopy.size, ByteCountFormatter.size(size)))
             }
             more.append((TrackInfoCopy.plays, record.playCount.formatted()))
             more.append((TrackInfoCopy.lastPlayed, record.lastPlayed?.formatted(date: .abbreviated, time: .shortened) ?? TrackInfoCopy.never))

@@ -240,7 +240,7 @@ final class LibraryOverviewCell: UITableViewCell {
             tags.append(Tag(String(localized: "\(overview.serverSongs) from servers"), color: .systemTeal))
         }
         if overview.musicBytes > 0 {
-            tags.append(Tag(ByteCountFormatter.string(fromByteCount: overview.musicBytes, countStyle: .file), color: .systemGray))
+            tags.append(Tag(ByteCountFormatter.size(overview.musicBytes), color: .systemGray))
         }
         return tags
     }
