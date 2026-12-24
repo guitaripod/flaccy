@@ -16,10 +16,11 @@ The words that must hold everywhere are in `docs/DISCOVER.md`, section 9. Never 
 
 | Where | What | State |
 |---|---|---|
-| Descriptions, What's New, promotional text, 21 languages, iOS and Mac | A section "Find what to own next" after the library's; Discover leads What's New and the promotional text | `store/metadata/{ios,macos}/version/2.5.0/` |
+| Descriptions, What's New, promotional text, 21 languages, iOS and Mac | 2.4.1's texts with a section "Find what to own next" after the library's; where a language had no room left, its least needed lines went (Hold to compare, where Flaccy Server runs). Discover leads What's New and the promotional text | `store/metadata/{ios,macos}/version/2.5.0/` |
 | Review notes | Where Discover is, what is free, why Get It is within 3.1.1, whose facts and previews these are | `store/review-notes-2.5.0.txt`, `store/review-notes-2.5.0-macos.txt` |
 | iPhone set, 15 languages | Discover is slide 3 ("Find what to own next.") in place of Share Lyrics | `store/shots/iphone/` |
 | iPad set, 15 languages | Discover is slide 2 in place of Scrobbling | `store/shots/ipad/` |
+| iPhone Duo set, 15 languages | Discover is slide 2 and its album page, cover beside the songs, slide 7 | `store/shots/duo/` |
 | Mac set | Discover is slide 2 at full width in place of Scrobbling | `store/shots/mac/` |
 | midgarcorp.cc/flaccy | A Discover scene under the hero and the question "Does Flaccy help me find new music?", both shown once the store serves 2.5 and never before | `web/midgarcorp/src/pages/flaccy/index.astro` |
 | README | Discover among the features, with a picture | `README.md` |
@@ -43,6 +44,7 @@ Every picture shows the invented world (`docs/DISCOVER.md`, section 10). Get It 
 3. **The privacy label stays as it is.** Discover adds no data type: what it counts is Product Interaction, not linked, which the label already has.
 4. `src/data/landing/flaccy.json` gets Discover among its features once 2.5 is live, because the pages for language models and the app list read it without the version gate.
 5. The daily job has run for a week without a gap: `ops-health` lists it as `flaccy-discover`.
+6. What's New ends with Play Here, which reached master after 2.4.1's builds 138 and 76. If a later build of 2.4.1 ships it, take that last paragraph out of all 42 files, and its sentence out of both review notes.
 
 ## Baseline
 
