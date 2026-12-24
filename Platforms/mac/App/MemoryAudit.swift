@@ -132,7 +132,7 @@ enum MemoryAudit {
         if MacLiquidGlass.prefersReducedTransparency {
             check("glass grouping respects reduced transparency", true)
         } else {
-            check("glass buttons share a container", group is NSGlassEffectContainerView)
+            check("glass buttons share a container", group.subviews.contains { $0 is NSGlassEffectContainerView })
         }
         group.layoutSubtreeIfNeeded()
         check("glass group has a fitting size", group.fittingSize.width > 0 && group.fittingSize.height > 0)

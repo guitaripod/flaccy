@@ -128,7 +128,8 @@ final class PlaylistsViewController: NSViewController {
 
         let spacer = NSView()
         spacer.setContentHuggingPriority(.init(1), for: .horizontal)
-        let header = NSStackView(views: [title, spacer, makeButton, smartButton, newFolderButton, newButton])
+        let actions = MacLiquidGlass.buttonGroup([makeButton, smartButton, newFolderButton, newButton])
+        let header = NSStackView(views: [title, spacer, actions])
         header.orientation = .horizontal
         header.alignment = .centerY
         header.translatesAutoresizingMaskIntoConstraints = false
