@@ -460,8 +460,6 @@ targets:
     entitlements:
       path: Platforms/tv/flaccyTV.entitlements
       properties:
-        com.apple.developer.user-management:
-          - runs-as-current-user
         keychain-access-groups: *midgarKeychainGroups
     scheme:
       storeKitConfiguration: Tests/flaccyUITests/Flaccy.storekit
