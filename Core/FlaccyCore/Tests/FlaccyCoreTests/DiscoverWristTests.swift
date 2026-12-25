@@ -24,6 +24,18 @@ final class DiscoverWristTests: XCTestCase {
         XCTAssertEqual(["Q0", "Q1", "Q2", "Q7", "Q9"].map(wrist().place), [.owned, .wanted, .none, .none, .none])
     }
 
+    func testAnAlbumOwnedElsewhereSaysSoAndIsNotWished() throws {
+        let held = wrist([.held, .wanted, .none, .none, .none])
+        XCTAssertEqual(held.place(of: "Q0"), .held)
+        XCTAssertEqual(Discover.Wrist(encoded: held.encoded), held)
+        XCTAssertFalse(String(decoding: try XCTUnwrap(wrist().encoded), as: UTF8.self).contains("held"), "a watch from before reads the rest the same")
+        var kept = Discover.Wrists(wrist([.none, .none, .none, .none, .none]))
+        kept.wish(Discover.Wish(album: week[0], isWanted: true))
+        kept.take(held)
+        XCTAssertEqual(kept.place(of: "Q0"), .held)
+        XCTAssertTrue(kept.unheard.isEmpty)
+    }
+
     func testTheAlbumOfTheDayTurnsAtFiveInTheMorningAndEndsWithTheWeek() throws {
         let morning = Date(timeIntervalSince1970: 20_811 * 86_400 + 5 * 3_600)
         XCTAssertEqual(wrist().today(at: morning, secondsFromGMT: 0)?.id, "Q0")

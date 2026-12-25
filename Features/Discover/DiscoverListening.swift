@@ -27,16 +27,23 @@ nonisolated struct DiscoverListening: Sendable {
     @concurrent
     func person(in world: Discover.World, database: DatabaseManager = .shared, now: Date = Date()) async -> Discover.Person {
         let plays = (try? database.playsByCredit(since: now.addingTimeInterval(-Self.ofLate))) ?? []
-        let known = DiscoverLibrary.known(albums: albums, plays: plays, wanted: wanted(in: world, database), dismissed: dismissed)
+        let known = DiscoverLibrary.known(albums: albums, plays: plays, wanted: wanted(in: world, database), held: held(in: world, database), dismissed: dismissed)
         return Discover.Person(world, known)
     }
 
     /// The albums the person put on the Wantlist themselves. What Flaccy suggests there stays free to be offered here.
     private func wanted(in world: Discover.World, _ database: DatabaseManager) -> Set<String> {
         let rows = (try? database.fetchWantlist(states: [WantlistState.wanted.rawValue])) ?? []
-        return Set(rows.lazy.filter { $0.kind == WantlistKind.album.rawValue && $0.source == WantlistSource.manual.rawValue }.compactMap { row in
-            DiscoverLibrary.find(world, title: row.title, credit: row.artist).map { world.album($0).id }
-        })
+        return ids(of: rows.filter { $0.kind == WantlistKind.album.rawValue && $0.source == WantlistSource.manual.rawValue }, in: world)
+    }
+
+    /// The albums they said they own elsewhere.
+    private func held(in world: Discover.World, _ database: DatabaseManager) -> Set<String> {
+        ids(of: (try? database.fetchHeldAlbums()) ?? [], in: world)
+    }
+
+    private func ids(of rows: [WantlistRecord], in world: Discover.World) -> Set<String> {
+        Set(rows.compactMap { row in DiscoverLibrary.find(world, title: row.title, credit: row.artist).map { world.album($0).id } })
     }
 
     /// The library's own copy of the album at `place`, the fullest when it has several.

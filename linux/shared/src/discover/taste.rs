@@ -84,10 +84,10 @@ fn ties(world: &World, person: &Person) -> Vec<Tie> {
 }
 
 /// Whether the person knows an artist well enough that offering them is not
-/// news: an album of theirs in the library, a handful of songs or a score of
+/// news: an album of theirs among the person's own, a handful of songs or a score of
 /// plays.
 fn is_familiar(world: &World, person: &Person, artist: usize) -> bool {
-    person.artists.get(&artist).is_some_and(|known| known.songs >= 5 || known.plays >= 20) || world.albums_of(artist).iter().any(|album| person.owned.contains_key(album))
+    person.artists.get(&artist).is_some_and(|known| known.songs >= 5 || known.plays >= 20) || world.albums_of(artist).iter().any(|album| person.has(*album))
 }
 
 /// The album of an artist's to offer today: one of their three best that are
@@ -186,7 +186,7 @@ pub fn missing(world: &World, person: &Person, day: &Day, most: usize) -> Vec<(P
     let mut found = Vec::new();
     for (artist, known) in &person.artists {
         let works: Vec<usize> = world.albums_of(*artist).iter().copied().filter(|album| world.album(*album).kind.is_a_work() && world.album(*album).artists[0] == *artist && !world.album(*album).is_coming(day.date)).collect();
-        let have = works.iter().filter(|album| person.owned.contains_key(album)).count();
+        let have = works.iter().filter(|album| person.has(**album)).count();
         if have == 0 {
             continue;
         }
@@ -202,14 +202,14 @@ pub fn missing(world: &World, person: &Person, day: &Day, most: usize) -> Vec<(P
     found
 }
 
-/// An artist's own records that are not in the person's library, the best
-/// first, without those they said no to.
+/// An artist's own records that the person does not have, the best first,
+/// without those they said no to.
 pub fn lacking(world: &World, person: &Person, artist: usize) -> Vec<usize> {
     let mut found: Vec<usize> = world
         .albums_of(artist)
         .iter()
         .copied()
-        .filter(|album| world.album(*album).kind.is_a_work() && world.album(*album).artists[0] == artist && !person.owned.contains_key(album) && !person.dismissed.contains(album))
+        .filter(|album| world.album(*album).kind.is_a_work() && world.album(*album).artists[0] == artist && !person.has(*album) && !person.dismissed.contains(album))
         .collect();
     found.sort_by(|a, b| quality(world.album(*b)).total_cmp(&quality(world.album(*a))).then(a.cmp(b)));
     found

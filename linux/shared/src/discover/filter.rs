@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 
 use super::album::{Family, Kind};
-use super::person::{Person, Place};
+use super::person::Person;
 use super::world::World;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -53,7 +53,7 @@ impl Filter {
             && self.decade.is_none_or(|decade| album.decade() == decade)
             && (self.score == 0 || album.score >= self.score)
             && self.kind.is_none_or(|kind| album.kind == kind)
-            && !(self.hides_owned && person.place(world, place) == Place::Owned)
+            && !(self.hides_owned && person.place(world, place).is_theirs())
     }
 
     /// The albums it leaves of `albums`, sorted.

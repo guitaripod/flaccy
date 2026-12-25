@@ -94,7 +94,7 @@ impl Face for CardFace {
         let size = px(BUTTON);
         let y = state.width - px(INSET) - size;
         let mut x = state.width - px(INSET) - size;
-        let own = (state.is_hovered || job == Job::Wanted).then(|| Corner { job, frame: Frame::square(x, y, size), is_on_page: false });
+        let own = (state.is_hovered || job.is_a_mark()).then(|| Corner { job, frame: Frame::square(x, y, size), is_on_page: false });
         if own.is_some() {
             x -= size + px(BETWEEN);
         }

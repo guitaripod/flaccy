@@ -89,7 +89,7 @@ final class DiscoverWallModel {
     /// How many albums there are, and of a prize or a decade how many of them the person has.
     var summary: String {
         guard case .prize = wall, let all, let world else { return DiscoverCopy.albums(cards.count) }
-        return DiscoverCopy.ownedOf(all.count { person.place(world, $0.album) == .owned }, all.count)
+        return DiscoverCopy.ownedOf(all.count { person.place(world, $0.album).isTheirs }, all.count)
     }
 
     func choose(_ filter: Discover.Filter) {

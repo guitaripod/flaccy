@@ -187,11 +187,16 @@ final class DiscoverCornerButton: UIButton {
     nonisolated enum Job: Hashable {
         case want
         case wanted
+        case held
         case play
+
+        /// Whether it says how an album stands, which is drawn stronger than what can be done with it.
+        var isAMark: Bool { self == .wanted || self == .held }
 
         init(_ place: Discover.Place) {
             self = switch place {
             case .owned: .play
+            case .held: .held
             case .wanted: .wanted
             case .part, .none: .want
             }
@@ -245,15 +250,16 @@ final class DiscoverCornerButton: UIButton {
         let image = switch job {
         case .want: UIImage(systemName: "plus")
         case .wanted: UIImage(systemName: "checkmark")
+        case .held: UIImage(systemName: DiscoverCopy.heldSymbol)
         case .play: UIImage(systemName: "play.fill")
         }
-        let isWanted = job == .wanted
+        let isMark = job.isAMark
         if standsOnPage {
-            disc.backgroundColor = isWanted ? .flaccyLabel : .flaccyTertiaryFill
-            symbol.tintColor = isWanted ? .flaccyBackground : .flaccyLabel
+            disc.backgroundColor = isMark ? .flaccyLabel : .flaccyTertiaryFill
+            symbol.tintColor = isMark ? .flaccyBackground : .flaccyLabel
         } else {
-            disc.backgroundColor = isWanted ? .white : .black.withAlphaComponent(0.6)
-            symbol.tintColor = isWanted ? .black : .white
+            disc.backgroundColor = isMark ? .white : .black.withAlphaComponent(0.6)
+            symbol.tintColor = isMark ? .black : .white
         }
         if animated, let image, !UIAccessibility.isReduceMotionEnabled {
             symbol.setSymbolImage(image, contentTransition: .replace)

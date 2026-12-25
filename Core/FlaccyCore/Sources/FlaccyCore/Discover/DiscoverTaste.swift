@@ -79,11 +79,11 @@ extension Discover {
             return found.values.sorted { ($0.strength, $1.artist) > ($1.strength, $0.artist) }
         }
 
-        /// Whether the person knows an artist well enough that offering them is not news: an album of theirs in the
-        /// library, a handful of songs or a score of plays.
+        /// Whether the person knows an artist well enough that offering them is not news: an album of theirs among
+        /// the person's own, a handful of songs or a score of plays.
         private static func isFamiliar(_ world: World, _ person: Person, _ artist: Int) -> Bool {
             if let known = person.artists[artist], known.songs >= 5 || known.plays >= 20 { return true }
-            return world.albums(of: artist).contains { person.owned[$0] != nil }
+            return world.albums(of: artist).contains(where: person.has)
         }
 
         /// The album of an artist's to offer today: one of their three best that are out and not the person's already,
@@ -172,18 +172,18 @@ extension Discover {
             var found: [Int: (pick: Pick, have: Int, of: Int)] = [:]
             for (artist, known) in person.artists {
                 let works = works(world, artist, day)
-                let have = works.count { person.owned[$0] != nil }
+                let have = works.count(where: person.has)
                 guard have > 0, let best = rated(world, works.filter(person.mayBeOffered)).first else { continue }
                 found[best.album] = (Pick(album: best.album, because: artist, score: known.weight * best.quality), have, works.count)
             }
             return bestFirst(found.values.map(\.pick)).prefix(most).compactMap { found[$0.album] }
         }
 
-        /// An artist's own records that are not in the person's library, the best first, without those they said no to.
+        /// An artist's own records that the person does not have, the best first, without those they said no to.
         public static func lacking(_ world: World, _ person: Person, of artist: Int) -> [Int] {
             let records = world.albums(of: artist).filter { place in
                 let album = world.album(place)
-                return album.kind.isAWork && album.artists[0] == artist && person.owned[place] == nil && !person.dismissed.contains(place)
+                return album.kind.isAWork && album.artists[0] == artist && !person.has(place) && !person.dismissed.contains(place)
             }
             return rated(world, records).map(\.album)
         }

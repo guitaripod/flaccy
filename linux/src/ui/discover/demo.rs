@@ -2,6 +2,7 @@
 //! them, with a semicolon between two: `page[:family]`, `album[:title]`,
 //! `wall:<wall>`, `filters:<wall>`, `search:<words>`, `get[:title]`, `home` for
 //! the day's album there, `artist:<name>` for what the library lacks of theirs,
+//! `own[:title]` for one marked as owned on its page (it logs `OWN DRILL PASSED` or what went wrong),
 //! `wantlist[:<number>]`, which opens that line of it, `hear` for the drill of the previews (it logs
 //! `PREVIEWS DRILL PASSED` or what went wrong and leaves one on over the library's albums), and `find:<page> <words>`
 //! for a search typed on another page, each with `@0.5` after it to stand
@@ -17,6 +18,7 @@ use crate::logger;
 use crate::ui::{artist_page, Ui};
 use adw::prelude::*;
 use flaccy_shared::discover::album::{Album, Family};
+use flaccy_shared::discover::person::Place;
 use flaccy_shared::discover::shelves::Page;
 use flaccy_shared::discover::wall::Wall;
 use gtk::{gio, glib, graphene};
@@ -111,12 +113,17 @@ impl Demo {
         (self.narrow)(Family::from_key(if kind == "page" { value } else { "" }));
         wait(700).await;
         match kind {
-            "album" | "get" => {
+            "album" | "get" | "own" => {
                 let Some(album) = self.album(value) else { return logger::error("discover", &format!("no album for {screen}")) };
                 self.deeds.open(&album);
                 wait(1_800).await;
-                if kind == "get" {
-                    self.deeds.get(&album);
+                match kind {
+                    "get" => self.deeds.get(&album),
+                    "own" => match self.own(&album) {
+                        Ok(()) => logger::info("discover", "OWN DRILL PASSED"),
+                        Err(wrong) => logger::error("discover", &format!("OWN DRILL FAILED: {wrong}")),
+                    },
+                    _ => {}
                 }
             }
             "wall" | "filters" => {
@@ -163,6 +170,28 @@ impl Demo {
         }
         wait(1_500).await;
         logger::info("discover", &format!("demo shows {screen}"));
+    }
+
+    /// Marks a wanted album as owned, undoes it, takes the mark off and undoes
+    /// that, and leaves it marked with the toast in sight.
+    fn own(&self, album: &Rc<Album>) -> Result<(), String> {
+        let store = &self.deeds.discover.store;
+        let stands = |wanted: Place, after: &str| {
+            let place = store.standing(album);
+            if place == wanted { Ok(()) } else { Err(format!("{place:?} and not {wanted:?} {after}")) }
+        };
+        self.deeds.want(album, true);
+        let marked = store.own(album, true).ok_or("it was not written down")?;
+        stands(Place::Held, "once marked")?;
+        store.undo(&marked);
+        stands(Place::Wanted, "once that was undone")?;
+        store.own(album, true);
+        let taken_back = store.own(album, false).ok_or("it was not taken back")?;
+        stands(Place::None, "once taken back")?;
+        store.undo(&taken_back);
+        stands(Place::Held, "once that was undone too")?;
+        self.deeds.own(album, true);
+        stands(Place::Held, "at the end")
     }
 
     /// Plays an album's half minutes over the library's own music, leaves the page, works them from the player's controls as

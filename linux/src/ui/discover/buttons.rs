@@ -84,7 +84,12 @@ impl Actions {
     pub fn show(&self, album: &Rc<Album>, place: Place, heard: Heard, can_get: bool) {
         *self.album.borrow_mut() = Some(Rc::clone(album));
         let job = Job::from(place);
-        say(&self.main, if job == Job::Play { copy::PLAY } else { copy::WANTLIST }, job.icon());
+        let name = match job {
+            Job::Play => copy::PLAY,
+            Job::Held => copy::OWNED,
+            _ => copy::WANTLIST,
+        };
+        say(&self.main, name, job.icon());
         self.main.set_tooltip_text(Some(job.words()));
         self.main.update_property(&[gtk::accessible::Property::Label(job.words())]);
         self.get.set_visible(place != Place::Owned || can_get);

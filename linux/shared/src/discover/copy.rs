@@ -30,6 +30,9 @@ pub const PLAY: &str = "Play";
 pub const NOT_INTERESTED: &str = "Not Interested";
 pub const IN_YOUR_LIBRARY: &str = "In Your Library";
 pub const NOT_IN_YOUR_LIBRARY: &str = "Not in Your Library";
+/// What the main button of an album says once the person marked it as theirs.
+pub const OWNED: &str = "Owned";
+pub const YOU_OWN_THIS: &str = "You Own This";
 pub const ON_YOUR_WANTLIST: &str = "On Your Wantlist";
 pub const SEARCH_PROMPT: &str = "Albums and artists";
 pub const GO_TO_ALBUM: &str = "Go to Album";
@@ -62,10 +65,26 @@ pub fn want(is_wanted: bool) -> &'static str {
     if is_wanted { "Remove from Wantlist" } else { "Add to Wantlist" }
 }
 
+pub const WANTLIST_NOT_SAVED: &str = "The Wantlist couldn't be saved. Check free disk space and try again.";
+
+/// What marking an album as owned does, under the words that do it.
+pub const OWN_LINE: &str = "Discover won't offer it to you again";
+
+/// What tells Flaccy of an album owned elsewhere, and takes that back.
+pub fn own(is_held: bool) -> &'static str {
+    if is_held { "I Don't Own This" } else { "I Own This" }
+}
+
+/// What is said once an album was marked as owned, or no longer is.
+pub fn marked(title: &str, is_held: bool) -> String {
+    if is_held { format!("“{title}” is marked as owned") } else { format!("“{title}” is no longer marked as owned") }
+}
+
 /// What the button in a cover's corner does.
 pub fn corner(place: Place) -> &'static str {
     match place {
         Place::Owned => PLAY,
+        Place::Held => own(true),
         Place::Wanted => want(true),
         Place::Part(_) | Place::None => want(false),
     }
@@ -324,6 +343,7 @@ pub fn facts(album: &Album, details: Option<&AlbumDetails>) -> String {
 pub fn standing(place: Place, songs: u32) -> Option<String> {
     match place {
         Place::Owned => Some(IN_YOUR_LIBRARY.into()),
+        Place::Held => Some(YOU_OWN_THIS.into()),
         Place::Part(have) => Some(format!("You have {have} of {songs} songs")),
         Place::Wanted => Some(ON_YOUR_WANTLIST.into()),
         Place::None => None,

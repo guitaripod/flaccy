@@ -2,20 +2,25 @@ import FlaccyCore
 import UIKit
 
 /// Get It: the places that sell or give an album, those that have a page for it before those that are searched, and files
-/// before discs. Each opens in the browser; Flaccy names no price and sells nothing.
+/// before discs. Each opens in the browser; Flaccy names no price and sells nothing. Above them stands the way to say that
+/// nothing has to be got, for an album that is on a disc or somewhere else the library does not see.
 final class DiscoverOffersViewController: UITableViewController {
 
-    private enum Part: Int, CaseIterable {
+    private enum Part {
+        case own
         case files
         case discs
     }
 
     private let model: DiscoverAlbumModel
+    private let place: Discover.Place
+    private let onOwn: (Bool) -> Void
     private var parts: [(part: Part, offers: [Discover.Offer])] = []
 
     /// Shows the sheet, or a popover at `source` where there is room for one, dark over a page that is always dark.
-    static func present(_ album: Discover.Album, from host: UIViewController, at source: UIView?) {
-        let offers = DiscoverOffersViewController(album)
+    /// `onOwn` is told, once it is gone, that the person owns the album already, or that this is taken back.
+    static func present(_ album: Discover.Album, from host: UIViewController, at source: UIView?, onOwn: @escaping (Bool) -> Void) {
+        let offers = DiscoverOffersViewController(album, onOwn: onOwn)
         let navigation = UINavigationController(rootViewController: offers)
         navigation.modalPresentationStyle = .popover
         navigation.preferredContentSize = CGSize(width: 400, height: 520)
@@ -33,8 +38,10 @@ final class DiscoverOffersViewController: UITableViewController {
         host.present(navigation, animated: true)
     }
 
-    init(_ album: Discover.Album) {
+    init(_ album: Discover.Album, onOwn: @escaping (Bool) -> Void) {
         model = DiscoverAlbumModel(album)
+        place = model.standing
+        self.onOwn = onOwn
         super.init(style: .insetGrouped)
     }
 
@@ -87,7 +94,7 @@ final class DiscoverOffersViewController: UITableViewController {
         let header = UIView()
         header.insetsLayoutMarginsFromSafeArea = false
         header.addSubview(row)
-        let foot = row.bottomAnchor.constraint(equalTo: header.bottomAnchor, constant: -4)
+        let foot = row.bottomAnchor.constraint(equalTo: header.bottomAnchor, constant: -12)
         foot.priority = .defaultHigh
         NSLayoutConstraint.activate([
             cover.widthAnchor.constraint(equalToConstant: 60), cover.heightAnchor.constraint(equalToConstant: 60),
@@ -101,25 +108,37 @@ final class DiscoverOffersViewController: UITableViewController {
     private func arrange() {
         let offers = model.offers
         let fresh = [(Part.files, offers.filter { $0.store.gives != .discs }), (Part.discs, offers.filter { $0.store.gives == .discs })].filter { !$0.1.isEmpty }
-        guard fresh.map(\.1) != parts.map(\.offers) else { return }
-        parts = fresh.map { (part: $0.0, offers: $0.1) }
+        guard parts.isEmpty || fresh.map(\.1) != parts.filter({ $0.part != .own }).map(\.offers) else { return }
+        parts = (place == .owned ? [] : [(part: .own, offers: [])]) + fresh.map { (part: $0.0, offers: $0.1) }
         tableView.reloadData()
     }
 
     override func numberOfSections(in tableView: UITableView) -> Int { parts.count }
 
-    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { parts[section].offers.count }
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        parts[section].part == .own ? 1 : parts[section].offers.count
+    }
 
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        parts[section].part == .files ? String(localized: "Files to Keep") : String(localized: "CDs and Vinyl")
+        switch parts[section].part {
+        case .own: nil
+        case .files: String(localized: "Files to Keep")
+        case .discs: String(localized: "CDs and Vinyl")
+        }
     }
 
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        section == parts.count - 1 ? DiscoverCopy.offersNote : nil
+        if parts[section].part == .own { return place == .held ? nil : DiscoverCopy.ownLine }
+        return section == parts.count - 1 ? DiscoverCopy.offersNote : nil
     }
 
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "offer", for: indexPath)
+        cell.backgroundColor = .flaccySecondaryGroupedBackground
+        guard parts[indexPath.section].part != .own else {
+            dressOwn(cell)
+            return cell
+        }
         let offer = parts[indexPath.section].offers[indexPath.row]
         var content = cell.defaultContentConfiguration()
         content.text = offer.store.name
@@ -129,12 +148,23 @@ final class DiscoverOffersViewController: UITableViewController {
         content.imageProperties.tintColor = .tintColor
         content.imageProperties.reservedLayoutSize.width = 28
         cell.contentConfiguration = content
-        cell.backgroundColor = .flaccySecondaryGroupedBackground
         let arrow = UIImageView(image: UIImage(systemName: offer.isExact ? "arrow.up.forward" : "magnifyingglass"))
         arrow.tintColor = .flaccyTertiaryLabel
         cell.accessoryView = arrow
         cell.accessibilityTraits = .link
         return cell
+    }
+
+    private func dressOwn(_ cell: UITableViewCell) {
+        let deed = DiscoverDeeds.Deed.own(place != .held)
+        var content = cell.defaultContentConfiguration()
+        content.text = deed.title
+        content.image = UIImage(systemName: deed.symbol)
+        content.imageProperties.tintColor = .tintColor
+        content.imageProperties.reservedLayoutSize.width = 28
+        cell.contentConfiguration = content
+        cell.accessoryView = nil
+        cell.accessibilityTraits = .button
     }
 
     private static func symbol(_ gives: Discover.Gives) -> String {
@@ -148,6 +178,9 @@ final class DiscoverOffersViewController: UITableViewController {
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
+        guard parts[indexPath.section].part != .own else {
+            return dismiss(animated: true) { [onOwn, place] in onOwn(place != .held) }
+        }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         UIApplication.shared.open(parts[indexPath.section].offers[indexPath.row].url)
     }

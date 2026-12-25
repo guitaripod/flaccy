@@ -61,7 +61,7 @@ extension Discover {
             if let genre, !album.genres.contains(genre) { return false }
             if let decade, decade != album.decade { return false }
             if let kind, kind != album.kind { return false }
-            return !hidesOwned || person.place(world, place) != .owned
+            return !hidesOwned || !person.place(world, place).isTheirs
         }
 
         /// The albums it leaves of `albums`, sorted.

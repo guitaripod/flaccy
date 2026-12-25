@@ -44,14 +44,16 @@ extension Discover {
     public struct Library: Sendable, Hashable {
         public var heard: [Heard]
         public var owned: [Owned]
-        /// The ids of albums on the Wantlist and of those said no to.
+        /// The ids of albums on the Wantlist, of those they said they own elsewhere and of those said no to.
         public var wanted: Set<String>
+        public var held: Set<String>
         public var dismissed: Set<String>
 
-        public init(heard: [Heard] = [], owned: [Owned] = [], wanted: Set<String> = [], dismissed: Set<String> = []) {
+        public init(heard: [Heard] = [], owned: [Owned] = [], wanted: Set<String> = [], held: Set<String> = [], dismissed: Set<String> = []) {
             self.heard = heard
             self.owned = owned
             self.wanted = wanted
+            self.held = held
             self.dismissed = dismissed
         }
     }
@@ -74,10 +76,15 @@ extension Discover {
     /// Where an album stands with the person, the strongest that is true.
     public enum Place: Sendable, Hashable {
         case owned
+        /// The person said they own it, on a disc or somewhere else the library does not see.
+        case held
         /// Only this many of its songs are in the library.
         case part(Int)
         case wanted
         case none
+
+        /// Whether the whole album is theirs, in the library or elsewhere.
+        public var isTheirs: Bool { self == .owned || self == .held }
     }
 
     /// What a person's own library and listening say, held against the catalogue on their device. Nothing here is ever
@@ -87,6 +94,8 @@ extension Discover {
         /// How many songs of each album the library has.
         public internal(set) var owned: [Int: Int] = [:]
         public internal(set) var wanted: Set<Int> = []
+        /// The albums they said they own elsewhere.
+        public internal(set) var held: Set<Int> = []
         public internal(set) var dismissed: Set<Int> = []
         /// The families of their music, the most played first.
         public internal(set) var families: [Family] = []
@@ -99,6 +108,7 @@ extension Discover {
 
         public init(_ world: World, _ library: Library) {
             owned = Self.songsOfEach(world, library.owned)
+            held = Set(library.held.compactMap(world.place))
             for heard in library.heard {
                 guard let artist = artist(world, heard.names) else { continue }
                 artists[artist, default: Standing()].recent += heard.recent
@@ -130,7 +140,7 @@ extension Discover {
             for name in names {
                 let named = world.named(name)
                 if named.count > 1 {
-                    let counted = named.map { artist in (count: world.albums(of: artist).count { owned[$0] != nil }, popularity: world.popularity(artist), artist: artist) }
+                    let counted = named.map { artist in (count: world.albums(of: artist).count(where: has), popularity: world.popularity(artist), artist: artist) }
                     if let mine = counted.max(by: <), mine.count > 0 { return mine.artist }
                 }
                 if let artist = world.artist(name) { return artist }
@@ -158,19 +168,41 @@ extension Discover {
         }
 
         public func place(_ world: World, _ album: Int) -> Place {
-            if let songs = owned[album] { return isPart(songs, world.album(album)) ? .part(songs) : .owned }
-            return wanted.contains(album) ? .wanted : .none
+            let songs = owned[album]
+            if let songs, !isPart(songs, world.album(album)) { return .owned }
+            if held.contains(album) { return .held }
+            return songs.map(Place.part) ?? (wanted.contains(album) ? .wanted : .none)
         }
 
-        /// Whether a personal shelf may offer it: not in the library, not on the Wantlist and not said no to.
+        /// Whether they have it or some of it, in the library or elsewhere.
+        public func has(_ album: Int) -> Bool {
+            owned[album] != nil || held.contains(album)
+        }
+
+        /// Whether a personal shelf may offer it: not theirs, not on the Wantlist and not said no to.
         public func mayBeOffered(_ album: Int) -> Bool {
-            owned[album] == nil && !wanted.contains(album) && !dismissed.contains(album)
+            !has(album) && !wanted.contains(album) && !dismissed.contains(album)
         }
 
         /// Notes that an album went on the Wantlist or came off it, ahead of the library being held against the catalogue
         /// again.
         public mutating func want(_ album: Int, _ isWanted: Bool) {
-            if isWanted { wanted.insert(album) } else { wanted.remove(album) }
+            if isWanted {
+                wanted.insert(album)
+                held.remove(album)
+            } else {
+                wanted.remove(album)
+            }
+        }
+
+        /// Notes that they said they own an album elsewhere, which it is then no longer wanted for, or took that back.
+        public mutating func hold(_ album: Int, _ isHeld: Bool) {
+            if isHeld {
+                held.insert(album)
+                wanted.remove(album)
+            } else {
+                held.remove(album)
+            }
         }
 
         /// Notes that an album was said no to, or that this was taken back.

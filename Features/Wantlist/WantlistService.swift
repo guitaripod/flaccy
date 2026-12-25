@@ -39,6 +39,11 @@ final class WantlistService {
         (try? database.fetchWantlist(states: [WantlistState.wanted.rawValue])) ?? []
     }
 
+    /// The albums the person said they own outside of the library.
+    func heldAlbums() -> [WantlistRecord] {
+        (try? database.fetchHeldAlbums()) ?? []
+    }
+
     func merge(suggestions: [WantlistRecord]) {
         do {
             try database.mergeWantlistSuggestions(suggestions)
@@ -50,20 +55,52 @@ final class WantlistService {
 
     /// Puts something on the list because the person asked, also when it had been taken off or was Flaccy's own suggestion.
     func addManual(kind: WantlistKind, title: String, artist: String, imageURL: String?) {
-        let record = WantlistRecord(
-            normKey: Self.normKey(kind: kind, title: title, artist: artist),
-            kind: kind.rawValue, title: title, artist: artist, imageURL: imageURL,
-            state: WantlistState.wanted.rawValue, source: WantlistSource.manual.rawValue,
-            score: 1000, reason: String(localized: "Added by you"), playCount: 0, addedAt: Date(),
-            resolvedAt: nil, acknowledged: true
-        )
         do {
-            try database.wantByHand(record)
+            try database.wantByHand(Self.byHand(kind: kind, title: title, artist: artist, imageURL: imageURL))
             refreshUnseenCount()
             NotificationCenter.default.post(name: Self.didChange, object: nil)
             MidgarLog.info("Wantlist manual add: \(title) — \(artist)", category: .content)
         } catch {
             MidgarLog.error("Wantlist manual add failed: \(error.localizedDescription)", category: .database)
+        }
+    }
+
+    private static func byHand(kind: WantlistKind, title: String, artist: String, imageURL: String?) -> WantlistRecord {
+        WantlistRecord(
+            normKey: normKey(kind: kind, title: title, artist: artist),
+            kind: kind.rawValue, title: title, artist: artist, imageURL: imageURL,
+            state: WantlistState.wanted.rawValue, source: WantlistSource.manual.rawValue,
+            score: 1000, reason: String(localized: "Added by you"), playCount: 0, addedAt: Date(),
+            resolvedAt: nil, acknowledged: true
+        )
+    }
+
+    /// Notes that the person owns an album outside of the library, so it is suggested no more. Answers what the list said of
+    /// it before, for that to be put back.
+    func own(title: String, artist: String, imageURL: String?) -> WantlistRecord? {
+        var before: WantlistRecord?
+        write("mark as owned") { before = try database.ownByHand(Self.byHand(kind: .album, title: title, artist: artist, imageURL: imageURL)) }
+        return before
+    }
+
+    /// Takes that back: the album stands as it did `before`, or as one nothing was ever said of.
+    func disown(title: String, artist: String, before: WantlistRecord?) {
+        write("unmark as owned") { try database.disown(normKey: Self.normKey(kind: .album, title: title, artist: artist), before: before) }
+    }
+
+    /// Crosses something off the list because the person got it; an album is then theirs in Discover too.
+    func markGot(normKey: String) {
+        write("mark as got") { try database.gotWantlistItem(normKey: normKey) }
+    }
+
+    /// Writes to the list and tells everyone who shows it.
+    private func write(_ deed: String, _ change: () throws -> Void) {
+        do {
+            try change()
+            refreshUnseenCount()
+            NotificationCenter.default.post(name: Self.didChange, object: nil)
+        } catch {
+            MidgarLog.error("Wantlist \(deed) failed: \(error.localizedDescription)", category: .database)
         }
     }
 

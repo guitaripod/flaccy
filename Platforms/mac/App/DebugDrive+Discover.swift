@@ -145,9 +145,10 @@ extension DebugDrive {
         case "search":
             LibrarySearchState.update(value)
             try? await Task.sleep(for: .seconds(2))
-        case "no":
+        case "no", "own", "unown":
+            let words = kind == "no" ? DiscoverCopy.notInterested : DiscoverCopy.own(kind == "unown")
             guard let menu = DiscoverDemo.album(value).map({ page.demoActions.menu(for: $0, from: page.view) }),
-                  let item = menu.items.firstIndex(where: { $0.title == DiscoverCopy.notInterested }) else { return miss(screen) }
+                  let item = menu.items.firstIndex(where: { $0.title == words }) else { return miss(screen) }
             menu.performActionForItem(at: item)
         default:
             break

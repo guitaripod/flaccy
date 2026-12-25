@@ -3,13 +3,15 @@ import FlaccyCore
 
 /// Get It on the Mac: the places that sell or give an album in a popover at the button that asked, those that have a page
 /// for it before those that are searched, and files before discs. Each opens in the browser; Flaccy names no price and
-/// sells nothing.
+/// sells nothing. Above them stands the way to say that nothing has to be got, for an album that is on a disc or somewhere
+/// else the library does not see.
 final class MacDiscoverOffersViewController: NSViewController {
 
     private static let width: CGFloat = 340
     private static let pad: CGFloat = 16
 
     private let model: DiscoverAlbumModel
+    private let onOwn: (Bool) -> Void
     private let ground = MacKeysGround(frame: NSRect(x: 0, y: 0, width: MacDiscoverOffersViewController.width, height: 100))
     private let cover = MacDiscoverCoverView(radius: 8)
     private let titleLabel = MacDiscoverText.label(14.5, .semibold, lines: 2)
@@ -19,15 +21,20 @@ final class MacDiscoverOffersViewController: NSViewController {
     private var made: [(view: NSView, height: CGFloat, gap: CGFloat)] = []
     private var shown: [Discover.Offer] = []
 
-    static func present(_ album: Discover.Album, at source: NSView) {
+    /// `onOwn` is told that the person owns the album already, or that this is taken back.
+    static func present(_ album: Discover.Album, at source: NSView, onOwn: @escaping (Bool) -> Void) {
         let popover = NSPopover()
         popover.behavior = .transient
-        popover.contentViewController = MacDiscoverOffersViewController(album)
+        popover.contentViewController = MacDiscoverOffersViewController(album) { [weak popover] isHeld in
+            popover?.close()
+            onOwn(isHeld)
+        }
         popover.show(relativeTo: source.bounds, of: source, preferredEdge: source.isFlipped ? .maxY : .minY)
     }
 
-    init(_ album: Discover.Album) {
+    init(_ album: Discover.Album, onOwn: @escaping (Bool) -> Void) {
         model = DiscoverAlbumModel(album)
+        self.onOwn = onOwn
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -56,10 +63,17 @@ final class MacDiscoverOffersViewController: NSViewController {
 
     private func arrange() {
         let offers = model.offers
-        guard offers != shown else { return }
+        guard made.isEmpty || offers != shown else { return }
         shown = offers
         made.forEach { $0.view.removeFromSuperview() }
         made = []
+        let place = model.standing
+        if place != .owned {
+            let deed = DiscoverDeeds.Deed.own(place != .held)
+            let row = MacDiscoverOfferRow(symbol: deed.symbol, name: deed.title, line: place == .held ? DiscoverCopy.youOwnThis : DiscoverCopy.ownLine)
+            row.onClick = { [onOwn] in onOwn(place != .held) }
+            add(row, MacDiscoverOfferRow.height, gap: 14)
+        }
         let parts = [
             (String(localized: "Files to Keep"), offers.filter { $0.store.gives != .discs }),
             (String(localized: "CDs and Vinyl"), offers.filter { $0.store.gives == .discs }),
@@ -68,11 +82,11 @@ final class MacDiscoverOffersViewController: NSViewController {
             let heading = MacDiscoverText.label(11.5, .semibold, .secondaryLabelColor)
             heading.stringValue = name
             add(heading, MacDiscoverText.height(heading.font), gap: 4)
-            for (place, offer) in offers.enumerated() {
-                add(MacDiscoverOfferRow(offer), MacDiscoverOfferRow.height, gap: place == offers.count - 1 ? 14 : 0)
+            for (index, offer) in offers.enumerated() {
+                add(MacDiscoverOfferRow(offer), MacDiscoverOfferRow.height, gap: index == offers.count - 1 ? 14 : 0)
             }
         }
-        place()
+        arrangeFrames()
     }
 
     private func add(_ part: NSView, _ height: CGFloat, gap: CGFloat) {
@@ -80,7 +94,7 @@ final class MacDiscoverOffersViewController: NSViewController {
         made.append((part, height, gap))
     }
 
-    private func place() {
+    private func arrangeFrames() {
         let isReversed = view.userInterfaceLayoutDirection == .rightToLeft
         let inner = Self.width - 2 * Self.pad
         cover.frame = NSRect(x: isReversed ? Self.width - Self.pad - 52 : Self.pad, y: Self.pad, width: 52, height: 52)
@@ -106,7 +120,8 @@ final class MacDiscoverOffersViewController: NSViewController {
     }
 }
 
-/// A place that sells or gives an album, with what one gets there and whether it is searched for.
+/// A place that sells or gives an album, with what one gets there and whether it is searched for, or something else that
+/// can be done with it.
 private final class MacDiscoverOfferRow: MacDiscoverTile {
 
     static let height: CGFloat = 46
@@ -115,26 +130,33 @@ private final class MacDiscoverOfferRow: MacDiscoverTile {
     private let lineLabel = MacDiscoverText.label(12, .regular, .secondaryLabelColor)
     private let arrow = NSImageView()
 
-    init(_ offer: Discover.Offer) {
+    convenience init(_ offer: Discover.Offer) {
+        self.init(symbol: Self.symbol(offer.store.gives), name: offer.store.name, line: DiscoverCopy.line(of: offer))
+        arrow.image = MacSymbolImage.configured(offer.isExact ? "arrow.up.forward" : "magnifyingglass", pointSize: 12, weight: .semibold)
+        arrow.isHidden = false
+        onClick = { NSWorkspace.shared.open(offer.url) }
+        setAccessibilityRole(.link)
+    }
+
+    init(symbol: String, name: String, line: String) {
         super.init(frame: .zero)
         wantsLayer = true
         layer?.cornerRadius = 8
         layer?.cornerCurve = .continuous
-        icon.image = MacSymbolImage.configured(Self.symbol(offer.store.gives), pointSize: 15, weight: .medium)
+        icon.image = MacSymbolImage.configured(symbol, pointSize: 15, weight: .medium)
         icon.contentTintColor = .flaccyAccent
-        arrow.image = MacSymbolImage.configured(offer.isExact ? "arrow.up.forward" : "magnifyingglass", pointSize: 12, weight: .semibold)
         arrow.contentTintColor = .tertiaryLabelColor
-        nameLabel.stringValue = offer.store.name
-        lineLabel.stringValue = DiscoverCopy.line(of: offer)
+        arrow.isHidden = true
+        nameLabel.stringValue = name
+        lineLabel.stringValue = line
         for view in [icon, arrow] { view.imageScaling = .scaleNone }
         for view in [icon, nameLabel, lineLabel, arrow] {
             view.setAccessibilityElement(false)
             addSubview(view)
         }
-        onClick = { NSWorkspace.shared.open(offer.url) }
         setAccessibilityElement(true)
-        setAccessibilityRole(.link)
-        setAccessibilityLabel("\(offer.store.name), \(lineLabel.stringValue)")
+        setAccessibilityRole(.button)
+        setAccessibilityLabel("\(name), \(line)")
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

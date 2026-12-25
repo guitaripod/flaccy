@@ -8,7 +8,8 @@ use flaccy_shared::discover::person::Person;
 use flaccy_shared::discover::world::World;
 
 use super::{find, known, Shelved};
-use crate::db::Db;
+use crate::db::discover::OWNED;
+use crate::db::{Db, WantlistItemRow};
 use crate::library::{Album, Library};
 use crate::logger;
 
@@ -48,15 +49,25 @@ pub fn person(world: &World, albums: &[Mine], dismissed: HashSet<String>, db: &D
         logger::error("discover", &format!("could not read the plays: {error}"));
         Vec::new()
     });
-    Person::new(world, &known(albums, &plays, wanted(world, db), dismissed))
+    Person::new(world, &known(albums, &plays, wanted(world, db), held(world, db), dismissed))
 }
 
 /// The albums the person put on the Wantlist themselves. What Flaccy suggests
 /// there stays free to be offered here.
 fn wanted(world: &World, db: &Db) -> HashSet<String> {
-    db.fetch_wanted_items()
+    listed(world, &db.fetch_wanted_items(), "manual")
+}
+
+/// The albums they said they own elsewhere.
+fn held(world: &World, db: &Db) -> HashSet<String> {
+    listed(world, &db.fetch_held_albums(), OWNED)
+}
+
+/// The ids of the albums among lines of the Wantlist that came from `source`.
+fn listed(world: &World, items: &[WantlistItemRow], source: &str) -> HashSet<String> {
+    items
         .iter()
-        .filter(|item| item.kind == "album" && item.source == "manual")
+        .filter(|item| item.kind == "album" && item.source == source)
         .filter_map(|item| find(world, &item.title, &item.artist, 0))
         .map(|place| world.album(place).id.clone())
         .collect()

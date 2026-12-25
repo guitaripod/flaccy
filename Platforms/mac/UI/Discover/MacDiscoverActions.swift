@@ -89,9 +89,8 @@ final class MacDiscoverActions: MacDiscoverShelfDelegate {
         press(world.album(album), at: store.person.place(world, album))
     }
 
-    /// The main button of an album: plays one the library has, and puts any other on the Wantlist or takes it off.
     func press(_ album: Discover.Album, at place: Discover.Place) {
-        if place == .owned { deeds.play(album) } else { deeds.want(album, place != .wanted) }
+        host.map { perform(DiscoverDeeds.main(at: place), album, from: $0.view) }
     }
 
     func hear(_ album: Int) {
@@ -114,7 +113,7 @@ final class MacDiscoverActions: MacDiscoverShelfDelegate {
     func get(_ album: Discover.Album, from source: NSView) {
         guard source.window != nil else { return }
         FlaccyLifestream.opened(.discoverGetIt)
-        MacDiscoverOffersViewController.present(album, at: source)
+        MacDiscoverOffersViewController.present(album, at: source) { [weak self] in self?.deeds.own(album, $0) }
     }
 
     func menu(for album: Int, from source: NSView) -> NSMenu? {
@@ -141,6 +140,7 @@ final class MacDiscoverActions: MacDiscoverShelfDelegate {
         case .play: deeds.play(album)
         case .openShelved: deeds.shelved(album).map(openShelved)
         case .want(let isWanted): deeds.want(album, isWanted)
+        case .own(let isHeld): deeds.own(album, isHeld)
         case .get: get(album, from: source)
         case .hear: deeds.hear(album)
         case .openArtist: openArtist(of: album)

@@ -49,6 +49,52 @@ extension DatabaseManager {
         }
     }
 
+    /// Notes that the person owns `record` outside of the library, over whatever the list said of it, which is answered so it
+    /// can be put back.
+    @discardableResult
+    public func ownByHand(_ record: WantlistRecord) throws -> WantlistRecord? {
+        try dbQueue.write { db in
+            let before = try WantlistRecord.filter(Column("normKey") == record.normKey).fetchOne(db)
+            var owned = before ?? record
+            owned.state = WantlistState.acquired.rawValue
+            owned.source = WantlistSource.owned.rawValue
+            owned.resolvedAt = Date()
+            if before == nil { try owned.insert(db) } else { try owned.update(db) }
+            return before
+        }
+    }
+
+    /// Takes back that the person owns an album: its line goes back to how it stood `before`, or goes away.
+    public func disown(normKey: String, before: WantlistRecord?) throws {
+        try dbQueue.write { db in
+            let line = WantlistRecord.filter(Column("normKey") == normKey && Column("source") == WantlistSource.owned.rawValue)
+            guard try line.fetchCount(db) > 0 else { return }
+            if let before { try before.update(db) } else { try line.deleteAll(db) }
+        }
+    }
+
+    /// Crosses a line off the list because the person got it. An album is then theirs in Discover too; a line about a copy the
+    /// library has already says nothing new of it.
+    public func gotWantlistItem(normKey: String) throws {
+        try dbQueue.write { db in
+            try db.execute(
+                sql: """
+                UPDATE wantlist SET state = 'acquired', resolvedAt = ?,
+                    source = CASE WHEN kind = 'album' AND source NOT IN ('gap', 'upgrade') THEN 'owned' ELSE source END
+                WHERE normKey = ?
+                """,
+                arguments: [Date(), normKey]
+            )
+        }
+    }
+
+    /// The albums the person said they own outside of the library.
+    public func fetchHeldAlbums() throws -> [WantlistRecord] {
+        try fetchWantlist(states: [WantlistState.acquired.rawValue]).filter {
+            $0.source == WantlistSource.owned.rawValue && $0.kind == WantlistKind.album.rawValue
+        }
+    }
+
     /// Gives the wantlist's albums titled in signs, such as "÷", the title half their key was stored without, so one taken
     /// off the list stays off it.
     static func keyWantlistAlbumsTitledInSigns(_ db: Database) throws {

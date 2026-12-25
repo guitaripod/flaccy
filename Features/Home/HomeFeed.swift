@@ -567,6 +567,7 @@ nonisolated enum HomeFeedBuilder {
     nonisolated private static func todaysAlbum(_ leaf: Discover.Leaf, index: AlbumIndex, database: DatabaseManager) -> HomeFeed.TodaysAlbum {
         guard index.byKey[HomeKeys.album(title: leaf.title, credit: leaf.credit)] == nil else { return HomeFeed.TodaysAlbum(leaf: leaf, place: .owned) }
         let key = WantlistService.normKey(kind: .album, title: leaf.title, artist: leaf.credit)
+        if (try? database.fetchHeldAlbums())?.contains(where: { $0.normKey == key }) == true { return HomeFeed.TodaysAlbum(leaf: leaf, place: .held) }
         let wanted = (try? database.fetchWantlist(states: [WantlistState.wanted.rawValue])) ?? []
         return HomeFeed.TodaysAlbum(leaf: leaf, place: wanted.contains { $0.normKey == key } ? .wanted : .none)
     }

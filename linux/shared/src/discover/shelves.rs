@@ -357,7 +357,7 @@ fn door(world: &World, person: &Person, leads: Leads, albums: &[usize]) -> Door 
     let mut covers: Vec<usize> = albums.iter().copied().filter(|album| !world.album(*album).art.is_empty()).collect();
     covers.sort_by_key(|album| (std::cmp::Reverse(world.album(*album).popularity), *album));
     covers.truncate(4);
-    Door { leads, albums: albums.len() as u32, owned: albums.iter().filter(|album| person.owned.contains_key(album)).count() as u32, covers }
+    Door { leads, albums: albums.len() as u32, owned: albums.iter().filter(|album| person.has(**album)).count() as u32, covers }
 }
 
 #[cfg(test)]

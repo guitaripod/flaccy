@@ -4810,6 +4810,13 @@
       "year": 0
     }
   ],
+  "held": [
+    "Q100",
+    "Q116",
+    "Q127",
+    "Q138",
+    "Q149"
+  ],
   "lacked": [
     {
       "albums": [
@@ -4901,7 +4908,6 @@
     {
       "albums": [
         "Q114",
-        "Q149",
         "Q237",
         "Q300",
         "Q366",
@@ -5651,7 +5657,7 @@
       ],
       "personal": 79,
       "shelves": [
-        "foryou = Q247 < artist-01; Q225 < artist-44; Q239 < artist-56; Q183 < artist-09; Q279 < artist-09; Q216 < artist-12; Q367 < artist-01; Q433 < artist-40; Q349 < artist-44; Q329 < artist-20; Q354 < artist-20; Q240 < artist-36; Q497 < artist-40; Q479 < artist-44; Q282 < artist-01; Q311 < artist-08; Q235 < artist-24; Q257 < artist-48; Q141 < artist-56",
+        "foryou = Q247 < artist-01; Q225 < artist-44; Q239 < artist-56; Q183 < artist-09; Q279 < artist-09; Q216 < artist-12; Q433 < artist-40; Q349 < artist-44; Q329 < artist-20; Q354 < artist-20; Q240 < artist-36; Q497 < artist-40; Q479 < artist-44; Q282 < artist-01; Q311 < artist-08; Q235 < artist-24; Q182 < artist-01; Q257 < artist-48; Q141 < artist-56",
         "fromyours = Q305 < artist-22; Q407 < artist-47; Q489 < artist-15; Q492 < artist-13; Q315 < artist-10; Q224 < artist-49; Q178 < artist-01; Q404 < artist-35; Q483 < artist-53; Q169 < artist-03; Q442 < artist-56; Q153 < artist-28; Q374 < artist-10; Q475 < artist-15; Q428 < artist-24; Q245 < artist-18; Q202 < artist-51; Q357 < artist-15; Q179 < artist-31; Q337 < artist-21; Q236 < artist-08; Q158 < artist-10; Q172 < artist-04; Q480 < artist-57; Q198 < artist-14; Q275 < artist-38; Q391 < artist-09; Q154 < artist-90; Q145 < artist-90; Q162 < artist-44",
         "trending = Q109 #1 new; Q154 #2 up 2; Q911 #3 same; Q916 #4 up 5; Q921 #5 down 4; Q118 #6 same; Q163 #7 new; Q912 #8 down 4; Q917 #9 down 6; Q922 #10 down 1; Q127 #11 down 10; Q908 #12 down 6",
         "notable = Q305; Q485; Q358; Q209; Q407; Q214; Q315; Q115; Q492; Q381; Q489",
@@ -5659,12 +5665,12 @@
         "because artist-36 = Q316 < artist-36; Q220 < artist-36; Q234 < artist-36; Q171 < artist-36; Q112 < artist-36",
         "critics 2026 = Q354 #1; Q114 #2; Q305 #3; Q485 #4; Q459 #5; Q483 #6; Q291 #7; Q285 #8; Q287 #9; Q351 #10; Q196 #11; Q152 #12; Q265 #13; Q458 #14; Q220 #15; Q358 #16; Q237 #17; Q201 #18; Q421 #19; Q440 #20; Q385 #21; Q404 #22; Q379 #23; Q407 #24; Q372 #25; Q355 #26; Q274 #27; Q169 #28; Q127 #29; Q178 #30",
         "soon = Q153; Q187; Q374; Q475; Q916; Q428; Q218; Q411; Q923; Q140; Q338; Q292; Q221; Q283; Q334; Q465; Q435; Q156; Q208; Q319; Q324; Q245; Q202; Q133; Q199; Q229; Q357; Q179; Q159; Q312",
-        "missing = Q203 < artist-09 1 of 6; Q328 < artist-18 2 of 5; Q332 < artist-40 1 of 8; Q462 < artist-20 1 of 5; Q346 < artist-28 1 of 3; Q175 < artist-53 1 of 5; Q340 < artist-47 1 of 3; Q118 < artist-90 1 of 6; Q147 < artist-10 1 of 8; Q149 < artist-35 1 of 10; Q389 < artist-15 1 of 7; Q135 < artist-38 1 of 3; Q277 < artist-31 3 of 10; Q220 < artist-49 1 of 7; Q280 < artist-14 2 of 5; Q234 < artist-43 1 of 9; Q169 < artist-03 1 of 5",
+        "missing = Q203 < artist-09 1 of 6; Q328 < artist-18 2 of 5; Q332 < artist-40 1 of 8; Q462 < artist-20 1 of 5; Q346 < artist-28 1 of 3; Q175 < artist-53 1 of 5; Q340 < artist-47 1 of 3; Q118 < artist-90 1 of 6; Q147 < artist-10 1 of 8; Q389 < artist-15 1 of 7; Q135 < artist-38 1 of 3; Q237 < artist-35 2 of 10; Q277 < artist-31 3 of 10; Q220 < artist-49 1 of 7; Q280 < artist-14 2 of 5; Q234 < artist-43 1 of 9; Q169 < artist-03 1 of 5",
         "bestsellers = Q109 #1 new; Q908 #2 up 2; Q915 #3 same; Q922 #4 up 5; Q145 #5 down 4; Q912 #6 same; Q919 #7 new; Q118 #8 down 4; Q909 #9 down 6; Q916 #10 down 1; Q923 #11 down 10; Q154 #12 down 6",
         "mostplayed = Q109 #1 new; Q912 #2 up 2; Q923 #3 same; Q910 #4 up 5; Q921 #5 down 4; Q908 #6 same; Q919 #7 new; Q154 #8 down 4; Q917 #9 down 6; Q136 #10 down 1; Q915 #11 down 10; Q118 #12 down 6",
         "onthisday = Q100 40 years; Q146 15 years; Q190 5 years; Q310 35 years; Q441 50 years",
         "gems = Q363; Q352; Q487; Q413; Q479; Q329; Q389; Q477; Q382; Q460; Q472; Q340; Q328; Q354; Q425; Q418; Q410; Q473; Q332; Q459; Q462; Q436; Q494",
-        "decades = 2020: 4 of 59, Q101 Q103 Q110 Q115; 2010: 2 of 31, Q112 Q134 Q143 Q146; 2000: 4 of 26, Q128 Q130 Q181 Q189; 1990: 1 of 27, Q106 Q107 Q108 Q129; 1980: 1 of 33, Q119 Q144 Q147 Q149; 1970: 3 of 22, Q117 Q118 Q155 Q203; 1960: 2 of 27, Q105 Q126 Q132 Q175; 1950: 2 of 14, Q113 Q121 Q161 Q231"
+        "decades = 2020: 5 of 59, Q101 Q103 Q110 Q115; 2010: 2 of 31, Q112 Q134 Q143 Q146; 2000: 4 of 26, Q128 Q130 Q181 Q189; 1990: 1 of 27, Q106 Q107 Q108 Q129; 1980: 2 of 33, Q119 Q144 Q147 Q149; 1970: 3 of 22, Q117 Q118 Q155 Q203; 1960: 2 of 27, Q105 Q126 Q132 Q175; 1950: 2 of 14, Q113 Q121 Q161 Q231"
       ],
       "today": "Q118 < artist-90 0.527743",
       "week": [
@@ -5674,7 +5680,7 @@
         "20813 Q187 | Broken Gardens (Live) | Silver Orchard | 2026 · Alternative rock | 84/20 | 1709744138 | Music126/dd50c790-99ac-d3d0-5ab8-000004f68d84/87.png | 5b6729 < artist-09 Burning Sparrows",
         "20814 Q247 | Salt Meridian | Burning Weather | 2021 · Comedy | 95/17 | 44918803 | Music126/dd50c790-99ac-d3d0-5ab8-000010a34f89/147.png | 814463 < artist-01 Glass Signals",
         "20815 Q433 | Broken Cathedral | Silver Engines | 2015 · Synth-pop | 79/8 | 1692073190 | Music126/dd50c790-99ac-d3d0-5ab8-00001a50436c/333.png | 0bc634 < artist-40 Paper Monument",
-        "20816 Q413 | Silver Sparrows | Copper Gardens | 2015 · Doom metal | 86/12 | 796220722 | Music126/dd50c790-99ac-d3d0-5ab8-000017df6c64/313.png | 4c6039 < artist-44 Marble Monument"
+        "20816 Q237 | Copper Sparrows | Hollow Mirrors | 2026 · Synth-pop | 82/16 | 27381688 | Music126/dd50c790-99ac-d3d0-5ab8-00002a6297e0/137.png | 867953 < artist-35 Hollow Mirrors"
       ],
       "who": "known"
     },
@@ -5696,27 +5702,27 @@
         "2560: trending, soon, critics 2026 | TODAY / CHIPS / foryou + fromyours / notable + because artist-09 / because artist-24 + missing / bestsellers + mostplayed / onthisday + gems / decades / BROWSE / SOURCES",
         "3560: trending, soon, critics 2026, bestsellers | TODAY / CHIPS / foryou + fromyours + notable / because artist-09 + because artist-24 + missing / mostplayed + onthisday + gems / decades / BROWSE / SOURCES"
       ],
-      "instead": "Q247 < artist-01 0.919000",
+      "instead": "Q237 < artist-35 0.398345",
       "number": 20811,
       "past": [
         "Q389"
       ],
       "personal": 81,
       "shelves": [
-        "foryou = Q164 < artist-44; Q247 < artist-01; Q279 < artist-09; Q497 < artist-40; Q239 < artist-56; Q472 < artist-44; Q329 < artist-20; Q360 < artist-12; Q367 < artist-01; Q235 < artist-24; Q183 < artist-09; Q240 < artist-36; Q433 < artist-40; Q354 < artist-20; Q282 < artist-01; Q413 < artist-44; Q257 < artist-48; Q141 < artist-56; Q325 < artist-08",
+        "foryou = Q164 < artist-44; Q247 < artist-01; Q279 < artist-09; Q497 < artist-40; Q239 < artist-56; Q472 < artist-44; Q329 < artist-20; Q360 < artist-12; Q235 < artist-24; Q183 < artist-09; Q240 < artist-36; Q433 < artist-40; Q354 < artist-20; Q282 < artist-01; Q413 < artist-44; Q257 < artist-48; Q141 < artist-56; Q325 < artist-08; Q393 < artist-01",
         "fromyours = Q153 < artist-28; Q305 < artist-22; Q407 < artist-47; Q489 < artist-15; Q492 < artist-13; Q315 < artist-10; Q224 < artist-49; Q178 < artist-01; Q404 < artist-35; Q483 < artist-53; Q169 < artist-03; Q374 < artist-10; Q475 < artist-15; Q428 < artist-24; Q245 < artist-18; Q202 < artist-51; Q357 < artist-15; Q179 < artist-31; Q337 < artist-21; Q236 < artist-08; Q158 < artist-10; Q172 < artist-04; Q480 < artist-57; Q198 < artist-14; Q275 < artist-38; Q391 < artist-09; Q154 < artist-90; Q145 < artist-90; Q162 < artist-44; Q461 < artist-40",
         "trending = Q109 #1 new; Q154 #2 up 2; Q911 #3 same; Q916 #4 up 5; Q921 #5 down 4; Q118 #6 same; Q163 #7 new; Q912 #8 down 4; Q917 #9 down 6; Q922 #10 down 1; Q127 #11 down 10; Q908 #12 down 6",
         "notable = Q305; Q485; Q358; Q209; Q407; Q214; Q315; Q115; Q492; Q381; Q153; Q489",
         "because artist-09 = Q130 < artist-09; Q308 < artist-09; Q286 < artist-09; Q270 < artist-09; Q134 < artist-09; Q487 < artist-09; Q346 < artist-09; Q341 < artist-09",
-        "because artist-24 = Q269 < artist-24; Q436 < artist-24; Q149 < artist-24; Q250 < artist-24; Q277 < artist-24; Q196 < artist-24; Q304 < artist-24",
+        "because artist-24 = Q269 < artist-24; Q436 < artist-24; Q250 < artist-24; Q237 < artist-24; Q277 < artist-24; Q196 < artist-24; Q304 < artist-24",
         "critics 2026 = Q354 #1; Q114 #2; Q305 #3; Q485 #4; Q459 #5; Q483 #6; Q291 #7; Q285 #8; Q287 #9; Q351 #10; Q196 #11; Q152 #12; Q265 #13; Q458 #14; Q220 #15; Q358 #16; Q237 #17; Q201 #18; Q421 #19; Q440 #20; Q385 #21; Q404 #22; Q379 #23; Q407 #24; Q372 #25; Q355 #26; Q274 #27; Q169 #28; Q127 #29; Q178 #30",
         "soon = Q187; Q374; Q475; Q916; Q428; Q218; Q411; Q923; Q140; Q338; Q292; Q221; Q283; Q334; Q465; Q435; Q156; Q208; Q319; Q324; Q245; Q202; Q133; Q199; Q229; Q357; Q179; Q159; Q312; Q368",
-        "missing = Q203 < artist-09 1 of 6; Q328 < artist-18 2 of 5; Q332 < artist-40 1 of 8; Q462 < artist-20 1 of 5; Q346 < artist-28 1 of 4; Q175 < artist-53 1 of 5; Q340 < artist-47 1 of 3; Q118 < artist-90 1 of 6; Q147 < artist-10 1 of 8; Q149 < artist-35 1 of 10; Q389 < artist-15 1 of 7; Q135 < artist-38 1 of 3; Q277 < artist-31 3 of 10; Q220 < artist-49 1 of 7; Q280 < artist-14 2 of 5; Q234 < artist-43 1 of 9; Q169 < artist-03 1 of 5",
+        "missing = Q203 < artist-09 1 of 6; Q328 < artist-18 2 of 5; Q332 < artist-40 1 of 8; Q462 < artist-20 1 of 5; Q346 < artist-28 1 of 4; Q175 < artist-53 1 of 5; Q340 < artist-47 1 of 3; Q118 < artist-90 1 of 6; Q147 < artist-10 1 of 8; Q389 < artist-15 1 of 7; Q135 < artist-38 1 of 3; Q237 < artist-35 2 of 10; Q277 < artist-31 3 of 10; Q220 < artist-49 1 of 7; Q280 < artist-14 2 of 5; Q234 < artist-43 1 of 9; Q169 < artist-03 1 of 5",
         "bestsellers = Q109 #1 new; Q908 #2 up 2; Q915 #3 same; Q922 #4 up 5; Q145 #5 down 4; Q912 #6 same; Q919 #7 new; Q118 #8 down 4; Q909 #9 down 6; Q916 #10 down 1; Q923 #11 down 10; Q154 #12 down 6",
         "mostplayed = Q109 #1 new; Q912 #2 up 2; Q923 #3 same; Q910 #4 up 5; Q921 #5 down 4; Q908 #6 same; Q919 #7 new; Q154 #8 down 4; Q917 #9 down 6; Q136 #10 down 1; Q915 #11 down 10; Q118 #12 down 6",
         "onthisday = Q100 40 years; Q128 25 years; Q146 15 years; Q190 5 years; Q310 35 years; Q441 50 years",
         "gems = Q460; Q472; Q479; Q329; Q352; Q340; Q473; Q389; Q487; Q413; Q436; Q382; Q328; Q354; Q363; Q425; Q410; Q462; Q494; Q418; Q459; Q332; Q477",
-        "decades = 2020: 4 of 60, Q101 Q103 Q110 Q115; 2010: 2 of 31, Q112 Q134 Q143 Q146; 2000: 4 of 26, Q128 Q130 Q181 Q189; 1990: 1 of 27, Q106 Q107 Q108 Q129; 1980: 1 of 33, Q119 Q144 Q147 Q149; 1970: 3 of 22, Q117 Q118 Q155 Q203; 1960: 2 of 27, Q105 Q126 Q132 Q175; 1950: 2 of 14, Q113 Q121 Q161 Q231"
+        "decades = 2020: 5 of 60, Q101 Q103 Q110 Q115; 2010: 2 of 31, Q112 Q134 Q143 Q146; 2000: 4 of 26, Q128 Q130 Q181 Q189; 1990: 1 of 27, Q106 Q107 Q108 Q129; 1980: 2 of 33, Q119 Q144 Q147 Q149; 1970: 3 of 22, Q117 Q118 Q155 Q203; 1960: 2 of 27, Q105 Q126 Q132 Q175; 1950: 2 of 14, Q113 Q121 Q161 Q231"
       ],
       "today": "Q389 < artist-15 0.452791",
       "week": [
@@ -5725,7 +5731,7 @@
         "20813 Q187 | Broken Gardens (Live) | Silver Orchard | 2026 · Alternative rock | 84/20 | 1709744138 | Music126/dd50c790-99ac-d3d0-5ab8-000004f68d84/87.png | 5b6729 < artist-09 Burning Sparrows",
         "20814 Q247 | Salt Meridian | Burning Weather | 2021 · Comedy | 95/17 | 44918803 | Music126/dd50c790-99ac-d3d0-5ab8-000010a34f89/147.png | 814463 < artist-01 Glass Signals",
         "20815 Q433 | Broken Cathedral | Silver Engines | 2015 · Synth-pop | 79/8 | 1692073190 | Music126/dd50c790-99ac-d3d0-5ab8-00001a50436c/333.png | 0bc634 < artist-40 Paper Monument",
-        "20816 Q413 | Silver Sparrows | Copper Gardens | 2015 · Doom metal | 86/12 | 796220722 | Music126/dd50c790-99ac-d3d0-5ab8-000017df6c64/313.png | 4c6039 < artist-44 Marble Monument",
+        "20816 Q237 | Copper Sparrows | Hollow Mirrors | 2026 · Synth-pop | 82/16 | 27381688 | Music126/dd50c790-99ac-d3d0-5ab8-00002a6297e0/137.png | 867953 < artist-35 Hollow Mirrors",
         "20817 Q203 | Violet Harbour | Burning Sparrows | 1975 · Doom metal | 92/23 | 1427572883 | Music126/dd50c790-99ac-d3d0-5ab8-000001f775b5/103.png | 185fce < artist-09 Burning Sparrows"
       ],
       "who": "known"
@@ -5771,7 +5777,7 @@
         "20813 Q187 | Broken Gardens (Live) | Silver Orchard | 2026 · Alternative rock | 84/20 | 1709744138 | Music126/dd50c790-99ac-d3d0-5ab8-000004f68d84/87.png | 5b6729 < artist-09 Burning Sparrows",
         "20814 Q247 | Salt Meridian | Burning Weather | 2021 · Comedy | 95/17 | 44918803 | Music126/dd50c790-99ac-d3d0-5ab8-000010a34f89/147.png | 814463 < artist-01 Glass Signals",
         "20815 Q433 | Broken Cathedral | Silver Engines | 2015 · Synth-pop | 79/8 | 1692073190 | Music126/dd50c790-99ac-d3d0-5ab8-00001a50436c/333.png | 0bc634 < artist-40 Paper Monument",
-        "20816 Q413 | Silver Sparrows | Copper Gardens | 2015 · Doom metal | 86/12 | 796220722 | Music126/dd50c790-99ac-d3d0-5ab8-000017df6c64/313.png | 4c6039 < artist-44 Marble Monument"
+        "20816 Q237 | Copper Sparrows | Hollow Mirrors | 2026 · Synth-pop | 82/16 | 27381688 | Music126/dd50c790-99ac-d3d0-5ab8-00002a6297e0/137.png | 867953 < artist-35 Hollow Mirrors"
       ],
       "who": "known"
     },
@@ -5798,9 +5804,9 @@
       "past": [
         "Q203"
       ],
-      "personal": 13,
+      "personal": 12,
       "shelves": [
-        "foryou = Q433 < artist-40; Q329 < artist-20; Q367 < artist-01; Q235 < artist-24; Q161 < artist-09; Q354 < artist-20",
+        "foryou = Q433 < artist-40; Q329 < artist-20; Q235 < artist-24; Q161 < artist-09; Q354 < artist-20",
         "fromyours = Q428 < artist-24; Q489 < artist-15; Q492 < artist-13; Q245 < artist-18; Q202 < artist-51; Q158 < artist-10; Q480 < artist-57",
         "notable = Q428; Q923; Q916; Q489",
         "critics 2026 = Q354 #1; Q459 #2; Q291 #3; Q351 #4; Q237 #5; Q201 #6; Q404 #7; Q372 #8; Q355 #9; Q492 #10; Q214 #11; Q489 #12; Q148 #13",
@@ -5844,25 +5850,25 @@
       "past": [
         "Q147"
       ],
-      "personal": 75,
+      "personal": 76,
       "shelves": [
-        "foryou = Q247 < artist-01; Q433 < artist-40; Q161 < artist-09; Q183 < artist-09; Q164 < artist-44; Q235 < artist-24; Q216 < artist-12; Q239 < artist-56; Q329 < artist-20; Q367 < artist-01; Q349 < artist-44; Q497 < artist-40; Q472 < artist-44; Q240 < artist-36; Q348 < artist-20; Q282 < artist-01; Q257 < artist-48; Q141 < artist-56; Q325 < artist-08",
+        "foryou = Q247 < artist-01; Q433 < artist-40; Q161 < artist-09; Q183 < artist-09; Q164 < artist-44; Q235 < artist-24; Q216 < artist-12; Q239 < artist-56; Q329 < artist-20; Q349 < artist-44; Q497 < artist-40; Q472 < artist-44; Q240 < artist-36; Q348 < artist-20; Q282 < artist-01; Q257 < artist-48; Q141 < artist-56; Q325 < artist-08; Q393 < artist-01",
         "fromyours = Q392 < artist-13; Q193 < artist-36; Q385 < artist-40; Q313 < artist-36; Q339 < artist-43; Q448 < artist-18; Q285 < artist-20; Q459 < artist-36; Q142 < artist-40; Q426 < artist-43; Q458 < artist-57; Q403 < artist-56; Q237 < artist-35; Q400 < artist-47; Q101 < artist-08; Q362 < artist-46; Q421 < artist-20; Q912 < artist-21; Q379 < artist-03; Q274 < artist-40; Q220 < artist-49; Q442 < artist-56; Q169 < artist-03; Q483 < artist-53; Q404 < artist-35; Q178 < artist-01; Q224 < artist-49; Q315 < artist-10; Q492 < artist-13; Q489 < artist-15",
         "trending = Q109 #1 new; Q154 #2 up 2; Q911 #3 same; Q916 #4 up 5; Q921 #5 down 4; Q118 #6 same; Q163 #7 new; Q912 #8 down 4; Q917 #9 down 6; Q922 #10 down 1; Q127 #11 down 10; Q908 #12 down 6",
-        "because artist-12 = Q135 < artist-12; Q304 < artist-12; Q332 < artist-12; Q150 < artist-12; Q272 < artist-12; Q335 < artist-12; Q252 < artist-12; Q462 < artist-12",
+        "because artist-12 = Q135 < artist-12; Q304 < artist-12; Q367 < artist-12; Q332 < artist-12; Q150 < artist-12; Q272 < artist-12; Q335 < artist-12; Q252 < artist-12; Q462 < artist-12",
         "because artist-08 = Q191 < artist-08; Q316 < artist-08; Q328 < artist-08; Q352 < artist-08; Q227 < artist-08",
         "soon = Q354; Q114; Q385; Q313; Q339; Q448; Q285; Q459; Q142; Q103; Q201; Q426; Q291; Q458; Q403; Q222; Q464; Q237; Q152; Q306; Q406; Q400; Q265; Q440; Q101; Q362; Q912; Q421; Q116; Q287",
-        "missing = Q203 < artist-09 1 of 6; Q328 < artist-18 1 of 3; Q175 < artist-53 1 of 4; Q118 < artist-90 1 of 6; Q147 < artist-10 1 of 7; Q149 < artist-35 1 of 7; Q389 < artist-15 1 of 6; Q135 < artist-38 1 of 3; Q277 < artist-31 2 of 9; Q303 < artist-49 1 of 5; Q280 < artist-14 2 of 5; Q234 < artist-43 1 of 8; Q345 < artist-03 1 of 3",
+        "missing = Q203 < artist-09 1 of 6; Q328 < artist-18 1 of 3; Q175 < artist-53 1 of 4; Q118 < artist-90 1 of 6; Q147 < artist-10 1 of 7; Q389 < artist-15 1 of 6; Q135 < artist-38 1 of 3; Q300 < artist-35 2 of 7; Q277 < artist-31 2 of 9; Q303 < artist-49 1 of 5; Q280 < artist-14 2 of 5; Q234 < artist-43 1 of 8; Q345 < artist-03 1 of 3",
         "bestsellers = Q109 #1 new; Q908 #2 up 2; Q915 #3 same; Q922 #4 up 5; Q145 #5 down 4; Q912 #6 same; Q919 #7 new; Q118 #8 down 4; Q909 #9 down 6; Q916 #10 down 1; Q923 #11 down 10; Q154 #12 down 6",
         "mostplayed = Q109 #1 new; Q912 #2 up 2; Q923 #3 same; Q910 #4 up 5; Q921 #5 down 4; Q908 #6 same; Q919 #7 new; Q154 #8 down 4; Q917 #9 down 6; Q136 #10 down 1; Q915 #11 down 10; Q118 #12 down 6",
         "gems = Q462; Q389; Q328; Q329; Q473; Q472; Q479; Q363; Q352; Q487; Q460; Q425; Q413; Q418; Q340; Q382; Q410; Q332; Q494; Q477; Q436",
-        "decades = 2020: 1 of 18, Q110 Q148 Q186 Q190; 2010: 2 of 31, Q112 Q134 Q143 Q146; 2000: 4 of 26, Q128 Q130 Q181 Q189; 1990: 1 of 27, Q106 Q107 Q108 Q129; 1980: 1 of 33, Q119 Q144 Q147 Q149; 1970: 3 of 22, Q117 Q118 Q155 Q203; 1960: 2 of 27, Q105 Q126 Q132 Q175; 1950: 2 of 14, Q113 Q121 Q161 Q231"
+        "decades = 2020: 1 of 18, Q110 Q148 Q186 Q190; 2010: 2 of 31, Q112 Q134 Q143 Q146; 2000: 4 of 26, Q128 Q130 Q181 Q189; 1990: 1 of 27, Q106 Q107 Q108 Q129; 1980: 2 of 33, Q119 Q144 Q147 Q149; 1970: 3 of 22, Q117 Q118 Q155 Q203; 1960: 2 of 27, Q105 Q126 Q132 Q175; 1950: 2 of 14, Q113 Q121 Q161 Q231"
       ],
       "today": "Q147 < artist-10 0.443435",
       "week": [
         "20486 Q147 | Electric Monument | Marble Atlas | 1985 · Hard bop | 83/11 | 1506853212 | Music126/dd50c790-99ac-d3d0-5ab8-000019ec3d4d/47.png | babbcd < artist-10 Marble Atlas",
         "20487 Q247 | Salt Meridian | Burning Weather | 2021 · Comedy | 95/17 | 44918803 | Music126/dd50c790-99ac-d3d0-5ab8-000010a34f89/147.png | 814463 < artist-01 Glass Signals",
-        "20488 Q149 | Burning Monument (Live) | Hollow Mirrors | 1989 · Dream pop | 82/22 | 19947804 | Music126/dd50c790-99ac-d3d0-5ab8-000013517510/49.png | 6e8491 < artist-35 Hollow Mirrors",
+        "20488 Q233 | Salt Gardens | Silver Orchard | 2023 · Alternative rock | 0/0 | 1310465695 | Music126/dd50c790-99ac-d3d0-5ab8-00000d49eb22/133.png | 1017f7 < artist-09 Burning Sparrows",
         "20489 Q175 | Winter Lanterns | Distant Gardens & Copper Meridian and Friends | 1960 · Comedy | 97/22 | 1704979895 | Music126/dd50c790-99ac-d3d0-5ab8-000025569fc8/75.png | 2e97ba < artist-53 Distant Gardens",
         "20490 Q164 | Broken Mirrors | Quiet Static and Friends | 1996 · Hard bop | 95/19 | 451501244 | Music126/dd50c790-99ac-d3d0-5ab8-00000b1c8177/64.png | 600758 < artist-44 Marble Monument",
         "20491 Q203 | Violet Harbour | Burning Sparrows | 1975 · Doom metal | 92/23 | 1427572883 | Music126/dd50c790-99ac-d3d0-5ab8-000001f775b5/103.png | 185fce < artist-09 Burning Sparrows",
@@ -6108,18 +6114,22 @@
     "artist-57 1.766663 0 0 18",
     "artist-90 1.438737 0 0 10",
     "pop alternative metal jazz electronic",
-    "Q100 part 1",
+    "Q100 held",
     "Q103 owned",
     "Q111 owned",
     "Q114 wanted",
     "Q115 dismissed",
+    "Q116 held",
     "Q122 part 6",
     "Q125 wanted",
     "Q126 dismissed",
+    "Q127 held",
     "Q133 part 1",
     "Q136 wanted",
     "Q137 dismissed",
+    "Q138 held",
     "Q144 owned",
+    "Q149 held",
     "Q155 part 6",
     "Q166 part 1",
     "Q177 owned",
@@ -6440,13 +6450,13 @@
       "family": null,
       "kind": "foryou",
       "number": 0,
-      "shelf": "foryou = Q247 < artist-01; Q225 < artist-44; Q239 < artist-56; Q183 < artist-09; Q279 < artist-09; Q216 < artist-12; Q367 < artist-01; Q433 < artist-40; Q349 < artist-44; Q329 < artist-20; Q354 < artist-20; Q240 < artist-36; Q497 < artist-40; Q479 < artist-44; Q282 < artist-01; Q311 < artist-08; Q235 < artist-24; Q257 < artist-48; Q141 < artist-56"
+      "shelf": "foryou = Q247 < artist-01; Q225 < artist-44; Q239 < artist-56; Q183 < artist-09; Q279 < artist-09; Q216 < artist-12; Q433 < artist-40; Q349 < artist-44; Q329 < artist-20; Q354 < artist-20; Q240 < artist-36; Q497 < artist-40; Q479 < artist-44; Q282 < artist-01; Q311 < artist-08; Q235 < artist-24; Q182 < artist-01; Q257 < artist-48; Q141 < artist-56"
     },
     {
       "family": "alternative",
       "kind": "foryou",
       "number": 0,
-      "shelf": "foryou = Q225 < artist-44; Q183 < artist-09; Q279 < artist-09; Q216 < artist-12; Q367 < artist-01; Q329 < artist-20"
+      "shelf": "foryou = Q225 < artist-44; Q183 < artist-09; Q279 < artist-09; Q216 < artist-12; Q329 < artist-20"
     },
     {
       "family": null,
@@ -6536,13 +6546,13 @@
       "family": null,
       "kind": "missing",
       "number": 0,
-      "shelf": "missing = Q203 < artist-09 1 of 6; Q328 < artist-18 2 of 5; Q332 < artist-40 1 of 8; Q462 < artist-20 1 of 5; Q346 < artist-28 1 of 3; Q175 < artist-53 1 of 5; Q340 < artist-47 1 of 3; Q118 < artist-90 1 of 6; Q147 < artist-10 1 of 8; Q149 < artist-35 1 of 10; Q389 < artist-15 1 of 7; Q135 < artist-38 1 of 3; Q277 < artist-31 3 of 10; Q220 < artist-49 1 of 7; Q280 < artist-14 2 of 5; Q234 < artist-43 1 of 9; Q169 < artist-03 1 of 5"
+      "shelf": "missing = Q203 < artist-09 1 of 6; Q328 < artist-18 2 of 5; Q332 < artist-40 1 of 8; Q462 < artist-20 1 of 5; Q346 < artist-28 1 of 3; Q175 < artist-53 1 of 5; Q340 < artist-47 1 of 3; Q118 < artist-90 1 of 6; Q147 < artist-10 1 of 8; Q389 < artist-15 1 of 7; Q135 < artist-38 1 of 3; Q237 < artist-35 2 of 10; Q277 < artist-31 3 of 10; Q220 < artist-49 1 of 7; Q280 < artist-14 2 of 5; Q234 < artist-43 1 of 9; Q169 < artist-03 1 of 5"
     },
     {
       "family": "alternative",
       "kind": "missing",
       "number": 0,
-      "shelf": "missing = Q328 < artist-18 2 of 5; Q340 < artist-47 1 of 3; Q149 < artist-35 1 of 10; Q169 < artist-03 1 of 5"
+      "shelf": "missing = Q328 < artist-18 2 of 5; Q340 < artist-47 1 of 3; Q169 < artist-03 1 of 5"
     },
     {
       "family": null,
@@ -6608,13 +6618,13 @@
       "family": null,
       "kind": "decades",
       "number": 0,
-      "shelf": "decades = 2020: 4 of 59, Q101 Q103 Q110 Q115; 2010: 2 of 31, Q112 Q134 Q143 Q146; 2000: 4 of 26, Q128 Q130 Q181 Q189; 1990: 1 of 27, Q106 Q107 Q108 Q129; 1980: 1 of 33, Q119 Q144 Q147 Q149; 1970: 3 of 22, Q117 Q118 Q155 Q203; 1960: 2 of 27, Q105 Q126 Q132 Q175; 1950: 2 of 14, Q113 Q121 Q161 Q231"
+      "shelf": "decades = 2020: 5 of 59, Q101 Q103 Q110 Q115; 2010: 2 of 31, Q112 Q134 Q143 Q146; 2000: 4 of 26, Q128 Q130 Q181 Q189; 1990: 1 of 27, Q106 Q107 Q108 Q129; 1980: 2 of 33, Q119 Q144 Q147 Q149; 1970: 3 of 22, Q117 Q118 Q155 Q203; 1960: 2 of 27, Q105 Q126 Q132 Q175; 1950: 2 of 14, Q113 Q121 Q161 Q231"
     },
     {
       "family": "alternative",
       "kind": "decades",
       "number": 0,
-      "shelf": "decades = 2020: 0 of 14, Q152 Q169 Q211 Q305; 2010: 0 of 8, Q112 Q143 Q191 Q260; 2000: 2 of 7, Q130 Q908 Q364 Q419; 1990: 0 of 5, Q174 Q330 Q340 Q425; 1980: 0 of 5, Q149 Q183 Q284 Q394; 1960: 1 of 8, Q105 Q184 Q225 Q909; 1950: 1 of 6, Q278 Q279 Q320 Q328"
+      "shelf": "decades = 2020: 0 of 14, Q152 Q169 Q211 Q305; 2010: 0 of 8, Q112 Q143 Q191 Q260; 2000: 2 of 7, Q130 Q908 Q364 Q419; 1990: 0 of 5, Q174 Q330 Q340 Q425; 1980: 1 of 5, Q149 Q183 Q284 Q394; 1960: 1 of 8, Q105 Q184 Q225 Q909; 1950: 1 of 6, Q278 Q279 Q320 Q328"
     }
   ],
   "wanted": [

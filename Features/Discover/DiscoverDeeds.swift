@@ -10,6 +10,7 @@ final class DiscoverDeeds {
         case play
         case openShelved
         case want(Bool)
+        case own(Bool)
         case get
         case hear(isOn: Bool)
         case openArtist
@@ -21,6 +22,7 @@ final class DiscoverDeeds {
             case .play: DiscoverCopy.play
             case .openShelved: String(localized: "Go to Album")
             case .want(let isWanted): DiscoverCopy.want(!isWanted)
+            case .own(let isHeld): DiscoverCopy.own(!isHeld)
             case .get: DiscoverCopy.getIt
             case .hear(let isOn): isOn ? String(localized: "Pause Preview") : String(localized: "Play Preview")
             case .openArtist: String(localized: "Go to Artist")
@@ -34,6 +36,7 @@ final class DiscoverDeeds {
             case .play: "play.fill"
             case .openShelved: "square.stack"
             case .want(let isWanted): isWanted ? "plus.circle" : "minus.circle"
+            case .own(let isHeld): isHeld ? "opticaldisc" : "xmark.circle"
             case .get: "arrow.down.to.line"
             case .hear(let isOn): isOn ? "pause.fill" : "play.circle"
             case .openArtist: "music.mic"
@@ -57,6 +60,16 @@ final class DiscoverDeeds {
 
     var world: Discover.World? { store.edition?.world }
 
+    /// What the main button of an album does: plays one the library has, takes the mark off one that is owned elsewhere, and
+    /// puts any other on the Wantlist or takes it off.
+    static func main(at place: Discover.Place) -> Deed {
+        switch place {
+        case .owned: .play
+        case .held: .own(false)
+        case .part, .wanted, .none: .want(place != .wanted)
+        }
+    }
+
     /// The menu of an album wherever it stands, in groups. `isOnItsPage` leaves out what its page shows as buttons.
     func menu(for album: Discover.Album, isOnItsPage: Bool = false) -> [[Deed]] {
         let place = store.standing(of: album)
@@ -64,11 +77,13 @@ final class DiscoverDeeds {
         if place == .owned {
             first = [.play, .openShelved]
             if !isOnItsPage, store.isToBeBettered(album) { first.append(.get) }
-        } else if !isOnItsPage {
-            first = [.want(place != .wanted), .get]
+        } else {
+            if !isOnItsPage, place != .held { first.append(.want(place != .wanted)) }
+            first.append(.own(place != .held))
+            if !isOnItsPage { first.append(.get) }
         }
         if album.apple > 0, !isOnItsPage { first.append(.hear(isOn: isHeard(album))) }
-        let canRefuse = place != .owned && !album.isOnlyApples
+        let canRefuse = !place.isTheirs && !album.isOnlyApples
         return [first, [.openArtist, .share], canRefuse ? [.dismiss] : []].filter { !$0.isEmpty }
     }
 
@@ -76,6 +91,12 @@ final class DiscoverDeeds {
         store.want(album, isWanted)
         if isWanted { FlaccyLifestream.used(.discoverWant) }
         say(isWanted ? String(localized: "Added to Wantlist") : String(localized: "Removed from Wantlist"), isWanted)
+    }
+
+    /// Marks an album as one the person owns outside of the library, or takes that back, either with a way back.
+    func own(_ album: Discover.Album, _ isHeld: Bool) {
+        let takeBack = store.own(album, isHeld)
+        offerBack(DiscoverCopy.marked(album.title, isHeld), takeBack)
     }
 
     /// The library's own copy of an album, when it has one.

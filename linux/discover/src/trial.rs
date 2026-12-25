@@ -68,7 +68,7 @@ pub fn show(folder: &Path, database: Option<&Path>, days: i64, family: Option<&s
     let person = match database {
         Some(database) => {
             let shelf = shelf(database)?;
-            let mut library = known(&shelf.albums, &shelf.plays, HashSet::new(), HashSet::new());
+            let mut library = known(&shelf.albums, &shelf.plays, HashSet::new(), HashSet::new(), HashSet::new());
             library.owned.iter_mut().zip(&shelf.songs).for_each(|(owned, songs)| owned.songs = *songs);
             let started = std::time::Instant::now();
             let person = Person::new(&world, &library);

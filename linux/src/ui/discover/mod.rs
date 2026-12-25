@@ -44,6 +44,7 @@ pub use lacking::Lacking;
 pub use states::cite;
 
 use crate::app::AppCore;
+use crate::discover::Marked;
 use crate::ui::{leave_now_playing, toasts, Ui};
 use adw::prelude::*;
 use flaccy_shared::discover::album::Album;
@@ -61,10 +62,25 @@ pub fn open(ui: &Rc<Ui>, album: &Rc<Album>) {
 
 /// The toast after an album is said no to, with the way back.
 pub fn dismissed_toast(core: &Rc<AppCore>, id: &str, title: &str) -> adw::Toast {
-    let toast = toasts::toast(&copy::dismissed(title));
+    let (core, id) = (Rc::clone(core), id.to_string());
+    undoable(&copy::dismissed(title), move || core.discover().store.dismiss(&id, false))
+}
+
+/// The toast after an album is marked as owned or no longer is, with the way
+/// back.
+pub fn marked_toast(core: &Rc<AppCore>, marked: &Marked) -> adw::Toast {
+    let (core, own) = (Rc::clone(core), marked.clone());
+    undoable(&copy::marked(&marked.album.title, marked.is_held), move || {
+        if !core.discover().store.undo(&own) {
+            core.toast(copy::WANTLIST_NOT_SAVED);
+        }
+    })
+}
+
+fn undoable(words: &str, undo: impl Fn() + 'static) -> adw::Toast {
+    let toast = toasts::toast(words);
     toast.set_button_label(Some("Undo"));
     toast.set_timeout(10);
-    let (core, id) = (Rc::clone(core), id.to_string());
-    toast.connect_button_clicked(move |_| core.discover().store.dismiss(&id, false));
+    toast.connect_button_clicked(move |_| undo());
     toast
 }

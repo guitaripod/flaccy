@@ -20,6 +20,7 @@ const LIFT_MS: u32 = 160;
 pub enum Job {
     Want,
     Wanted,
+    Held,
     Play,
     Hear,
     Pause,
@@ -29,6 +30,7 @@ impl From<Place> for Job {
     fn from(place: Place) -> Self {
         match place {
             Place::Owned => Job::Play,
+            Place::Held => Job::Held,
             Place::Wanted => Job::Wanted,
             Place::Part(_) | Place::None => Job::Want,
         }
@@ -36,10 +38,17 @@ impl From<Place> for Job {
 }
 
 impl Job {
+    /// Whether it says how an album stands, which stays in sight without the
+    /// pointer.
+    pub fn is_a_mark(self) -> bool {
+        matches!(self, Job::Wanted | Job::Held)
+    }
+
     pub fn icon(self) -> &'static str {
         match self {
             Job::Want => "flaccy-add-symbolic",
             Job::Wanted => "flaccy-check-symbolic",
+            Job::Held => "flaccy-disc-symbolic",
             Job::Play => "flaccy-play-symbolic",
             Job::Hear => "flaccy-headphones-symbolic",
             Job::Pause => "flaccy-pause-symbolic",
@@ -50,6 +59,7 @@ impl Job {
         match self {
             Job::Want => copy::want(false),
             Job::Wanted => copy::want(true),
+            Job::Held => copy::own(true),
             Job::Play => copy::PLAY,
             Job::Hear => copy::hear(false),
             Job::Pause => copy::hear(true),
@@ -289,7 +299,7 @@ impl Tile {
             let button = buttons[at].get_or_insert_with(|| self.button(at));
             button.set_icon_name(corner.job.icon());
             button.set_tooltip_text(Some(corner.job.words()));
-            for (class, is_worn) in [("on-page", corner.is_on_page), ("wanted", corner.job == Job::Wanted)] {
+            for (class, is_worn) in [("on-page", corner.is_on_page), ("wanted", corner.job.is_a_mark())] {
                 if is_worn { button.add_css_class(class) } else { button.remove_css_class(class) }
             }
             button.set_child_visible(true);

@@ -134,14 +134,14 @@ final class MacDiscoverCardView: MacDiscoverTile {
         }
     }
 
-    /// The buttons are made when the pointer first comes; the tick of a wanted album and the sound of one that is heard
+    /// The buttons are made when the pointer first comes; the mark of a wanted album or an owned one and the sound of one that is heard
     /// stay without it.
     private func dressButtons() {
-        let isWanted = place == .wanted
-        if isHovered || isWanted {
+        let job = MacDiscoverCornerButton.Job(place)
+        if isHovered || job.isAMark {
             let button = corner ?? button { [weak self] in self?.onCorner?() }
             corner = button
-            button.job = MacDiscoverCornerButton.Job(place)
+            button.job = job
             button.isHidden = false
         } else {
             corner?.isHidden = true

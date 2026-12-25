@@ -44,6 +44,7 @@ nonisolated extension DiscoverCopy {
     static func standing(_ place: Discover.Place, of songs: Int) -> String? {
         switch place {
         case .owned: inYourLibrary
+        case .held: youOwnThis
         case .part(let have): String(localized: "You have \(have) of \(songs) songs")
         case .wanted: onYourWantlist
         case .none: nil

@@ -49,6 +49,7 @@ DISCOVER_PAGES = {
     "discover-filters": "filters:everything",
     "discover-search": "search:the",
     "discover-get-it": "get",
+    "discover-owned": "own",
     "discover-hear": "hear",
     "search-discover": "find:songs the",
     "artist-lacking": "artist:Meridian Wolde",
@@ -277,7 +278,7 @@ def look(client, home, world, names, out, size, name, settle, kept):
     found += sorted({line[:200] for line in said.splitlines() if re.search(r"panicked at|-CRITICAL \*\*", line)})
     if "DISCOVER" in wanted and not re.search(r"DISCOVER SHOTS DONE$", said, re.MULTILINE):
         found.append("the page did not come in time or came without its catalog")
-    found += re.findall(r"PREVIEWS DRILL FAILED.*", said)
+    found += re.findall(r"(?:PREVIEWS|OWN) DRILL FAILED.*", said)
     return found + (["the client ended by itself"] if ended else [])
 
 

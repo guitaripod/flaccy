@@ -45,9 +45,9 @@ public enum DiscoverLibrary {
         return lead == whole ? [whole] : [whole, lead]
     }
 
-    /// What Discover needs to know of the person: their albums, and everyone they have songs or plays of. `wanted` and
-    /// `dismissed` are albums' ids.
-    public static func known(albums: [Shelved], plays: [Plays], wanted: Set<String>, dismissed: Set<String>) -> Discover.Library {
+    /// What Discover needs to know of the person: their albums, and everyone they have songs or plays of. `wanted`, `held`
+    /// and `dismissed` are albums' ids.
+    public static func known(albums: [Shelved], plays: [Plays], wanted: Set<String>, held: Set<String> = [], dismissed: Set<String>) -> Discover.Library {
         var heard: [[String]: Discover.Heard] = [:]
         var owned: [Discover.Owned] = []
         owned.reserveCapacity(albums.count)
@@ -63,7 +63,7 @@ public enum DiscoverLibrary {
             known.recent += played.recent
             heard[names] = known
         }
-        return Discover.Library(heard: heard.values.sorted { $0.names.lexicographicallyPrecedes($1.names) }, owned: owned, wanted: wanted, dismissed: dismissed)
+        return Discover.Library(heard: heard.values.sorted { $0.names.lexicographicallyPrecedes($1.names) }, owned: owned, wanted: wanted, held: held, dismissed: dismissed)
     }
 
     /// Where the catalogue has the album a title and a credit name, as a Wantlist line or an artist's page has them.

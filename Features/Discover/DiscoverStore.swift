@@ -43,7 +43,7 @@ final class DiscoverStore {
     private var isWanted = false
     /// The pages outside of Discover that have the catalogue on loan.
     private let borrowers = NSHashTable<AnyObject>.weakObjects()
-    /// The day's album when it was said no to, for it to come back if that is taken back.
+    /// The day's album when it was said no to or marked as owned, for it to come back if that is taken back.
     private var refused: Discover.Leaf?
     /// The library's albums by title and credit, for an album the catalogue in hand does not hold.
     private var shelf: [String: Album]?
@@ -246,7 +246,7 @@ final class DiscoverStore {
         guard let edition, edition.isWhole else { return }
         let world = edition.world
         let past = memory.past(before: day.number)
-        if let kept = memory.leaf(of: day.number), let album = world.place(kept.id), !person.dismissed.contains(album) {
+        if let kept = memory.leaf(of: day.number), let album = world.place(kept.id), !person.dismissed.contains(album), !person.held.contains(album) {
             pick = Discover.Pick(album: album, because: kept.becauseID.isEmpty ? nil : world.artist(id: kept.becauseID), score: 0)
         } else {
             pick = Discover.Taste.today(world, person, day, past: past)
@@ -328,11 +328,13 @@ final class DiscoverStore {
 
     /// The same for several of them.
     func standings(of albums: [Discover.Album]) -> [Discover.Place] {
+        lazy var held = Set(WantlistService.shared.heldAlbums().map(\.normKey))
         lazy var wanted = Set(WantlistService.shared.wantedItems().map(\.normKey))
         return albums.map { album in
             if let world = edition?.world, let place = world.place(album.id) { return person.place(world, place) }
             if named(album) != nil { return .owned }
-            return wanted.contains(WantlistService.normKey(kind: .album, title: album.title, artist: album.credit)) ? .wanted : .none
+            let key = WantlistService.normKey(kind: .album, title: album.title, artist: album.credit)
+            return held.contains(key) ? .held : wanted.contains(key) ? .wanted : .none
         }
     }
 
@@ -379,18 +381,48 @@ final class DiscoverStore {
         changed()
     }
 
+    /// Marks an album as one the person owns outside of the library, or takes that back, one the catalogue does not hold
+    /// included. It is not offered again while it is marked, and another takes its place when it was the day's. Answers what
+    /// undoes it.
+    func own(_ album: Discover.Album, _ isHeld: Bool) -> () -> Void {
+        guard isHeld else {
+            disown(album, before: nil)
+            return { [self] in _ = own(album, true) }
+        }
+        let before = WantlistService.shared.own(title: album.title, artist: album.credit, imageURL: Discover.cover(album.art, pixels: 600)?.absoluteString)
+        edition?.world.place(album.id).map { person.hold($0, true) }
+        offerAgain(album.id, false)
+        return { [self] in disown(album, before: before) }
+    }
+
+    /// Takes back that an album is owned, and has it stand on the Wantlist again when it did `before`.
+    private func disown(_ album: Discover.Album, before: WantlistRecord?) {
+        WantlistService.shared.disown(title: album.title, artist: album.credit, before: before)
+        if let place = edition?.world.place(album.id) {
+            person.hold(place, false)
+            let wasWanted = before.map { $0.state == WantlistState.wanted.rawValue && $0.source == WantlistSource.manual.rawValue } ?? false
+            if wasWanted { person.want(place, true) }
+        }
+        offerAgain(album.id, true)
+    }
+
     /// Says no to an album by its id, or takes that back. What is said no to is not offered again, and another album takes the
     /// place of one that was the day's.
     func dismiss(_ album: String, _ isDismissed: Bool) {
         memory.dismiss(album, isDismissed)
-        if isDismissed {
+        edition?.world.place(album).map { person.dismiss($0, isDismissed) }
+        offerAgain(album, !isDismissed)
+    }
+
+    /// Goes on after an album may no longer be the day's, or may be again: one that was it comes back.
+    private func offerAgain(_ album: String, _ mayBe: Bool) {
+        if !mayBe {
             refused = leaf.flatMap { $0.id == album ? $0 : nil } ?? refused
         } else if let refused, refused.id == album {
             self.refused = nil
             if refused.day == Self.day(at: now()).number { lay([refused]) }
         }
-        guard let world = edition?.world else { return read(asks: false) }
-        if let place = world.place(album) { person.dismiss(place, isDismissed) }
+        guard edition != nil else { return read(asks: false) }
         pickForTheDay()
         changed()
     }

@@ -104,13 +104,27 @@ final class DiscoverActionRow: UIView {
     }
 
     static let getSymbol = "arrow.down.to.line"
+    static let heldSymbol = DiscoverCopy.heldSymbol
 
     /// The main button's word, its symbol and what VoiceOver says for it, wherever the album stands with the person.
-    static func title(at place: Discover.Place) -> String { place == .owned ? DiscoverCopy.play : DiscoverCopy.wantlistButton }
+    static func title(at place: Discover.Place) -> String {
+        switch place {
+        case .owned: DiscoverCopy.play
+        case .held: DiscoverCopy.owned
+        case .part, .wanted, .none: DiscoverCopy.wantlistButton
+        }
+    }
 
-    static func symbol(at place: Discover.Place) -> String { place == .owned ? "play.fill" : place == .wanted ? "checkmark" : "plus" }
+    static func symbol(at place: Discover.Place) -> String {
+        switch place {
+        case .owned: "play.fill"
+        case .held: heldSymbol
+        case .wanted: "checkmark"
+        case .part, .none: "plus"
+        }
+    }
 
-    static func spoken(at place: Discover.Place) -> String { place == .owned ? DiscoverCopy.play : DiscoverCopy.want(place == .wanted) }
+    static func spoken(at place: Discover.Place) -> String { DiscoverCopy.corner(place) }
 
     /// `canGet` keeps Get It beside an album the library has, for a copy that lacks songs or is a lossy one.
     func show(_ place: Discover.Place, canPreview: Bool, isPreviewing: Bool, canGet: Bool = false) {

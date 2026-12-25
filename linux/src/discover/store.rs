@@ -7,6 +7,7 @@
 
 use super::covers::Covers;
 use crate::app::AppCore;
+use crate::db::discover::{Before, OWNED};
 use crate::db::{Db, WantlistItemRow};
 use crate::events::AppEvent;
 use crate::logger;
@@ -67,6 +68,15 @@ impl Today {
 /// the page holds it.
 pub struct Loan;
 
+/// That an album was marked as owned, or that this was taken back, as much of it
+/// as it takes to undo.
+#[derive(Clone, Debug)]
+pub struct Marked {
+    pub album: Album,
+    pub is_held: bool,
+    before: Option<Before>,
+}
+
 /// What the reading thread hands over.
 enum News {
     Edition(Arc<Edition>, Person),
@@ -100,8 +110,8 @@ pub struct Store {
     stocked_at: Cell<Option<Instant>>,
     /// How many pixels wide Home shows a cover, once it has said so.
     home_pixels: Cell<Option<u32>>,
-    /// The day's album when it was said no to, for it to come back if that is
-    /// taken back.
+    /// The day's album when it was said no to or marked as owned, for it to
+    /// come back if that is taken back.
     refused: RefCell<Option<Leaf>>,
     /// The library's albums by title and credit, for an album the catalogue in
     /// hand does not hold.
@@ -356,7 +366,7 @@ impl Store {
         let (world, person, today) = (&edition.world, self.person(), self.today());
         let past = self.memory.borrow().past(today.number);
         let kept = self.memory.borrow().leaf(today.number).and_then(|leaf| {
-            let album = world.place(&leaf.album).filter(|album| !person.dismissed.contains(album))?;
+            let album = world.place(&leaf.album).filter(|album| !person.dismissed.contains(album) && !person.held.contains(album))?;
             let because = world.catalog.artists.iter().position(|artist| !artist.id.is_empty() && artist.id == leaf.because_id);
             Some(Pick { album, because, score: 0.0 })
         });
@@ -444,7 +454,14 @@ impl Store {
             return Place::Owned;
         }
         let key = wanted_key(album);
-        if core.db.fetch_wanted_items().iter().any(|item| item.norm_key == key) { Place::Wanted } else { Place::None }
+        let is_among = |items: Vec<WantlistItemRow>| items.iter().any(|item| item.norm_key == key);
+        if is_among(core.db.fetch_held_albums()) {
+            Place::Held
+        } else if is_among(core.db.fetch_wanted_items()) {
+            Place::Wanted
+        } else {
+            Place::None
+        }
     }
 
     /// The library's album of the same title and credit.
@@ -460,17 +477,7 @@ impl Store {
     pub fn want(&self, album: &Album, is_wanted: bool) -> bool {
         let Some(core) = self.core.upgrade() else { return false };
         let written = if is_wanted {
-            core.db.want_by_hand(&WantlistItemRow {
-                norm_key: wanted_key(album),
-                kind: "album".into(),
-                title: album.title.clone(),
-                artist: album.credit.clone(),
-                image_url: covers::address(&album.art, 600),
-                source: "manual".into(),
-                score: 1_000.0,
-                reason: "Added by you".into(),
-                play_count: 0,
-            })
+            core.db.want_by_hand(&line_of(album, "manual"))
         } else {
             core.db.set_wantlist_state(&wanted_key(album), "dismissed")
         };
@@ -478,14 +485,55 @@ impl Store {
             logger::error("discover", &format!("the Wantlist could not be written: {error}"));
             return false;
         }
-        if let Some(place) = self.edition().and_then(|edition| edition.world.place(&album.id)) {
-            let mut person = self.person.borrow_mut();
-            let wanted = &mut Arc::make_mut(&mut person).wanted;
-            if is_wanted { wanted.insert(place) } else { wanted.remove(&place) };
-        }
+        self.note(&album.id, |person, place| person.want(place, is_wanted));
         core.hub.emit(&AppEvent::WantlistChanged);
         self.changed();
         true
+    }
+
+    /// Changes what is known of the person and an album of the catalogue in
+    /// hand, ahead of the library being held against it again.
+    fn note(&self, id: &str, change: impl FnOnce(&mut Person, usize)) {
+        if let Some(place) = self.edition().and_then(|edition| edition.world.place(id)) {
+            change(Arc::make_mut(&mut self.person.borrow_mut()), place);
+        }
+    }
+
+    /// Marks an album as one the person owns outside of the library, or takes
+    /// that back, one the catalogue does not hold included. It is not offered
+    /// again while it is marked, and another takes its place when it was the
+    /// day's. Answers what undoes it, none when it could not be written down.
+    pub fn own(self: &Rc<Self>, album: &Album, is_held: bool) -> Option<Marked> {
+        let core = self.core.upgrade()?;
+        let written = if is_held { core.db.own_by_hand(&line_of(album, OWNED)) } else { core.db.disown(&wanted_key(album), None).map(|()| None) };
+        let before = written.inspect_err(|error| logger::error("discover", &format!("an album could not be marked as owned: {error}"))).ok()?;
+        self.follow_mark(&core, album, is_held, false);
+        Some(Marked { album: album.clone(), is_held, before })
+    }
+
+    /// Undoes what `own` did. Answers whether that was written down.
+    pub fn undo(self: &Rc<Self>, marked: &Marked) -> bool {
+        if !marked.is_held {
+            return self.own(&marked.album, true).is_some();
+        }
+        let Some(core) = self.core.upgrade() else { return false };
+        if let Err(error) = core.db.disown(&wanted_key(&marked.album), marked.before.as_ref()) {
+            logger::error("discover", &format!("a mark could not be taken back: {error}"));
+            return false;
+        }
+        self.follow_mark(&core, &marked.album, false, marked.before.as_ref().is_some_and(Before::was_wanted));
+        true
+    }
+
+    fn follow_mark(self: &Rc<Self>, core: &AppCore, album: &Album, is_held: bool, is_wanted: bool) {
+        self.note(&album.id, |person, place| {
+            person.hold(place, is_held);
+            if is_wanted {
+                person.want(place, true);
+            }
+        });
+        core.hub.emit(&AppEvent::WantlistChanged);
+        self.offer_again(&album.id, !is_held);
     }
 
     /// Says no to an album by its id, or takes that back. What is said no to is
@@ -493,18 +541,24 @@ impl Store {
     /// day's.
     pub fn dismiss(self: &Rc<Self>, id: &str, is_dismissed: bool) {
         self.memory.borrow_mut().dismiss(id, is_dismissed);
-        if is_dismissed {
+        self.note(id, |person, place| {
+            if is_dismissed { person.dismissed.insert(place) } else { person.dismissed.remove(&place) };
+        });
+        self.offer_again(id, !is_dismissed);
+    }
+
+    /// Goes on after an album may no longer be the day's, or may be again: one
+    /// that was it comes back.
+    fn offer_again(self: &Rc<Self>, id: &str, may_be: bool) {
+        if !may_be {
             if let Some(leaf) = self.leaf().filter(|leaf| leaf.album == id) {
                 self.refused.replace(Some(leaf));
             }
         } else if let Some(leaf) = self.refused.borrow_mut().take_if(|leaf| leaf.album == id).filter(|leaf| leaf.day == Today::now().number) {
             self.lay(vec![leaf]);
         }
-        let Some(edition) = self.edition() else { return self.read(false, false) };
-        if let Some(place) = edition.world.place(id) {
-            let mut person = self.person.borrow_mut();
-            let dismissed = &mut Arc::make_mut(&mut person).dismissed;
-            if is_dismissed { dismissed.insert(place) } else { dismissed.remove(&place) };
+        if self.edition().is_none() {
+            return self.read(false, false);
         }
         self.pick_for_the_day();
         self.changed();
@@ -571,6 +625,21 @@ impl Store {
 
 fn wanted_key(album: &Album) -> String {
     crate::wantlist::norm_key("album", &album.title, &album.credit)
+}
+
+/// A line of the Wantlist's list for an album, as the person's own doing.
+fn line_of(album: &Album, source: &str) -> WantlistItemRow {
+    WantlistItemRow {
+        norm_key: wanted_key(album),
+        kind: "album".into(),
+        title: album.title.clone(),
+        artist: album.credit.clone(),
+        image_url: covers::address(&album.art, 600),
+        source: source.into(),
+        score: 1_000.0,
+        reason: "Added by you".into(),
+        play_count: 0,
+    }
 }
 
 /// The person's own music as another thread reads it.

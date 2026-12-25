@@ -445,7 +445,7 @@ final class WantlistViewController: NSViewController {
     }
 
     private func setState(_ state: WantlistState, normKey: String, name: String) {
-        WantlistService.shared.setState(state, normKey: normKey)
+        if state == .acquired { WantlistService.shared.markGot(normKey: normKey) } else { WantlistService.shared.setState(state, normKey: normKey) }
         let verb = state == .acquired ? String(localized: "Marked as acquired") : String(localized: "Dismissed")
         MacToast.show("\(verb): \(name)", style: .success, in: view.window)
     }

@@ -510,7 +510,7 @@ extension WantlistViewController: UICollectionViewDelegate {
 
         if !isAlbum || meta.source != "release" {
             actions.append(UIAction(title: String(localized: "Got It"), image: UIImage(systemName: "checkmark.circle")) { _ in
-                WantlistService.shared.setState(.acquired, normKey: meta.normKey)
+                WantlistService.shared.markGot(normKey: meta.normKey)
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
             })
             actions.append(UIAction(title: String(localized: "Not Interested"), image: UIImage(systemName: "hand.thumbsdown"), attributes: .destructive) { _ in
@@ -551,7 +551,7 @@ extension WantlistViewController: UICollectionViewDelegate {
         )
         if meta.source != "release" {
             sheet.addAction(UIAlertAction(title: String(localized: "Got It"), style: .default) { _ in
-                WantlistService.shared.setState(.acquired, normKey: meta.normKey)
+                WantlistService.shared.markGot(normKey: meta.normKey)
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
             })
             sheet.addAction(UIAlertAction(title: String(localized: "Not Interested"), style: .destructive) { _ in

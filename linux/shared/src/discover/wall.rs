@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet};
 use super::album::{Family, Kind};
 use super::copy;
 use super::filter::{Filter, Sort};
-use super::person::{Person, Place};
+use super::person::Person;
 use super::shelves::{self, Card, Leads, Move, ShelfKind, IN_ALL};
 use super::taste::Day;
 use super::world::World;
@@ -68,7 +68,7 @@ impl Wall {
     /// has. `all` is the wall unfiltered, `left` how many its filters leave.
     pub fn summary(self, world: &World, person: &Person, all: &[Card], left: usize) -> String {
         match self {
-            Wall::Prize(_) => copy::owned_of(all.iter().filter(|card| person.place(world, card.album) == Place::Owned).count(), all.len()),
+            Wall::Prize(_) => copy::owned_of(all.iter().filter(|card| person.place(world, card.album).is_theirs()).count(), all.len()),
             _ => copy::albums(left),
         }
     }

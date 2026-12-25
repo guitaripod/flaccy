@@ -22,6 +22,13 @@ nonisolated enum DiscoverCopy {
     static var notInterested: String { String(localized: "Not Interested") }
     static var inYourLibrary: String { String(localized: "In Your Library") }
     static var notInYourLibrary: String { String(localized: "Not in Your Library") }
+    /// The mark of an album the person owns elsewhere.
+    static let heldSymbol = "opticaldisc.fill"
+    /// What the main button of an album says once the person marked it as theirs.
+    static var owned: String { String(localized: "discover.owned", defaultValue: "Owned", comment: "Button on an album the person said they own on a disc or elsewhere") }
+    static var youOwnThis: String { String(localized: "You Own This") }
+    /// What marking an album as owned does, under the words that do it.
+    static var ownLine: String { String(localized: "Discover won't offer it to you again") }
     static var onYourWantlist: String { String(localized: "On Your Wantlist") }
     static var searchPrompt: String { String(localized: "Albums and artists") }
     static var searchDiscover: String { String(localized: "Search Discover") }
@@ -31,10 +38,21 @@ nonisolated enum DiscoverCopy {
         isWanted ? String(localized: "Remove from Wantlist") : String(localized: "Add to Wantlist")
     }
 
+    /// What tells Flaccy of an album owned elsewhere, and takes that back.
+    static func own(_ isHeld: Bool) -> String {
+        isHeld ? String(localized: "I Don't Own This") : String(localized: "I Own This")
+    }
+
+    /// What is said once an album was marked as owned, or no longer is.
+    static func marked(_ title: String, _ isHeld: Bool) -> String {
+        isHeld ? String(localized: "“\(title)” is marked as owned") : String(localized: "“\(title)” is no longer marked as owned")
+    }
+
     /// What the button in a cover's corner does.
     static func corner(_ place: Discover.Place) -> String {
         switch place {
         case .owned: play
+        case .held: own(true)
         case .wanted: want(true)
         case .part, .none: want(false)
         }

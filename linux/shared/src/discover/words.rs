@@ -38,7 +38,7 @@ impl CardWords {
         Self {
             title: album.title.clone(),
             artist: album.credit.clone(),
-            is_about_them: card.years.is_none() && (card.shelf.is_some() || matches!(place, Place::Owned | Place::Part(_))),
+            is_about_them: card.years.is_none() && (card.shelf.is_some() || speaks_of_them(place)),
             spoken: spoken(card, album, &line, place == Place::Wanted),
             line,
         }
@@ -57,11 +57,17 @@ impl CardWords {
     }
 }
 
+/// Whether a card says where the album stands before anything else of it. That
+/// it is on the Wantlist is said by its mark alone.
+fn speaks_of_them(place: Place) -> bool {
+    !matches!(place, Place::Wanted | Place::None)
+}
+
 fn line(card: &Card, on: Option<ShelfKind>, album: &Album, world: &World, place: Place, day: &Day) -> String {
     if let Some(years) = card.years {
         return copy::age(years);
     }
-    if let Some(standing) = matches!(place, Place::Owned | Place::Part(_)).then(|| copy::standing(place, album.songs)).flatten() {
+    if let Some(standing) = speaks_of_them(place).then(|| copy::standing(place, album.songs)).flatten() {
         return standing;
     }
     if let Some((have, of)) = card.shelf {

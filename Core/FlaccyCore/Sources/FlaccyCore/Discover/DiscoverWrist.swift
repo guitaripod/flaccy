@@ -20,6 +20,8 @@ extension Discover {
         public let trending: [Leaf]
         private let owned: [String]
         private let wanted: [String]
+        /// Those they said they own elsewhere, `nil` for none and from a phone that knows of no such thing yet.
+        private let held: [String]?
 
         /// `places` says where each album stands with the person: those of the week first and then the trending ones.
         public init(week: [Leaf], trending: [Leaf], places: [Place]) {
@@ -27,6 +29,8 @@ extension Discover {
             self.trending = trending
             let ids = { (place: Place) in Set(zip(week + trending, places).filter { $0.1 == place }.map(\.0.id)).sorted() }
             (owned, wanted) = (ids(.owned), ids(.wanted))
+            let held = ids(.held)
+            self.held = held.isEmpty ? nil : held
         }
 
         /// Reads what `encoded` wrote, `nil` for anything else.
@@ -49,7 +53,7 @@ extension Discover {
         }
 
         public func place(of album: String) -> Place {
-            owned.contains(album) ? .owned : wanted.contains(album) ? .wanted : .none
+            owned.contains(album) ? .owned : held?.contains(album) == true ? .held : wanted.contains(album) ? .wanted : .none
         }
 
         public func album(_ id: String) -> Leaf? {
@@ -94,7 +98,7 @@ extension Discover {
             wrist = fresh
             wishes = wishes.filter { id, isWanted in
                 let told = fresh.place(of: id)
-                return fresh.album(id) != nil && told != .owned && (told == .wanted) != isWanted
+                return fresh.album(id) != nil && !told.isTheirs && (told == .wanted) != isWanted
             }
         }
 
@@ -104,7 +108,7 @@ extension Discover {
 
         public func place(of album: String) -> Place {
             let told = wrist.place(of: album)
-            guard told != .owned, let isWanted = wishes[album] else { return told }
+            guard !told.isTheirs, let isWanted = wishes[album] else { return told }
             return isWanted ? .wanted : .none
         }
     }

@@ -39,8 +39,10 @@ pub struct Owned {
 pub struct Library {
     pub heard: Vec<Heard>,
     pub owned: Vec<Owned>,
-    /// The ids of albums on the Wantlist and of those said no to.
+    /// The ids of albums on the Wantlist, of those they said they own elsewhere
+    /// and of those said no to.
     pub wanted: HashSet<String>,
+    pub held: HashSet<String>,
     pub dismissed: HashSet<String>,
 }
 
@@ -58,10 +60,20 @@ pub struct Standing {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Place {
     Owned,
+    /// The person said they own it, on a disc or somewhere else the library
+    /// does not see.
+    Held,
     /// Only this many of its songs are in the library.
     Part(u32),
     Wanted,
     None,
+}
+
+impl Place {
+    /// Whether the whole album is theirs, in the library or elsewhere.
+    pub fn is_theirs(self) -> bool {
+        matches!(self, Self::Owned | Self::Held)
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -70,6 +82,8 @@ pub struct Person {
     /// How many songs of each album the library has.
     pub owned: HashMap<usize, u32>,
     pub wanted: HashSet<usize>,
+    /// The albums they said they own elsewhere.
+    pub held: HashSet<usize>,
     pub dismissed: HashSet<usize>,
     /// The families of their music, the most played first.
     pub families: Vec<Family>,
@@ -81,7 +95,7 @@ pub const FEWEST_ARTISTS: usize = 3;
 
 impl Person {
     pub fn new(world: &World, library: &Library) -> Self {
-        let mut person = Self { owned: songs_of_each(world, &library.owned), ..Self::default() };
+        let mut person = Self { owned: songs_of_each(world, &library.owned), held: library.held.iter().filter_map(|id| world.place(id)).collect(), ..Self::default() };
         for heard in &library.heard {
             let Some(artist) = heard.names.iter().find_map(|name| person.artist(world, name)) else { continue };
             let known = person.artists.entry(artist).or_default();
@@ -101,7 +115,7 @@ impl Person {
     fn artist(&self, world: &World, key: &str) -> Option<usize> {
         let named = world.named(key);
         if named.len() > 1 {
-            let count = |artist: &usize| world.albums_of(*artist).iter().filter(|album| self.owned.contains_key(album)).count();
+            let count = |artist: &usize| world.albums_of(*artist).iter().filter(|album| self.has(**album)).count();
             if let Some(mine) = named.iter().max_by_key(|artist| (count(artist), world.popularity(**artist))).filter(|artist| count(artist) > 0) {
                 return Some(*mine);
             }
@@ -137,17 +151,45 @@ impl Person {
 
     pub fn place(&self, world: &World, album: usize) -> Place {
         match self.owned.get(&album) {
-            Some(songs) if is_part(*songs, world.album(album)) => Place::Part(*songs),
-            Some(_) => Place::Owned,
+            Some(songs) if !is_part(*songs, world.album(album)) => Place::Owned,
+            _ if self.held.contains(&album) => Place::Held,
+            Some(songs) => Place::Part(*songs),
             None if self.wanted.contains(&album) => Place::Wanted,
             None => Place::None,
         }
     }
 
-    /// Whether a personal shelf may offer it: not in the library, not on the
-    /// Wantlist and not said no to.
+    /// Whether they have it or some of it, in the library or elsewhere.
+    pub fn has(&self, album: usize) -> bool {
+        self.owned.contains_key(&album) || self.held.contains(&album)
+    }
+
+    /// Notes that an album went on the Wantlist or came off it, ahead of the
+    /// library being held against the catalogue again.
+    pub fn want(&mut self, album: usize, is_wanted: bool) {
+        if is_wanted {
+            self.wanted.insert(album);
+            self.held.remove(&album);
+        } else {
+            self.wanted.remove(&album);
+        }
+    }
+
+    /// Notes that they said they own an album elsewhere, which it is then no
+    /// longer wanted for, or took that back.
+    pub fn hold(&mut self, album: usize, is_held: bool) {
+        if is_held {
+            self.held.insert(album);
+            self.wanted.remove(&album);
+        } else {
+            self.held.remove(&album);
+        }
+    }
+
+    /// Whether a personal shelf may offer it: not theirs, not on the Wantlist
+    /// and not said no to.
     pub fn may_be_offered(&self, album: usize) -> bool {
-        !self.owned.contains_key(&album) && !self.wanted.contains(&album) && !self.dismissed.contains(&album)
+        !self.has(album) && !self.wanted.contains(&album) && !self.dismissed.contains(&album)
     }
 }
 
@@ -222,6 +264,28 @@ mod tests {
         assert!(!person.may_be_offered(world.place("Q42").unwrap()));
         assert!(person.may_be_offered(world.place("Q12").unwrap()));
         assert_eq!(person.families, [Family::Rock, Family::Jazz]);
+    }
+
+    #[test]
+    fn p5_an_album_owned_elsewhere_is_theirs_and_never_offered() {
+        let world = world();
+        let mut library = sample::library();
+        library.held.extend(["Q11", "Q12", "Q31"].map(String::from));
+        let mut person = Person::new(&world, &library);
+        let at = |id: &str| world.place(id).unwrap();
+        assert_eq!(["Q11", "Q12", "Q31"].map(|id| person.place(&world, at(id))), [Place::Owned, Place::Held, Place::Held], "the library comes first, and their word before a few songs");
+        assert!(person.has(at("Q12")) && !person.may_be_offered(at("Q12")));
+
+        person.hold(at("Q12"), false);
+        assert!(person.may_be_offered(at("Q12")));
+        person.want(at("Q12"), true);
+        person.hold(at("Q12"), true);
+        assert_eq!(person.place(&world, at("Q12")), Place::Held);
+        person.hold(at("Q12"), false);
+        assert_eq!(person.place(&world, at("Q12")), Place::None, "what is owned is no longer wanted");
+        person.hold(at("Q12"), true);
+        person.want(at("Q12"), true);
+        assert_eq!(person.place(&world, at("Q12")), Place::Wanted);
     }
 
     #[test]

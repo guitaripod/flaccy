@@ -643,6 +643,9 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
             if let AppEvent::DiscoverDismissed { id, title } = event {
                 toasts::show(overlay, ui::discover::dismissed_toast(&toast_core, id, title));
             }
+            if let AppEvent::DiscoverMarked(marked) = event {
+                toasts::show(overlay, ui::discover::marked_toast(&toast_core, marked));
+            }
             if let AppEvent::ScanFinished { added, removed, failure, is_asked } = event {
                 let library_empty = toast_core.library.borrow().tracks.is_empty();
                 if let Some(message) = scan_message(*added, *removed, failure.as_ref(), *is_asked, library_empty, &toast_core.music_root()) {

@@ -87,7 +87,7 @@ const FORGET_ADOPTED_COVERS_SQL: &str = "
           AND own.coverArtData = credited.coverArtData
     )";
 
-mod discover;
+pub mod discover;
 mod library_edit_sync;
 pub(crate) use library_edit_sync::{
     apply_synced_album_details, apply_synced_smart_playlist, apply_synced_song_edit, library_edit_import, SourceSongKeyIndex,
@@ -3381,10 +3381,14 @@ impl Db {
     }
 
     pub fn fetch_wanted_items(&self) -> Vec<WantlistItemRow> {
-        let Ok(mut stmt) = self.conn.prepare(
+        self.fetch_wantlist("state = 'wanted'")
+    }
+
+    fn fetch_wantlist(&self, filter: &str) -> Vec<WantlistItemRow> {
+        let Ok(mut stmt) = self.conn.prepare(&format!(
             "SELECT normKey, kind, title, artist, imageURL, source, score, reason, playCount
-             FROM wantlist WHERE state = 'wanted' ORDER BY score DESC, addedAt DESC",
-        ) else {
+             FROM wantlist WHERE {filter} ORDER BY score DESC, addedAt DESC",
+        )) else {
             return Vec::new();
         };
         let rows = stmt.query_map([], |row| {

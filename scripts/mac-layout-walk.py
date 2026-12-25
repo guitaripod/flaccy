@@ -75,6 +75,7 @@ SCREENS = {
     "discover-filters": ["--shot-discover", "filters:everything"],
     "discover-search": ["--shot-discover", "search:night"],
     "discover-get-it": ["--shot-discover", "get"],
+    "discover-owned": ["--shot-discover", "own:Lowlight Atlas;album:Lowlight Atlas"],
     "search-discover": ["--shot-discover", "find-discover:night"],
     "artist-lacking": ["--shot-discover", "artist:Meridian Wolde"],
     "wantlist": ["--shot-section", "wantlist"],

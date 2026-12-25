@@ -62,8 +62,9 @@ impl<'a> From<&'a Album> for Shelved<'a> {
 }
 
 /// What Discover needs to know of the person: their albums, and everyone they
-/// have songs or plays of. `wanted` and `dismissed` are albums' ids.
-pub fn known<'a>(albums: impl IntoIterator<Item: Into<Shelved<'a>>>, plays: &[Plays], wanted: HashSet<String>, dismissed: HashSet<String>) -> Known {
+/// have songs or plays of. `wanted`, `held` and `dismissed` are albums'
+/// ids.
+pub fn known<'a>(albums: impl IntoIterator<Item: Into<Shelved<'a>>>, plays: &[Plays], wanted: HashSet<String>, held: HashSet<String>, dismissed: HashSet<String>) -> Known {
     let mut heard: HashMap<Vec<String>, Heard> = HashMap::new();
     let mut owned = Vec::new();
     for album in albums {
@@ -80,7 +81,7 @@ pub fn known<'a>(albums: impl IntoIterator<Item: Into<Shelved<'a>>>, plays: &[Pl
     }
     let mut heard: Vec<Heard> = heard.into_iter().map(|(names, known)| Heard { names, ..known }).collect();
     heard.sort_by(|a, b| a.names.cmp(&b.names));
-    Known { heard, owned, wanted, dismissed }
+    Known { heard, owned, wanted, held, dismissed }
 }
 
 #[cfg(test)]
@@ -97,7 +98,7 @@ mod tests {
             Shelved { title: "Kid A", artist: "RADIOHEAD", year: None, songs: 10 },
         ];
         let plays = [Plays { credit: "Radiohead".into(), all: 40, recent: 3 }, Plays { credit: "Radiohead feat. Nobody".into(), all: 2, recent: 1 }];
-        let known = known(albums, &plays, HashSet::new(), HashSet::new());
+        let known = known(albums, &plays, HashSet::new(), HashSet::new(), HashSet::new());
         assert_eq!(known.heard, [Heard { names: vec!["radiohead".into()], songs: 21, plays: 42, recent: 4 }]);
         assert_eq!((known.owned.len(), known.owned[0].year, known.owned[1].year), (2, 2001, 0));
     }

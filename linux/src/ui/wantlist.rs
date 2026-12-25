@@ -390,7 +390,7 @@ fn wantlist_row(ui: &Rc<Ui>, images: &Rc<RemoteImages>, item: &WantlistItemRow) 
         let ui = Rc::clone(ui);
         let norm_key = item.norm_key.clone();
         got_it.connect_clicked(move |_| {
-            if let Err(err) = ui.core.db.set_wantlist_state(&norm_key, "acquired") {
+            if let Err(err) = ui.core.db.got_wantlist_item(&norm_key) {
                 crate::logger::error("wantlist", &format!("state write failed: {err}"));
                 return;
             }

@@ -72,8 +72,8 @@ struct DiscoverAlbumCard: View {
     }
 
     @ViewBuilder private var wantlist: some View {
-        if place == .owned {
-            Label("In Your Library", systemImage: "checkmark")
+        if place.isTheirs {
+            Label(place == .held ? "You Own This" : "In Your Library", systemImage: place == .held ? "opticaldisc.fill" : "checkmark")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } else {

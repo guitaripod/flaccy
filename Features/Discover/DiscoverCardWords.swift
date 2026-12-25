@@ -41,6 +41,7 @@ nonisolated struct DiscoverCardWords: Hashable, Sendable {
     ) -> String {
         if let years = card.years { return DiscoverCopy.age(years) }
         if place == .owned { return DiscoverCopy.inYourLibrary }
+        if place == .held { return DiscoverCopy.youOwnThis }
         if case .part(let songs) = place { return String(localized: "You have \(songs) of \(album.songs) songs") }
         if let shelf = card.shelf { return DiscoverCopy.ownedOf(shelf.have, shelf.of) }
         if album.isComing(day.date) { return DiscoverCopy.soon(album.date, on: day) }

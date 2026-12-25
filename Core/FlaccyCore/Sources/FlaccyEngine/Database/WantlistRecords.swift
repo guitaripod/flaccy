@@ -11,6 +11,8 @@ public enum WantlistKind: String, Sendable {
 
 public enum WantlistSource: String, Sendable {
     case history, loved, discovery, gap, upgrade, manual
+    /// The person said they own the album outside of the library. Its state is `acquired`, so nothing suggests it again.
+    case owned
 }
 
 public struct WantlistRecord: Codable, FetchableRecord, PersistableRecord, Identifiable, Sendable {

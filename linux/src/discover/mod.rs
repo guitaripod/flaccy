@@ -10,7 +10,7 @@ mod store;
 
 pub use covers::{Ask, Covers, Look};
 pub use previews::{Clip, Command, Previews};
-pub use store::{Loan, Store, Today};
+pub use store::{Loan, Marked, Store, Today};
 
 use crate::app::AppCore;
 use crate::enrichment::USER_AGENT;

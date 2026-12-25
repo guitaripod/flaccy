@@ -323,7 +323,7 @@ extension Discover {
 
         private static func door(_ world: World, _ person: Person, _ leads: Door.Leads, _ albums: [Int]) -> Door {
             let covers = bestKnown(world, albums.filter { !world.album($0).art.isEmpty }).prefix(4)
-            return Door(leads: leads, albums: albums.count, owned: albums.count { person.owned[$0] != nil }, covers: Array(covers))
+            return Door(leads: leads, albums: albums.count, owned: albums.count(where: person.has), covers: Array(covers))
         }
 
         private static func bestKnown(_ world: World, _ albums: [Int]) -> [Int] {

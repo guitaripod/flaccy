@@ -134,13 +134,18 @@ final class MacDiscoverCornerButton: MacHomeInteractiveView {
     enum Job: Hashable {
         case want
         case wanted
+        case held
         case play
         case hear
         case pause
 
+        /// Whether it says how an album stands, which is drawn stronger than what can be done with it.
+        var isAMark: Bool { self == .wanted || self == .held }
+
         init(_ place: Discover.Place) {
             self = switch place {
             case .owned: .play
+            case .held: .held
             case .wanted: .wanted
             case .part, .none: .want
             }
@@ -150,6 +155,7 @@ final class MacDiscoverCornerButton: MacHomeInteractiveView {
             switch self {
             case .want: "plus"
             case .wanted: "checkmark"
+            case .held: DiscoverCopy.heldSymbol
             case .play: "play.fill"
             case .hear: "headphones"
             case .pause: "pause.fill"
@@ -160,6 +166,7 @@ final class MacDiscoverCornerButton: MacHomeInteractiveView {
             switch self {
             case .want: DiscoverCopy.want(false)
             case .wanted: DiscoverCopy.want(true)
+            case .held: DiscoverCopy.own(true)
             case .play: DiscoverCopy.play
             case .hear: String(localized: "Play Preview")
             case .pause: String(localized: "Pause Preview")
@@ -204,7 +211,7 @@ final class MacDiscoverCornerButton: MacHomeInteractiveView {
         toolTip = job.words
         let strength: CGFloat = isPressed ? 1 : isHovered ? 0.85 : 0
         effectiveAppearance.performAsCurrentDrawingAppearance {
-            if job == .wanted {
+            if job.isAMark {
                 layer?.backgroundColor = (standsOnPage ? NSColor.labelColor : .white).withAlphaComponent(isPressed ? 0.75 : 0.96).cgColor
                 icon.contentTintColor = standsOnPage ? .flaccyWindowBackground : .black
             } else if standsOnPage {

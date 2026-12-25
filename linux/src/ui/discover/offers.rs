@@ -14,6 +14,7 @@ use flaccy_library::discover::files::{self, File, Files};
 use flaccy_shared::discover::album::Album;
 use flaccy_shared::discover::copy;
 use flaccy_shared::discover::details::StorePage;
+use flaccy_shared::discover::person::Place;
 use flaccy_shared::discover::stores::{offers, Gives, Offer};
 use gtk::{gio, glib};
 use std::cell::RefCell;
@@ -25,6 +26,8 @@ pub fn present(ui: &Rc<Ui>, album: &Rc<Album>) {
     let body = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(px(18.0)).margin_top(px(4.0)).margin_bottom(px(20.0)).margin_start(px(18.0)).margin_end(px(18.0)).build();
     body.append(&head(&deeds, album));
     let places = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(px(18.0)).build();
+    let elsewhere = adw::PreferencesGroup::new();
+    body.append(&elsewhere);
     body.append(&places);
     let note = paragraph("discover-note");
     note.set_label(copy::OFFERS_NOTE);
@@ -32,7 +35,9 @@ pub fn present(ui: &Rc<Ui>, album: &Rc<Album>) {
     let scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).child(&body).build();
     let toolbar = adw::ToolbarView::builder().content(&scroll).build();
     toolbar.add_top_bar(&adw::HeaderBar::new());
+    elsewhere.set_visible(deeds.discover.store.standing(album) != Place::Owned);
     let dialog = adw::Dialog::builder().title(copy::GET_IT).content_width(px(420.0)).child(&toolbar).build();
+    elsewhere.add(&own_row(&deeds, album, &dialog));
     let country = deeds.discover.store.country().to_string();
     let (own, of, shown) = (Rc::clone(ui), Rc::clone(album), RefCell::new(None));
     let show = move |pages: &[StorePage]| {
@@ -103,6 +108,22 @@ fn stand(ui: &Rc<Ui>, places: &gtk::Box, found: &[Offer]) {
         offers.for_each(|offer| group.add(&row(ui, offer)));
         places.append(&group);
     }
+}
+
+/// The way to say that nothing has to be got, for an album that is on a disc or
+/// somewhere else the library does not see.
+fn own_row(deeds: &Rc<Deeds>, album: &Rc<Album>, dialog: &adw::Dialog) -> adw::ActionRow {
+    let is_held = deeds.discover.store.standing(album) == Place::Held;
+    let row = adw::ActionRow::builder().title(copy::own(is_held)).subtitle(if is_held { copy::YOU_OWN_THIS } else { copy::OWN_LINE }).activatable(true).build();
+    row.add_prefix(&gtk::Image::from_icon_name(if is_held { "flaccy-close-symbolic" } else { "flaccy-check-symbolic" }));
+    let (deeds, album, dialog) = (Rc::clone(deeds), Rc::clone(album), dialog.downgrade());
+    row.connect_activated(move |_| {
+        deeds.own(&album, !is_held);
+        if let Some(dialog) = dialog.upgrade() {
+            dialog.close();
+        }
+    });
+    row
 }
 
 /// A place that sells or gives the album, with what one gets there and whether

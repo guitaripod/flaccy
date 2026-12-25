@@ -56,14 +56,18 @@ final class DiscoverActions: DiscoverShelfDelegate {
         press(world.album(album), at: store.person.place(world, album))
     }
 
-    /// The main button of an album: plays one the library has, and puts any other on the Wantlist or takes it off.
     func press(_ album: Discover.Album, at place: Discover.Place) {
-        perform(place == .owned ? .play : .want(place != .wanted), album, from: nil)
+        perform(DiscoverDeeds.main(at: place), album, from: nil)
     }
 
     /// Opens the places that sell or give the album, over the button that asked on an iPad.
     func get(_ album: Discover.Album, from source: UIView?) {
         perform(.get, album, from: source)
+    }
+
+    /// Marks an album as one the person owns outside of the library, or takes that back.
+    func own(_ album: Discover.Album, _ isHeld: Bool) {
+        perform(.own(isHeld), album, from: nil)
     }
 
     /// Plays half a minute of every song of an album, or pauses it.
@@ -92,6 +96,7 @@ final class DiscoverActions: DiscoverShelfDelegate {
         case .play: deeds.play(album)
         case .openShelved: deeds.shelved(album).map { navigation?.pushViewController(AlbumDetailViewController(album: $0), animated: true) }
         case .want(let isWanted): deeds.want(album, isWanted)
+        case .own(let isHeld): deeds.own(album, isHeld)
         case .get: showOffers(of: album, from: source)
         case .hear: deeds.hear(album)
         case .openArtist: navigation?.pushViewController(Self.artistPage(of: album, in: world), animated: true)
@@ -102,7 +107,7 @@ final class DiscoverActions: DiscoverShelfDelegate {
 
     private func feel(_ deed: DiscoverDeeds.Deed) {
         switch deed {
-        case .want(true), .dismiss: UINotificationFeedbackGenerator().notificationOccurred(.success)
+        case .want(true), .own(true), .dismiss: UINotificationFeedbackGenerator().notificationOccurred(.success)
         case .play: UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         default: UIImpactFeedbackGenerator(style: .light).impactOccurred()
         }
@@ -111,7 +116,7 @@ final class DiscoverActions: DiscoverShelfDelegate {
     private func showOffers(of album: Discover.Album, from source: UIView?) {
         guard let host else { return }
         FlaccyLifestream.opened(.discoverGetIt)
-        DiscoverOffersViewController.present(album, from: host, at: source)
+        DiscoverOffersViewController.present(album, from: host, at: source) { [weak self] in self?.own(album, $0) }
     }
 
     private func share(_ album: Discover.Album, from source: UIView?) {

@@ -251,6 +251,42 @@ nonisolated final class DiscoverStoreTests: XCTestCase {
     }
 
     @MainActor
+    func testAnAlbumOwnedElsewhereIsNotOfferedAndCanBeTakenBack() async throws {
+        let rig = try await DiscoverRig()
+        defer { rig.clear() }
+        let store = rig.store()
+        store.open()
+        await store.settle()
+        let world = try XCTUnwrap(store.edition?.world)
+        let day = try XCTUnwrap(store.pick).album
+        let album = world.album(day)
+        let unlisted = Discover.Album(id: "a77", title: "Nowhere Else", credit: "Nobody At All")
+        store.want(album, true)
+
+        let (undo, undoUnlisted) = (store.own(album, true), store.own(unlisted, true))
+        XCTAssertEqual(store.standings(of: [album, unlisted]), [.held, .held])
+        XCTAssertNotEqual(store.pick?.album, day, "the day's album is another")
+        XCTAssertFalse(WantlistService.shared.wantedItems().contains { $0.title == album.title })
+        let heard = await DiscoverListening(library: rig.library, dismissed: []).person(in: world)
+        XCTAssertTrue(heard.held.contains(day), "it is known from what was written down")
+
+        undo()
+        undoUnlisted()
+        XCTAssertEqual(store.standings(of: [album, unlisted]), [.wanted, .none])
+        XCTAssertEqual(store.pick?.album, day)
+
+        store.want(album, false)
+        _ = store.own(album, true)
+        let undoTakingBack = store.own(album, false)
+        XCTAssertEqual(store.standing(of: album), .none)
+        undoTakingBack()
+        XCTAssertEqual(store.standing(of: album), .held)
+        _ = store.own(album, false)
+        await store.settle()
+        XCTAssertFalse(WantlistService.shared.heldAlbums().contains { [album.title, unlisted.title].contains($0.title) })
+    }
+
+    @MainActor
     func testALineOfTheWantlistFindsItsAlbumAndItsArtist() async throws {
         let rig = try await DiscoverRig()
         defer { rig.clear() }

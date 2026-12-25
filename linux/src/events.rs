@@ -170,6 +170,9 @@ pub enum AppEvent {
         id: String,
         title: String,
     },
+    /// The person marked an album of Discover's as one they own, or took that
+    /// back, which a toast lets them undo.
+    DiscoverMarked(Box<crate::discover::Marked>),
     /// Half a minute of a song started, gave way to the next one or stopped.
     PreviewChanged,
     /// The equalizer's saved state, the profile in force or whether it is

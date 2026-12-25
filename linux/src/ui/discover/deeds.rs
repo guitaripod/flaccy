@@ -62,24 +62,35 @@ impl Deeds {
         super::wall::push(&self.ui, wall, self.family.get());
     }
 
-    /// The main button of an album: plays one the library has, and puts any
-    /// other on the Wantlist or takes it off.
+    /// The main button of an album: plays one the library has, takes the mark
+    /// off one that is owned elsewhere, and puts any other on the Wantlist or
+    /// takes it off.
     pub fn press(&self, album: &Rc<Album>) {
         match self.discover.store.standing(album) {
             Place::Owned => self.play(album),
+            Place::Held => self.own(album, false),
             place => self.want(album, place != Place::Wanted),
         }
     }
 
     pub fn want(&self, album: &Album, is_wanted: bool) {
         let words = if !self.discover.store.want(album, is_wanted) {
-            "The Wantlist couldn't be saved. Check free disk space and try again."
+            copy::WANTLIST_NOT_SAVED
         } else if is_wanted {
             copy::ADDED
         } else {
             copy::REMOVED
         };
         self.ui.core.toast(words);
+    }
+
+    /// Marks an album as one the person owns outside of the library, or takes
+    /// that back, either with a way back.
+    pub fn own(&self, album: &Album, is_held: bool) {
+        match self.discover.store.own(album, is_held) {
+            Some(marked) => self.ui.core.hub.emit(&AppEvent::DiscoverMarked(Box::new(marked))),
+            None => self.ui.core.toast(copy::WANTLIST_NOT_SAVED),
+        }
     }
 
     /// Plays the library's own copy of an album.
@@ -186,16 +197,24 @@ impl Deeds {
             if !is_on_its_page && self.discover.store.is_to_be_bettered(album) {
                 first.push(row(copy::GET_IT, |deeds, album| deeds.get(album)));
             }
-        } else if !is_on_its_page {
-            first.push(row(copy::want(place == Place::Wanted), |deeds, album| deeds.press(album)));
-            first.push(row(copy::GET_IT, |deeds, album| deeds.get(album)));
+        } else {
+            if !is_on_its_page && place != Place::Held {
+                first.push(row(copy::want(place == Place::Wanted), |deeds, album| deeds.press(album)));
+            }
+            first.push(match place {
+                Place::Held => row(copy::own(true), |deeds, album| deeds.own(album, false)),
+                _ => row(copy::own(false), |deeds, album| deeds.own(album, true)),
+            });
+            if !is_on_its_page {
+                first.push(row(copy::GET_IT, |deeds, album| deeds.get(album)));
+            }
         }
         if album.apple > 0 && !is_on_its_page {
             first.push(row(copy::hear(self.heard(album) == Heard::Playing), |deeds, album| deeds.hear(album)));
         }
         let mut second = vec![row(copy::GO_TO_ARTIST, |deeds, album| deeds.open_artist(album))];
         second.push(row(if album.apple > 0 { copy::COPY_LINK } else { "Copy Name" }, |deeds, album| deeds.copy(album)));
-        let third = if place != Place::Owned && !album.is_only_apples() { vec![row(copy::NOT_INTERESTED, |deeds, album| deeds.dismiss(album))] } else { Vec::new() };
+        let third = if !place.is_theirs() && !album.is_only_apples() { vec![row(copy::NOT_INTERESTED, |deeds, album| deeds.dismiss(album))] } else { Vec::new() };
         context::popup_rows_at(parent, vec![first, second, third], x, y);
     }
 }

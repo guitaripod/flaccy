@@ -38,7 +38,7 @@ final class DiscoverGoldenTests: XCTestCase {
         struct Lacked: Decodable { var artist: String, name: String, named: String?, albums: [String] }
         struct Offers: Decodable { var title: String, credit: String, apple: Int64, country: String, pages: [[String]], offers: [String] }
 
-        var catalog: String, feed: String, albums: [String], library: [Album], plays: [Plays], wanted: [String], dismissed: [String], person: [String], names: [Names], meets: Meets, pages: [Page],
+        var catalog: String, feed: String, albums: [String], library: [Album], plays: [Plays], wanted: [String], held: [String], dismissed: [String], person: [String], names: [Names], meets: Meets, pages: [Page],
             shelves: [Shelf], searches: [Search], filters: [Filter], finds: [Find], boards: [Board], covers: [Cover], dates: [Date], shards: [Shard], offers: [Offers], around: [Around], lacked: [Lacked], apple: Apple, answer: String,
             details: [String: [String]]
     }
@@ -64,7 +64,7 @@ final class DiscoverGoldenTests: XCTestCase {
         let library = DiscoverLibrary.known(
             albums: golden.library.map { DiscoverLibrary.Shelved(title: $0.title, artist: $0.artist, year: $0.year, songs: $0.songs) },
             plays: golden.plays.map { DiscoverLibrary.Plays(credit: $0.credit, all: $0.all, recent: $0.recent) },
-            wanted: Set(golden.wanted), dismissed: Set(golden.dismissed)
+            wanted: Set(golden.wanted), held: Set(golden.held), dismissed: Set(golden.dismissed)
         )
         return Discover.Person(world, library)
     }()
@@ -96,6 +96,7 @@ final class DiscoverGoldenTests: XCTestCase {
         lines += world.catalog.albums.indices.compactMap { album in
             switch person.place(world, album) {
             case .owned: "\(id(album)) owned"
+            case .held: "\(id(album)) held"
             case .part(let songs): "\(id(album)) part \(songs)"
             case .wanted: "\(id(album)) wanted"
             case .none: person.dismissed.contains(album) ? "\(id(album)) dismissed" : nil

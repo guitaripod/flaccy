@@ -32,10 +32,10 @@ mod made_up;
 
 use made_up::{catalogue, feed, library, plays, Draw};
 
-fn person_of(world: &World, library: &[(String, String, Option<String>, u32)], plays: &[Plays], wanted: &[String], dismissed: &[String]) -> Person {
+fn person_of(world: &World, library: &[(String, String, Option<String>, u32)], plays: &[Plays], wanted: &[String], held: &[String], dismissed: &[String]) -> Person {
     let albums = library.iter().map(|(title, artist, year, songs)| Shelved { title, artist, year: year.as_deref(), songs: *songs });
     let set = |ids: &[String]| ids.iter().cloned().collect::<HashSet<String>>();
-    Person::new(world, &known(albums, plays, set(wanted), set(dismissed)))
+    Person::new(world, &known(albums, plays, set(wanted), set(held), set(dismissed)))
 }
 
 fn id(world: &World, album: usize) -> &str {
@@ -151,6 +151,7 @@ fn describe_person(world: &World, person: &Person) -> Vec<String> {
     lines.push(person.families.iter().map(|family| family.key()).collect::<Vec<_>>().join(" "));
     lines.extend((0..world.catalog.albums.len()).filter_map(|place| match person.place(world, place) {
         Place::Owned => Some(format!("{} owned", id(world, place))),
+        Place::Held => Some(format!("{} held", id(world, place))),
         Place::Part(songs) => Some(format!("{} part {songs}", id(world, place))),
         Place::Wanted => Some(format!("{} wanted", id(world, place))),
         Place::None if person.dismissed.contains(&place) => Some(format!("{} dismissed", id(world, place))),
@@ -433,8 +434,9 @@ fn golden() -> Value {
     let world = World::new(merged, KEYS);
     let (library, plays) = (library(&world), plays(&world));
     let wanted: Vec<String> = [14, 25, 36].map(|place| id(&world, place).to_string()).to_vec();
+    let held: Vec<String> = [0, 16, 27, 38, 49].map(|place| id(&world, place).to_string()).to_vec();
     let dismissed: Vec<String> = [15, 26, 37].map(|place| id(&world, place).to_string()).to_vec();
-    let person = person_of(&world, &library, &plays, &wanted, &dismissed);
+    let person = person_of(&world, &library, &plays, &wanted, &held, &dismissed);
     let answer = answer();
     let known: Shard = serde_json::from_value(answer.clone()).expect("the answer reads");
     json!({
@@ -444,6 +446,7 @@ fn golden() -> Value {
         "library": library.iter().map(|(title, artist, year, songs)| json!({ "title": title, "artist": artist, "year": year, "songs": songs })).collect::<Vec<_>>(),
         "plays": plays.iter().map(|played| json!({ "credit": played.credit, "all": played.all, "recent": played.recent })).collect::<Vec<_>>(),
         "wanted": wanted,
+        "held": held,
         "dismissed": dismissed,
         "person": describe_person(&world, &person),
         "names": credits(),
