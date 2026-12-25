@@ -9,28 +9,39 @@ final class TVTabController: UITabBarController {
     private var leadsToPage = true
     private var leadsToTabs = false
 
+    /// Whether these titles fit in the bar with the two symbols after them. The system cuts a longer bar at its end and shows the
+    /// rest only as the focus moves there, which would hide the way to Settings in the longer languages.
+    private static func fit(_ titles: [String]) -> Bool {
+        let font = UIFont.systemFont(ofSize: 26, weight: .semibold)
+        return titles.reduce(0) { $0 + ($1 as NSString).size(withAttributes: [.font: font]).width } < 645
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .clear
         let appearance = UITabBarAppearance()
         appearance.configureWithDefaultBackground()
         tabBar.standardAppearance = appearance
-        let places: [(UIViewController, String?, String?)] = [
-            (TVHomeViewController(), HomeCopy.home, nil),
-            (TVAlbumsViewController(), String(localized: "Albums"), nil),
-            (TVArtistsViewController(), String(localized: "Artists"), nil),
-            (TVPlaylistsViewController(), String(localized: "Playlists"), nil),
-            (TVSongsViewController(), String(localized: "Songs"), nil),
-            (player, String(localized: "Now Playing"), nil),
-            (TVSearchPage(), nil, "magnifyingglass"),
-            (TVSettingsViewController(), nil, "gearshape"),
+        let titles = [
+            HomeCopy.home, String(localized: "Albums"), String(localized: "Artists"), String(localized: "Playlists"),
+            String(localized: "Songs"), String(localized: "Now Playing"),
         ]
-        viewControllers = places.map { page, title, symbol in
-            page.tabBarItem = UITabBarItem(title: title, image: symbol.flatMap { UIImage(systemName: $0) }, selectedImage: nil)
-            return page
+        let places: [(page: UIViewController, title: String, symbol: String?)] = [
+            (TVHomeViewController(), titles[0], nil),
+            (TVAlbumsViewController(), titles[1], nil),
+            (TVArtistsViewController(), titles[2], nil),
+            (TVPlaylistsViewController(), titles[3], nil),
+            (TVSongsViewController(), titles[4], nil),
+            (player, titles[5], Self.fit(titles) ? nil : "waveform"),
+            (TVSearchPage(), String(localized: "Search"), "magnifyingglass"),
+            (TVSettingsViewController(), HomeCopy.settings, "gearshape"),
+        ]
+        viewControllers = places.map { place in
+            let image = place.symbol.flatMap { UIImage(systemName: $0) }
+            place.page.tabBarItem = UITabBarItem(title: image == nil ? place.title : nil, image: image, selectedImage: nil)
+            place.page.tabBarItem.accessibilityLabel = place.title
+            return place.page
         }
-        viewControllers?[6].tabBarItem.accessibilityLabel = String(localized: "Search")
-        viewControllers?[7].tabBarItem.accessibilityLabel = HomeCopy.settings
     }
 
     override func viewDidAppear(_ animated: Bool) {
