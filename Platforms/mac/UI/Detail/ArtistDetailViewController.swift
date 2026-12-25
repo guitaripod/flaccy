@@ -234,6 +234,20 @@ final class ArtistDetailViewController: NSViewController {
         return stack
     }
 
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        keepSourcesAboveTransport()
+    }
+
+    /// The page runs under the window's floating transport bar, so its bottom safe area becomes the scroll view's inset and
+    /// the line that credits the sources can always scroll clear of the bar.
+    private func keepSourcesAboveTransport() {
+        let bottom = view.safeAreaInsets.bottom
+        guard scrollView.contentInsets.bottom != bottom else { return }
+        scrollView.contentInsets = NSEdgeInsets(top: 0, left: 0, bottom: bottom, right: 0)
+        scrollView.scrollerInsets = NSEdgeInsets(top: 0, left: 0, bottom: bottom, right: 0)
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         NotificationCenter.default.addObserver(self, selector: #selector(libraryChanged), name: Library.didUpdateNotification, object: nil)
@@ -708,7 +722,7 @@ final class ArtistDetailViewController: NSViewController {
     /// Scrolls down by most of a window for a capture; false once the foot of the page is showing.
     func debugScrollOnePage() -> Bool {
         let clip = scrollView.contentView
-        let bottom = max(0, (scrollView.documentView?.frame.height ?? 0) - clip.bounds.height)
+        let bottom = max(0, (scrollView.documentView?.frame.height ?? 0) + scrollView.contentInsets.bottom - clip.bounds.height)
         guard clip.bounds.origin.y < bottom - 1 else { return false }
         clip.scroll(to: NSPoint(x: 0, y: min(bottom, clip.bounds.origin.y + clip.bounds.height * 0.85)))
         scrollView.reflectScrolledClipView(clip)
