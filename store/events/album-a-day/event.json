@@ -1,0 +1,121 @@
+{
+  "referenceName": "An Album a Day 2027",
+  "badge": "MAJOR_UPDATE",
+  "purpose": "APPROPRIATE_FOR_ALL_USERS",
+  "priority": "HIGH",
+  "primaryLocale": "en-US",
+  "deepLink": "flaccy://discover",
+  "purchaseRequirement": "NO_COST_ASSOCIATED",
+  "schedule": {
+    "publishStart": "2026-12-29T09:00:00Z",
+    "eventStart": "2027-01-01T09:00:00Z",
+    "eventEnd": "2027-01-31T09:00:00Z"
+  },
+  "localizations": {
+    "en-US": {
+      "name": "An Album a Day in 2027",
+      "shortDescription": "One record worth owning, picked for you each day.",
+      "longDescription": "Each day Discover picks one album from the music you play, says why, and plays half a minute of its songs. No account."
+    },
+    "ar-SA": {
+      "name": "ألبوم كل يوم في 2027",
+      "shortDescription": "كل يوم ألبوم يستحق الاقتناء، مختار لك.",
+      "longDescription": "كل يوم يختار لك الاكتشاف ألبومًا من وحي ما تشغّله، ويخبرك بالسبب، ويُسمعك نصف دقيقة من أغانيه. بلا حساب."
+    },
+    "da": {
+      "name": "Et album om dagen i 2027",
+      "shortDescription": "Hver dag en plade, der er værd at eje.",
+      "longDescription": "Hver dag vælger Opdag et album ud fra din musik, fortæller hvorfor og spiller et halvt minut af sangene. Uden konto."
+    },
+    "de-DE": {
+      "name": "2027: Jeden Tag ein Album",
+      "shortDescription": "Täglich eine Platte, die sich zu besitzen lohnt.",
+      "longDescription": "„Entdecken“ wählt täglich ein Album passend zu deiner Musik, sagt dir, warum, und spielt die Titel kurz an. Ohne Konto."
+    },
+    "es-ES": {
+      "name": "Un álbum al día en 2027",
+      "shortDescription": "Cada día, un disco que vale la pena tener.",
+      "longDescription": "Descubrir elige cada día un álbum según lo que escuchas, te dice por qué y pone medio minuto de sus canciones."
+    },
+    "fi": {
+      "name": "Albumi päivässä vuonna 2027",
+      "shortDescription": "Joka päivä yksi omistamisen arvoinen levy.",
+      "longDescription": "Löydä valitsee joka päivä albumin musiikkisi perusteella, kertoo miksi ja soittaa kappaleista puoli minuuttia."
+    },
+    "fr-FR": {
+      "name": "Un album par jour en 2027",
+      "shortDescription": "Chaque jour, un disque qui mérite d’être à vous.",
+      "longDescription": "Découvrir choisit chaque jour un album d’après vos écoutes, dit pourquoi et en joue des extraits. Sans compte."
+    },
+    "id": {
+      "name": "Satu Album Sehari di 2027",
+      "shortDescription": "Tiap hari satu album yang layak dimiliki.",
+      "longDescription": "Tiap hari Temukan memilih satu album dari musik Anda, memberi alasannya, dan memutar cuplikan lagunya. Tanpa akun."
+    },
+    "it": {
+      "name": "Un album al giorno nel 2027",
+      "shortDescription": "Ogni giorno un disco che vale la pena avere.",
+      "longDescription": "Ogni giorno Scopri sceglie un album in base a ciò che ascolti, ti dice perché e ne suona mezzo minuto a brano."
+    },
+    "ja": {
+      "name": "2027年は毎日1枚のアルバム",
+      "shortDescription": "手元に置きたい1枚を、毎日あなたに。",
+      "longDescription": "「見つける」が、聴いている音楽から毎日1枚を選び、理由を伝え、各曲を30秒試聴できます。アカウントは不要です。"
+    },
+    "ko": {
+      "name": "2027년, 매일 앨범 한 장",
+      "shortDescription": "소장할 만한 앨범을 매일 한 장 골라 드립니다.",
+      "longDescription": "발견이 듣는 음악을 바탕으로 매일 앨범 한 장을 고르고, 이유를 알려 주고, 수록곡을 30초씩 들려줍니다. 계정은 필요 없습니다."
+    },
+    "no": {
+      "name": "Et album om dagen i 2027",
+      "shortDescription": "Hver dag en plate som er verdt å eie.",
+      "longDescription": "Hver dag velger Oppdag et album ut fra musikken din, sier hvorfor og spiller et halvt minutt av sangene. Uten konto."
+    },
+    "pl": {
+      "name": "Album dziennie w 2027 roku",
+      "shortDescription": "Codziennie płyta, którą warto mieć.",
+      "longDescription": "Odkrywaj co dzień wybiera album na podstawie Twojej muzyki, mówi dlaczego i odtwarza fragmenty utworów. Bez konta."
+    },
+    "pt-BR": {
+      "name": "Um álbum por dia em 2027",
+      "shortDescription": "Todo dia, um disco que vale a pena ter.",
+      "longDescription": "Descobrir escolhe um álbum por dia a partir do que você ouve, diz por quê e toca trechos das músicas. Sem conta."
+    },
+    "ru": {
+      "name": "Альбом каждый день в 2027",
+      "shortDescription": "Каждый день пластинка, которую стоит иметь.",
+      "longDescription": "«Обзор» каждый день выбирает альбом по вашей музыке, объясняет почему и играет фрагменты песен. Без аккаунта."
+    },
+    "sv": {
+      "name": "Ett album om dagen 2027",
+      "shortDescription": "Varje dag en skiva som är värd att äga.",
+      "longDescription": "Varje dag väljer Upptäck ett album utifrån din musik, säger varför och spelar en halv minut av låtarna. Utan konto."
+    },
+    "th": {
+      "name": "วันละหนึ่งอัลบั้มในปี 2027",
+      "shortDescription": "ทุกวัน หนึ่งอัลบั้มที่ควรค่าแก่การเก็บไว้",
+      "longDescription": "ค้นพบเลือกให้วันละหนึ่งอัลบั้มจากเพลงที่คุณเล่น บอกเหตุผล และเล่นตัวอย่างเพลงให้ฟัง ไม่ต้องมีบัญชี"
+    },
+    "tr": {
+      "name": "2027’de Her Gün Bir Albüm",
+      "shortDescription": "Her gün sahip olmaya değer bir albüm.",
+      "longDescription": "Keşfet her gün müziğinize göre bir albüm seçer, nedenini söyler ve şarkılarından yarım dakika çalar. Hesap gerekmez."
+    },
+    "vi": {
+      "name": "Mỗi ngày một album năm 2027",
+      "shortDescription": "Mỗi ngày một album đáng sở hữu, chọn cho bạn.",
+      "longDescription": "Mỗi ngày Khám phá chọn một album từ nhạc bạn nghe, nói lý do và phát thử nửa phút mỗi bài. Không cần tài khoản."
+    },
+    "zh-Hans": {
+      "name": "2027，每天一张专辑",
+      "shortDescription": "每天为你挑选一张值得拥有的唱片。",
+      "longDescription": "“发现”每天根据你播放的音乐挑选一张专辑，告诉你理由，并可试听每首歌半分钟。无需账号。"
+    },
+    "zh-Hant": {
+      "name": "2027，每天一張專輯",
+      "shortDescription": "每天為你挑選一張值得擁有的唱片。",
+      "longDescription": "「發現」每天根據你播放的音樂挑選一張專輯，告訴你理由，並可試聽每首歌半分鐘。無需帳號。"
+    }
+  }
+}

@@ -215,19 +215,29 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         route(url)
     }
 
-    /// A widget tap lands on what the widget showed, a flaccy.link page opens
-    /// on its song or album inside the app; every other link keeps its own
-    /// route.
+    /// A widget tap lands on what the widget showed, `flaccy://discover` on Discover, and a flaccy.link page on its song
+    /// or album inside the app; every other link keeps its own route.
     private func route(_ url: URL) {
         sidebar?.leave()
         if let widgetRoute = WidgetRoute(url: url) {
             guard let tabs = tabController else { return }
             Task { await WidgetRouteOpener.open(widgetRoute, tabs: tabs, player: playerContainer) }
+        } else if DiscoverLink.matches(url) {
+            openDiscover()
         } else if let link = FlaccyLink(url: url) {
             openFlaccyLink(link)
         } else {
             openServerLink(url)
         }
+    }
+
+    /// Shows the top of Discover, where the day's album is.
+    private func openDiscover() {
+        guard let tabs = tabController else { return }
+        MidgarLog.info("Opened a link to Discover", category: .ui)
+        playerContainer.collapseIfExpanded()
+        tabs.show(.discover)
+        tabs.discoverNavigation.popToRootViewController(animated: false)
     }
 
     /// Shows the page someone sent: the cover, the services, and a Play row

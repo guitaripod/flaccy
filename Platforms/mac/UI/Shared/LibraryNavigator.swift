@@ -67,6 +67,13 @@ enum LibraryNavigator {
         NotificationCenter.default.post(name: .flaccyRevealGenre, object: nil, userInfo: [Key.genre: key])
     }
 
+    /// Goes to a section of the window.
+    static func show(_ section: SidebarSection) {
+        NotificationCenter.default.post(
+            name: .flaccyShowSection, object: nil, userInfo: [SectionNotificationKey.section: section.rawValue]
+        )
+    }
+
     /// Goes to a section with the words in the search field, which are then looked for there.
     static func search(in section: SidebarSection) {
         NotificationCenter.default.post(

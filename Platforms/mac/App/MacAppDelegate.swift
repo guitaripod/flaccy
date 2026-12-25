@@ -300,6 +300,10 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
                 continue
             }
             #endif
+            if DiscoverLink.matches(url) {
+                openDiscover()
+                continue
+            }
             if let link = FlaccyLink(url: url) {
                 openFlaccyLink(link)
                 continue
@@ -308,6 +312,13 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
             MidgarLog.info("Opened a server link", category: .ui)
             showServersSettings(link: link)
         }
+    }
+
+    /// Shows Discover in the window, where the day's album is.
+    private func openDiscover() {
+        MidgarLog.info("Opened a link to Discover", category: .ui)
+        mainWindowController?.showWindow(nil)
+        LibraryNavigator.show(.discover)
     }
 
     /// Songs and folders opened from the Finder, dropped on the Dock icon or sent by another app join the library and
