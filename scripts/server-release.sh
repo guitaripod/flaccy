@@ -922,6 +922,7 @@ verify_tap_formula() {
         || { problem "$TAP_REPO has no Formula/flaccy-server.rb"; return 0; }
     formula="$(base64 -d <<< "$content")"
     grep -q "server-v$VERSION/" <<< "$formula" || problem "the tap formula does not point at $(release_tag)"
+    grep -q "^  version \"$VERSION\"$" <<< "$formula" || problem "the tap formula does not say version $VERSION, and Homebrew reads 64 from arm64"
     for sha in "$(sha_of "flaccy-server-$VERSION-macos-arm64.tar.gz")" "$(sha_of "flaccy-server-$VERSION-macos-x86_64.tar.gz")"; do
         grep -q "$sha" <<< "$formula" || problem "the tap formula lacks sha256 ${sha:0:12}..."
     done

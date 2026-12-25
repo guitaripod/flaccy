@@ -1,7 +1,9 @@
 class FlaccyServer < Formula
   desc "Headless OpenSubsonic server for one music folder, made for Flaccy"
   homepage "https://github.com/guitaripod/flaccy"
+  version "@VERSION@"
   license "GPL-3.0-only"
+  version_scheme 1
 
   livecheck do
     url :stable

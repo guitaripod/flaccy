@@ -28,6 +28,8 @@ Nothing here runs Windows, and Wine does not answer for the firewall, console si
 
 Finished steps are recorded in `publish.state` and skipped on the next run, and each step also checks the remote (existing release, identical tap formula, identical PKGBUILD), so rerunning `--publish` after a failure continues where it stopped. `--only STEP` runs one step again, ignoring the record (`docker-tarball` is only reachable this way or through `--docker-fallback`). Deleting `publish.state` is safe.
 
+The formula says its `version` outright. Until 2026-12-25 it did not, Homebrew took the 64 of `arm64` for the version, and `brew upgrade` moved nobody; `version_scheme 1` lets those installs see a newer one, and it never goes away.
+
 ## Rollback
 
 - Release: `gh release delete server-vX.Y.Z -R guitaripod/flaccy --cleanup-tag --yes`. The pushed mirror commit stays.
