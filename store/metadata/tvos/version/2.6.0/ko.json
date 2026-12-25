@@ -1,0 +1,7 @@
+{
+  "description": "Flaccy는 내가 소유한 음악을 TV에서 본래 음질 그대로 재생합니다. 음악은 Flaccy Server에서 스트리밍됩니다. Flaccy Server는 내 Mac, Windows PC, Linux 컴퓨터, NAS의 음악을 공유하는 무료 프로그램입니다. 무손실, 갭리스 재생, 동기화 가사를 지원합니다. 계정도 광고도 없고, 파일은 내 기기에 그대로 남습니다.\n\n입력할 것은 없습니다\n• Flaccy Server가 내 홈 네트워크에서 저절로 나타납니다\n• TV에 네 자리 숫자가 나타나면 iPhone, iPad, Mac 또는 Linux 컴퓨터에서 “허용”을 누르세요\n• 집 밖에서도 같은 서버에 Tailscale로 연결됩니다\n• 서버가 아직 없나요? 샘플 앨범을 재생하거나, 휴대폰으로 코드를 스캔해 설정 가이드를 여세요\n\n큰 화면을 위해 만들었습니다\n• 홈은 하던 곳에서 이어집니다. 내 감상으로 만든 믹스와 지난 몇 년 같은 날 들었던 곡도 있습니다\n• 내 앨범, 아티스트, 곡, 재생목록을 한 번의 검색으로 찾습니다\n• 동기화 가사가 앨범 커버 옆에 소파에서도 읽을 만큼 크게 나타나며, 줄을 고르면 그 부분으로 이동합니다\n• 재생 중인 곡의 포맷, 비트 심도, 샘플 레이트\n\n리모컨만 있으면 됩니다\n• 재생/일시정지로 어느 페이지에서든 음악을 시작합니다\n• 건너뛰기, 탐색, 셔플, 반복, 곡 좋아요, 곡에서 스테이션 시작\n• 다음에 재생될 곡을 바꾸고, 저녁을 위한 잠자기 타이머를 설정합니다\n\n다른 기기와 함께 동기화됩니다\n• 재생목록, 좋아요한 곡, 재생 기록은 iPhone, iPad, Mac의 Flaccy와 공유됩니다\n• 기기에서 재생으로 음악을 TV로 옮기거나 TV에서 다시 가져올 수 있으며, 곡의 같은 위치에서 이어집니다\n\n무료로 체험해 보세요\nFlaccy는 내 음악을 처음 재생한 때부터 7일간 무료이며, 기간이 끝나도 요금이 청구되지 않습니다. 이후에는 한 번 결제하는 평생 이용이나 연간 요금제로 iPhone, iPad, Mac, Apple TV, Apple Watch에서 모든 기능을 계속 사용할 수 있습니다. 연간 요금제는 기간이 끝나기 최소 24시간 전에 해지하지 않으면 자동으로 갱신되며, Apple 계정 설정에서 관리하거나 해지할 수 있습니다.\n\n이용 약관: https://mako.midgarcorp.cc/terms/flaccy\n개인정보 처리방침: https://mako.midgarcorp.cc/privacy/flaccy",
+  "keywords": "노래,앨범,갭리스,mp3,wav,aiff,aac,alac,재생목록,하이레조,hi-res,뮤직,서버,nas,스트리밍,보관함,tailscale",
+  "marketingUrl": "https://midgarcorp.cc/flaccy/",
+  "promotionalText": "내 음악을 큰 화면에서, 무손실과 갭리스로, 음악이 있는 컴퓨터에서 바로 재생합니다. iPhone에서 “허용”을 누르면 재생이 시작됩니다.",
+  "supportUrl": "https://midgarcorp.cc/flaccy/support/"
+}

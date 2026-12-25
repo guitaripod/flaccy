@@ -1,0 +1,19 @@
+WHAT THE APP IS: Flaccy plays the music a person owns, on the TV. The music stays on their own computer and is streamed from Flaccy Server, a free program they run there (Mac, Windows, Linux or NAS). There is no account and no catalog; the app brings no music but one sample album, the Open Goldberg Variations, which are in the public domain (CC0).
+
+HOW TO TEST WITHOUT A SERVER: on the first screen choose Play the Sample Album. It downloads that album and plays it, so the player, lyrics panel, Up Next, shuffle, repeat, sleep timer and Now Playing controls can all be tried.
+
+HOW TO TEST WITH A SERVER: I keep a demo server running for this review, with a small library of generated sounds and covers.
+1. Choose Connect to Flaccy Server, then Enter an Address. If the sample album is already playing, Connect is in Settings (the gear at the end of the top bar).
+2. Type this exactly, with https in front:
+https://arch.taila1a09.ts.net
+3. The TV shows four digits and waits for the owner to allow it. The demo server allows every device by itself within a few seconds. No user name or password is needed.
+4. Home, Albums, Artists, Playlists, Songs, Now Playing, Search and Settings fill with the demo library.
+Normally the server shows up by itself on the home network over Bonjour (_flaccy._tcp), which is why the app asks for the local network, and the owner presses Allow in Flaccy on their iPhone, iPad, Mac or Linux computer.
+
+PURCHASES: Flaccy is one Universal Purchase app. The products are the ones the iPhone, iPad and Mac versions sell: the yearly plan (com.midgarcorp.flaccy.pro.yearly, $14.99) and Lifetime (com.midgarcorp.flaccy.lifetime, $34.99). Path: Settings (the gear) > See Plans. Restore Purchases stands in Settings and on the plans page. The 7-day trial starts with the first play of the person's own music from a server, not at install and not with the sample album; nothing is charged when it ends. After it, playing music from a server needs a plan, and the sample album, Settings and the library stay open. A separate product, Lifetime · Welcome Back (com.midgarcorp.flaccy.lifetime.welcome), is the same entitlement and is offered only to a device whose trial ended 1 to 8 days ago; it is never shown together with the regular Lifetime product.
+
+THE REMOTE: Play/Pause works on every page. Back closes a panel, then the player. Holding the clickpad on a song or an album opens its menu.
+
+LINKS: Privacy Policy, Terms of Use and the server's guide open as a QR code for a phone, since Apple TV has no browser.
+
+NSAllowsArbitraryLoads: people point Flaccy at their own server on a home network or a Tailscale address, which is often plain HTTP. Flaccy's own services all use HTTPS.

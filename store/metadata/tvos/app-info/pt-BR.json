@@ -1,0 +1,6 @@
+{
+  "name": "Flaccy – Player de Música FLAC",
+  "subtitle": "Lossless, equalizador e letras",
+  "privacyPolicyUrl": "https://midgarcorp.cc/legal/flaccy/privacy/",
+  "privacyPolicyText": "O Flaccy não tem publicidade nem rastreamento e não exige conta. Na Apple TV, ele toca música de um Flaccy Server que você mesmo opera. Sua biblioteca, playlists, músicas curtidas e reproduções ficam sincronizadas com esse servidor e não são enviadas para mim. Para mostrar imagens de artistas, capas e letras, o Flaccy os pede a serviços públicos de música pelo nome do artista, do álbum ou da música. O app guarda um único identificador anônimo, o Midgar ID, que não contém nome nem e-mail. As compras são feitas pela Apple, e a Midgar mantém um registro delas. O que você escrever em Reportar um bug é enviado ao servidor da Midgar junto com o seu Midgar ID quando você o envia. Contagens anônimas das partes do app que são usadas vão para a Midgar sem nenhum identificador; Contagens de uso, nos Ajustes, desativa o envio. A Midgar Oy, na Finlândia, é responsável por esses dados. Política completa: https://midgarcorp.cc/legal/flaccy/privacy"
+}

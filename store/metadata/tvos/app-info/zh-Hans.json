@@ -1,0 +1,6 @@
+{
+  "name": "Flaccy – 无损 FLAC 本地音乐播放器",
+  "subtitle": "Hi-Res 高音质、均衡器、同步歌词",
+  "privacyPolicyUrl": "https://midgarcorp.cc/legal/flaccy/privacy/",
+  "privacyPolicyText": "Flaccy 没有广告，不做追踪，也无需账号。在 Apple TV 上，它播放的是你自己运行的 Flaccy Server 中的音乐。你的资料库、播放列表、喜欢的歌曲和播放记录与该服务器保持同步，不会发送给我。为了显示艺人图片、封面和歌词，Flaccy 会按艺人、专辑或歌曲的名称向公共音乐服务请求这些内容。应用保留一个匿名标识符，即 Midgar ID，其中不包含姓名或电子邮件地址。购买通过 Apple 完成，Midgar 保存购买记录。你在“反馈问题”中填写的内容，在你发送时会连同你的 Midgar ID 一起发送到 Midgar 的服务器。应用各部分的匿名使用次数会发送给 Midgar，其中不含任何标识符；可在设置的“使用次数”中关闭。芬兰的 Midgar Oy 对这些数据负责。完整政策：https://midgarcorp.cc/legal/flaccy/privacy"
+}

@@ -1,0 +1,7 @@
+{
+  "description": "Flaccy 以完整音質在電視上播放你自己擁有的音樂。音樂來自 Flaccy Server，這是一款免費程式，可把你自己的 Mac、Windows 電腦、Linux 電腦或 NAS 上的音樂分享出來。無損、無縫播放，並支援同步歌詞。無需帳號，沒有廣告，你的檔案都留在你自己的裝置上。\n\n【無需輸入】\n• 你的 Flaccy Server 會在家中網路自動出現\n• 電視顯示四位數字，你在 iPhone、iPad、Mac 或 Linux 電腦上點按「允許」即可\n• 在外面時，同一台伺服器也會透過 Tailscale 回應\n• 還沒有伺服器？播放範例專輯，或掃描代碼，用手機打開設定指南\n\n【為大螢幕而做】\n• 首頁從上次停下的地方繼續，提供根據你的聆聽產生的混音，以及往年今日你播放過的歌曲\n• 你的專輯、演出者、歌曲和播放列表，一次搜尋全部找到\n• 同步歌詞緊挨封面，大到能在沙發上看清；點選某一行即可跳到那裡\n• 正在播放的歌曲的格式、位元深度和取樣率\n\n【只需遙控器】\n• 播放/暫停，從任何頁面開始播放你的音樂\n• 切歌、拖曳進度、隨機、重複，喜愛一首歌，或從它開始電台\n• 更改接著播放的內容，並為夜晚設定睡眠計時器\n\n【與你的其他裝置保持同步】\n• 播放列表、喜愛的歌曲和播放紀錄會與 iPhone、iPad 和 Mac 上的 Flaccy 共享\n• 「在裝置上播放」可把音樂轉到電視或從電視轉回，保持在歌曲中的同一位置\n\n【免費試用】\n從你第一次播放自己的音樂起，Flaccy 可免費使用 7 天，到期不會扣款。之後，一次購買永久版或選擇年繳方案，即可在 iPhone、iPad、Mac、Apple TV 和 Apple Watch 上繼續使用全部功能。年繳方案會自動續訂，除非你在當期結束前至少 24 小時取消；可在 Apple 帳號設定中管理或取消。\n\n使用條款：https://mako.midgarcorp.cc/terms/flaccy\n隱私權政策：https://mako.midgarcorp.cc/privacy/flaccy",
+  "keywords": "alac,mp3,wav,aiff,aac,歌單,歌手,專輯,音質,睡眠計時,無縫,發燒友,曲庫,hifi,伺服器,nas,電視,串流,tailscale",
+  "marketingUrl": "https://midgarcorp.cc/flaccy/",
+  "promotionalText": "你自己的音樂登上大螢幕，無損、無縫，直接從存放它的電腦播放。在 iPhone 上點按「允許」，音樂就會開始播放。",
+  "supportUrl": "https://midgarcorp.cc/flaccy/support/"
+}

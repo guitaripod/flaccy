@@ -1,0 +1,6 @@
+{
+  "name": "Flaccy – ハイレゾ FLAC 音楽プレーヤー",
+  "subtitle": "ロスレス再生・イコライザー・同期歌詞",
+  "privacyPolicyUrl": "https://midgarcorp.cc/legal/flaccy/privacy/",
+  "privacyPolicyText": "Flaccyには広告もトラッキングもなく、アカウントも必要ありません。Apple TVでは、ご自身で運営するFlaccy Serverから音楽を再生します。ライブラリ、プレイリスト、お気に入りの曲、再生履歴はそのサーバーと同期され、私には送られません。アーティストの写真、ジャケット、歌詞を表示するため、Flaccyはアーティスト名、アルバム名、曲名で公開の音楽サービスに問い合わせます。アプリは匿名の識別子であるMidgar IDを1つ保持します。これは名前もメールアドレスも含みません。購入はAppleを通じて行われ、Midgarが記録を保管します。「バグを報告」に書いた内容は、送信時にMidgar IDとともにMidgarのサーバーへ届きます。アプリのどの部分が使われたかの匿名の回数が、識別子を含めずに Midgar へ送られます。設定の「利用回数」でオフにできます。このデータの責任者はフィンランドのMidgar Oyです。全文のポリシー：https://midgarcorp.cc/legal/flaccy/privacy"
+}
