@@ -135,9 +135,9 @@ final class DiscoverAlbumViewController: UIViewController, CoverZoomPage {
 
     private func menu() -> [UIMenuElement] {
         var children = actions.menu(for: model.album, from: header.cover, isOnItsPage: true).children
-        if let url = model.story?.url {
+        if let onward = model.onward {
             children.append(UIMenu(options: .displayInline, children: [
-                UIAction(title: String(localized: "Read on Wikipedia"), image: UIImage(systemName: "book")) { _ in UIApplication.shared.open(url) },
+                UIAction(title: onward.title, image: UIImage(systemName: "book")) { _ in UIApplication.shared.open(onward.url) },
             ]))
         }
         return children

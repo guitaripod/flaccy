@@ -309,13 +309,23 @@ final class MacHomeFilledButton: MacHomeInteractiveView {
 final class MacHomeLinkButton: MacKeyedView {
 
     private let row = NSStackView()
+    private let label = NSTextField(labelWithString: "")
+
+    var title: String {
+        didSet {
+            guard title != oldValue else { return }
+            label.stringValue = title
+            speak(as: .link, title)
+        }
+    }
 
     init(
         title: String, symbol: String? = nil, size: CGFloat = 13, weight: NSFont.Weight = .semibold,
         color: NSColor = .flaccyAccent
     ) {
+        self.title = title
         super.init(frame: .zero)
-        let label = NSTextField(labelWithString: title)
+        label.stringValue = title
         label.font = .systemFont(ofSize: size, weight: weight)
         label.textColor = color
         label.lineBreakMode = .byTruncatingTail

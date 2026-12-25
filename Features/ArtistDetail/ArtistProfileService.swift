@@ -167,8 +167,8 @@ actor ArtistProfileService {
 
     /// The Grokipedia page filed under the artist's English Wikipedia title, when Grokipedia answers that it has it.
     private nonisolated static func grokipediaPage(_ englishTitle: String?) async -> String? {
-        guard let url = englishTitle.flatMap(Grokipedia.pageURL), await GrokipediaClient().hasPage(url) else { return nil }
-        return url.absoluteString
+        guard let englishTitle else { return nil }
+        return await GrokipediaClient().page(titled: englishTitle)?.absoluteString
     }
 
     private nonisolated static var storyWiki: WikipediaWiki {

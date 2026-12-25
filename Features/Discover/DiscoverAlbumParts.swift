@@ -229,7 +229,6 @@ final class DiscoverStoryPart: DiscoverPart {
         for view in [opening, parts, more, source] { addArrangedSubview(view) }
         setCustomSpacing(0, after: more)
         more.addAction(UIAction { [weak self] _ in self?.unfold() }, for: .touchUpInside)
-        source.configuration?.title = String(localized: "Read on Wikipedia")
         source.configuration?.image = UIImage(systemName: "arrow.up.forward", withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold))
         source.configuration?.imagePlacement = .trailing
         source.configuration?.imagePadding = 5
@@ -253,8 +252,9 @@ final class DiscoverStoryPart: DiscoverPart {
         guard let story = model.story, !story.text.isEmpty else { return isHidden = true }
         isHidden = false
         opening.text = story.text
-        url = story.url
-        source.isHidden = story.url == nil
+        url = model.onward?.url
+        source.configuration?.title = model.onward?.title
+        source.isHidden = url == nil
         let fresh = model.details?.story ?? []
         if fresh != shown {
             shown = fresh

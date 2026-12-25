@@ -669,9 +669,8 @@ final class MacArtistFactView: NSView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 }
 
-/// The story under About: six lines until Read More, the pages it opens beneath it, Grokipedia before Wikipedia,
-/// each wearing its own mark. Its lines end where they are still easy to read, however wide the page is, so its wish to
-/// fill the page must rank below the page's own wish for the window's width (999), or it holds the whole page at its width.
+/// The story under About: six lines until Read More, the page it opens beneath it, wearing its own mark. Its lines end
+/// where they are still easy to read, however wide the page is, so its wish to fill the page must rank below the page's own wish for the window's width (999), or it holds the whole page at its width.
 final class MacArtistStoryView: NSView {
 
     private static let longestLine: CGFloat = 760

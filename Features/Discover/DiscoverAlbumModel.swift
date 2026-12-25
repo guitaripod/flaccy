@@ -22,6 +22,10 @@ final class DiscoverAlbumModel {
     private let files: DiscoverFiles
     private(set) var details: Discover.AlbumDetails?
     private(set) var story: DiscoverStory?
+    /// Grokipedia's page on the album, `nil` when it has none.
+    private var grokipedia: URL?
+    /// Whether Grokipedia has said if it has the album.
+    private var hasGrokipediaAnswered = false
     private(set) var lines: [Line] = []
     /// Whether anything is still on its way.
     private(set) var isReading = false
@@ -35,6 +39,7 @@ final class DiscoverAlbumModel {
     private var samples: [Discover.Sample] = []
     private var ownTitles: Set<String> = []
     private var reading: Task<Void, Never>?
+    private var asking: Task<Void, Never>?
     private var observer: NSObjectProtocol?
 
     var onChange: () -> Void = {}
@@ -51,6 +56,7 @@ final class DiscoverAlbumModel {
 
     isolated deinit {
         reading?.cancel()
+        asking?.cancel()
         observer.map(NotificationCenter.default.removeObserver)
     }
 
@@ -63,6 +69,9 @@ final class DiscoverAlbumModel {
 
     /// Where it stands with the person.
     var standing: Discover.Place { store.standing(of: album) }
+
+    /// Where the story is read on, `nil` until Grokipedia has answered, so the link never changes under a finger.
+    var onward: DiscoverOnward? { hasGrokipediaAnswered ? DiscoverOnward(story, grokipedia: grokipedia) : nil }
 
     /// The artist the page is about, with what the person has of them.
     var artist: (name: String, standing: Discover.Standing, owned: Int, of: Int)? {
@@ -102,10 +111,23 @@ final class DiscoverAlbumModel {
 
     private func take(_ shard: Data) async {
         guard let found = await Self.details(of: album.id, in: shard), found != details else { return }
+        if found.article != details?.article { askGrokipedia(about: found.article) }
         details = found
         story = DiscoverStory.english(found)
         arrange()
         onChange()
+    }
+
+    private func askGrokipedia(about article: String) {
+        asking?.cancel()
+        hasGrokipediaAnswered = false
+        asking = Task {
+            let page = await GrokipediaClient().page(titled: article)
+            guard !Task.isCancelled else { return }
+            grokipedia = page
+            hasGrokipediaAnswered = true
+            onChange()
+        }
     }
 
     @concurrent

@@ -43,8 +43,9 @@ pub enum Stock {
     Words(String),
     Reviews(Vec<Review>),
     Lines(Vec<Line>),
-    /// How it begins, what follows, and the address of the article it is from.
-    Story(String, Vec<StoryPart>, Option<String>),
+    /// How it begins, what follows, and the link it is read on at with its
+    /// words.
+    Story(String, Vec<StoryPart>, Option<(&'static str, String)>),
 }
 
 pub struct Part {
@@ -94,7 +95,7 @@ impl Part {
             }
             Stock::Reviews(reviews) => self.stand(&reviews, room, FEWEST_REVIEWS, |_| false, |reviews| self.reviews(reviews)),
             Stock::Lines(lines) => self.stand(&lines, room, FEWEST_LINES, |line| line.is_group, |lines| self.facts(lines)),
-            Stock::Story(opening, parts, article) => self.tell(&opening, &parts, article.as_deref(), room),
+            Stock::Story(opening, parts, onward) => self.tell(&opening, &parts, onward, room),
         }
     }
 
@@ -194,7 +195,7 @@ impl Part {
     }
 
     /// The story in its article's words.
-    fn tell(self: &Rc<Self>, opening: &str, parts: &[StoryPart], article: Option<&str>, room: Room) {
+    fn tell(self: &Rc<Self>, opening: &str, parts: &[StoryPart], onward: Option<(&'static str, String)>, room: Room) {
         let can_fold = !room.is_own && (!parts.is_empty() || opening.chars().count() >= LONG);
         let is_whole = !can_fold || self.is_open.get();
         let story = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(px(10.0)).build();
@@ -218,10 +219,10 @@ impl Part {
         if can_fold {
             links.append(&self.fold(["Read More", "Show Less"]));
         }
-        if let Some(article) = article {
-            let read = link("Read on Wikipedia", Some("adw-external-link-symbolic"));
-            let (ui, article) = (Rc::clone(&self.deeds.ui), article.to_string());
-            read.connect_clicked(move |_| open_url(&ui, &article));
+        if let Some((words, page)) = onward {
+            let read = link(words, Some("adw-external-link-symbolic"));
+            let ui = Rc::clone(&self.deeds.ui);
+            read.connect_clicked(move |_| open_url(&ui, &page));
             links.append(&read);
         }
         if links.first_child().is_some() {

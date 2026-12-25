@@ -16,4 +16,12 @@ final class GrokipediaTests: XCTestCase {
         XCTAssertEqual(Grokipedia.pageURL(title: "Florence + the Machine")?.absoluteString, "https://grokipedia.com/page/Florence_%2B_the_Machine")
         XCTAssertNil(Grokipedia.pageURL(title: "  "))
     }
+
+    func testATitleIsAlsoLookedForInSmallLetters() {
+        XCTAssertEqual(Grokipedia.pageURLs(title: "Spider-Man: No Way Home").map(\.absoluteString), [
+            "https://grokipedia.com/page/Spider-Man:_No_Way_Home", "https://grokipedia.com/page/spider_man:_no_way_home",
+        ])
+        XCTAssertEqual(Grokipedia.pageURLs(title: "1989").count, 1)
+        XCTAssertEqual(Grokipedia.pageURLs(title: " "), [])
+    }
 }

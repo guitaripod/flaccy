@@ -86,9 +86,9 @@ final class MacDiscoverAlbumViewController: NSViewController {
 
     private func menu() -> NSMenu {
         let menu = actions.menu(for: model.album, from: header.more, isOnItsPage: true)
-        guard let url = model.story?.url else { return menu }
+        guard let onward = model.onward else { return menu }
         menu.addItem(.separator())
-        menu.addItem(ClosureMenuItem(title: String(localized: "Read on Wikipedia"), systemImage: "book") { NSWorkspace.shared.open(url) })
+        menu.addItem(ClosureMenuItem(title: onward.title, systemImage: "book") { NSWorkspace.shared.open(onward.url) })
         return menu
     }
 

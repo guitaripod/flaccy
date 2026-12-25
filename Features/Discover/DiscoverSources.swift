@@ -1,6 +1,6 @@
 import Foundation
 
-/// Where a page of Discover has its facts from and under which licence, in a sentence whose names lead there. Wikipedia's
+/// Where a page of Discover's, or an artist's, has its facts from and under which licence, in a sentence whose names lead there. Wikipedia's
 /// words are shared under CC BY-SA 4.0, which asks for both.
 nonisolated struct DiscoverSources: Sendable {
 
@@ -24,10 +24,17 @@ nonisolated struct DiscoverSources: Sendable {
     static func album(article: URL?) -> DiscoverSources {
         DiscoverSources(
             sentence: String(localized: "From MusicBrainz, Wikidata and Wikipedia, whose words are shortened here and shared under CC BY-SA 4.0. Previews provided courtesy of iTunes."),
-            links: commons.map { link in
-                link.name == "Wikipedia" ? (name: link.name, url: article?.absoluteString ?? link.url) : link
-            }
+            links: names(leadingTo: article)
         )
+    }
+
+    /// The words under an artist's page, whose story comes from an article of its own.
+    static func artist(_ sentence: String, article: URL?) -> DiscoverSources {
+        DiscoverSources(sentence: sentence, links: names(leadingTo: article))
+    }
+
+    private static func names(leadingTo article: URL?) -> [(name: String, url: String)] {
+        commons.map { link in link.name == "Wikipedia" ? (name: link.name, url: article?.absoluteString ?? link.url) : link }
     }
 
     private static let commons: [(name: String, url: String)] = [

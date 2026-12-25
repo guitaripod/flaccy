@@ -395,8 +395,7 @@ final class ArtistSectionHeaderView: UICollectionReusableView {
 }
 
 /// The artist's story: the opening of their Wikipedia article in the app's language, or Last.fm's biography when
-/// Wikipedia has none. Six lines until Read More; the pages it opens sit under it, Grokipedia before Wikipedia,
-/// each wearing its own mark.
+/// Wikipedia has none. Six lines until Read More; the page it opens sits under it, wearing its own mark.
 final class ArtistStoryCell: UICollectionViewCell {
 
     var onToggle: (() -> Void)?
@@ -601,14 +600,17 @@ final class ArtistLinkCell: UICollectionViewCell {
 /// The quiet line at the foot of the page that names where its details came from.
 final class ArtistFooterCell: UICollectionViewCell {
 
-    private let label = UILabel()
+    private let label = UITextView()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        label.font = .scaled(.caption1, size: 12, weight: .regular)
+        label.isEditable = false
+        label.isScrollEnabled = false
+        label.backgroundColor = .clear
+        label.textContainerInset = .zero
+        label.textContainer.lineFragmentPadding = 0
         label.adjustsFontForContentSizeCategory = true
-        label.textColor = .white.withAlphaComponent(0.4)
-        label.numberOfLines = 0
+        label.linkTextAttributes = [.foregroundColor: UIColor.white.withAlphaComponent(0.7), .underlineStyle: NSUnderlineStyle.single.rawValue]
         label.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(label)
         NSLayoutConstraint.activate([
@@ -622,7 +624,7 @@ final class ArtistFooterCell: UICollectionViewCell {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
-    func configure(text: String) {
-        label.text = text
+    func configure(_ sources: DiscoverSources?) {
+        label.attributedText = sources?.attributed(font: .scaled(.caption1, size: 12, weight: .regular), colour: .white.withAlphaComponent(0.4))
     }
 }

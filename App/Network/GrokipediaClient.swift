@@ -71,15 +71,21 @@ nonisolated struct GrokipediaClient: Sendable {
         return Article(slug: slug, title: page.title, url: url, content: page.content)
     }
 
-    /// Whether Grokipedia has the page at `url`, asked with a HEAD request so an artist's story offers Grokipedia
-    /// only where the link leads somewhere. Anything but a 200 (a missing page, an error, no network) reads as no
-    /// page, which leaves Wikipedia as the only link.
+    /// Whether Grokipedia has the page at `url`, asked with a HEAD request so a story offers Grokipedia only where
+    /// the link leads somewhere. Anything but a 200 (a missing page, an error, no network) reads as no page, and
+    /// Wikipedia stands in.
     func hasPage(_ url: URL) async -> Bool {
         var request = URLRequest(url: url)
         request.httpMethod = "HEAD"
         request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
         guard let (_, response) = try? await session.data(for: request) else { return false }
         return (response as? HTTPURLResponse)?.statusCode == 200
+    }
+
+    /// Grokipedia's page about what the English Wikipedia calls `title`, `nil` when it has none or does not answer.
+    func page(titled title: String) async -> URL? {
+        for url in Grokipedia.pageURLs(title: title) where await hasPage(url) { return url }
+        return nil
     }
 
     private func get<Reply: Decodable>(path: String, items: [URLQueryItem]) async throws(Failure) -> Reply {

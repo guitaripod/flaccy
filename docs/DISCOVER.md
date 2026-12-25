@@ -92,7 +92,7 @@ The page of an album whether or not the library has it. An owned one offers Play
 2. **You and this artist**: "214 plays · 6 of 9 albums in your library", when it is true.
 3. **Critics**: the score, how many reviews it stands on, and every publication with its own score. A review with an address opens it.
 4. **Songs**: every one with its length, who wrote it, and half a minute of it; songs the library already has play whole. What plays goes on while the person walks through the app, and is paused, passed over and stopped from any page, the lock screen and the media keys. One songwriter for the whole album is said once, under Details.
-5. **The story**: what the album is, then Background, Recording, Music, Artwork, Reception and Legacy where the article has them. In the person's own language when that Wikipedia has the album.
+5. **The story**: what the album is, then Background, Recording, Music, Artwork, Reception and Legacy where the article has them. In the person's own language when that Wikipedia has the album. The link under it reads on at Grokipedia, asked for the English article's title with a HEAD request, and at the Wikipedia article only where Grokipedia has no page; the words at the foot of the page always lead to that article, as its licence asks.
 6. **Who made it**: the players and the people behind the desk, with what each did.
 7. **Around the world**: chart peaks and certifications by country.
 8. **Honors**: the lists and prizes it is on.
@@ -196,7 +196,7 @@ Discover is where a person meets Flaccy before they have a file to play, and whe
 ## 9. The words for it
 
 - Discover, in the tab bar, the sidebars and the listings. The line under it: **Find what to own next.**
-- The claim, everywhere: **Picked on your device, from the music you play. No account.** With room for a second sentence: **Nothing you play is sent anywhere for it.** Not "nothing leaves it": covers and previews are asked of Apple and a story of Wikipedia, and the words must hold for those too.
+- The claim, everywhere: **Picked on your device, from the music you play. No account.** With room for a second sentence: **Nothing you play is sent anywhere for it.** Not "nothing leaves it": covers and previews are asked of Apple, a story of Wikipedia and its page of Grokipedia, and the words must hold for those too.
 - The button is called **Wantlist**, like the place it leads to. Where that name is too long for half a phone, the button has a shorter word of its own (Spanish Deseos, French Mes envies).
 - American English in the app and the listings: catalog, Honors, recognize.
 - Store pictures come from the invented world (section 10), never from real covers.

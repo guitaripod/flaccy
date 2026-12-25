@@ -287,7 +287,7 @@ extension ArtistDetailViewController {
             cell.configure(kind: kind)
         }
         let footer = UICollectionView.CellRegistration<ArtistFooterCell, ArtistPageItem> { [weak self] cell, _, _ in
-            cell.configure(text: self?.sourcesLine ?? "")
+            cell.configure(self?.sources)
         }
 
         dataSource = UICollectionViewDiffableDataSource(collectionView: collectionView) { collectionView, indexPath, item in
@@ -384,7 +384,7 @@ extension ArtistDetailViewController {
         if storyText != nil { add(.story, [.story]) }
         add(.facts, facts.map { .fact($0) })
         add(.links, (profile?.links ?? []).map { .link($0.kind) })
-        if sourcesLine != nil { add(.footer, [.footer]) }
+        if sources != nil { add(.footer, [.footer]) }
         snapshot.reconfigureItems(snapshot.itemIdentifiers.filter { $0.changesInPlace && before.contains($0) })
         dataSource.apply(snapshot, animatingDifferences: animated && !UIAccessibility.isReduceMotionEnabled) { [weak self] in
             self?.refreshHeaders()
@@ -461,7 +461,7 @@ extension ArtistDetailViewController {
         record?.story?.text ?? lastFMBio
     }
 
-    /// The pages the story opens: Grokipedia and the Wikipedia article, else the artist's Last.fm page.
+    /// The page the story opens: Grokipedia's, else the Wikipedia article, else the artist's Last.fm page.
     var storyLinks: [ArtistStoryLink] {
         ArtistStoryLink.links(story: record?.story, lastFMBio: lastFMBio != nil, artist: artistName)
     }
@@ -471,13 +471,13 @@ extension ArtistDetailViewController {
         return ArtistPageCopy.facts(profile: profile, genres: genres, reach: reach)
     }
 
-    var sourcesLine: String? {
+    var sources: DiscoverSources? {
         ArtistPageCopy.sources(
             profile: profile != nil,
             story: record?.story != nil,
             lastFM: reach != nil || (record?.story == nil && lastFMBio != nil),
             portraits: !portraits.isEmpty
-        )
+        ).map { DiscoverSources.artist($0, article: record?.story.flatMap { URL(string: $0.url) }) }
     }
 
     /// The record a song's cover is cached under: its album's credit, which on a compilation is not the song's artist.

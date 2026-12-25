@@ -18,8 +18,10 @@ use super::tracks::Songs;
 use super::wash::Wash;
 use crate::discover::{Ask, Clip, Command, Look};
 use crate::events::AppEvent;
+use crate::ui::artist_page::profile::USER_AGENT;
 use crate::ui::{leave_now_playing, resize, ui_scale, Ui};
 use adw::prelude::*;
+use flaccy_library::artist_profile;
 use flaccy_library::discover::files::{self, Failure, File, Files};
 use flaccy_library::discover::tracks::{self, Line};
 use flaccy_shared::discover::album::Album;
@@ -84,6 +86,9 @@ pub fn push(ui: &Rc<Ui>, album: &Rc<Album>) {
 #[derive(Default)]
 struct Known {
     details: Option<Rc<AlbumDetails>>,
+    /// Grokipedia's page on the album or that it has none, `None` until it has
+    /// answered, so the link never changes under the pointer.
+    grokipedia: Option<Option<String>>,
     samples: Vec<Sample>,
     lines: Rc<Vec<Line>>,
     /// Why there are no details, when something went wrong.
@@ -217,9 +222,30 @@ impl Page {
     fn take(self: &Rc<Self>, found: Option<AlbumDetails>) {
         let is_news = found.as_ref().is_some_and(|found| self.known.borrow().details.as_deref() != Some(found));
         if is_news {
+            let article = |details: Option<&AlbumDetails>| details.map(|details| details.article.clone());
+            let (before, after) = (article(self.known.borrow().details.as_deref()), article(found.as_ref()));
             self.known.borrow_mut().details = found.map(Rc::new);
             self.listen_again();
+            if let Some(after) = after.filter(|after| before.as_ref() != Some(after)) {
+                self.ask_grokipedia(after);
+            }
         }
+    }
+
+    /// Asks whether Grokipedia has the album whose English article is `article`.
+    fn ask_grokipedia(self: &Rc<Self>, article: String) {
+        self.known.borrow_mut().grokipedia = None;
+        let page = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            let of = article.clone();
+            let found = gio::spawn_blocking(move || artist_profile::Sources::new(USER_AGENT).grokipedia_page(&of)).await.ok().flatten();
+            let Some(page) = page.upgrade() else { return };
+            let is_still_it = page.known.borrow().details.as_ref().is_some_and(|details| details.article == article);
+            if is_still_it {
+                page.known.borrow_mut().grokipedia = Some(found);
+                page.show();
+            }
+        });
     }
 
     fn take_newer(self: &Rc<Self>, found: Result<Option<AlbumDetails>, Failure>) {
@@ -270,7 +296,10 @@ impl Page {
         match section {
             Section::Critics => details.critics.as_ref().filter(|critics| !critics.reviews.is_empty()).map_or(Stock::Nothing, |critics| Stock::Reviews(critics.reviews.clone())),
             Section::Story if details.about.is_empty() && details.story.is_empty() => Stock::Nothing,
-            Section::Story => Stock::Story(details.about.clone(), details.story.clone(), details.address()),
+            Section::Story => {
+                let onward = self.known.borrow().grokipedia.as_ref().and_then(|page| details.onward(page.as_deref()));
+                Stock::Story(details.about.clone(), details.story.clone(), onward)
+            },
             Section::People => lines(words::people(details)),
             Section::World => lines(words::around_the_world(details, self.deeds.discover.store.country())),
             Section::Honours => lines(words::honours(details)),

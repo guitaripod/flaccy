@@ -338,7 +338,7 @@ private final class MacDiscoverFactLine: MacDiscoverTile, MacDiscoverLine {
 final class MacDiscoverStoryPart: MacDiscoverPart {
 
     private let opening = MacDiscoverText.label(15, .regular, .white.withAlphaComponent(0.88), lines: 0)
-    private let source = MacHomeLinkButton(title: String(localized: "Read on Wikipedia"), symbol: "arrow.up.forward", color: .white)
+    private let source = MacHomeLinkButton(title: "", symbol: "arrow.up.forward", color: .white)
     private var parts: [NSTextField] = []
     private var shown: [Discover.StoryPart] = []
     private var links: [Bool: MacHomeLinkButton] = [:]
@@ -370,8 +370,9 @@ final class MacDiscoverStoryPart: MacDiscoverPart {
         guard let story = model.story, !story.text.isEmpty else { return isHidden = true }
         isHidden = false
         opening.stringValue = story.text
-        url = story.url
-        source.isHidden = story.url == nil
+        url = model.onward?.url
+        source.title = model.onward?.title ?? ""
+        source.isHidden = url == nil
         let fresh = model.details?.story ?? []
         guard fresh != shown else { return }
         shown = fresh

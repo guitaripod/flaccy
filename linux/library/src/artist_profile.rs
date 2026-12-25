@@ -277,14 +277,13 @@ impl Sources {
     }
 
     /// The Grokipedia page filed under the English Wikipedia `title`, when a
-    /// HEAD request answers 200; a missing page or an error leaves Wikipedia
-    /// as the only link.
-    fn grokipedia_page(&self, title: &str) -> Option<String> {
-        let url = format!("{}{}", self.grokipedia, lookup::grokipedia_path(title)?);
-        match self.agent.head(&url).call() {
-            Ok(response) if response.status() == 200 => Some(url),
-            _ => None,
-        }
+    /// HEAD request answers 200; a missing page or an error leaves it to
+    /// Wikipedia.
+    pub fn grokipedia_page(&self, title: &str) -> Option<String> {
+        lookup::grokipedia_paths(title)
+            .into_iter()
+            .map(|path| format!("{}{path}", self.grokipedia))
+            .find(|url| matches!(self.agent.head(url).call(), Ok(response) if response.status() == 200))
     }
 
     /// The Commons address of each member's photo Wikidata has, by MusicBrainz

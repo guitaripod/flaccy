@@ -28,3 +28,25 @@ nonisolated struct DiscoverStory: Hashable, Sendable {
         return DiscoverStory(text: details.about, url: URL(string: "https://en.wikipedia.org/wiki/\(name)"))
     }
 }
+
+/// Where an album's story is read on: Grokipedia's page when it has the album, else the article the story's words come from.
+nonisolated struct DiscoverOnward: Hashable, Sendable {
+
+    let title: String
+    let url: URL
+
+    init?(_ story: DiscoverStory?, grokipedia: URL?) {
+        if let grokipedia {
+            self.init(title: String(localized: "Read on Grokipedia"), url: grokipedia)
+        } else if let url = story?.url {
+            self.init(title: String(localized: "Read on Wikipedia"), url: url)
+        } else {
+            return nil
+        }
+    }
+
+    private init(title: String, url: URL) {
+        self.title = title
+        self.url = url
+    }
+}

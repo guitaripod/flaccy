@@ -6,6 +6,7 @@
 
 use super::{decode_photo, Arrival, Page, PORTRAIT_SIDE};
 use crate::library::{Album, Library};
+use crate::ui::discover::cite;
 use crate::ui::{context, home_parts, Ui};
 use flaccy_library::artist_profile::{self, ArtistStory, ProfileRecord};
 use adw::prelude::*;
@@ -530,7 +531,7 @@ impl Page {
             life_line(&found, today()).as_deref(),
         );
         if let Some(story) = record.story.as_ref() {
-            self.about.set_bio(Some(&story.text), &story_links(story));
+            self.about.set_bio(Some(&story.text), &[story_link(story)]);
         }
         *self.record.borrow_mut() = Some(record);
         let rails = member_rails(&found);
@@ -571,7 +572,8 @@ impl Page {
         let story = record.as_ref().is_some_and(|record| record.story.is_some());
         let last_fm = self.reach.get().is_some() || (!story && self.lastfm_bio.get());
         let line = sources(found, story, last_fm, self.portraits_shown.get());
-        self.footer.set_label(&dots_kept(line.as_deref().unwrap_or_default()));
+        let article = record.as_ref().and_then(|record| record.story.as_ref()).map(|story| story.url.as_str());
+        cite(&self.footer, &dots_kept(line.as_deref().unwrap_or_default()), article);
         self.footer.set_visible(line.is_some());
     }
 }
@@ -709,6 +711,19 @@ mod tests {
     }
 
     #[test]
+    fn a_story_is_read_on_grokipedia_and_on_wikipedia_only_without_it() {
+        let mut story = ArtistStory {
+            text: "A band.".into(),
+            language: "en".into(),
+            url: "https://en.wikipedia.org/wiki/Air".into(),
+            grokipedia: Some("https://grokipedia.com/page/Air".into()),
+        };
+        assert_eq!(story_link(&story).1, "https://grokipedia.com/page/Air");
+        story.grokipedia = None;
+        assert_eq!(story_link(&story).1, "https://en.wikipedia.org/wiki/Air");
+    }
+
+    #[test]
     fn sources_name_only_what_the_page_shows() {
         assert_eq!(sources(false, false, false, false), None);
         assert_eq!(
@@ -722,15 +737,11 @@ mod tests {
 /// The icon a page without a brand mark of its own wears: Last.fm's.
 pub(super) const EXTERNAL_LINK_ICON: &str = "adw-external-link-symbolic";
 
-/// The pages under the story, as `(name, address, icon)`: Grokipedia when it
-/// has the artist, then the Wikipedia article the story came from.
-fn story_links(story: &ArtistStory) -> Vec<(&str, &str, &str)> {
-    let grokipedia = story
-        .grokipedia
-        .as_deref()
-        .map(|url| ("Grokipedia", url, "flaccy-grokipedia-symbolic"));
-    grokipedia
-        .into_iter()
-        .chain([("Wikipedia", story.url.as_str(), "flaccy-wikipedia-symbolic")])
-        .collect()
+/// The page the story is read on, as `(name, address, icon)`: Grokipedia's
+/// when it has the artist, else the Wikipedia article the story came from.
+fn story_link(story: &ArtistStory) -> (&str, &str, &str) {
+    match story.grokipedia.as_deref() {
+        Some(url) => ("Grokipedia", url, "flaccy-grokipedia-symbolic"),
+        None => ("Wikipedia", &story.url, "flaccy-wikipedia-symbolic"),
+    }
 }

@@ -133,6 +133,19 @@ pub fn grokipedia_path(title: &str) -> Option<String> {
     Some(path)
 }
 
+/// The paths Grokipedia may have an English Wikipedia title under, the
+/// likeliest first: the title as it is, or in small letters with its hyphens
+/// as underscores, where it keeps most titles with a colon ("Dune: Part Two"
+/// at `/page/dune:_part_two`).
+pub fn grokipedia_paths(title: &str) -> Vec<String> {
+    let mut paths: Vec<String> = [title.to_string(), title.to_lowercase().replace('-', "_")]
+        .iter()
+        .filter_map(|title| grokipedia_path(title))
+        .collect();
+    paths.dedup();
+    paths
+}
+
 /// The opening of a Wikipedia article from an `extracts` query
 /// (`exintro`, `explaintext`, `formatversion=2`), in paragraphs.
 pub fn wikipedia_intro(text: &str) -> Option<String> {
@@ -466,6 +479,13 @@ mod tests {
             Some("/page/Florence_%2B_the_Machine")
         );
         assert_eq!(grokipedia_path("  "), None);
+    }
+
+    #[test]
+    fn a_title_is_also_looked_for_in_small_letters() {
+        assert_eq!(grokipedia_paths("Spider-Man: No Way Home"), ["/page/Spider-Man:_No_Way_Home", "/page/spider_man:_no_way_home"]);
+        assert_eq!(grokipedia_paths("1989"), ["/page/1989"]);
+        assert!(grokipedia_paths(" ").is_empty());
     }
 
     #[test]

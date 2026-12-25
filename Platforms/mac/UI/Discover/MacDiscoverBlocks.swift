@@ -233,6 +233,15 @@ final class MacDiscoverSourcesView: NSTextView {
         for place in sources.places { text.addAttribute(.link, value: place.url, range: place.range) }
         textStorage?.setAttributedString(text)
         linkTextAttributes = [.foregroundColor: link, .cursor: NSCursor.pointingHand]
+        invalidateIntrinsicContentSize()
+    }
+
+    override var intrinsicContentSize: NSSize { NSSize(width: NSView.noIntrinsicMetric, height: height(in: bounds.width)) }
+
+    override func setFrameSize(_ size: NSSize) {
+        let before = frame.width
+        super.setFrameSize(size)
+        if before != frame.width { invalidateIntrinsicContentSize() }
     }
 
     func height(in width: CGFloat) -> CGFloat {

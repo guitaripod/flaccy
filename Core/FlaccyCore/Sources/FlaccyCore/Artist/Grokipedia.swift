@@ -1,6 +1,6 @@
 import Foundation
 
-/// Grokipedia, the encyclopedia an artist's story opens first, with Wikipedia beside it as the fallback.
+/// Grokipedia, the encyclopedia every story is read on. Wikipedia is offered only where Grokipedia has no page.
 public enum Grokipedia {
 
     /// The page Grokipedia files an English Wikipedia title under: "Guns N' Roses" at `/page/Guns_N'_Roses`.
@@ -14,5 +14,13 @@ public enum Grokipedia {
             return nil
         }
         return URL(string: "https://grokipedia.com/page/\(segment)")
+    }
+
+    /// The addresses Grokipedia may have an English Wikipedia title under, the likeliest first: the title as it is, or in
+    /// small letters with its hyphens as underscores, where it keeps most titles with a colon ("Dune: Part Two" at
+    /// `/page/dune:_part_two`).
+    public static func pageURLs(title: String) -> [URL] {
+        let small = pageURL(title: title.lowercased().replacingOccurrences(of: "-", with: "_"))
+        return [pageURL(title: title), small].compactMap(\.self).reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
     }
 }

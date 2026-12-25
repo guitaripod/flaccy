@@ -79,7 +79,7 @@ final class ArtistDetailViewController: NSViewController {
     private let story = MacArtistStoryView()
     private let factsGrid = MacFlowGridView()
     private let linksRow = MacWrapView()
-    private let footer = NSTextField(wrappingLabelWithString: "")
+    private let footer = MacDiscoverSourcesView.make()
     private let body = NSStackView()
     private var bodyWidth: NSLayoutConstraint!
 
@@ -209,8 +209,6 @@ final class ArtistDetailViewController: NSViewController {
         story.onLink = { url in NSWorkspace.shared.open(url) }
         factsGrid.itemWidth = 240
         factsGrid.rowSpacing = 14
-        footer.font = .systemFont(ofSize: 11.5)
-        footer.textColor = MacColors.secondaryLabel
 
         let sections: [NSView] = [
             actions, band, listeningSlot,
@@ -622,7 +620,7 @@ final class ArtistDetailViewController: NSViewController {
 
     private var storyText: String? { record?.story?.text ?? lastFMBio }
 
-    /// The pages the story opens: Grokipedia and the Wikipedia article, else the artist's Last.fm page.
+    /// The page the story opens: Grokipedia's, else the Wikipedia article, else the artist's Last.fm page.
     private var storyLinks: [ArtistStoryLink] {
         ArtistStoryLink.links(story: record?.story, lastFMBio: lastFMBio != nil, artist: artistName)
     }
@@ -651,7 +649,10 @@ final class ArtistDetailViewController: NSViewController {
             lastFM: reach != nil || (record?.story == nil && lastFMBio != nil),
             portraits: !portraits.isEmpty
         )
-        footer.stringValue = sources ?? ""
+        if let sources {
+            let article = record?.story.flatMap { URL(string: $0.url) }
+            footer.show(DiscoverSources.artist(sources, article: article), colour: MacColors.secondaryLabel, link: MacColors.primaryLabel)
+        }
         footer.isHidden = sources == nil
     }
 

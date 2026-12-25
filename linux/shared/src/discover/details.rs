@@ -77,6 +77,16 @@ impl AlbumDetails {
         (!self.article.is_empty()).then(|| format!("https://en.wikipedia.org/wiki/{}", encoded(&self.article.replace(' ', "_"))))
     }
 
+    /// Where the story is read on, as the words of the link and its address:
+    /// `grokipedia`'s page when it has the album, else the article the story's
+    /// words come from.
+    pub fn onward(&self, grokipedia: Option<&str>) -> Option<(&'static str, String)> {
+        match grokipedia {
+            Some(page) => Some(("Read on Grokipedia", page.to_string())),
+            None => self.address().map(|article| ("Read on Wikipedia", article)),
+        }
+    }
+
     /// Who wrote every song of the album, empty when its songs have different
     /// writers or one of them names nobody.
     pub fn songwriters(&self) -> &[String] {
@@ -263,6 +273,15 @@ mod tests {
         assert_eq!(address("Is This It?").as_deref(), Some("https://en.wikipedia.org/wiki/Is_This_It%3F"));
         assert_eq!(address("AC/DC Live").as_deref(), Some("https://en.wikipedia.org/wiki/AC%2FDC_Live"));
         assert_eq!(address(""), None);
+    }
+
+    #[test]
+    fn a_story_is_read_on_grokipedia_and_on_wikipedia_only_without_it() {
+        let album = AlbumDetails { article: "Kid A".into(), ..Default::default() };
+        let page = "https://grokipedia.com/page/Kid_A";
+        assert_eq!(album.onward(Some(page)), Some(("Read on Grokipedia", page.into())));
+        assert_eq!(album.onward(None), Some(("Read on Wikipedia", "https://en.wikipedia.org/wiki/Kid_A".into())));
+        assert_eq!(AlbumDetails::default().onward(None), None);
     }
 
     #[test]
