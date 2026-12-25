@@ -29258,13 +29258,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "noch %arg Tag in deiner Testphase"
+                      "value": "Noch %arg Tag in deiner Testphase"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "noch %arg Tage in deiner Testphase"
+                      "value": "Noch %arg Tage in deiner Testphase"
                     }
                   }
                 }
@@ -29314,13 +29314,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "queda %arg día de prueba"
+                      "value": "Queda %arg día de prueba"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "quedan %arg días de prueba"
+                      "value": "Quedan %arg días de prueba"
                     }
                   }
                 }
@@ -29398,7 +29398,7 @@
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "tersisa %arg hari dalam uji coba Anda"
+                      "value": "Tersisa %arg hari dalam uji coba Anda"
                     }
                   }
                 }
@@ -29516,25 +29516,25 @@
                   "few": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "jeszcze %arg dni okresu próbnego"
+                      "value": "Jeszcze %arg dni okresu próbnego"
                     }
                   },
                   "many": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "jeszcze %arg dni okresu próbnego"
+                      "value": "Jeszcze %arg dni okresu próbnego"
                     }
                   },
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "jeszcze %arg dzień okresu próbnego"
+                      "value": "Jeszcze %arg dzień okresu próbnego"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "jeszcze %arg dnia okresu próbnego"
+                      "value": "Jeszcze %arg dnia okresu próbnego"
                     }
                   }
                 }
@@ -29556,13 +29556,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "resta %arg dia de teste"
+                      "value": "Resta %arg dia de teste"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "restam %arg dias de teste"
+                      "value": "Restam %arg dias de teste"
                     }
                   }
                 }
@@ -29702,7 +29702,7 @@
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "còn %arg ngày trong thời gian dùng thử"
+                      "value": "Còn %arg ngày trong thời gian dùng thử"
                     }
                   }
                 }
