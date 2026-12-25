@@ -36,6 +36,8 @@ pub struct Art {
     /// one that is there.
     asked_for: Cell<u32>,
     has: Cell<u32>,
+    /// Called once the picture is there.
+    on_come: RefCell<Option<Box<dyn Fn()>>>,
 }
 
 impl Art {
@@ -48,11 +50,27 @@ impl Art {
             ask: RefCell::default(),
             asked_for: Cell::new(0),
             has: Cell::new(0),
+            on_come: RefCell::default(),
         })
     }
 
     pub fn album(&self) -> &Rc<Album> {
         &self.album
+    }
+
+    /// Whether it is drawn as it will stay: with its picture, or without one it does not have.
+    pub fn has_come(&self) -> bool {
+        self.album.art.is_empty() || self.texture.borrow().is_some()
+    }
+
+    pub fn on_come(&self, then: impl Fn() + 'static) {
+        *self.on_come.borrow_mut() = Some(Box::new(then));
+    }
+
+    fn came(&self) {
+        if let Some(then) = &*self.on_come.borrow() {
+            then();
+        }
     }
 
     /// Gets the picture for a place `side` pixels wide on `widget`, unless one
@@ -68,6 +86,7 @@ impl Art {
             *self.texture.borrow_mut() = Some(texture);
             self.has.set(pixels);
             self.strength.set(1.0);
+            self.came();
             widget.queue_draw();
             return;
         }
@@ -88,6 +107,7 @@ impl Art {
 
     fn take(self: &Rc<Self>, texture: &gdk::Texture, widget: &gtk::Widget) {
         let is_first = self.texture.replace(Some(texture.clone())).is_none();
+        self.came();
         if !is_first || !widget.is_mapped() {
             self.strength.set(1.0);
             return widget.queue_draw();

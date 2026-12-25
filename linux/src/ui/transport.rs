@@ -1,3 +1,4 @@
+use crate::discover::{Ask, Clip, Look};
 use crate::events::AppEvent;
 use crate::library::format_time;
 use crate::ui::controls::{
@@ -9,10 +10,14 @@ use crate::ui::seek_bar;
 use crate::ui::slider::SliderMetrics;
 use crate::ui::Ui;
 use adw::prelude::*;
+use flaccy_shared::discover::copy;
 use gtk::{gio, glib};
 use gtk::pango;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+
+/// How many points wide the cover of a preview is asked for.
+const COVER: u32 = 64;
 
 /// Bottom transport: a `gtk::CenterBox` strip (meta | controls | extras) with a
 /// full-width seek bar underneath. The center child sits on the window's true
@@ -54,14 +59,16 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
     cover.set_visible(false);
     {
         let elsewhere = Rc::clone(ui);
-        crate::ui::context::attach_playing_context_menu(&cover, &ui.core, move || controls_another(&elsewhere));
+        crate::ui::context::attach_playing_context_menu(&cover, &ui.core, move || controls_another(&elsewhere) || preview(&elsewhere).is_some());
     }
     let play_on_button = crate::play_on::popover::button(ui);
     {
         let ui = Rc::clone(ui);
         let play_on_button = play_on_button.clone();
         cover.connect_clicked(move |_| {
-            if controls_another(&ui) {
+            if let Some(clip) = preview(&ui) {
+                crate::ui::discover::open(&ui, &clip.album);
+            } else if controls_another(&ui) {
                 play_on_button.popup();
             } else if ui.core.player.current_track().is_some() {
                 crate::ui::now_playing::present(&ui);
@@ -89,7 +96,9 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
     album_link.connect_clicked({
         let ui = Rc::clone(ui);
         move |_| {
-            if let Some(song) = remote_song(&ui) {
+            if let Some(clip) = preview(&ui) {
+                crate::ui::discover::open(&ui, &clip.album);
+            } else if let Some(song) = remote_song(&ui) {
                 crate::ui::goto_album_named(&ui, &song.album, &song.artist);
             } else if let Some(track) = ui.core.player.current_track() {
                 crate::ui::goto_album_of_track(&ui, &track.rel_path);
@@ -100,7 +109,9 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
     artist_link.connect_clicked({
         let (ui, play_on_button) = (Rc::clone(ui), play_on_button.clone());
         move |_| {
-            if controls_another(&ui) {
+            if let Some(clip) = preview(&ui) {
+                crate::ui::discover::Deeds::new(&ui).open_artist(&clip.album);
+            } else if controls_another(&ui) {
                 play_on_button.popup();
             } else if let Some(track) = ui.core.player.current_track() {
                 crate::ui::goto_artist(&ui, &track.artist);
@@ -131,6 +142,21 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
         });
     }
 
+    let end_preview = gtk::Button::from_icon_name("flaccy-close-symbolic");
+    end_preview.add_css_class("flat");
+    end_preview.set_valign(gtk::Align::Center);
+    end_preview.set_tooltip_text(Some(copy::STOP_PREVIEW));
+    end_preview.update_property(&[gtk::accessible::Property::Label(copy::STOP_PREVIEW)]);
+    end_preview.set_visible(false);
+    {
+        let ui = Rc::clone(ui);
+        end_preview.connect_clicked(move |_| {
+            if let Some(previews) = ui.core.preview() {
+                previews.stop();
+            }
+        });
+    }
+
     let left = gtk::Box::builder()
         .orientation(gtk::Orientation::Horizontal)
         .spacing(10)
@@ -141,6 +167,7 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
     left.append(&cover);
     left.append(&labels);
     left.append(&love);
+    left.append(&end_preview);
 
     let shuffle = gtk::ToggleButton::builder()
         .icon_name("flaccy-shuffle-symbolic")
@@ -298,6 +325,7 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
         &artist,
         &title,
         &love,
+        &end_preview,
         &shuffle,
         &repeat,
         &lyrics_toggle,
@@ -335,6 +363,10 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
             bar: root.clone(),
             shown: RefCell::new(None),
             ticker: RefCell::new(None),
+            artwork: artwork.clone(),
+            end_preview: end_preview.clone(),
+            clip: RefCell::new(None),
+            cover: RefCell::new(None),
         };
         let apply: Rc<dyn Fn(&AppEvent)> = Rc::new(move |event: &AppEvent| match event {
                 AppEvent::TrackChanged(track) | AppEvent::PlayingDetailsChanged(track) => match track {
@@ -516,6 +548,11 @@ fn controls_another(ui: &Rc<Ui>) -> bool {
     ui.core.play_on.get().is_some_and(|play_on| play_on.controls_another())
 }
 
+/// The half minute of a song that is on, which the transport shows before anything else.
+fn preview(ui: &Rc<Ui>) -> Option<Clip> {
+    ui.core.preview()?.clip()
+}
+
 /// The song the device Play On controls plays, while this computer controls one.
 fn remote_song(ui: &Rc<Ui>) -> Option<flaccy_shared::play_on::Song> {
     ui.core.play_on.get()?.remote()?.song
@@ -548,7 +585,7 @@ fn panel_toggle(ui: &Rc<Ui>, icon: &str, name: &str, keys: &str, toggled: fn(boo
     toggle
 }
 
-/// What the transport needs to draw the device Play On controls over its own handlers.
+/// What the transport needs to draw the device Play On controls, or the preview that is on, over its own handlers.
 struct PlayOnFollower {
     ui: Rc<Ui>,
     artist: gtk::Label,
@@ -559,6 +596,12 @@ struct PlayOnFollower {
     shown: RefCell<Option<String>>,
     /// Counts a sleep timer that ends at a set time down once a second.
     ticker: RefCell<Option<glib::SourceId>>,
+    artwork: gtk::Picture,
+    end_preview: gtk::Button,
+    /// The clip last drawn, by its key.
+    clip: RefCell<Option<String>>,
+    /// What was asked for its cover.
+    cover: RefCell<Option<Ask>>,
 }
 
 /// Draws the device Play On controls in the transport while this computer controls one, through the same handlers this
@@ -567,6 +610,9 @@ fn follow_play_on(follower: Rc<PlayOnFollower>, apply: Rc<dyn Fn(&AppEvent)>) {
     let bar = follower.bar.clone();
     let hub = Rc::clone(&follower.ui.core.hub);
     hub.subscribe_widget(&bar, move |_, event| match event {
+        AppEvent::PreviewChanged => follower.draw_preview(&apply),
+        AppEvent::PlayOnChanged if follower.clip.borrow().is_some() => {}
+        event if is_local_playback(event) && follower.clip.borrow().is_some() => {}
         AppEvent::PlayOnChanged => follower.draw(&apply),
         event if is_local_playback(event) && controls_another(&follower.ui) => {}
         event => apply(event),
@@ -574,6 +620,46 @@ fn follow_play_on(follower: Rc<PlayOnFollower>, apply: Rc<dyn Fn(&AppEvent)>) {
 }
 
 impl PlayOnFollower {
+    /// Draws the preview that is on, its cover from Discover's own, and once it has stopped what the transport drives otherwise.
+    fn draw_preview(self: &Rc<Self>, apply: &Rc<dyn Fn(&AppEvent)>) {
+        let Some((previews, clip)) = self.ui.core.preview().and_then(|previews| Some((Rc::clone(&previews), previews.clip()?))) else {
+            return self.end_preview(apply);
+        };
+        if self.clip.replace(Some(clip.key.clone())).as_ref() != Some(&clip.key) {
+            self.stop_ticker();
+            self.artist.remove_css_class("play-on-artist");
+            self.end_preview.set_visible(true);
+            self.love.set_visible(false);
+            apply(&AppEvent::TrackChanged(Some(clip.stand_in(previews.duration()))));
+            self.artist.set_label(&copy::joined([copy::PREVIEW.to_owned(), clip.artist.clone()]));
+            self.quality.set_label("");
+            self.quality.set_visible(false);
+            let picture = self.artwork.downgrade();
+            let pixels = COVER * crate::ui::artwork::display_scale();
+            *self.cover.borrow_mut() = Some(self.ui.core.discover().covers.ask(&clip.album.art, Look::Cover(pixels), move |texture| {
+                if let Some(picture) = picture.upgrade() {
+                    picture.set_paintable(Some(texture));
+                }
+            }));
+        }
+        apply(&AppEvent::PlayingChanged(previews.is_playing()));
+    }
+
+    fn end_preview(self: &Rc<Self>, apply: &Rc<dyn Fn(&AppEvent)>) {
+        if self.clip.take().is_none() {
+            return;
+        }
+        self.cover.take();
+        self.end_preview.set_visible(false);
+        self.love.set_visible(!self.bar.has_css_class("transport-tiny"));
+        if controls_another(&self.ui) {
+            *self.shown.borrow_mut() = Some(String::new());
+            self.draw(apply);
+        } else {
+            self.show_local(apply);
+        }
+    }
+
     fn draw(self: &Rc<Self>, apply: &Rc<dyn Fn(&AppEvent)>) {
         let Some(play_on) = self.ui.core.play_on.get() else { return };
         if !play_on.controls_another() {
@@ -696,6 +782,7 @@ fn install_width_adaptation(
     artist: &gtk::Label,
     title: &gtk::Label,
     love: &gtk::Button,
+    end_preview: &gtk::Button,
     shuffle: &gtk::ToggleButton,
     repeat: &gtk::Button,
     lyrics_toggle: &gtk::ToggleButton,
@@ -709,6 +796,7 @@ fn install_width_adaptation(
     let artist = artist.clone();
     let title = title.clone();
     let love = love.clone();
+    let end_preview = end_preview.clone();
     let shuffle = shuffle.clone();
     let repeat = repeat.clone();
     let lyrics_toggle = lyrics_toggle.clone();
@@ -731,6 +819,7 @@ fn install_width_adaptation(
         let artist = artist.clone();
         let title = title.clone();
         let love = love.clone();
+        let end_preview = end_preview.clone();
         let shuffle = shuffle.clone();
         let repeat = repeat.clone();
         let lyrics_toggle = lyrics_toggle.clone();
@@ -781,7 +870,7 @@ fn install_width_adaptation(
             let show_sleep_label = !compact && !sleep_label.label().is_empty();
 
             artist.set_visible(show_artist && !artist.label().is_empty());
-            love.set_visible(show_love);
+            love.set_visible(show_love && !end_preview.is_visible());
             title.set_max_width_chars(if tiny {
                 10
             } else if slim {

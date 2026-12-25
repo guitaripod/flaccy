@@ -1,5 +1,6 @@
 use crate::app::AppCore;
 use crate::db::Db;
+use crate::discover::Command;
 use crate::events::AppEvent;
 use crate::library::Track;
 use flaccy_library::disk_cache::mark_used;
@@ -79,6 +80,7 @@ pub fn start(core: &Rc<AppCore>) {
                 };
                 let seconds = position.as_micros() as f64 / 1_000_000.0;
                 if track_id.as_str() == track_path(&track) && accepts_position(seconds, track.duration)
+                    && !core.ask_preview(Command::Seek(seconds))
                     && !core.play_on.get().is_some_and(|play_on| play_on.seek(seconds))
                 {
                     core.player.seek(seconds);
@@ -130,13 +132,18 @@ pub fn start(core: &Rc<AppCore>) {
             generation: Rc::new(Cell::new(0)),
             shown: RefCell::new(None),
             ticker: RefCell::new(None),
+            clip: RefCell::new(None),
         });
         let weak_core = Rc::downgrade(&core);
         core.hub.subscribe(move |event| {
             let Some(core) = weak_core.upgrade() else {
                 return false;
             };
-            if matches!(event, AppEvent::PlayOnChanged) {
+            if matches!(event, AppEvent::PreviewChanged) {
+                desk.follow_preview(&core);
+            } else if desk.clip.borrow().is_some() {
+                desk.follow_volume(event);
+            } else if matches!(event, AppEvent::PlayOnChanged) {
                 desk.follow_play_on(&core);
             } else if !core.play_on.get().is_some_and(|play_on| play_on.controls_another()) {
                 desk.follow_player(&core, event);
@@ -147,13 +154,19 @@ pub fn start(core: &Rc<AppCore>) {
     });
 }
 
-/// The song the desktop is shown: the one on the device Play On controls, or this computer's own.
+/// The song the desktop is shown: the preview that is on, else the one on the device Play On controls, or this computer's own.
 fn shown_track(core: &Rc<AppCore>) -> Option<Track> {
+    if let Some(previews) = core.preview() {
+        return previews.clip().map(|clip| clip.stand_in(previews.duration()));
+    }
     match core.play_on.get().filter(|play_on| play_on.controls_another()) {
         Some(play_on) => play_on.remote()?.song.as_ref().map(crate::play_on::stand_in),
         None => core.player.current_track(),
     }
 }
+
+/// How many pixels wide the cover of a preview is handed to the desktop.
+const CLIP_COVER: u32 = 600;
 
 /// How far the playhead may be from where the desktop thinks it is before the desktop is told it jumped.
 const JUMP_MS: i64 = 1_500;
@@ -176,9 +189,49 @@ struct Desk {
     generation: Rc<Cell<u64>>,
     shown: RefCell<Option<Mirrored>>,
     ticker: RefCell<Option<glib::SourceId>>,
+    /// The preview the desktop is shown, by its key and its length in milliseconds.
+    clip: RefCell<Option<(String, i64)>>,
 }
 
 impl Desk {
+    /// Shows the preview that is on, and once it has stopped what the transport drives otherwise.
+    fn follow_preview(self: &Rc<Self>, core: &Rc<AppCore>) {
+        let on = core.preview().and_then(|previews| Some((Rc::clone(&previews), previews.clip()?)));
+        let Some((previews, clip)) = on else {
+            if self.clip.take().is_some() {
+                self.stop_ticker();
+                self.show_player(core);
+                self.shown.take();
+                self.follow_play_on(core);
+            }
+            return;
+        };
+        let now = (clip.key.clone(), (previews.duration() * 1000.0) as i64);
+        if self.clip.replace(Some(now.clone())).as_ref() != Some(&now) {
+            self.stop_ticker();
+            let track = clip.stand_in(previews.duration());
+            let cover = core.discover().covers.finder(&clip.album.art, CLIP_COVER);
+            self.tell(metadata_for(&track, None));
+            publish_with_cover(&self.player, &self.generation, track, cover);
+        }
+        self.set_status(status_of(previews.is_playing()));
+        self.jump((previews.position() * 1000.0) as i64);
+        if previews.is_playing() { self.start_ticker(core) } else { self.stop_ticker() }
+    }
+
+    fn tell(&self, metadata: Metadata) {
+        let player = Rc::clone(&self.player);
+        glib::spawn_future_local(async move {
+            let _ = player.set_metadata(metadata).await;
+        });
+    }
+
+    fn follow_volume(&self, event: &AppEvent) {
+        if let AppEvent::VolumeChanged(volume) = event {
+            self.set_volume(*volume);
+        }
+    }
+
     fn follow_player(self: &Rc<Self>, core: &Rc<AppCore>, event: &AppEvent) {
         match event {
             AppEvent::TrackChanged(track) | AppEvent::PlayingDetailsChanged(track) => {
@@ -267,7 +320,7 @@ impl Desk {
         self.jump((player.position().unwrap_or(0.0) * 1000.0) as i64);
     }
 
-    /// Counts the playhead of the device controlled on once a second, as this computer's own player does.
+    /// Counts the playhead of the preview or of the device controlled on once a second, as this computer's own player does.
     fn start_ticker(self: &Rc<Self>, core: &Rc<AppCore>) {
         if self.ticker.borrow().is_some() {
             return;
@@ -275,7 +328,9 @@ impl Desk {
         let (desk, core) = (Rc::downgrade(self), Rc::downgrade(core));
         let id = glib::timeout_add_seconds_local(1, move || {
             let (Some(desk), Some(core)) = (desk.upgrade(), core.upgrade()) else { return glib::ControlFlow::Break };
-            if let Some(remote) = core.play_on.get().and_then(|play_on| play_on.remote()) {
+            if let Some(previews) = core.preview() {
+                desk.player.set_position(Time::from_millis((previews.position() * 1000.0) as i64));
+            } else if let Some(remote) = core.play_on.get().and_then(|play_on| play_on.remote()) {
                 desk.player.set_position(Time::from_millis(remote.position_at(flaccy_library::db::now_ms())));
             }
             glib::ControlFlow::Continue
@@ -356,9 +411,8 @@ fn publish_metadata(
     generation: &Rc<Cell<u64>>,
     track: Option<Track>,
 ) {
-    let ticket = generation.get() + 1;
-    generation.set(ticket);
     let Some(track) = track else {
+        generation.set(generation.get() + 1);
         let player = Rc::clone(player);
         glib::spawn_future_local(async move {
             let _ = player.set_metadata(Metadata::new()).await;
@@ -367,9 +421,22 @@ fn publish_metadata(
     };
     let db_path = core.db_path.clone();
     let (album, artist) = (track.album.clone(), track.artist.clone());
+    publish_with_cover(player, generation, track, move || export_artwork(&db_path, &album, &artist));
+}
+
+/// Publishes `track` once `cover`, which may block, has found the file of its cover, unless something newer was published by
+/// then.
+fn publish_with_cover(
+    player: &Rc<Player>,
+    generation: &Rc<Cell<u64>>,
+    track: Track,
+    cover: impl FnOnce() -> Option<PathBuf> + Send + 'static,
+) {
+    let ticket = generation.get() + 1;
+    generation.set(ticket);
     let (tx, rx) = async_channel::bounded::<Option<PathBuf>>(1);
     std::thread::spawn(move || {
-        let _ = tx.send_blocking(export_artwork(&db_path, &album, &artist));
+        let _ = tx.send_blocking(cover());
     });
     let player = Rc::clone(player);
     let generation = Rc::clone(generation);

@@ -43,9 +43,20 @@ pub use front::build;
 pub use lacking::Lacking;
 
 use crate::app::AppCore;
-use crate::ui::toasts;
+use crate::ui::{leave_now_playing, toasts, Ui};
+use adw::prelude::*;
+use flaccy_shared::discover::album::Album;
 use flaccy_shared::discover::copy;
 use std::rc::Rc;
+
+/// Opens the page of an album of Discover's from anywhere in the window, unless it is the one that is seen.
+pub fn open(ui: &Rc<Ui>, album: &Rc<Album>) {
+    let is_seen = ui.nav.visible_page().is_some_and(|page| page.widget_name() == album::page_name(album));
+    if is_seen {
+        return leave_now_playing(ui);
+    }
+    album::push(ui, album);
+}
 
 /// The toast after an album is said no to, with the way back.
 pub fn dismissed_toast(core: &Rc<AppCore>, id: &str, title: &str) -> adw::Toast {

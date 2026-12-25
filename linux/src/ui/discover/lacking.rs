@@ -74,8 +74,6 @@ impl Lacking {
                 _ => {}
             }
         });
-        let previews = Rc::clone(&self.deeds.discover.previews);
-        self.widget().connect_unmap(move |_| previews.stop());
         let lacking = Rc::downgrade(self);
         self.page.vadjustment().connect_value_changed(move |_| {
             if let Some(lacking) = lacking.upgrade() {

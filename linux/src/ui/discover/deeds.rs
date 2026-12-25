@@ -2,7 +2,7 @@
 //! a tile, of the buttons in its corners, and every entry of its menu. Mirrors
 //! `DiscoverDeeds` of the Apple clients.
 
-use crate::discover::{Clip, Discover};
+use crate::discover::{Clip, Command, Discover};
 use crate::events::AppEvent;
 use crate::songlink;
 use crate::ui::context::{self, MenuRow};
@@ -22,6 +22,15 @@ use std::sync::Arc;
 pub enum Leads {
     Album(Rc<Album>),
     Wall(Wall),
+}
+
+/// Whether half minutes of an album are on.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Heard {
+    #[default]
+    No,
+    Playing,
+    Paused,
 }
 
 pub struct Deeds {
@@ -81,16 +90,22 @@ impl Deeds {
         }
     }
 
-    pub fn is_heard(&self, album: &Album) -> bool {
-        self.discover.previews.is_of(&album.id)
+    /// Whether half minutes of the album are on, and whether they sound.
+    pub fn heard(&self, album: &Album) -> Heard {
+        match &self.discover.previews {
+            previews if !previews.is_of(&album.id) => Heard::No,
+            previews if previews.is_playing() => Heard::Playing,
+            _ => Heard::Paused,
+        }
     }
 
-    /// Plays half a minute of every song in a row, or stops when it is this
-    /// album that is on.
+    /// Plays half a minute of every song in a row, or pauses and goes on when
+    /// it is this album that is on.
     pub fn hear(self: &Rc<Self>, album: &Rc<Album>) {
         self.hearing.set(self.hearing.get() + 1);
-        if self.is_heard(album) {
-            return self.discover.previews.stop();
+        if self.discover.previews.is_of(&album.id) {
+            self.discover.previews.obey(Command::Toggle);
+            return;
         }
         let (deeds, album, hearing) = (Rc::clone(self), Rc::clone(album), self.hearing.get());
         let (samples, apple) = (Arc::clone(&self.discover.samples), album.apple);
@@ -99,7 +114,7 @@ impl Deeds {
             if deeds.hearing.get() != hearing {
                 return;
             }
-            let clips: Vec<Clip> = samples.into_iter().enumerate().filter(|(_, sample)| !sample.url.is_empty()).map(|(at, sample)| clip(&album, at, sample.url)).collect();
+            let clips: Vec<Clip> = samples.into_iter().enumerate().filter(|(_, sample)| !sample.url.is_empty()).map(|(at, sample)| clip(&album, at, &sample.title, sample.url)).collect();
             if clips.is_empty() {
                 deeds.ui.core.toast(&copy::no_preview(&album.title));
             } else {
@@ -176,7 +191,7 @@ impl Deeds {
             first.push(row(copy::GET_IT, |deeds, album| deeds.get(album)));
         }
         if album.apple > 0 && !is_on_its_page {
-            first.push(row(if self.is_heard(album) { copy::STOP_PREVIEW } else { copy::PLAY_PREVIEW }, |deeds, album| deeds.hear(album)));
+            first.push(row(copy::hear(self.heard(album) == Heard::Playing), |deeds, album| deeds.hear(album)));
         }
         let mut second = vec![row(copy::GO_TO_ARTIST, |deeds, album| deeds.open_artist(album))];
         second.push(row(if album.apple > 0 { copy::COPY_LINK } else { "Copy Name" }, |deeds, album| deeds.copy(album)));
@@ -187,6 +202,11 @@ impl Deeds {
 
 /// Half a minute of the song at `at` of an album, under the name the album's
 /// tiles and its page know it by.
-pub fn clip(album: &Album, at: usize, address: String) -> Clip {
-    Clip { key: format!("{} {at}", album.id), address }
+pub fn clip(album: &Rc<Album>, at: usize, title: &str, address: String) -> Clip {
+    Clip { key: key(album, at), address, title: title.into(), artist: album.credit.clone(), album: Rc::clone(album) }
+}
+
+/// The name the clip of the song at `at` of an album is known by.
+pub fn key(album: &Album, at: usize) -> String {
+    format!("{} {at}", album.id)
 }

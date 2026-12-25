@@ -154,8 +154,6 @@ impl Hanging {
                 own.stand();
             }
         });
-        let previews = Rc::clone(&self.deeds.discover.previews);
-        self.root.connect_unmap(move |_| previews.stop());
         self.hang(false);
     }
 

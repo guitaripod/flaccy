@@ -10,6 +10,7 @@ use super::buttons::{self, Actions};
 use super::deeds::Deeds;
 use super::ink::{self, px, Font, Frame, Ink, BLACK, WHITE};
 use super::marks::{self, VERDICT};
+use super::states;
 use super::touch::{self, Touch};
 use crate::ui::{home_backdrop, ui_scale};
 use adw::prelude::*;
@@ -22,6 +23,7 @@ use flaccy_shared::discover::{copy, covers};
 use gtk::pango::Weight;
 use gtk::{gdk, glib, graphene, gsk};
 use std::rc::Rc;
+use std::time::Duration;
 
 /// How tall the card is at least where it lies across the page, in points.
 const LYING: f64 = 300.0;
@@ -37,6 +39,11 @@ const ON_COVER: f64 = 7.0;
 /// How large the cover of a card that stands in a narrow window may be.
 const STANDING_COVER: f64 = 260.0;
 const LIFT_MS: u32 = 200;
+const UNVEIL_MS: u32 = 450;
+/// How long the card waits for its cover and its story before it is shown with what there is.
+const PATIENCE: Duration = Duration::from_millis(2_500);
+/// How dark the blocks of its outline are.
+const OUTLINE: f32 = 0.08;
 
 const EYEBROW: Font = Font::new(11.0, Weight::Bold);
 
@@ -121,6 +128,13 @@ mod imp {
         pub hover: Cell<f64>,
         pub is_pressed: Cell<bool>,
         pub rising: RefCell<Option<adw::TimedAnimation>>,
+        /// How much of its outline is seen in place of the card, from 0 to 1.
+        pub veil: Cell<f64>,
+        /// Whether everything its words are made of is there.
+        pub is_complete: Cell<bool>,
+        pub breathing: RefCell<Option<adw::TimedAnimation>>,
+        pub unveiling: RefCell<Option<adw::TimedAnimation>>,
+        pub patience: RefCell<Option<glib::SourceId>>,
     }
 
     #[glib::object_subclass]
@@ -137,6 +151,9 @@ mod imp {
 
     impl ObjectImpl for Today {
         fn dispose(&self) {
+            if let Some(patience) = self.patience.take() {
+                patience.remove();
+            }
             if let Some(actions) = self.actions.get() {
                 actions.widget().unparent();
             }
@@ -144,6 +161,18 @@ mod imp {
     }
 
     impl WidgetImpl for Today {
+        fn map(&self) {
+            self.parent_map();
+            self.obj().breathe();
+        }
+
+        fn unmap(&self) {
+            self.parent_unmap();
+            if let Some(breathing) = self.breathing.take() {
+                breathing.pause();
+            }
+        }
+
         fn request_mode(&self) -> gtk::SizeRequestMode {
             gtk::SizeRequestMode::HeightForWidth
         }
@@ -170,9 +199,18 @@ mod imp {
         }
 
         fn snapshot(&self, snapshot: &gtk::Snapshot) {
-            let card = self.obj();
-            snapshot.push_opacity(if self.is_pressed.get() { 0.9 } else { 1.0 });
-            card.paint(&Ink::new(snapshot, card.upcast_ref()));
+            let (card, veil) = (self.obj(), self.veil.get());
+            let ink = Ink::new(snapshot, card.upcast_ref());
+            if veil > 0.0 {
+                snapshot.push_opacity(veil * states::breath());
+                card.paint_outline(&ink);
+                snapshot.pop();
+            }
+            if veil >= 1.0 {
+                return;
+            }
+            snapshot.push_opacity((1.0 - veil) * if self.is_pressed.get() { 0.9 } else { 1.0 });
+            card.paint(&ink);
             if let Some(actions) = self.actions.get() {
                 card.snapshot_child(actions.widget(), snapshot);
             }
@@ -227,22 +265,167 @@ impl TodayCard {
         self.update_property(&[gtk::accessible::Property::Label(&words.spoken)]);
         let is_another = imp.art.borrow().as_ref().is_none_or(|art| art.album().id != album.id);
         if is_another {
-            *imp.art.borrow_mut() = Some(Art::new(Rc::clone(album)));
+            let (art, card) = (Art::new(Rc::clone(album)), self.downgrade());
+            art.on_come(move || {
+                let card = card.clone();
+                glib::idle_add_local_once(move || {
+                    if let Some(card) = card.upgrade() {
+                        card.unveil_when_whole();
+                    }
+                });
+            });
+            *imp.art.borrow_mut() = Some(art);
             imp.wash.borrow_mut().take();
             let [_, red, green, blue] = album.colour.to_be_bytes();
             imp.shade.set(covers::shade(covers::light([[red, green, blue]])) as f32);
         }
         if let (Some(deeds), Some(actions)) = (imp.deeds.get(), imp.actions.get()) {
-            actions.show(album, place, deeds.is_heard(album), false);
+            actions.show(album, place, deeds.heard(album), false);
         }
         *imp.words.borrow_mut() = Some(Rc::new(words));
         self.queue_resize();
     }
 
+    /// Shows its outline and no album, until there is one to show.
+    pub fn wait(&self) {
+        self.update_property(&[gtk::accessible::Property::Label("Getting the catalog. Today's Album is picked from it.")]);
+        if self.imp().veil.replace(1.0) == 1.0 {
+            return;
+        }
+        self.set_reachable(false);
+        self.breathe();
+        self.queue_draw();
+    }
+
+    /// Lets the album be seen once its cover is there and, as `is_complete` says, what is told of it.
+    pub fn settle(&self, is_complete: bool) {
+        self.imp().is_complete.set(is_complete);
+        self.unveil_when_whole();
+        if !self.is_veiled() || self.imp().patience.borrow().is_some() {
+            return;
+        }
+        let card = self.downgrade();
+        *self.imp().patience.borrow_mut() = Some(glib::timeout_add_local_once(PATIENCE, move || {
+            if let Some(card) = card.upgrade() {
+                card.imp().patience.take();
+                card.unveil();
+            }
+        }));
+    }
+
+    fn is_veiled(&self) -> bool {
+        self.imp().veil.get() > 0.0 && self.imp().unveiling.borrow().is_none()
+    }
+
+    fn unveil_when_whole(&self) {
+        let has_cover = self.imp().art.borrow().as_ref().is_some_and(|art| art.has_come());
+        if has_cover && self.imp().is_complete.get() {
+            self.unveil();
+        }
+    }
+
+    /// Lets the outline go over into the card.
+    fn unveil(&self) {
+        if !self.is_veiled() {
+            return;
+        }
+        let imp = self.imp();
+        if let Some(patience) = imp.patience.take() {
+            patience.remove();
+        }
+        self.set_reachable(true);
+        let card = self.downgrade();
+        let target = adw::CallbackAnimationTarget::new(move |veil| {
+            let Some(card) = card.upgrade() else { return };
+            card.imp().veil.set(veil);
+            card.queue_draw();
+        });
+        let unveiling = adw::TimedAnimation::new(self, 1.0, 0.0, UNVEIL_MS, target);
+        unveiling.set_easing(adw::Easing::EaseInOutCubic);
+        let card = self.downgrade();
+        unveiling.connect_done(move |_| {
+            if let Some(card) = card.upgrade() {
+                card.imp().unveiling.take();
+                if let Some(breathing) = card.imp().breathing.take() {
+                    breathing.pause();
+                }
+            }
+        });
+        *imp.unveiling.borrow_mut() = Some(unveiling.clone());
+        unveiling.play();
+    }
+
+    /// Whether the pointer, the keys and a screen reader find the card and its buttons.
+    fn set_reachable(&self, is_reachable: bool) {
+        self.set_focusable(is_reachable);
+        self.set_can_target(is_reachable);
+        if let Some(actions) = self.imp().actions.get() {
+            actions.widget().set_child_visible(is_reachable);
+        }
+    }
+
+    /// Has the outline breathe while it is seen.
+    fn breathe(&self) {
+        if self.is_veiled() && self.is_mapped() && self.imp().breathing.borrow().is_none() {
+            let card = self.downgrade();
+            *self.imp().breathing.borrow_mut() = states::breathing(self, move || {
+                if let Some(card) = card.upgrade() {
+                    card.queue_draw();
+                }
+            });
+        }
+    }
+
+    /// The card's blocks when it is `width` by `height` pixels, its ground first, from the
+    /// edge its lines begin at, each with how round it is.
+    pub fn outline(&self, width: i32, height: i32) -> Vec<(Frame, f64)> {
+        let (set, side) = (self.type_(), self.cover_side(width, height));
+        let (lies, foot) = (self.lies(width, height), height - px(PAD) - px(buttons::HEIGHT));
+        let (x, mut y, room) = if lies {
+            let start = px(PAD) + side + px(BESIDE_COVER);
+            (start, px(PAD), px(self.shares(width, height, true).words.width).min(width - px(PAD) - start))
+        } else {
+            (px(PAD), px(PAD), width - 2 * px(PAD))
+        };
+        let mut blocks = vec![(Frame::new(0, 0, width, height), RADIUS)];
+        let mut line = |y: &mut i32, share: f64, tall: i32, gap: i32| {
+            if *y + tall <= foot - px(OVER_BUTTONS) {
+                blocks.push((Frame::new(x, *y + tall / 6, (f64::from(room) * share) as i32, tall * 2 / 3), 5.0));
+            }
+            *y += tall + gap;
+        };
+        line(&mut y, 0.26, EYEBROW.height(self), px(if lies { UNDER_EYEBROW } else { 10.0 }));
+        if !lies {
+            y += side + px(16.0);
+        }
+        line(&mut y, 0.7, set.title.height(self), px(UNDER_TITLE));
+        line(&mut y, 0.42, set.artist.height(self), px(set.under_artist));
+        line(&mut y, 0.56, set.reason.height(self), px(set.under_reason));
+        for share in [0.96, 0.9, 0.6] {
+            line(&mut y, share, set.story.height(self), 0);
+        }
+        let cover = if lies { (height - side) / 2 } else { px(PAD) + EYEBROW.height(self) + px(10.0) };
+        blocks.push((Frame::square(px(PAD), cover, side), 12.0));
+        let mut start = x;
+        for wide in [118.0, 88.0, buttons::HEIGHT] {
+            blocks.push((Frame::new(start, foot, px(wide), px(buttons::HEIGHT)), buttons::HEIGHT / 2.0));
+            start += px(wide) + px(8.0);
+        }
+        blocks
+    }
+
+    fn paint_outline(&self, ink: &Ink) {
+        for (frame, radius) in self.outline(self.width(), self.height()) {
+            ink.snapshot.push_rounded_clip(&ink.rounded(frame, radius));
+            ink.snapshot.append_color(&self.color().with_alpha(OUTLINE), &ink.rect(frame));
+            ink.snapshot.pop();
+        }
+    }
+
     pub fn follow_preview(&self, place: Place) {
         self.with_album(|deeds, album| {
             if let Some(actions) = self.imp().actions.get() {
-                actions.show(album, place, deeds.is_heard(album), false);
+                actions.show(album, place, deeds.heard(album), false);
             }
         });
     }

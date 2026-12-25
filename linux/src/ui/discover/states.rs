@@ -2,7 +2,7 @@
 //! while the first files are on their way, why there is nothing, why it is an
 //! old one, and what it waits for.
 
-use super::ink::px;
+use super::ink::{px, Frame};
 use super::shelf::GAP;
 use crate::discover::Store;
 use crate::ui::{controls, prefs, Ui};
@@ -19,6 +19,9 @@ use std::time::Duration;
 /// How long a page may take before its shape is shown in its place.
 const PATIENCE: Duration = Duration::from_millis(250);
 const BREATH_MS: u32 = 800;
+const LEAVE_MS: u32 = 300;
+/// How far under the page's bar today's album begins.
+const TOP: f64 = 4.0;
 const LINKS: [(&str, &str); 5] = [
     ("Wikipedia", "https://en.wikipedia.org"),
     ("MusicBrainz", "https://musicbrainz.org"),
@@ -119,22 +122,25 @@ impl Trouble {
     }
 }
 
-/// Where today's album will stand while the catalogue it is picked from is
-/// still on its way.
-pub fn waiting() -> gtk::Box {
-    let root = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(px(12.0)).css_classes(["discover-card"]).build();
-    let spinner = adw::Spinner::builder().vexpand(true).valign(gtk::Align::End).width_request(px(24.0)).height_request(px(24.0)).build();
-    let words = paragraph("discover-notice");
-    words.set_label("Getting the catalog. Today's Album is picked from it.");
-    words.set_justify(gtk::Justification::Center);
-    words.set_halign(gtk::Align::Center);
-    words.set_valign(gtk::Align::Start);
-    words.set_vexpand(true);
-    words.set_margin_start(px(24.0));
-    words.set_margin_end(px(24.0));
-    root.append(&spinner);
-    root.append(&words);
-    root
+/// How strong a shape that stands for something on its way is at this moment. It goes by the clock, so two of them breathe as
+/// one and one can give way to the other unseen.
+pub fn breath() -> f64 {
+    if !controls::animations_enabled() {
+        return 1.0;
+    }
+    let at = glib::monotonic_time() as f64 / 1_000.0 / f64::from(2 * BREATH_MS);
+    0.725 + 0.275 * (at * 2.0 * std::f64::consts::PI).cos()
+}
+
+/// Calls `draw` on every frame for as long as what it returns plays. Nothing where animations are off.
+pub fn breathing(widget: &impl IsA<gtk::Widget>, draw: impl Fn() + 'static) -> Option<adw::TimedAnimation> {
+    if !controls::animations_enabled() {
+        return None;
+    }
+    let breathing = adw::TimedAnimation::new(widget, 0.0, 1.0, BREATH_MS, adw::CallbackAnimationTarget::new(move |_| draw()));
+    breathing.set_repeat_count(0);
+    breathing.play();
+    Some(breathing)
 }
 
 /// What stands in place of the personal shelves while there is too little music
@@ -178,7 +184,10 @@ mod imp {
     #[derive(Default)]
     pub struct Skeleton {
         pub front: Cell<Option<Front>>,
+        /// Today's album as its card outlines it, and how tall that is.
+        pub today: RefCell<(Vec<(Frame, f64)>, i32)>,
         pub breath: RefCell<Option<adw::TimedAnimation>>,
+        pub leaving: RefCell<Option<adw::TimedAnimation>>,
         pub pending: RefCell<Option<glib::SourceId>>,
     }
 
@@ -200,7 +209,17 @@ mod imp {
         fn snapshot(&self, snapshot: &gtk::Snapshot) {
             let (skeleton, Some(front)) = (self.obj(), self.front.get()) else { return };
             let ink = skeleton.color().with_alpha(0.08);
-            for (rect, radius) in blocks(&front, &skeleton) {
+            let (margin, top, wide) = (px(front.margin), px(TOP), px(front.today));
+            let is_reversed = super::super::ink::is_reversed(&*skeleton);
+            let x = if is_reversed { skeleton.width() - margin - wide } else { margin };
+            for (frame, radius) in &self.today.borrow().0 {
+                let frame = frame.mirrored(wide, is_reversed);
+                let rect = graphene::Rect::new((x + frame.x) as f32, (top + frame.y) as f32, frame.width as f32, frame.height as f32);
+                snapshot.push_rounded_clip(&gsk::RoundedRect::from_rect(rect, px(*radius) as f32));
+                snapshot.append_color(&ink, &rect);
+                snapshot.pop();
+            }
+            for (rect, radius) in blocks(&front, &skeleton, self.today.borrow().1) {
                 snapshot.push_rounded_clip(&gsk::RoundedRect::from_rect(rect, radius));
                 snapshot.append_color(&ink, &rect);
                 snapshot.pop();
@@ -208,8 +227,8 @@ mod imp {
         }
     }
 
-    /// The page's blocks as `front` would lay them out.
-    fn blocks(front: &Front, skeleton: &super::Skeleton) -> Vec<(graphene::Rect, f32)> {
+    /// The page's blocks but for today's album as `front` would lay them out.
+    fn blocks(front: &Front, skeleton: &super::Skeleton, today: i32) -> Vec<(graphene::Rect, f32)> {
         let (width, height) = (f64::from(skeleton.width()), f64::from(skeleton.height()));
         let zoom = f64::from(px(100.0)) / 100.0;
         let is_reversed = super::super::ink::is_reversed(skeleton);
@@ -219,9 +238,7 @@ mod imp {
             let x = if is_reversed { width - x - wide } else { x };
             blocks.push((graphene::Rect::new(x as f32, (y * zoom) as f32, wide as f32, (tall * zoom) as f32), (radius * zoom) as f32));
         };
-        let usable = width / zoom - 2.0 * front.margin;
-        let top = if front.has_stage() { front.stage_height() } else { 300.0 };
-        add(front.margin, 4.0, if front.has_stage() { front.today } else { usable }, top, 22.0);
+        let top = f64::from(today) / zoom;
         let mut x = front.margin + front.today + front.gap;
         for _ in 0..front.lists {
             for place in 0..front.places {
@@ -230,7 +247,7 @@ mod imp {
             x += front.list + front.gap;
         }
         let (cover, gap) = front.shelf(GAP);
-        let mut y = 4.0 + top + 28.0;
+        let mut y = TOP + top + 28.0;
         while y * zoom < height {
             add(front.margin, y, 170.0, 20.0, 6.0);
             let mut x = front.margin;
@@ -259,8 +276,10 @@ impl Default for Skeleton {
 }
 
 impl Skeleton {
-    pub fn stand(&self, front: Front) {
+    /// Takes the shape of the page as `front` lays it out, with today's album in the shape its card gives it.
+    pub fn stand(&self, front: Front, today: Vec<(Frame, f64)>, height: i32) {
         self.imp().front.set(Some(front));
+        *self.imp().today.borrow_mut() = (today, height);
         self.queue_draw();
     }
 
@@ -281,16 +300,38 @@ impl Skeleton {
     }
 
     fn breathe(&self) {
-        self.set_opacity(1.0);
-        if !controls::animations_enabled() || !self.is_mapped() {
+        self.set_opacity(breath());
+        if !self.is_mapped() {
             return;
         }
-        let breath = adw::TimedAnimation::new(self, 1.0, 0.45, BREATH_MS, adw::PropertyAnimationTarget::new(self, "opacity"));
-        breath.set_easing(adw::Easing::EaseInOutSine);
-        breath.set_alternate(true);
-        breath.set_repeat_count(0);
-        breath.play();
-        *self.imp().breath.borrow_mut() = Some(breath);
+        let skeleton = self.downgrade();
+        *self.imp().breath.borrow_mut() = breathing(self, move || {
+            if let Some(skeleton) = skeleton.upgrade() {
+                skeleton.set_opacity(breath());
+            }
+        });
+    }
+
+    /// Goes over into the page under it. One that was never seen is simply gone.
+    pub fn leave(&self) {
+        if !self.is_visible() || self.imp().leaving.borrow().is_some() {
+            return;
+        }
+        let was_seen = self.imp().breath.borrow().is_some();
+        self.hush();
+        if !was_seen {
+            return self.set_visible(false);
+        }
+        let leaving = adw::TimedAnimation::new(self, self.opacity(), 0.0, LEAVE_MS, adw::PropertyAnimationTarget::new(self, "opacity"));
+        let skeleton = self.downgrade();
+        leaving.connect_done(move |_| {
+            if let Some(skeleton) = skeleton.upgrade() {
+                skeleton.imp().leaving.take();
+                skeleton.set_visible(false);
+            }
+        });
+        *self.imp().leaving.borrow_mut() = Some(leaving.clone());
+        leaving.play();
     }
 
     /// Stops breathing, which nothing on a page that is there may go on doing.

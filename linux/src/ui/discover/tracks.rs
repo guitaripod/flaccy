@@ -1,7 +1,7 @@
 //! The album's songs, each with its length, half a minute of it to hear, and a
 //! tick on those the library has.
 
-use super::deeds::{clip, Deeds};
+use super::deeds::{clip, key, Deeds};
 use super::ink::px;
 use super::parts::{headed, parted, Room};
 use super::states::paragraph;
@@ -62,12 +62,13 @@ impl Songs {
 
     /// Lights the song whose half minute is on.
     pub fn follow_preview(&self) {
-        let current = self.deeds.discover.previews.current();
+        let previews = &self.deeds.discover.previews;
+        let (current, is_playing) = (previews.current(), previews.is_playing());
         for (key, row, mark) in &*self.heard.borrow() {
             let is_on = current.as_deref() == Some(key);
             if is_on { row.add_css_class("playing") } else { row.remove_css_class("playing") }
-            mark.set_icon_name(Some(if is_on { "flaccy-stop-symbolic" } else { "flaccy-play-symbolic" }));
-            row.set_tooltip_text(Some(if is_on { copy::STOP_PREVIEW } else { copy::PLAY_PREVIEW }));
+            mark.set_icon_name(Some(if is_on && is_playing { "flaccy-pause-symbolic" } else { "flaccy-play-symbolic" }));
+            row.set_tooltip_text(Some(copy::hear(is_on && is_playing)));
         }
     }
 
@@ -137,7 +138,7 @@ impl Songs {
             }
         });
         if !line.is_owned {
-            self.heard.borrow_mut().push((clip(&self.album, at, String::new()).key, button.clone(), mark));
+            self.heard.borrow_mut().push((key(&self.album, at), button.clone(), mark));
         }
         button.upcast()
     }
@@ -148,7 +149,7 @@ impl Songs {
         let lines = Rc::clone(&self.lines.borrow());
         let Some(line) = lines.get(at) else { return };
         if !line.is_owned {
-            return self.deeds.discover.previews.toggle(clip(&self.album, at, line.sample.clone()));
+            return self.deeds.discover.previews.toggle(clip(&self.album, at, &line.song.title, line.sample.clone()));
         }
         let Some(own) = self.deeds.discover.store.shelved(&self.album) else { return };
         let key = title_key(&line.song.title);

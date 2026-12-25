@@ -16,7 +16,7 @@ use super::tile::Face;
 use super::tiled::{Tiled, BETWEEN_LINES};
 use super::tracks::Songs;
 use super::wash::Wash;
-use crate::discover::{Ask, Clip, Look};
+use crate::discover::{Ask, Clip, Command, Look};
 use crate::events::AppEvent;
 use crate::ui::{leave_now_playing, resize, ui_scale, Ui};
 use adw::prelude::*;
@@ -59,10 +59,15 @@ pub fn details(files: &Files, id: &str) -> Option<AlbumDetails> {
     renewed.or_else(|| files.kept(&file)).and_then(|shard| files::details(id, &shard))
 }
 
+/// What the page of an album is called among the window's.
+pub fn page_name(album: &Album) -> String {
+    format!("discover-album {}", album.id)
+}
+
 pub fn push(ui: &Rc<Ui>, album: &Rc<Album>) {
     leave_now_playing(ui);
     let page = Page::new(ui, album);
-    let place = adw::NavigationPage::builder().title(&album.title).child(&page.root).build();
+    let place = adw::NavigationPage::builder().title(&album.title).child(&page.root).name(page_name(album)).build();
     let own = Rc::clone(&page);
     ui.core.hub.subscribe_widget(&place, move |_, event| match event {
         AppEvent::DiscoverChanged | AppEvent::LibraryReloaded => own.listen_again(),
@@ -157,12 +162,6 @@ impl Page {
                 page.stand();
             }
         });
-        let (previews, id) = (Rc::clone(&self.deeds.discover.previews), self.album.id.clone());
-        self.root.connect_unmap(move |_| {
-            if previews.is_of(&id) {
-                previews.stop();
-            }
-        });
         let page = Rc::downgrade(self);
         self.status.again.connect_clicked(move |_| {
             if let Some(page) = page.upgrade() {
@@ -241,14 +240,15 @@ impl Page {
         self.show();
     }
 
-    /// Plays every half minute there is, in the album's order, or stops.
+    /// Plays every half minute there is, in the album's order, or pauses what is on of it and goes on with it.
     fn hear(&self) {
         let previews = &self.deeds.discover.previews;
         if previews.is_of(&self.album.id) {
-            return previews.stop();
+            previews.obey(Command::Toggle);
+            return;
         }
         let lines = Rc::clone(&self.known.borrow().lines);
-        let clips: Vec<Clip> = lines.iter().enumerate().filter(|(_, line)| !line.sample.is_empty()).map(|(at, line)| clip(&self.album, at, line.sample.clone())).collect();
+        let clips: Vec<Clip> = lines.iter().enumerate().filter(|(_, line)| !line.sample.is_empty()).map(|(at, line)| clip(&self.album, at, &line.song.title, line.sample.clone())).collect();
         if clips.is_empty() { self.deeds.hear(&self.album) } else { previews.play(clips) }
     }
 

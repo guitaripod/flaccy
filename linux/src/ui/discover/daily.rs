@@ -21,11 +21,7 @@ use gtk::{gio, glib};
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::Duration;
 
-/// How long the card may be off the screen before what it plays stops. Home
-/// takes it off and puts it back whenever something else on the page changes.
-const LEAVING: Duration = Duration::from_millis(400);
 
 pub struct Daily {
     deeds: Rc<Deeds>,
@@ -66,24 +62,6 @@ impl Daily {
                 }
             }
         });
-        let daily = Rc::downgrade(self);
-        self.root.connect_unmap(move |_| {
-            let daily = daily.clone();
-            glib::timeout_add_local_once(LEAVING, move || {
-                if let Some(daily) = daily.upgrade().filter(|daily| !daily.root.is_mapped()) {
-                    daily.hush();
-                }
-            });
-        });
-    }
-
-    /// Stops what the card plays, once Home is left.
-    fn hush(&self) {
-        let shown = self.shown.borrow();
-        let previews = &self.deeds.discover.previews;
-        if shown.as_ref().is_some_and(|(leaf, _)| previews.is_of(&leaf.album)) {
-            previews.stop();
-        }
     }
 
     /// Shows the album of the day and where it stands with the person, or the

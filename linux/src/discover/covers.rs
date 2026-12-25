@@ -13,6 +13,7 @@ use std::cell::{Cell, RefCell};
 use std::cmp::Reverse;
 use std::collections::{HashMap, HashSet};
 use std::io::Read;
+use std::path::PathBuf;
 use std::rc::{Rc, Weak as RcWeak};
 use std::sync::{Arc, Condvar, Mutex, Weak};
 use std::time::Duration;
@@ -214,6 +215,16 @@ impl Covers {
         fetches.insert(key.clone(), Fetch { id, wanted: Arc::downgrade(&wanted), waiters: vec![waiter] });
         self.queue.push(Job { key, id, turn: self.turn(), wanted: Arc::downgrade(&wanted) });
         Ask { _wanted: wanted, _own: own }
+    }
+
+    /// What finds the file of the cover `art`, wide enough for `pixels`, and fetches it when it is not kept. It blocks, so it is
+    /// called away from the main thread.
+    pub fn finder(&self, art: &str, pixels: u32) -> impl FnOnce() -> Option<PathBuf> + Send + 'static {
+        let (source, art) = (self.source.clone(), art.to_string());
+        move || {
+            source.bytes(&art, pixels)?;
+            Some(source.folder.path().join(file_name(&art, &address(&art, pixels)?)?)).filter(|path| path.exists())
+        }
     }
 
     /// Brings covers into the folder for a place `pixels` wide and for their

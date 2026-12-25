@@ -49,6 +49,7 @@ DISCOVER_PAGES = {
     "discover-filters": "filters:everything",
     "discover-search": "search:the",
     "discover-get-it": "get",
+    "discover-hear": "hear",
     "search-discover": "find:songs the",
     "artist-lacking": "artist:Meridian Wolde",
 }
@@ -97,7 +98,7 @@ SCREENS = {
     "add-server": {"PREFS": "servers", "SERVER_UI": "dialog"},
     "server": {"PREFS": "servers", "SERVER_UI": "detail"},
     "about": {"ABOUT": "1"},
-    **{name: {"VIEW": "discover", "DISCOVER": screen, "settle": 12} for name, screen in DISCOVER_PAGES.items()},
+    **{name: {"VIEW": "discover", "DISCOVER": screen, "settle": 30 if screen == "hear" else 12} for name, screen in DISCOVER_PAGES.items()},
     **{f"settings-{page}": {"PREFS": page} for page in PREFERENCES},
 }
 
@@ -276,6 +277,7 @@ def look(client, home, world, names, out, size, name, settle, kept):
     found += sorted({line[:200] for line in said.splitlines() if re.search(r"panicked at|-CRITICAL \*\*", line)})
     if "DISCOVER" in wanted and not re.search(r"DISCOVER SHOTS DONE$", said, re.MULTILINE):
         found.append("the page did not come in time or came without its catalog")
+    found += re.findall(r"PREVIEWS DRILL FAILED.*", said)
     return found + (["the client ended by itself"] if ended else [])
 
 

@@ -1,6 +1,7 @@
 //! What Discover's tiles show: an album on a shelf or a wall, an album on a
 //! line of its own, and a door to a prize or a decade.
 
+use super::deeds::Heard;
 use super::art::Art;
 use super::ink::{self, px, Font, Frame, Ink, BLACK, WHITE};
 use super::marks;
@@ -97,8 +98,8 @@ impl Face for CardFace {
         if own.is_some() {
             x -= size + px(BETWEEN);
         }
-        let heard = (self.look.can_be_heard() && (state.is_hovered || state.is_heard))
-            .then(|| Corner { job: if state.is_heard { Job::Stop } else { Job::Hear }, frame: Frame::square(x, y, size), is_on_page: false });
+        let heard = (self.look.can_be_heard() && (state.is_hovered || state.heard != Heard::No))
+            .then(|| Corner { job: if state.heard == Heard::Playing { Job::Pause } else { Job::Hear }, frame: Frame::square(x, y, size), is_on_page: false });
         [own, heard]
     }
 
@@ -219,8 +220,8 @@ impl Face for RowFace {
         let y = (state.height - size) / 2;
         let own = Corner { job: Job::from(self.look.place), frame: Frame::square(state.width - size, y, size), is_on_page: true };
         let over_cover = self.start() + (px(ROW_COVER) - size) / 2;
-        let heard = (self.look.can_be_heard() && (state.is_hovered || state.is_heard))
-            .then(|| Corner { job: if state.is_heard { Job::Stop } else { Job::Hear }, frame: Frame::square(over_cover, y, size), is_on_page: false });
+        let heard = (self.look.can_be_heard() && (state.is_hovered || state.heard != Heard::No))
+            .then(|| Corner { job: if state.heard == Heard::Playing { Job::Pause } else { Job::Hear }, frame: Frame::square(over_cover, y, size), is_on_page: false });
         [Some(own), heard]
     }
 

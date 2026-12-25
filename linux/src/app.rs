@@ -1,4 +1,5 @@
 use crate::config::{self, Config, Session};
+use crate::discover::Command;
 use crate::db::Db;
 use crate::eq::EqEngine;
 use crate::events::{AppEvent, EventHub, ScanFailure};
@@ -1495,9 +1496,9 @@ impl AppCore {
         }
     }
 
-    /// The next song, on the device Play On controls or here.
+    /// The next preview while one is on, else the next song, on the device Play On controls or here.
     pub fn next(self: &Rc<Self>) {
-        if !self.play_on.get().is_some_and(|play_on| play_on.next()) {
+        if !self.ask_preview(Command::Next) && !self.play_on.get().is_some_and(|play_on| play_on.next()) {
             self.next_here();
         }
     }
@@ -1507,9 +1508,10 @@ impl AppCore {
         self.player.next();
     }
 
-    /// The previous song or the start of this one, on the device Play On controls or here.
+    /// The previous preview while one is on, else the previous song or the start of this one, on the device Play On controls
+    /// or here.
     pub fn previous(self: &Rc<Self>) {
-        if !self.play_on.get().is_some_and(|play_on| play_on.previous()) {
+        if !self.ask_preview(Command::Previous) && !self.play_on.get().is_some_and(|play_on| play_on.previous()) {
             self.previous_here();
         }
     }
@@ -1521,15 +1523,18 @@ impl AppCore {
         self.player.previous();
     }
 
-    /// Play or pause, on the device Play On controls or here.
+    /// Play or pause: the preview that is on, else the music on the device Play On controls or here.
     pub fn toggle_play_pause(&self) {
-        if !self.play_on.get().is_some_and(|play_on| play_on.toggle_play_pause()) {
+        if !self.ask_preview(Command::Toggle) && !self.play_on.get().is_some_and(|play_on| play_on.toggle_play_pause()) {
             self.player.toggle_play_pause();
         }
     }
 
-    /// Whether the music the transport drives plays: on the device Play On controls, or here.
+    /// Whether what the transport drives plays: the preview that is on, or the music on the device Play On controls or here.
     pub fn shown_playing(&self) -> bool {
+        if let Some(previews) = self.preview() {
+            return previews.is_playing();
+        }
         match self.play_on.get().filter(|play_on| play_on.controls_another()) {
             Some(play_on) => play_on.remote().is_some_and(|remote| remote.playing()),
             None => self.player.is_playing(),
@@ -1725,7 +1730,7 @@ impl AppCore {
     /// Seeks relative to where playback is — or is about to be, when a seek is
     /// still landing — so repeated presses add up instead of racing.
     pub fn skip_by(&self, seconds: f64) {
-        if self.play_on.get().is_some_and(|play_on| play_on.skip(seconds)) {
+        if self.ask_preview(Command::Skip(seconds)) || self.play_on.get().is_some_and(|play_on| play_on.skip(seconds)) {
             return;
         }
         if let Some(position) = self.player.position() {

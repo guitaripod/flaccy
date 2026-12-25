@@ -2,7 +2,7 @@
 //! to many of them. It is one widget that draws itself, answers the pointer and
 //! the keys, and grows the buttons in its corners when the pointer first comes.
 
-use super::deeds::{Deeds, Leads};
+use super::deeds::{Deeds, Heard, Leads};
 use super::ink::{Frame, Ink};
 use crate::discover::Covers;
 use crate::ui::ui_scale;
@@ -22,7 +22,7 @@ pub enum Job {
     Wanted,
     Play,
     Hear,
-    Stop,
+    Pause,
 }
 
 impl From<Place> for Job {
@@ -42,7 +42,7 @@ impl Job {
             Job::Wanted => "flaccy-check-symbolic",
             Job::Play => "flaccy-play-symbolic",
             Job::Hear => "flaccy-headphones-symbolic",
-            Job::Stop => "flaccy-stop-symbolic",
+            Job::Pause => "flaccy-pause-symbolic",
         }
     }
 
@@ -51,8 +51,8 @@ impl Job {
             Job::Want => copy::want(false),
             Job::Wanted => copy::want(true),
             Job::Play => copy::PLAY,
-            Job::Hear => copy::PLAY_PREVIEW,
-            Job::Stop => copy::STOP_PREVIEW,
+            Job::Hear => copy::hear(false),
+            Job::Pause => copy::hear(true),
         }
     }
 }
@@ -76,7 +76,7 @@ pub struct State {
     pub hover: f64,
     pub is_hovered: bool,
     /// Whether half a minute of its album is on.
-    pub is_heard: bool,
+    pub heard: Heard,
 }
 
 /// What a tile shows.
@@ -118,7 +118,7 @@ mod imp {
         pub hover: Cell<f64>,
         pub is_hovered: Cell<bool>,
         pub is_pressed: Cell<bool>,
-        pub is_heard: Cell<bool>,
+        pub heard: Cell<Heard>,
         pub buttons: RefCell<[Option<gtk::Button>; 2]>,
         pub rising: RefCell<Option<adw::TimedAnimation>>,
     }
@@ -221,7 +221,7 @@ impl Tile {
     pub fn show(&self, face: Rc<dyn Face>, deeds: &Rc<Deeds>, leads: Leads) {
         self.update_property(&[gtk::accessible::Property::Label(&face.spoken())]);
         let imp = self.imp();
-        imp.is_heard.set(matches!(&leads, Leads::Album(album) if deeds.is_heard(album)));
+        imp.heard.set(if let Leads::Album(album) = &leads { deeds.heard(album) } else { Heard::No });
         *imp.leads.borrow_mut() = Some((Rc::clone(deeds), leads));
         *imp.face.borrow_mut() = Some(face);
         self.dress();
@@ -252,8 +252,8 @@ impl Tile {
     /// Looks again whether half a minute of its album is on.
     pub fn follow_preview(&self) {
         let imp = self.imp();
-        let is_heard = matches!(&*imp.leads.borrow(), Some((deeds, Leads::Album(album))) if deeds.is_heard(album));
-        if imp.is_heard.replace(is_heard) != is_heard {
+        let heard = if let Some((deeds, Leads::Album(album))) = &*imp.leads.borrow() { deeds.heard(album) } else { Heard::No };
+        if imp.heard.replace(heard) != heard {
             self.dress();
             self.queue_draw();
         }
@@ -266,7 +266,7 @@ impl Tile {
             height: self.height(),
             hover: imp.hover.get(),
             is_hovered: imp.is_hovered.get() || self.is_focus() && self.state_flags().contains(gtk::StateFlags::FOCUS_VISIBLE),
-            is_heard: imp.is_heard.get(),
+            heard: imp.heard.get(),
         }
     }
 

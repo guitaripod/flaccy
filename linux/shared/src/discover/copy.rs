@@ -35,6 +35,8 @@ pub const SEARCH_PROMPT: &str = "Albums and artists";
 pub const GO_TO_ALBUM: &str = "Go to Album";
 pub const GO_TO_ARTIST: &str = "Go to Artist";
 pub const PLAY_PREVIEW: &str = "Play Preview";
+pub const PAUSE_PREVIEW: &str = "Pause Preview";
+pub const PREVIEW: &str = "Preview";
 pub const STOP_PREVIEW: &str = "Stop Preview";
 pub const COPY_LINK: &str = "Copy Link";
 pub const ADDED: &str = "Added to Wantlist";
@@ -49,6 +51,11 @@ const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "Jun
 /// What is there of `parts`, with a dot between them that stays beside the part before it.
 pub fn joined<const N: usize>(parts: [String; N]) -> String {
     dots_kept(&parts.into_iter().filter(|part| !part.is_empty()).collect::<Vec<_>>().join(" \u{00B7} "))
+}
+
+/// What a press of a preview's button does.
+pub fn hear(is_playing: bool) -> &'static str {
+    if is_playing { PAUSE_PREVIEW } else { PLAY_PREVIEW }
 }
 
 pub fn want(is_wanted: bool) -> &'static str {

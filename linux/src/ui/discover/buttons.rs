@@ -1,7 +1,7 @@
 //! What can be done with an album, side by side: put it on the Wantlist or play
 //! it, get it, and hear half a minute of each of its songs.
 
-use super::deeds::Deeds;
+use super::deeds::{Deeds, Heard};
 use super::ink::px;
 use super::tile::Job;
 use crate::discover::Previews;
@@ -81,7 +81,7 @@ impl Actions {
     /// Offers what can be done with an album: to play one the library has, and
     /// to want, get or hear one it has not. `can_get` keeps Get It beside one
     /// it has, for a copy that lacks songs or is a lossy one.
-    pub fn show(&self, album: &Rc<Album>, place: Place, is_heard: bool, can_get: bool) {
+    pub fn show(&self, album: &Rc<Album>, place: Place, heard: Heard, can_get: bool) {
         *self.album.borrow_mut() = Some(Rc::clone(album));
         let job = Job::from(place);
         say(&self.main, if job == Job::Play { copy::PLAY } else { copy::WANTLIST }, job.icon());
@@ -91,7 +91,7 @@ impl Actions {
         self.ring.button.set_visible(place != Place::Owned && album.apple > 0);
         self.main.set_height_request(px(HEIGHT));
         self.ring.button.set_size_request(px(HEIGHT), px(HEIGHT));
-        self.ring.show(is_heard);
+        self.ring.show(heard);
     }
 }
 
@@ -139,17 +139,18 @@ impl Ring {
         let heard = Rc::clone(previews);
         line.set_draw_func(move |line, context, width, height| paint(line, context, f64::from(width.min(height)), heard.progress()));
         let ring = Rc::new(Self { button, icon, line, previews: Rc::clone(previews), following: RefCell::default() });
-        ring.show(false);
+        ring.show(Heard::No);
         ring
     }
 
-    fn show(self: &Rc<Self>, is_heard: bool) {
-        let job = if is_heard { Job::Stop } else { Job::Hear };
-        self.icon.set_icon_name(Some(if is_heard { job.icon() } else { "flaccy-play-symbolic" }));
+    fn show(self: &Rc<Self>, heard: Heard) {
+        let (is_heard, is_playing) = (heard != Heard::No, heard == Heard::Playing);
+        let job = if is_playing { Job::Pause } else { Job::Hear };
+        self.icon.set_icon_name(Some(if is_playing { job.icon() } else { "flaccy-play-symbolic" }));
         self.button.set_tooltip_text(Some(job.words()));
         self.line.set_visible(is_heard);
         let was = self.following.borrow().is_some();
-        if is_heard && !was {
+        if is_playing && !was {
             let ring = Rc::downgrade(self);
             *self.following.borrow_mut() = Some(glib::timeout_add_local(RING_EVERY, move || {
                 let Some(ring) = ring.upgrade() else { return glib::ControlFlow::Break };
@@ -158,7 +159,7 @@ impl Ring {
                 }
                 glib::ControlFlow::Continue
             }));
-        } else if !is_heard {
+        } else if !is_playing {
             if let Some(following) = self.following.take() {
                 following.remove();
             }

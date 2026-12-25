@@ -2,7 +2,7 @@
 
 **Discover.** The music you don't have yet: one album a day, what is new and what is coming, what the critics said, and what fits the music you already play. It is worked out on your computer from your own library and plays, with no account, and all of it is free on Linux.
 
-**A page for every album.** Its reviews, its songs with half a minute of each, who made it, its story and its charts. Get It shows who sells the files, and the Wantlist keeps what you want until it is in your library.
+**A page for every album.** Its reviews, its songs with half a minute of each, which plays on in the player bar wherever you go, who made it, its story and its charts. Get It shows who sells the files, and the Wantlist keeps what you want until it is in your library.
 
 **Play Here.** When your phone or another computer on your Flaccy Server is playing, a strip over the player says what and where. One press brings the music over at the same place in the song, or lets you control it from here.
 

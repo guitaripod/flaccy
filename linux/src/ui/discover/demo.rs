@@ -2,7 +2,8 @@
 //! them, with a semicolon between two: `page[:family]`, `album[:title]`,
 //! `wall:<wall>`, `filters:<wall>`, `search:<words>`, `get[:title]`, `home` for
 //! the day's album there, `artist:<name>` for what the library lacks of theirs,
-//! `wantlist[:<number>]`, which opens that line of it, and `find:<page> <words>`
+//! `wantlist[:<number>]`, which opens that line of it, `hear` for the drill of the previews (it logs
+//! `PREVIEWS DRILL PASSED` or what went wrong and leaves one on over the library's albums), and `find:<page> <words>`
 //! for a search typed on another page, each with `@0.5` after it to stand
 //! halfway down.
 //! A wall is `everything`, `decade 1970`, `prize 3`, `artist Portishead` or the
@@ -18,7 +19,7 @@ use adw::prelude::*;
 use flaccy_shared::discover::album::{Album, Family};
 use flaccy_shared::discover::shelves::Page;
 use flaccy_shared::discover::wall::Wall;
-use gtk::{glib, graphene};
+use gtk::{gio, glib, graphene};
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -51,6 +52,17 @@ struct Demo {
     deeds: Rc<Deeds>,
     narrow: Box<dyn Fn(Option<Family>)>,
     folder: Option<PathBuf>,
+}
+
+/// What this client's own media controls say of `property` on the session bus.
+async fn desktop(property: &str) -> String {
+    let Ok(bus) = gio::bus_get_future(gio::BusType::Session).await else { return String::new() };
+    let asked = ("org.mpris.MediaPlayer2.Player", property).to_variant();
+    let answer = bus.call_future(
+        Some("org.mpris.MediaPlayer2.cc.midgarcorp.Flaccy.Demo"), "/org/mpris/MediaPlayer2", "org.freedesktop.DBus.Properties", "Get",
+        Some(&asked), None, gio::DBusCallFlags::NONE, 2_000,
+    );
+    answer.await.map(|answer| answer.print(false).to_string()).unwrap_or_default()
 }
 
 async fn wait(millis: u64) {
@@ -111,6 +123,10 @@ impl Demo {
                 let Some(wall) = self.wall(value) else { return logger::error("discover", &format!("no wall for {screen}")) };
                 self.deeds.open_wall(wall);
             }
+            "hear" => match self.hear().await {
+                Ok(()) => logger::info("discover", "PREVIEWS DRILL PASSED"),
+                Err(wrong) => logger::error("discover", &format!("PREVIEWS DRILL FAILED: {wrong}")),
+            },
             "search" | "find" => {
                 self.search_for(words);
                 wait(1_800).await;
@@ -147,6 +163,65 @@ impl Demo {
         }
         wait(1_500).await;
         logger::info("discover", &format!("demo shows {screen}"));
+    }
+
+    /// Plays an album's half minutes over the library's own music, leaves the page, works them from the player's controls as
+    /// the desktop sees them, and gives the player back. Ends with one on.
+    async fn hear(&self) -> Result<(), String> {
+        let (core, previews) = (&self.ui().core, &self.deeds.discover.previews);
+        let expect = |holds: bool, what: &str| if holds { Ok(()) } else { Err(what.to_string()) };
+        let own = core.library.borrow().albums.first().cloned().ok_or("an empty library")?;
+        core.play_album_key(&own.key(), false);
+        wait(1_500).await;
+        expect(core.player.is_playing(), "the library's own song does not play")?;
+        let song = core.player.current_track().map(|track| track.title).unwrap_or_default();
+        let album = self.album("").ok_or("no album to hear")?;
+        self.deeds.open(&album);
+        wait(1_500).await;
+        self.deeds.hear(&album);
+        wait(2_500).await;
+        let first = previews.clip().ok_or("no preview is on")?;
+        expect(previews.is_playing() && previews.position() > 0.5, "the preview does not run")?;
+        expect(!core.player.is_playing(), "the queue plays under the preview")?;
+        expect((previews.duration() - 30.0).abs() < 1.0, "the preview's length is not known")?;
+        let _ = WidgetExt::activate_action(&self.ui().window, "win.show-page", Some(&"albums".to_variant()));
+        wait(1_000).await;
+        expect(previews.is_playing(), "leaving the page stopped the preview")?;
+        expect(desktop("Metadata").await.contains(&first.title), "the desktop does not name the preview")?;
+        expect(desktop("Metadata").await.contains("artUrl"), "the desktop has no cover of the preview")?;
+        expect(desktop("PlaybackStatus").await.contains("Playing"), "the desktop does not see the preview play")?;
+        core.toggle_play_pause();
+        wait(500).await;
+        let rested = previews.position();
+        wait(500).await;
+        expect(!previews.is_playing() && previews.position() == rested, "Pause does not hold the preview")?;
+        expect(desktop("PlaybackStatus").await.contains("Paused"), "the desktop does not see the preview paused")?;
+        core.toggle_play_pause();
+        wait(700).await;
+        expect(previews.position() > rested, "Play does not go on with the preview")?;
+        core.skip_by(10.0);
+        wait(500).await;
+        expect(previews.position() > rested + 9.0, "the preview does not skip")?;
+        core.next();
+        wait(1_200).await;
+        expect(previews.clip().is_some_and(|clip| clip != first), "Next does not take the next preview")?;
+        core.previous();
+        wait(1_200).await;
+        expect(previews.clip().as_ref() == Some(&first), "Previous does not take the one before")?;
+        previews.stop();
+        wait(700).await;
+        expect(!previews.is_on() && desktop("Metadata").await.contains(&song), "the player does not come back after the preview")?;
+        core.toggle_play_pause();
+        wait(700).await;
+        expect(core.player.is_playing(), "the queue does not go on after the preview")?;
+        self.deeds.hear(&album);
+        wait(1_500).await;
+        core.player.toggle_play_pause();
+        wait(700).await;
+        expect(!previews.is_on(), "the preview goes on under the queue")?;
+        self.deeds.hear(&album);
+        wait(1_500).await;
+        expect(previews.is_playing(), "the preview does not come back on")
     }
 
     /// Scrolls an artist's page to the shelf of what the library lacks.

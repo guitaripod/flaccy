@@ -9,7 +9,7 @@ mod previews;
 mod store;
 
 pub use covers::{Ask, Covers, Look};
-pub use previews::{Clip, Previews};
+pub use previews::{Clip, Command, Previews};
 pub use store::{Loan, Store, Today};
 
 use crate::app::AppCore;
@@ -30,6 +30,16 @@ pub struct Discover {
 }
 
 impl AppCore {
+    /// The preview that is on, paused or not. It stands where the playing song stands until it stops.
+    pub fn preview(&self) -> Option<Rc<Previews>> {
+        self.discover.get().map(|discover| Rc::clone(&discover.previews)).filter(|previews| previews.is_on())
+    }
+
+    /// Asks `command` of the preview that is on, and answers whether there was one.
+    pub fn ask_preview(&self, command: Command) -> bool {
+        self.preview().is_some_and(|previews| previews.obey(command))
+    }
+
     /// Discover, made the first time a page asks for it.
     pub fn discover(self: &Rc<Self>) -> Rc<Discover> {
         Rc::clone(self.discover.get_or_init(|| {

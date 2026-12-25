@@ -54,7 +54,6 @@ struct State {
     body: gtk::Box,
     stage: gtk::Box,
     today: TodayCard,
-    waiting: gtk::Box,
     lists: Vec<Rc<List>>,
     notice: Notice,
     unknown: Unknown,
@@ -73,6 +72,8 @@ struct State {
     /// Whether the shelves wait for the end of the layout to be looked for.
     is_waiting: Cell<bool>,
     details: RefCell<Option<(String, AlbumDetails)>>,
+    /// Whether `details` are all there will be, and not what stands for them while they are read.
+    are_details_read: Cell<bool>,
     /// The album whose colours the wash has, and what is asked for them.
     washed: RefCell<Option<(String, Ask)>>,
 }
@@ -127,7 +128,6 @@ impl State {
             }
             Self {
                 today: TodayCard::new(&deeds),
-                waiting: states::waiting(),
                 lists: (0..MOST_LISTS).map(|_| List::new(&deeds)).collect(),
                 notice: Notice::new(&deeds.discover.store),
                 unknown: Unknown::new(ui),
@@ -152,6 +152,7 @@ impl State {
                 lines: RefCell::default(),
                 is_waiting: Cell::new(false),
                 details: RefCell::default(),
+                are_details_read: Cell::new(false),
                 washed: RefCell::default(),
             }
         })
@@ -159,7 +160,6 @@ impl State {
 
     fn listen(self: &Rc<Self>) {
         self.stage.append(&self.today);
-        self.stage.append(&self.waiting);
         self.lists.iter().for_each(|list| self.stage.append(list.widget()));
         let state = Rc::clone(self);
         self.deeds.ui.core.hub.subscribe_widget(&self.root, move |_, event| match event {
@@ -182,8 +182,6 @@ impl State {
                 state.appear();
             }
         });
-        let previews = Rc::clone(&self.deeds.discover.previews);
-        self.root.connect_unmap(move |_| previews.stop());
         let state = Rc::downgrade(self);
         self.scroll.vadjustment().connect_value_changed(move |_| {
             if let Some(state) = state.upgrade() {
@@ -202,6 +200,8 @@ impl State {
                 state.dress();
             }
         });
+        self.skeleton.set_can_target(false);
+        self.today.wait();
         self.appear();
     }
 
@@ -234,7 +234,10 @@ impl State {
         self.front.set(Some(front));
         self.bar.set_margin_start(px(front.margin));
         self.bar.set_margin_end(px(front.margin));
-        self.skeleton.stand(front);
+        self.today.set_pose(pose(&front));
+        let wide = px(front.today);
+        let tall = if front.has_stage() { px(front.stage_height()) } else { self.today.tall(wide) };
+        self.skeleton.stand(front, self.today.outline(wide, tall), tall);
         self.arrange();
         self.render();
     }
@@ -277,9 +280,13 @@ impl State {
             self.trouble.show(failure);
         }
         let is_waiting = !is_made && failure.is_none() && !is_searching;
-        self.skeleton.set_visible(is_waiting);
         if is_waiting {
+            self.skeleton.set_visible(true);
             self.skeleton.appear();
+        } else if is_made && !is_searching {
+            self.skeleton.leave();
+        } else {
+            self.skeleton.set_visible(false);
         }
     }
 
@@ -323,13 +330,10 @@ impl State {
     fn stand_stage(self: &Rc<Self>, page: &FrontPage, front: &Front, scene: &Scene) {
         let stage = page.stage(front);
         self.stage.set_spacing(px(front.gap));
-        self.today.set_pose(if front.has_stage() { Pose::Stage } else if front.lies { Pose::Lying(front.lines) } else { Pose::Standing });
-        for part in [self.today.upcast_ref::<gtk::Widget>(), self.waiting.upcast_ref()] {
-            part.set_hexpand(true);
-        }
+        self.today.set_pose(pose(front));
+        self.today.set_hexpand(true);
         let tall = if front.has_stage() { px(front.stage_height()) } else { -1 };
         self.today.set_height_request(tall);
-        self.waiting.set_height_request(if front.has_stage() { tall } else { self.today.tall(px(front.today)) });
         for (at, list) in self.lists.iter().enumerate() {
             list.widget().set_visible(at < stage.len());
             list.widget().set_width_request(px(front.list));
@@ -341,19 +345,19 @@ impl State {
     }
 
     fn show_today(self: &Rc<Self>, page: &FrontPage, scene: &Scene) {
-        self.today.set_visible(page.page.today.is_some());
-        self.waiting.set_visible(page.page.today.is_none());
-        let Some(pick) = page.page.today else { return };
+        let Some(pick) = page.page.today else { return self.today.wait() };
         let world = scene.world();
         let album = Rc::new(world.album(pick.album).clone());
         let details = self.details.borrow();
         let known = details.as_ref().filter(|(id, _)| *id == album.id).map(|(_, details)| details);
         let place = scene.person.place(world, pick.album);
         self.today.show(&album, TodayWords::new(&album, known, pick.because, world, place), place);
-        if known.is_none() {
-            drop(details);
+        let is_new = known.is_none();
+        drop(details);
+        if is_new {
             self.read_details(&album);
         }
+        self.today.settle(self.are_details_read.get());
     }
 
     /// Reads what the critics said of today's album and how its story begins:
@@ -361,17 +365,25 @@ impl State {
     fn read_details(self: &Rc<Self>, album: &Rc<Album>) {
         let id = album.id.clone();
         *self.details.borrow_mut() = Some((id.clone(), AlbumDetails::default()));
+        self.are_details_read.set(false);
         let (state, files) = (Rc::downgrade(self), Arc::clone(&self.deeds.discover.files));
         glib::spawn_future_local(async move {
             let found = gio::spawn_blocking({
                 let id = id.clone();
                 move || super::album::details(&files, &id)
             });
-            let (Some(state), Ok(Some(found))) = (state.upgrade(), found.await) else { return };
+            let (found, Some(state)) = (found.await.ok().flatten(), state.upgrade()) else { return };
             let is_current = state.details.borrow().as_ref().is_some_and(|(now, _)| *now == id);
-            if is_current {
-                *state.details.borrow_mut() = Some((id, found));
-                state.arrange();
+            if !is_current {
+                return;
+            }
+            state.are_details_read.set(true);
+            match found {
+                Some(found) => {
+                    *state.details.borrow_mut() = Some((id, found));
+                    state.arrange();
+                }
+                None => state.today.settle(true),
             }
         });
     }
@@ -544,6 +556,11 @@ impl State {
             self.show_state();
         }
     }
+}
+
+/// How today's album stands on a page laid out as `front` says.
+fn pose(front: &Front) -> Pose {
+    if front.has_stage() { Pose::Stage } else if front.lies { Pose::Lying(front.lines) } else { Pose::Standing }
 }
 
 fn browse_all(deeds: &Rc<Deeds>, classes: &[&str]) -> gtk::Button {
