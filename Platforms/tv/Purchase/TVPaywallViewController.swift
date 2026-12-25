@@ -16,6 +16,8 @@ final class TVPaywallViewController: UIViewController {
     private let hero = MidgarHeroView(
         look: PaywallHeroStage.look(palette: TVColor.brand, followsCovers: false)
     )
+    private let kicker = UILabel.tv(String(localized: "FLACCY LIFETIME"), font: TVFont.kicker, color: TVColor.secondInk)
+    private let headline = UILabel.tv(String(localized: "Own your music.\nForever."), font: TVFont.hero, lines: 0)
     private let state = UILabel.tv(font: TVFont.body, color: TVColor.secondInk, lines: 3)
     private let cheaper = UILabel.tv(font: TVFont.caption, color: TVColor.accent, lines: 2)
     private let footnote = UILabel.tv(font: TVFont.small, color: TVColor.secondInk, lines: 3)
@@ -30,6 +32,9 @@ final class TVPaywallViewController: UIViewController {
     }
     private let trouble = TVStatusView()
     private lazy var plans = UIStackView.tv(.vertical, spacing: 24, [lifetime, yearly])
+    private lazy var sale = UIStackView.tv(.vertical, spacing: 14, [kicker, headline, state, plans, trouble, cheaper, footnote])
+    private lazy var legal = makeLegal()
+    private var fittedHeight: CGFloat?
     private var offers: [PurchaseOffer] = []
     private var isLoading = true
     private var hasCelebrated = false
@@ -79,12 +84,9 @@ final class TVPaywallViewController: UIViewController {
         view.addSubview(backdrop)
         backdrop.pin(to: view)
         hero.surface = .dark
-        let kicker = UILabel.tv(String(localized: "FLACCY LIFETIME"), font: TVFont.kicker, color: TVColor.secondInk)
-        let title = Self.headline()
+        headline.accessibilityTraits = .header
         cheaper.isHidden = true
-        let legal = makeLegal()
-        let sale = UIStackView.tv(.vertical, spacing: 14, alignment: .fill, [kicker, title, state, plans, trouble, cheaper, footnote])
-        sale.setCustomSpacing(18, after: title)
+        sale.setCustomSpacing(18, after: headline)
         sale.setCustomSpacing(34, after: state)
         sale.setCustomSpacing(26, after: plans)
         trouble.heightAnchor.constraint(equalToConstant: 380).isActive = true
@@ -108,15 +110,35 @@ final class TVPaywallViewController: UIViewController {
         ])
     }
 
-    /// The headline keeps to its two lines and is the first to shrink where a language's words fill the page, so what is sold, what it
-    /// costs and how it renews are never cut.
-    private static func headline() -> UILabel {
-        let title = UILabel.tv(String(localized: "Own your music.\nForever."), font: TVFont.hero, lines: 2)
-        title.accessibilityTraits = .header
-        title.adjustsFontSizeToFitWidth = true
-        title.minimumScaleFactor = 0.5
-        title.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
-        return title
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        fitHeadline()
+    }
+
+    /// The headline is what gets smaller where a language's words fill the page, so what is sold, what it costs and how it renews are
+    /// never cut. A label's own shrinking loses the second line in Thai.
+    private func fitHeadline() {
+        let width = sale.bounds.width
+        guard width > 0, fittedHeight != height(at: width) else { return }
+        let room = legal.frame.minY - 34 - TVMetrics.top
+        let largest = TVFont.hero
+        for step in stride(from: 1, through: 0.5, by: -0.1) {
+            headline.font = largest.withSize(largest.pointSize * step)
+            guard isHeadlineWiderThan(width) || height(at: width) > room else { break }
+        }
+        fittedHeight = height(at: width)
+    }
+
+    private func height(at width: CGFloat) -> CGFloat {
+        sale.systemLayoutSizeFitting(
+            CGSize(width: width, height: 0), withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel
+        ).height
+    }
+
+    /// Whether one of the headline's two sentences would break onto a line more.
+    private func isHeadlineWiderThan(_ width: CGFloat) -> Bool {
+        guard let text = headline.text, let font = headline.font else { return false }
+        return text.components(separatedBy: "\n").contains { ($0 as NSString).size(withAttributes: [.font: font]).width > width }
     }
 
     /// Restore, the terms and the privacy policy: one line where they fit under the plans with the spinner of Restore, and the two

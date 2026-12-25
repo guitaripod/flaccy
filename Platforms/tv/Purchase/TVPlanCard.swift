@@ -12,6 +12,8 @@ final class TVPlanCard: UIButton {
     private let caption = UILabel.tv(font: TVFont.caption, color: TVColor.secondInk, lines: 0)
     private let spinner = UIActivityIndicatorView(style: .medium)
     private let ground = UIView()
+    private let sides: CGFloat = 36
+    private let gap: CGFloat = 18
     private var leads = false
 
     init(action: @escaping () -> Void) {
@@ -31,12 +33,12 @@ final class TVPlanCard: UIButton {
         price.setContentCompressionResistancePriority(.required, for: .horizontal)
         let spacer = UIView()
         spacer.setContentHuggingPriority(.init(1), for: .horizontal)
-        let top = UIStackView.tv(.horizontal, spacing: 18, alignment: .center, [nameLabel, badgeGround, spacer, spinner, price])
+        let top = UIStackView.tv(.horizontal, spacing: gap, alignment: .center, [nameLabel, badgeGround, spacer, spinner, price])
         let column = UIStackView.tv(.vertical, spacing: 8, [top, caption])
         addSubview(ground)
         addSubview(column)
         ground.pin(to: self)
-        column.pin(to: self, insets: .init(top: 26, leading: 36, bottom: 28, trailing: 36))
+        column.pin(to: self, insets: .init(top: 26, leading: sides, bottom: 28, trailing: sides))
         for view in [ground, column] { view.isUserInteractionEnabled = false }
         addAction(UIAction { _ in action() }, for: .primaryActionTriggered)
         isAccessibilityElement = true
@@ -50,16 +52,32 @@ final class TVPlanCard: UIButton {
     var isBusy = false {
         didSet {
             if isBusy { spinner.startAnimating() } else { spinner.stopAnimating() }
+            setNeedsLayout()
         }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        fitBadge()
+    }
+
+    /// The name and the price are always whole. The badge says once more what the caption says, so it stays away where the three do
+    /// not fit on one line.
+    private func fitBadge() {
+        let spinnerRoom = isBusy ? spinner.intrinsicContentSize.width + gap : 0
+        let badgeWidth = badge.intrinsicContentSize.width + 28
+        let line = nameLabel.intrinsicContentSize.width + badgeWidth + price.intrinsicContentSize.width + spinnerRoom + gap * 3
+        let hides = badge.text == nil || line > bounds.width - sides * 2
+        if badgeGround.isHidden != hides { badgeGround.isHidden = hides }
     }
 
     func show(name: String, badge text: String?, price amount: String, caption words: String, hint: String, leads: Bool) {
         self.leads = leads
         nameLabel.text = name
         badge.text = text
-        badgeGround.isHidden = text == nil
         price.text = amount
         caption.text = words
+        setNeedsLayout()
         accessibilityLabel = [name, amount, words].joined(separator: ". ")
         accessibilityHint = hint
         paint()
