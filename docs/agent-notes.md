@@ -4,7 +4,7 @@
 
 ## Cross-client parity (read first)
 
-**Flaccy is the product, not any single app.** It ships as four clients — iOS (`App/`, `Features/`), macOS (`Platforms/mac/`), watchOS (`Platforms/watch/`), and Linux (`linux/`, Rust + GTK) — with a fifth for Apple TV (`Platforms/tv/`, built 2026-12-25, not in the store yet) — and they must be **as great and in-sync as possible**. A feature, fix, or behavior that lands on one client is incomplete until it lands on the others (or the gap is deliberately recorded).
+**Flaccy is the product, not any single app.** It ships as four clients — iOS (`App/`, `Features/`), macOS (`Platforms/mac/`), watchOS (`Platforms/watch/`), and Linux (`linux/`, Rust + GTK) — with a fifth for Apple TV (`Platforms/tv/`, built 2026-12-25, in App Review since that day as 2.6.0) — and they must be **as great and in-sync as possible**. A feature, fix, or behavior that lands on one client is incomplete until it lands on the others (or the gap is deliberately recorded).
 
 - **When you change behavior on one client, port it to all the others in the same unit of work.** If a client genuinely can't get it (platform limitation) or you can't verify it (e.g. no Xcode on this Linux box), say so explicitly and leave a tracked note — never silently ship a one-client fix.
 - **Share logic, don't fork it.** The three Apple clients share `FlaccyCore` (pure Swift/Foundation where possible) — put cross-client logic there and route every call site through it instead of copy-pasting sorts/parsers. The Linux client is a separate Rust codebase, so it mirrors the same behavior in Rust; keep the two implementations semantically identical and cover both with tests.
