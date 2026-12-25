@@ -92,6 +92,7 @@ final class TVTrackListViewController: TVLibraryPage {
         side.setCustomSpacing(28, after: detailLabel)
         side.setCustomSpacing(24, after: buttons)
         artistButton.isHidden = !source.isAlbum
+        artistButton.fit(Self.coverSide)
         view.add(side)
         view.addLayoutGuide(betweenSides)
         betweenSides.preferredFocusEnvironments = [collection]

@@ -8,6 +8,7 @@ final class TVHomeHeroCell: UICollectionViewCell {
     static let reuseID = "hero"
     static let height: CGFloat = 430
     private static let coverSide: CGFloat = 400
+    private static let gap: CGFloat = 64
 
     struct Content {
         var cover: TVCover
@@ -52,7 +53,7 @@ final class TVHomeHeroCell: UICollectionViewCell {
             square.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
             round.leadingAnchor.constraint(equalTo: square.leadingAnchor),
             round.centerYAnchor.constraint(equalTo: square.centerYAnchor),
-            words.leadingAnchor.constraint(equalTo: square.trailingAnchor, constant: 64),
+            words.leadingAnchor.constraint(equalTo: square.trailingAnchor, constant: Self.gap),
             words.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             words.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
             bar.widthAnchor.constraint(equalToConstant: 520),
@@ -66,6 +67,11 @@ final class TVHomeHeroCell: UICollectionViewCell {
 
     override var preferredFocusEnvironments: [any UIFocusEnvironment] {
         buttons.first.map { [$0] } ?? []
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        buttons.room = contentView.bounds.width - Self.coverSide - Self.gap
     }
 
     func show(_ content: Content) {

@@ -4,11 +4,18 @@ import UIKit
 /// focus stays where the person left it.
 final class TVButtonRow: UIStackView {
 
+    /// How wide the row may be, which whoever holds it says once it is laid out.
+    var room = CGFloat.greatestFiniteMagnitude {
+        didSet { if room != oldValue { fit() } }
+    }
+
+    private let roomySpacing: CGFloat
     private var actions: [TVStatusView.Action] = []
 
     var first: TVButton? { arrangedSubviews.first as? TVButton }
 
     init(spacing: CGFloat) {
+        roomySpacing = spacing
         super.init(frame: .zero)
         axis = .horizontal
         alignment = .center
@@ -28,6 +35,17 @@ final class TVButtonRow: UIStackView {
             }
             (arrangedSubviews[index] as? TVButton)?.set(action.title, symbol: action.symbol)
         }
+        fit()
+    }
+
+    /// Draws the buttons in and together when their labels would otherwise be cut, as in the languages with the longest words.
+    private func fit() {
+        let buttons = arrangedSubviews.compactMap { $0 as? TVButton }
+        buttons.forEach { $0.isTight = false }
+        let width = buttons.reduce(0) { $0 + $1.intrinsicContentSize.width } + roomySpacing * CGFloat(max(buttons.count - 1, 0))
+        let isTight = width > room
+        buttons.forEach { $0.isTight = isTight }
+        spacing = isTight ? 20 : roomySpacing
     }
 
     private func button(at index: Int, _ action: TVStatusView.Action) -> TVButton {

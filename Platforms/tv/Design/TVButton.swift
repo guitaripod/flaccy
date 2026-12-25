@@ -37,6 +37,16 @@ final class TVButton: UIButton {
         }
     }
 
+    /// Closer sides, for a label in a language of long words. Only the pills have sides to move.
+    var isTight = false {
+        didSet {
+            guard isTight != oldValue else { return }
+            configuration?.contentInsets.leading = isTight ? 24 : 40
+            configuration?.contentInsets.trailing = isTight ? 24 : 40
+            configuration?.imagePadding = isTight ? 10 : 16
+        }
+    }
+
     private var isMenuOpen = false
     private var nextMenu: UIMenu?
 
@@ -81,6 +91,12 @@ final class TVButton: UIButton {
     func set(_ title: String?, symbol: String?) {
         configuration?.title = title
         configuration?.image = symbol.flatMap { UIImage(systemName: $0) }
+    }
+
+    /// Moves the button's sides in when its label would otherwise be cut in `room`.
+    func fit(_ room: CGFloat) {
+        isTight = false
+        isTight = intrinsicContentSize.width > room
     }
 
     /// Gives the button its menu. One that takes the place of an open menu would lead the focus back to its first line, so it waits

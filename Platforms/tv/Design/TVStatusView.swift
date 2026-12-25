@@ -9,6 +9,8 @@ final class TVStatusView: UIView {
         let run: () -> Void
     }
 
+    private static let widest: CGFloat = 1100
+
     private let icon = UIImageView()
     private let spinner = UIActivityIndicatorView(style: .large)
     private let titleLabel = UILabel.tv(font: TVFont.title, lines: 0, alignment: .center)
@@ -29,7 +31,7 @@ final class TVStatusView: UIView {
             column.centerXAnchor.constraint(equalTo: centerXAnchor),
             column.centerYAnchor.constraint(equalTo: centerYAnchor),
             column.topAnchor.constraint(greaterThanOrEqualTo: topAnchor),
-            column.widthAnchor.constraint(lessThanOrEqualToConstant: 1100),
+            column.widthAnchor.constraint(lessThanOrEqualToConstant: Self.widest),
             column.widthAnchor.constraint(lessThanOrEqualTo: widthAnchor),
         ])
     }
@@ -39,6 +41,11 @@ final class TVStatusView: UIView {
 
     override var preferredFocusEnvironments: [any UIFocusEnvironment] {
         buttons.first.map { [$0] } ?? []
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        buttons.room = min(bounds.width, Self.widest)
     }
 
     /// Without a symbol the view is waiting, and turns a spinner instead.
