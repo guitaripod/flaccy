@@ -1,6 +1,6 @@
 # Flaccy 2.5: Discover on the store
 
-Discover ships in 2.5.0. What it is and why it is built this way is in `docs/DISCOVER.md`; this page is about how it is sold, what has to be true before it goes to review, and how to tell afterwards whether it worked.
+Discover ships in 2.6.0: 2.5.0, which this page was written for, was still waiting for review on 25 December 2026 when 2.6.0 with the Apple TV app took its place, texts, notes, event and all. What it is and why it is built this way is in `docs/DISCOVER.md`; this page is about how it is sold, what has to be true before it goes to review, and how to tell afterwards whether it worked.
 
 ## The pitch
 
@@ -24,7 +24,7 @@ The words that must hold everywhere are in `docs/DISCOVER.md`, section 9. Never 
 | Mac set | Discover is slide 2 at full width in place of Scrobbling | `store/shots/mac/` |
 | midgarcorp.cc/flaccy | A Discover scene under the hero and the question "Does Flaccy help me find new music?", both shown once the store serves 2.5 and never before | `web/midgarcorp/src/pages/flaccy/index.astro` |
 | README | Discover among the features, with a picture | `README.md` |
-| X | One post with two pictures, posted only on the founder's word | `marketing/announce-2.5.0/thread.md` |
+| X | One post with two pictures, posted only on the founder's word | `marketing/announce-2.6.0/thread.md` |
 
 Subtitle and keywords stay as they are: people search for a player and for formats, and Discover is why they stay.
 

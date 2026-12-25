@@ -5,5 +5,5 @@
   "publish-start-date": "2027-01-01T09:00:00Z",
   "publish-end-date": "2027-01-31T09:00:00Z",
   "device-families": "IPHONE,IPAD,APPLE_WATCH,MAC",
-  "notes": "Solo developer. 2.5.0 is live on iPhone and iPad. The in-app event is \"An Album a Day in 2027\"."
+  "notes": "Solo developer. 2.6.0 is live on iPhone, iPad and Apple TV. The in-app event is \"An Album a Day in 2027\"."
 }
