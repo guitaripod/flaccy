@@ -3,6 +3,7 @@
 # tv_library.py. Run on the Mac. The server announces itself on this network and lets whoever asks in after ten seconds.
 #   capture_tv.sh pages HOME_UDID OUT locale[:language:region] ...     home, albums, album, lyrics, queue; HOME_UDID is connected
 #                                                             and the song with the lyrics is the one its Home goes on with
+#   capture_tv.sh lyrics HOME_UDID OUT locale[:language:region] ...    the lyrics alone
 #   capture_tv.sh join NEW_UDID APP OUT locale[:language:region] ...   the digits and the arrival; NEW_UDID is set up afresh each time
 set -euo pipefail
 
@@ -50,6 +51,29 @@ pose() {
     sleep 3
 }
 
+### Photographs the player with its lyrics once it rests and its controls have gone.
+resting_player() {
+    start "$LANGUAGE" "$REGION"
+    press 8 s
+    sleep 18
+    picture "$1/02-lyrics"
+}
+
+### The lyrics alone, for when nothing else on the other screens has changed.
+lyrics() {
+    SIM="$1"
+    local out="$2" locale
+    shift 2
+    for locale in "$@"; do
+        spell "$locale"
+        mkdir -p "$out/$FOLDER"
+        pose
+        resting_player "$out/$FOLDER"
+        echo "$FOLDER"
+    done
+    xcrun simctl terminate "$SIM" "$APP_ID" || true
+}
+
 pages() {
     SIM="$1"
     local out="$2" locale folder
@@ -66,10 +90,7 @@ pages() {
         picture "$folder/04-albums"
         press s 3
         picture "$folder/06-album"
-        start "$LANGUAGE" "$REGION"
-        press 8 s
-        sleep 18
-        picture "$folder/02-lyrics"
+        resting_player "$folder"
         press b 1 b 2 r r s 3 d l l l r r s
         sleep 11
         picture "$folder/07-queue"
