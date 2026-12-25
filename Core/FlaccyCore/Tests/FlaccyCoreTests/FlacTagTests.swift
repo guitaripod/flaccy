@@ -557,4 +557,28 @@ final class FlacTagTests: XCTestCase {
         XCTAssertEqual(posixMode(of: file), 0o640)
         XCTAssertEqual(try directoryEntries(locked), ["song.flac"])
     }
+
+    func testASongTellsItsNamesPlaceAndYearWithoutItsAudio() throws {
+        let comments = ["TITLE=Aria", "Artist=Kimiko Ishizaka", "album=Goldberg", "ALBUM ARTIST=Kimiko", "TRACKNUMBER=1/32", "DATE=2012", "genre=Classical"]
+        let head = Array("fLaC".utf8) + block(type: 0, payload: streamInfo, last: false)
+            + block(type: 4, payload: vorbisComment(vendor: vendor, comments: comments), last: true)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("song-tag-\(UUID().uuidString).flac")
+        try Data(head + audio).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let tag = try XCTUnwrap(FlacSongTag(of: url))
+        XCTAssertEqual(tag.names, ["Aria", "Kimiko Ishizaka", "Goldberg", "Kimiko"])
+        XCTAssertEqual(tag.trackNumber, 1)
+        XCTAssertEqual(tag.fields.map(\.text), ["2012", "Classical"])
+    }
+
+    func testASongWithoutCommentsHasNoTag() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("no-tag-\(UUID().uuidString).flac")
+        try Data(Array("fLaC".utf8) + block(type: 0, payload: streamInfo, last: true) + audio).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        XCTAssertNil(FlacSongTag(of: url))
+        XCTAssertNil(FlacSongTag(of: url.appendingPathExtension("gone")))
+        let blank = try XCTUnwrap(FlacSongTag(comments: ["TITLE": ["  "], "ARTIST": ["", "b"]]))
+        XCTAssertEqual(blank.names, [nil, "b", nil, nil])
+        XCTAssertEqual(blank.trackNumber, 0)
+    }
 }

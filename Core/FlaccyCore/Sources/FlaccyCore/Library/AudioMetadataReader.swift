@@ -92,11 +92,14 @@ public enum AudioMetadataReader {
         async let trackTask = trackNumberValue(from: metadata.items)
 
         let format = await DiskWork.run { readFormat(from: url) }
-        let names = await namesTask
+        let offered = await namesTask
+        let ownTag = await flacTag(of: url, insteadOf: offered)
+        let names = ownTag?.names ?? offered
         let texts = tagTexts(names)
         let albumTitle = texts[2]
         let artist = texts[1]
-        let trackNumber = await trackTask
+        let offeredTrack = await trackTask
+        let trackNumber = offeredTrack > 0 ? offeredTrack : ownTag?.trackNumber ?? 0
         let artwork = wantsArtwork(albumTitle, artist) ? await artworkData(from: metadata.items, of: url) : nil
 
         return Result(
@@ -111,7 +114,7 @@ public enum AudioMetadataReader {
             bitDepth: format.bitDepth,
             sampleRate: format.sampleRate,
             channels: format.channels,
-            details: await details(of: url, in: metadata.items, beside: names)
+            details: await details(of: url, in: metadata.items, or: ownTag, beside: names)
         )
     }
 
@@ -120,7 +123,9 @@ public enum AudioMetadataReader {
     public static func details(of url: URL) async -> SongDetails? {
         guard let items = try? await SongAsset.reading(url).load(.metadata) else { return nil }
         let metadata = LoadedMetadata(items: items)
-        return await details(of: url, in: metadata.items, beside: names(in: metadata))
+        let offered = await names(in: metadata)
+        let ownTag = await flacTag(of: url, insteadOf: offered)
+        return await details(of: url, in: metadata.items, or: ownTag, beside: ownTag?.names ?? offered)
     }
 
     /// Extracts codec/bit-depth/sample-rate/channels. FLAC says all four in its STREAMINFO block and an Ogg file the three
@@ -209,14 +214,23 @@ public enum AudioMetadataReader {
         return [await title, await artist, await album, await albumArtist]
     }
 
+    /// The tag of the FLAC file at `url` as Flaccy reads it, when AVFoundation `offered` no name of the song at all: on
+    /// tvOS 18 it plays a FLAC file and says nothing about its tags.
+    private static func flacTag(of url: URL, insteadOf offered: [String?]) async -> FlacSongTag? {
+        guard url.pathExtension.lowercased() == "flac", offered.allSatisfy({ $0 == nil }) else { return nil }
+        return await DiskWork.run { FlacSongTag(of: url) }
+    }
+
     private static let id3Extensions: Set<String> = ["mp3", "aac"]
 
     /// What the tag of the song at `url` states about its year and genres. An MP3's tag is read from the file itself
-    /// (`ID3Details`), every other from what AVFoundation found in it. A genre is put back into its script together with the
+    /// (`ID3Details`), every other from what AVFoundation found in it, or from `ownTag` where it found nothing. A genre is put back into its script together with the
     /// `names` beside it, which the same tagger wrote.
-    private static func details(of url: URL, in metadata: [AVMetadataItem], beside names: [String?]) async -> SongDetails {
+    private static func details(
+        of url: URL, in metadata: [AVMetadataItem], or ownTag: FlacSongTag?, beside names: [String?]
+    ) async -> SongDetails {
         let isID3 = id3Extensions.contains(url.pathExtension.lowercased())
-        let tag = isID3 ? await DiskWork.run { ID3Details(of: url)?.fields } : nil
+        let tag = isID3 ? await DiskWork.run { ID3Details(of: url)?.fields } : ownTag?.fields
         var fields = tag ?? []
         if tag == nil {
             for item in metadata {

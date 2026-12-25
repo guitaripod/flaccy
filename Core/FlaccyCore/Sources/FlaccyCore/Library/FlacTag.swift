@@ -66,6 +66,13 @@ public enum FlacTag {
         return result
     }
 
+    /// The comments of the song at `url`, read without its audio. Empty when it is not a well-formed FLAC file or has none.
+    public static func comments(of url: URL) -> [String: [String]] {
+        guard let song = try? FileHandle(forReadingFrom: url) else { return [:] }
+        defer { try? song.close() }
+        return (try? readHead(of: song)).map { comments(in: Data($0)) } ?? [:]
+    }
+
     /// Rewrites the tags of the FLAC file at `url` with `changes` applied, and leaves a file alone that says all of it
     /// already. The song is put together in a hidden temporary file in the same directory with the original POSIX
     /// permissions, then renamed over `url`, so a failure leaves the original file untouched. A non-FLAC or malformed
