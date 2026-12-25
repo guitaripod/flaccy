@@ -96,11 +96,6 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
         setBarsDark(false)
     }
 
-    override func viewDidDisappear(_ animated: Bool) {
-        super.viewDidDisappear(animated)
-        if navigationController?.topViewController === self || navigationController == nil { PreviewPlayer.shared.stop() }
-    }
-
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         backdropView.frame = view.bounds

@@ -10,8 +10,12 @@ nonisolated struct DiscoverCardWords: Hashable, Sendable {
     let line: String
     /// Whether the line speaks of the person's own shelves and not of the album.
     let isAboutThem: Bool
-    /// The whole card in one sentence, for VoiceOver.
-    let spoken: String
+    private let card: Discover.Card
+    private let album: Discover.Album
+    private let isWanted: Bool
+
+    /// The whole card in one sentence, for VoiceOver, put together when it is asked for.
+    var spoken: String { Self.spoken(card, album, line: line, isWanted: isWanted) }
 
     init(_ card: Discover.Card, on kind: Discover.ShelfKind?, in world: Discover.World, _ person: Discover.Person, _ day: Discover.Day) {
         let album = world.album(card.album)
@@ -20,7 +24,7 @@ nonisolated struct DiscoverCardWords: Hashable, Sendable {
         artist = album.credit
         line = Self.line(card, on: kind, album, in: world, place, day)
         isAboutThem = card.years == nil && (card.shelf != nil || place != .none && place != .wanted)
-        spoken = Self.spoken(card, album, line: line, isWanted: place == .wanted)
+        (self.card, self.album, isWanted) = (card, album, place == .wanted)
     }
 
     /// The words of an album the catalogue does not hold.
@@ -29,7 +33,7 @@ nonisolated struct DiscoverCardWords: Hashable, Sendable {
         artist = album.credit
         line = Self.facts(album, in: nil).joinedByDots()
         isAboutThem = false
-        spoken = Self.spoken(Discover.Card(album: -1), album, line: line, isWanted: place == .wanted)
+        (card, self.album, isWanted) = (Discover.Card(album: -1), album, place == .wanted)
     }
 
     private static func line(

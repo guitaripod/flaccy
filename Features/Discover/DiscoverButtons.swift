@@ -188,8 +188,8 @@ final class DiscoverPreviewButton: UIButton {
     }
 
     private func dress() {
-        configuration?.image = UIImage(systemName: isPlaying ? "stop.fill" : "play.fill")
-        accessibilityLabel = isPlaying ? String(localized: "Stop Preview") : String(localized: "Play Preview")
+        configuration?.image = UIImage(systemName: isPlaying ? "pause.fill" : "play.fill")
+        accessibilityLabel = isPlaying ? String(localized: "Pause Preview") : String(localized: "Play Preview")
         for shape in [track, ring] { shape.isHidden = !isPlaying }
     }
 

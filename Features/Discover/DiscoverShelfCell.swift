@@ -133,6 +133,8 @@ final class DiscoverShelfView: UIView {
         let person: Discover.Person
         let day: Discover.Day
         let size: Size
+        /// Which drawing of the page it is for; a shelf already shown for it has nothing to do.
+        var turn: Int?
     }
 
     /// How big its parts are.
@@ -160,8 +162,7 @@ final class DiscoverShelfView: UIView {
     private var fetching: [IndexPath: Task<Void, Never>] = [:]
     weak var delegate: DiscoverShelfDelegate?
 
-    /// How far the row has been moved from its first item, which the page keeps while the shelf is off screen. A row that begins
-    /// at the right in Arabic counts from there by itself.
+    /// How far the row has been moved from its first item. A row that begins at the right in Arabic counts from there by itself.
     var travelled: CGFloat {
         get { row.contentOffset.x }
         set {
@@ -207,6 +208,7 @@ final class DiscoverShelfView: UIView {
 
     /// Shows a shelf. The one already on is only dressed again, so what is under the finger stays where it is.
     func show(_ content: Content) {
+        if let turn = content.turn, turn == self.content?.turn, content.size == self.content?.size { return }
         let isSame = self.content.map { $0.cards == content.cards && $0.doors == content.doors && $0.size == content.size } ?? false
         self.content = content
         let size = content.size
@@ -225,6 +227,11 @@ final class DiscoverShelfView: UIView {
             row.reloadData()
         }
     }
+
+    #if DEBUG
+    /// The row, for an exercise to scroll.
+    var demoRow: UIScrollView { row }
+    #endif
 
     func forgetFetches() {
         fetching.values.forEach { $0.cancel() }
@@ -303,13 +310,11 @@ final class MirroredFlowLayout: UICollectionViewFlowLayout {
     override var flipsHorizontallyInOppositeLayoutDirection: Bool { true }
 }
 
-/// A shelf on Discover's page.
+/// A shelf on a page of something else.
 final class DiscoverShelfCell: UICollectionViewCell {
 
     static let reuseID = "DiscoverShelfCell"
     let shelf = DiscoverShelfView()
-
-    var kind: Discover.ShelfKind? { shelf.content?.kind }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -324,12 +329,6 @@ final class DiscoverShelfCell: UICollectionViewCell {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
-
-    /// Shows `content`. Shelves that share a line each keep to their lane of it.
-    func show(_ content: DiscoverShelfView.Content, isShared: Bool) {
-        contentView.clipsToBounds = isShared
-        shelf.show(content)
-    }
 
     override func prepareForReuse() {
         super.prepareForReuse()

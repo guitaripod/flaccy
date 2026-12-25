@@ -63,11 +63,14 @@ final class MacDiscoverSkeletonView: NSView {
     private var blocks: [CALayer] = []
     private var pending: DispatchWorkItem?
     private var front: Discover.Front?
+    private let top = MacDiscoverWaitingView()
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         wantsLayer = true
         alphaValue = 0
+        addSubview(top)
+        top.setAccessibilityElement(false)
         setAccessibilityElement(false)
     }
 
@@ -108,14 +111,8 @@ final class MacDiscoverSkeletonView: NSView {
         blocks = []
         let usable = bounds.width - 2 * front.margin
         let height = front.hasStage ? front.stageHeight : MacDiscoverTodayView.lyingHeight(usable, lines: front.lines)
-        add(CGRect(x: front.margin, y: 4, width: front.hasStage ? front.today : usable, height: height), radius: 22)
-        var x = front.margin + front.today + front.gap
-        for _ in 0..<front.lists {
-            for place in 0..<front.places {
-                add(CGRect(x: x, y: 4 + 44 + Discover.Board.placeHeight * CGFloat(place), width: front.list, height: Discover.Board.placeHeight - 12), radius: 10)
-            }
-            x += front.list + front.gap
-        }
+        top.show(front)
+        top.frame = CGRect(x: front.margin, y: 4, width: usable, height: height)
         var y = 4 + height + 28
         let (cover, gap) = front.shelf(between: MacDiscoverShelfView.gap)
         while y < bounds.height {
@@ -127,7 +124,7 @@ final class MacDiscoverSkeletonView: NSView {
             }
             y += MacDiscoverShelfView.height(cover: cover, holdsDoors: false) + 14
         }
-        breathe()
+        DiscoverBreath.begin(in: blocks)
     }
 
     /// Mirrored for a page that is read from the right.
@@ -140,20 +137,5 @@ final class MacDiscoverSkeletonView: NSView {
         effectiveAppearance.performAsCurrentDrawingAppearance { block.backgroundColor = MacColors.fill(0.08, light: 0.06).cgColor }
         layer?.addSublayer(block)
         blocks.append(block)
-    }
-
-    private func breathe() {
-        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
-        let now = CACurrentMediaTime()
-        for (place, block) in blocks.enumerated() {
-            let pulse = CABasicAnimation(keyPath: "opacity")
-            (pulse.fromValue, pulse.toValue, pulse.duration) = (1, 0.45, 0.8)
-            pulse.autoreverses = true
-            pulse.repeatCount = .infinity
-            pulse.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-            pulse.beginTime = now + Double(place) * 0.04
-            pulse.fillMode = .backwards
-            block.add(pulse, forKey: "breathe")
-        }
     }
 }

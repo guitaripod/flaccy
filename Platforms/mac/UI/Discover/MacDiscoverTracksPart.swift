@@ -52,13 +52,13 @@ final class MacDiscoverTracksPart: MacDiscoverPart {
         if line.isOwned {
             onOwned?(place)
         } else if let clip = line.clip {
-            PreviewPlayer.shared.toggle(key: clip.key, url: clip.url)
+            PreviewPlayer.shared.toggle(clip)
         }
     }
 
     /// Lights the song whose half minute is on.
     func followPreview() {
-        let key = PreviewPlayer.shared.currentKey
+        let key = PreviewPlayer.shared.isPlaying ? PreviewPlayer.shared.currentKey : nil
         for case let row as MacDiscoverSongLine in lines { row.isPlaying = key != nil && row.line.clip?.key == key }
     }
 
@@ -175,10 +175,10 @@ private final class MacDiscoverSongLine: MacDiscoverTile, MacDiscoverLine {
     override func stateDidChange() { dress() }
 
     private func dress() {
-        let symbol = line.isOwned ? (isHovered ? "play.fill" : "checkmark") : line.clip == nil ? nil : isPlaying ? "stop.fill" : "play.fill"
+        let symbol = line.isOwned ? (isHovered ? "play.fill" : "checkmark") : line.clip == nil ? nil : isPlaying ? "pause.fill" : "play.fill"
         mark.image = symbol.flatMap { MacSymbolImage.configured($0, pointSize: 11.5, weight: .semibold) }
         mark.contentTintColor = line.isOwned && !isHovered ? .systemGreen : .white.withAlphaComponent(isPlaying || isHovered ? 1 : 0.5)
         wash.alphaValue = onClick == nil ? 0 : isPressed ? 1.4 : isPlaying ? 1 : isHovered ? 0.7 : 0
-        setAccessibilityHelp(line.isOwned || line.clip == nil ? nil : isPlaying ? String(localized: "Stop Preview") : String(localized: "Play Preview"))
+        setAccessibilityHelp(line.isOwned || line.clip == nil ? nil : isPlaying ? String(localized: "Pause Preview") : String(localized: "Play Preview"))
     }
 }

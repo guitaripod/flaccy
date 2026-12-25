@@ -128,7 +128,7 @@ final class DiscoverAlbumModel {
             let sample = places[index].map { samples[$0] }
             return Line(
                 song: songs[index],
-                clip: sample.flatMap { URL(string: $0.url) }.map { PreviewPlayer.Clip(key: "\(album.id) \(index)", url: $0) },
+                clip: sample.flatMap { DiscoverDeeds.clip($0, titled: songs[index].title, at: index, of: album) },
                 isOwned: ownTitles.contains(ListenHistory.titleKey(songs[index].title)),
                 under: DiscoverCopy.under(songs[index], namesWriters: namesWriters)
             )
@@ -157,12 +157,12 @@ final class DiscoverAlbumModel {
     var clips: [PreviewPlayer.Clip] { lines.compactMap(\.clip) }
 
     /// Whether one of this album's half minutes is on.
-    var isPlaying: Bool { PreviewPlayer.shared.currentKey?.hasPrefix("\(album.id) ") == true }
+    var isPlaying: Bool { PreviewPlayer.shared.isPlaying && PreviewPlayer.shared.isOn(album: album.id) }
 
-    /// Plays half a minute of every song in a row, or stops.
+    /// Plays half a minute of every song in a row, pauses it, or goes on where it was paused.
     func togglePreviews() {
-        if isPlaying {
-            PreviewPlayer.shared.stop()
+        if PreviewPlayer.shared.isOn(album: album.id) {
+            PreviewPlayer.shared.obey(.toggle)
         } else {
             PreviewPlayer.shared.play(clips)
         }

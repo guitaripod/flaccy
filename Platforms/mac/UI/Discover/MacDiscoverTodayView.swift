@@ -23,7 +23,7 @@ final class MacDiscoverTodayView: MacDiscoverTile {
     /// How tall the card is at least where it has the page's width to itself.
     private static let lying: CGFloat = 300
     private static let pad: CGFloat = 22
-    private static let radius: CGFloat = 22
+    static let radius: CGFloat = 22
     private static let eyebrowSize: CGFloat = 11
     /// What is between the cover of a card that lies and its words.
     private static let besideCover: CGFloat = 26
@@ -45,6 +45,14 @@ final class MacDiscoverTodayView: MacDiscoverTile {
     private let actions = MacDiscoverActionRow()
     private var words: DiscoverTodayWords?
     private var album: Discover.Album?
+    /// The outline that stands in for the words until all of them are there.
+    private var veil: MacDiscoverTodayVeil?
+    private var patience: Task<Void, Never>?
+    /// Whether everything the card will say of the album has been read.
+    private var isComplete = false
+
+    /// How long the outline stands at most: a cover or a preview that takes longer comes in by itself.
+    private static let patience: Duration = .seconds(2.5)
 
     /// Whether the card is on a stage, where its words are larger.
     var isLarge = false {
@@ -89,6 +97,7 @@ final class MacDiscoverTodayView: MacDiscoverTile {
         cover.onPicture = { [weak self] picture in
             self?.ground.take(picture)
             self?.onPicture?(picture)
+            self?.settle()
         }
         setAccessibilityElement(true)
         setAccessibilityRole(.button)
@@ -148,6 +157,7 @@ final class MacDiscoverTodayView: MacDiscoverTile {
         layer?.cornerRadius = ThemeShape.radius(Self.radius)
         CATransaction.commit()
         ground.frame = bounds
+        veil?.frame = bounds
         let room = bounds.insetBy(dx: Self.pad, dy: Self.pad)
         guard words != nil, room.width > 160, room.height > 160 else { return }
         if lies { layLying(in: room) } else { layStanding(in: room) }
@@ -247,9 +257,15 @@ final class MacDiscoverTodayView: MacDiscoverTile {
         put(verdicts, x, top, width, CGFloat(lines) * MacDiscoverVerdictsView.lineHeight)
     }
 
-    func show(_ words: DiscoverTodayWords, of album: Discover.Album) {
-        ground.show(album.colour, isAnother: album.id != self.album?.id)
+    /// Shows the day's album. Another than before keeps an outline in place of its words until `isComplete` and its cover has
+    /// come, and is revealed whole.
+    func show(_ words: DiscoverTodayWords, of album: Discover.Album, isComplete: Bool) {
+        let isAnother = album.id != self.album?.id
+        ground.show(album.colour, isAnother: isAnother)
         self.album = album
+        self.isComplete = isComplete
+        if isAnother { putVeilUp() }
+        defer { settle() }
         actions.show(words.place, canPreview: words.canPreview, isPreviewing: words.isPreviewing)
         guard words != self.words else { return }
         self.words = words
@@ -264,10 +280,103 @@ final class MacDiscoverTodayView: MacDiscoverTile {
         needsLayout = true
     }
 
+    /// What the outline stands in for: all but the ground.
+    private var contents: [NSView] { subviews.filter { $0 !== ground && $0 !== veil } }
+
+    private func putVeilUp() {
+        if veil == nil {
+            let fresh = MacDiscoverTodayVeil(isLarge: isLarge) { .white.withAlphaComponent(0.16) }
+            fresh.frame = bounds
+            addSubview(fresh, positioned: .above, relativeTo: ground)
+            veil = fresh
+        }
+        contents.forEach { $0.alphaValue = 0 }
+        patience?.cancel()
+        patience = Task { [weak self] in
+            try? await Task.sleep(for: Self.patience)
+            guard !Task.isCancelled else { return }
+            self?.reveal()
+        }
+    }
+
+    /// Reveals the card once nothing of it is missing.
+    private func settle() {
+        guard veil != nil, isComplete, cover.picture != nil || album?.art.isEmpty == true else { return }
+        reveal()
+    }
+
+    private func reveal() {
+        patience?.cancel()
+        patience = nil
+        guard let veil else { return }
+        let contents = contents
+        self.veil = nil
+        layoutSubtreeIfNeeded()
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.45
+            context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            contents.forEach { $0.animator().alphaValue = 1 }
+            veil.animator().alphaValue = 0
+        } completionHandler: {
+            MainActor.assumeIsolated { veil.removeFromSuperview() }
+        }
+    }
+
     override func stateDidChange() {
         cover.cast(isHovered ? 1 : 0.4)
         ground.isLit = isHovered
         alphaValue = isPressed ? 0.9 : 1
+    }
+}
+
+extension MacDiscoverTodayView {
+
+    /// A part of the card as a block: where it is, read from the left, and how round.
+    struct Part {
+        let frame: CGRect
+        let radius: CGFloat
+    }
+
+    /// Where a card of this size has its cover, its words and its buttons.
+    static func outline(in size: CGSize, isLarge: Bool) -> [Part] {
+        let sizes = isLarge ? Sizes.large : .small
+        let room = CGRect(origin: .zero, size: size).insetBy(dx: pad, dy: pad)
+        guard room.width > 160, room.height > 160 else { return [] }
+        let lies = !isLarge || size.width >= size.height * 1.35
+        let side = lies ? lyingCover(in: room.size, isLarge: isLarge) : min(room.height * 0.52, room.width * 0.54).rounded()
+        let eyebrow = MacDiscoverText.line(eyebrowSize, .bold)
+        let coverTop = lies ? room.minY + ((room.height - side) / 2).rounded() : room.minY + eyebrow + 10
+        var parts = [Part(frame: CGRect(x: room.minX, y: coverTop, width: side, height: side), radius: 12)]
+        func line(_ height: CGFloat, at y: CGFloat, _ width: CGFloat, from x: CGFloat) {
+            let tall = (height * 0.66).rounded()
+            parts.append(Part(frame: CGRect(x: x, y: y + (height - tall) / 2, width: width, height: tall), radius: min(tall / 2, 7)))
+        }
+        let x = lies ? room.minX + side + besideCover : room.minX
+        let whole = room.maxX - x
+        let width = lies ? min(whole, max(whole * 0.62, 280)) : whole
+        line(eyebrow, at: room.minY, min(130, width), from: x)
+        if !lies {
+            let beside = room.minX + side + 22
+            parts.append(Part(frame: CGRect(x: beside, y: coverTop, width: 64, height: 44), radius: 10))
+            line(MacDiscoverText.line(sizes.facts), at: coverTop + side - MacDiscoverText.line(sizes.facts), (room.maxX - beside) * 0.7, from: beside)
+        }
+        var y = lies ? room.minY + eyebrow + gapUnderEyebrow : coverTop + side + 16
+        for (height, share, gap) in [
+            (MacDiscoverText.line(sizes.title, .bold), 0.72, gapUnderTitle), (MacDiscoverText.line(sizes.artist, .medium), 0.44, sizes.underArtist + sizes.underReason),
+        ] {
+            line(height, at: y, width * share, from: x)
+            y += height + gap
+        }
+        let foot = room.maxY - MacDiscoverActionRow.height
+        let story = MacDiscoverText.line(sizes.story)
+        for share in [0.96, 0.9, 0.62] where y + story <= foot - gapOverButtons {
+            line(story, at: y, width * share, from: x)
+            y += story + 4
+        }
+        let half = MacDiscoverActionRow.height / 2
+        parts.append(Part(frame: CGRect(x: x, y: foot, width: min(150, width * 0.6), height: MacDiscoverActionRow.height), radius: half))
+        parts.append(Part(frame: CGRect(x: x + min(150, width * 0.6) + 8, y: foot, width: MacDiscoverActionRow.height, height: MacDiscoverActionRow.height), radius: half))
+        return parts
     }
 }
 

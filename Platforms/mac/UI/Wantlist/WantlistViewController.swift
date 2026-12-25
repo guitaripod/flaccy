@@ -1,6 +1,5 @@
 import AppKit
 import MidgarCore
-import AVFoundation
 import Combine
 
 /// The acquisition queue: filter chips over sectioned suggestions from
@@ -123,11 +122,6 @@ final class WantlistViewController: NSViewController {
     override func viewDidAppear() {
         super.viewDidAppear()
         WantlistService.shared.markAllSeen()
-    }
-
-    override func viewWillDisappear() {
-        super.viewWillDisappear()
-        previewController.stop()
     }
 
     override func viewDidDisappear() {
@@ -607,79 +601,51 @@ final class HoverActionButton: NSControl {
     }
 }
 
-/// Plays 30-second iTunes previews with desktop-appropriate etiquette: pauses
-/// the main player when a preview starts and resumes it when the preview
-/// stops or finishes.
+/// Plays a song of the list through `PreviewPlayer`, whose controls stand in the bar, and has the button that asked for it
+/// show what it does next. The music it paused goes on once the preview has ended.
 final class WantlistPreviewController {
 
-    private var player: AVPlayer?
-    private var endObserver: NSObjectProtocol?
-    private var currentKey: String?
-    private var resumeMainPlayback = false
-    private weak var activeButton: HoverActionButton?
+    private var key: String?
+    private var asking: Task<Void, Never>?
+    private weak var button: HoverActionButton?
+    private var observer: NSObjectProtocol?
+
+    init() {
+        observer = NotificationCenter.default.addObserver(forName: PreviewPlayer.didChange, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.dress() }
+        }
+    }
+
+    isolated deinit {
+        asking?.cancel()
+        observer.map(NotificationCenter.default.removeObserver)
+    }
 
     func togglePreview(title: String, artist: String, button: HoverActionButton?) {
         let key = "\(title)\u{0}\(artist)"
-        if currentKey == key {
-            stop()
+        if PreviewPlayer.shared.currentKey == key {
+            PreviewPlayer.shared.obey(.toggle)
             return
         }
-        stop()
-        currentKey = key
-        activeButton = button
+        asking?.cancel()
+        self.button?.setSymbol("play.circle")
+        (self.key, self.button) = (key, button)
         button?.setSymbol("hourglass")
-        Task { [weak self] in
-            guard let url = await WantlistService.fetchPreviewURL(title: title, artist: artist) else {
-                await MainActor.run { [weak self] in
-                    guard let self, self.currentKey == key else { return }
-                    self.activeButton?.setSymbol("play.circle")
-                    self.currentKey = nil
-                    MacToast.show(String(localized: "No preview available"), style: .info, in: self.activeButton?.window)
-                }
+        asking = Task { [weak self] in
+            let url = await WantlistService.fetchPreviewURL(title: title, artist: artist)
+            guard !Task.isCancelled, self != nil else { return }
+            guard let url else {
+                button?.setSymbol("play.circle")
+                MacToast.show(String(localized: "No preview available"), style: .info, in: button?.window)
                 return
             }
-            await MainActor.run { [weak self] in
-                guard let self, self.currentKey == key else { return }
-                self.startPlaying(url: url, key: key)
-            }
+            PreviewPlayer.shared.play([PreviewPlayer.Clip(key: key, url: url, title: title, artist: artist, album: nil)], handsMusicBack: true)
         }
     }
 
-    func stop() {
-        if let endObserver {
-            NotificationCenter.default.removeObserver(endObserver)
-            self.endObserver = nil
-        }
-        player?.pause()
-        player = nil
-        activeButton?.setSymbol("play.circle")
-        activeButton = nil
-        currentKey = nil
-        if resumeMainPlayback {
-            resumeMainPlayback = false
-            if !AudioPlayer.shared.isPlaying {
-                AudioPlayer.shared.togglePlayPause()
-            }
-        }
-    }
-
-    private func startPlaying(url: URL, key: String) {
-        if AudioPlayer.shared.isPlaying {
-            resumeMainPlayback = true
-            AudioPlayer.shared.togglePlayPause()
-        }
-        let item = AVPlayerItem(url: url)
-        let player = AVPlayer(playerItem: item)
-        endObserver = NotificationCenter.default.addObserver(
-            forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.stop()
-            }
-        }
-        self.player = player
-        activeButton?.setSymbol("stop.circle")
-        player.play()
-        MidgarLog.info("Wantlist preview started: \(key)", category: .playback)
+    private func dress() {
+        guard let key else { return }
+        let isPlaying = PreviewPlayer.shared.isPlaying && PreviewPlayer.shared.currentKey == key
+        button?.setSymbol(isPlaying ? "pause.circle" : "play.circle")
     }
 }

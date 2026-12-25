@@ -17,6 +17,8 @@ final class TransportBarViewController: NSViewController {
     private var nextButton: TransportButton!
     private var repeatButton: TransportButton!
     private var loveButton: TransportButton!
+    /// Ends the preview that is on and gives the bar back to the song.
+    private var endPreviewButton: TransportButton!
     private var queueButton: TransportButton!
     private var lyricsButton: TransportButton!
     private var notesButton: TransportButton!
@@ -47,6 +49,7 @@ final class TransportBarViewController: NSViewController {
     private var chaseGeneration = 0
     private var chaseRequest = 0
     private var currentArtworkKey: String?
+    private var previewed: PreviewPlayer.Clip?
     private var artworkObserver: ArtworkChangeObserver?
 
     override func loadView() {
@@ -73,7 +76,7 @@ final class TransportBarViewController: NSViewController {
         trackText.alignment = .leading
         trackText.spacing = 0
 
-        let cardTop = PlayingSongStack(views: [artworkContainer, trackText, loveButton])
+        let cardTop = PlayingSongStack(views: [artworkContainer, trackText, loveButton, endPreviewButton])
         cardTop.orientation = .horizontal
         cardTop.spacing = 10
         cardTop.alignment = .centerY
@@ -186,6 +189,12 @@ final class TransportBarViewController: NSViewController {
             symbolName: "heart", pointSize: 13, accessibilityLabel: String(localized: "Love on Last.fm"),
             target: self, action: #selector(toggleLove)
         )
+        endPreviewButton = TransportButton(
+            symbolName: "xmark", pointSize: 12, accessibilityLabel: String(localized: "Stop Preview"),
+            target: self, action: #selector(endPreview)
+        )
+        endPreviewButton.setAccessibilityIdentifier("transport.endPreview")
+        endPreviewButton.isHidden = true
         queueButton = TransportButton(
             symbolName: "list.bullet", pointSize: 13, accessibilityLabel: String(localized: "Toggle queue"),
             target: self, action: #selector(toggleQueue)
@@ -277,7 +286,7 @@ final class TransportBarViewController: NSViewController {
             self?.chaseSeek(to: time)
         }
         scrubber.onCommit = { [weak self] time in
-            self?.player.seek(to: time)
+            if !PreviewPlayer.shared.obey(.seek(time)) { self?.player.seek(to: time) }
         }
     }
 
@@ -314,6 +323,9 @@ final class TransportBarViewController: NSViewController {
         center.addObserver(self, selector: #selector(trackChanged), name: AudioPlayer.trackDidChange, object: nil)
         center.addObserver(self, selector: #selector(stateChanged), name: AudioPlayer.playbackStateDidChange, object: nil)
         center.addObserver(self, selector: #selector(progressChanged), name: AudioPlayer.playbackProgressDidChange, object: nil)
+        center.addObserver(self, selector: #selector(previewChanged), name: PreviewPlayer.didChange, object: nil)
+        center.addObserver(self, selector: #selector(progressChanged), name: PreviewPlayer.didProgress, object: nil)
+        center.addObserver(self, selector: #selector(previewFailed), name: PreviewPlayer.didFail, object: nil)
         center.addObserver(self, selector: #selector(modesChanged), name: AudioPlayer.shuffleRepeatDidChange, object: nil)
         center.addObserver(self, selector: #selector(queueChanged), name: AudioPlayer.queueDidChange, object: nil)
         center.addObserver(self, selector: #selector(lovedChanged), name: LovedTracksService.didChange, object: nil)
@@ -387,6 +399,8 @@ final class TransportBarViewController: NSViewController {
         chaseInFlight = false
         pendingChaseTime = nil
         scrubber.abortScrub()
+        if let clip = PreviewPlayer.shared.current { return show(clip) }
+        artistLabel.textColor = .secondaryLabelColor
 
         guard let track = player.currentTrack else {
             titleLabel.text = String(localized: "Nothing Playing")
@@ -408,13 +422,56 @@ final class TransportBarViewController: NSViewController {
         progressChanged()
     }
 
+    /// Shows the preview that is on where the song stands, or the song again once it has ended.
+    @objc private func previewChanged() {
+        let clip = PreviewPlayer.shared.current
+        if clip != previewed {
+            previewed = clip
+            loveButton.isHidden = clip != nil
+            endPreviewButton.isHidden = clip == nil
+            trackChanged()
+            queueChanged()
+        }
+        stateChanged()
+        progressChanged()
+    }
+
+    private func show(_ clip: PreviewPlayer.Clip) {
+        titleLabel.text = clip.title
+        artistLabel.textColor = .secondaryLabelColor
+        artistLabel.stringValue = [String(localized: "Preview"), clip.artist].filter { !$0.isEmpty }.joinedByDots()
+        artistLabel.toolTip = clip.album.map { "\(clip.artist) — \($0.title)" }
+        badgeContainer.isHidden = true
+        let key = "preview \(clip.album?.id ?? clip.key)"
+        guard key != currentArtworkKey else { return }
+        currentArtworkKey = key
+        applyArtworkPlaceholder(seed: "\(clip.title)|\(clip.artist)")
+        guard let art = clip.album?.art, !art.isEmpty else { return }
+        let pixels = Int(44 * (view.window?.backingScaleFactor ?? 2))
+        Task { [weak self] in
+            guard let cover = await DiscoverCovers.shared.cover(art, pixels: pixels), let self, currentArtworkKey == key else { return }
+            showArtwork(NSImage(cover: cover))
+        }
+    }
+
+    @objc private func endPreview() {
+        PreviewPlayer.shared.stop()
+    }
+
+    @objc private func previewFailed() {
+        guard let window = view.window else { return }
+        MacToast.show(String(localized: "No preview available"), style: .info, in: window)
+    }
+
     @objc private func stateChanged() {
-        playPauseButton.show(isPlaying: player.isPlaying, pointSize: 22)
+        let isPlaying = PreviewPlayer.shared.current == nil ? player.isPlaying : PreviewPlayer.shared.isPlaying
+        playPauseButton.show(isPlaying: isPlaying, pointSize: 22)
     }
 
     @objc private func progressChanged() {
-        let current = player.currentTime
-        let duration = player.duration
+        let previews = PreviewPlayer.shared
+        let current = previews.current == nil ? player.currentTime : previews.currentTime
+        let duration = previews.current == nil ? player.duration : previews.duration
         scrubber.setProgress(current: current, duration: duration)
         elapsedLabel.stringValue = Self.format(current)
         remainingLabel.stringValue = "-\(Self.format(max(0, duration - current)))"
@@ -427,12 +484,13 @@ final class TransportBarViewController: NSViewController {
 
     @objc private func queueChanged() {
         let hasQueue = !player.queue.isEmpty
-        previousButton.isEnabled = hasQueue
-        nextButton.isEnabled = hasQueue
-        playPauseButton.isEnabled = hasQueue
+        let isPreviewing = PreviewPlayer.shared.current != nil
+        previousButton.isEnabled = hasQueue || isPreviewing
+        nextButton.isEnabled = isPreviewing ? PreviewPlayer.shared.hasNext : hasQueue
+        playPauseButton.isEnabled = hasQueue || isPreviewing
         shuffleButton.isEnabled = hasQueue
         repeatButton.isEnabled = hasQueue
-        if player.currentTrack == nil { trackChanged() }
+        if player.currentTrack == nil, !isPreviewing { trackChanged() }
     }
 
     @objc private func lovedChanged() {
@@ -465,7 +523,7 @@ final class TransportBarViewController: NSViewController {
     /// Asks the cache again for the playing track's cover after the person
     /// changed it, keeping the old picture up until the new one arrives.
     private func coverChanged(_ change: CoverChange) {
-        guard let track = player.currentTrack, change.concerns(track.albumTitle) else { return }
+        guard PreviewPlayer.shared.current == nil, let track = player.currentTrack, change.concerns(track.albumTitle) else { return }
         let key = "\(track.albumTitle)\u{0}\(track.artist)"
         currentArtworkKey = key
         AlbumArtworkCache.shared.loadThumbnail(forAlbum: track.albumTitle, artist: track.artist) { [weak self] image in
@@ -500,6 +558,7 @@ final class TransportBarViewController: NSViewController {
     /// waits as the single pending value, and a track change invalidates the
     /// generation so a stale completion can never fire a leftover seek.
     private func chaseSeek(to time: TimeInterval) {
+        guard !PreviewPlayer.shared.obey(.seek(time)) else { return }
         guard !chaseInFlight else {
             pendingChaseTime = time
             return
@@ -523,9 +582,18 @@ final class TransportBarViewController: NSViewController {
         }
     }
 
-    @objc private func togglePlayPause() { player.togglePlayPause() }
-    @objc private func nextTrack() { player.nextTrack() }
-    @objc private func previousTrack() { player.previousTrack() }
+    @objc private func togglePlayPause() {
+        if !PreviewPlayer.shared.obey(.toggle) { player.togglePlayPause() }
+    }
+
+    @objc private func nextTrack() {
+        if !PreviewPlayer.shared.obey(.next) { player.nextTrack() }
+    }
+
+    @objc private func previousTrack() {
+        if !PreviewPlayer.shared.obey(.previous) { player.previousTrack() }
+    }
+
     @objc private func toggleShuffle() { player.toggleShuffle() }
     @objc private func cycleRepeat() { player.cycleRepeatMode() }
 
@@ -574,7 +642,7 @@ final class TransportBarViewController: NSViewController {
 
     /// The line under the title: the artist, or while another device plays, that device in the accent.
     private func showArtistLine() {
-        guard let track = player.currentTrack else { return }
+        guard PreviewPlayer.shared.current == nil, let track = player.currentTrack else { return }
         let service = PlayOnService.shared
         guard let target = service.target else {
             artistLabel.textColor = .secondaryLabelColor
@@ -612,6 +680,6 @@ final class TransportBarViewController: NSViewController {
 private final class PlayingSongStack: NSStackView {
 
     override func menu(for event: NSEvent) -> NSMenu? {
-        MacTrackMenuFactory.playingSongMenu(anchor: self)
+        PreviewPlayer.shared.current == nil ? MacTrackMenuFactory.playingSongMenu(anchor: self) : nil
     }
 }

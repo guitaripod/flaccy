@@ -65,54 +65,6 @@ final class MacDiscoverStageView: NSView {
     }
 }
 
-/// Where today's album will stand, while the catalogue it is picked from is still on its way.
-final class MacDiscoverWaitingView: NSView {
-
-    private let label = MacDiscoverText.label(14, .medium, .secondaryLabelColor, lines: 3)
-    private let spinner = NSProgressIndicator()
-
-    init() {
-        super.init(frame: .zero)
-        wantsLayer = true
-        layer?.cornerCurve = .continuous
-        label.alignment = .center
-        label.stringValue = String(localized: "Getting the catalog. Today's Album is picked from it.")
-        spinner.style = .spinning
-        spinner.controlSize = .small
-        addSubview(spinner)
-        addSubview(label)
-        restyle()
-    }
-
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    override var isFlipped: Bool { true }
-
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        if window == nil { spinner.stopAnimation(nil) } else { spinner.startAnimation(nil) }
-    }
-
-    override func viewDidChangeEffectiveAppearance() {
-        super.viewDidChangeEffectiveAppearance()
-        restyle()
-    }
-
-    private func restyle() {
-        layer?.cornerRadius = ThemeShape.radius(22)
-        effectiveAppearance.performAsCurrentDrawingAppearance { layer?.backgroundColor = MacColors.fill(0.07, light: 0.05).cgColor }
-    }
-
-    override func layout() {
-        super.layout()
-        let width = min(bounds.width - 48, 420)
-        let height = MacDiscoverText.height(of: label, in: width)
-        let top = (bounds.height - height - 28) / 2
-        spinner.frame = NSRect(x: bounds.midX - 8, y: top, width: 16, height: 16)
-        label.place(x: (bounds.width - width) / 2, y: top + 28, width: width, height: height)
-    }
-}
-
 /// Why the page is an old one, with a way to ask again.
 final class MacDiscoverNoticeView: NSView {
 

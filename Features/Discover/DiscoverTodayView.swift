@@ -59,7 +59,7 @@ final class DiscoverTodayView: UIView {
     }
 
     fileprivate static let pad: CGFloat = 18
-    private static let radius: CGFloat = 24
+    static let radius: CGFloat = 24
     /// How tall the card is at least where it lies across the page without a stage.
     private static let lying: CGFloat = 300
     /// What is between the cover of a card that lies and its words.
@@ -115,7 +115,17 @@ final class DiscoverTodayView: UIView {
     /// The card's size and that of its text when the words were last fitted.
     private var fitted: [CGFloat] = []
     private var shown: String?
+    /// The outline that stands in for the words until all of them are there.
+    private var veil: DiscoverTodayVeil?
+    private var patience: Task<Void, Never>?
+    /// Whether everything the card will say of the album has been read.
+    private var isComplete = false
 
+    /// How long the outline stands at most: a cover or a preview that takes longer comes in by itself.
+    private static let patience: Duration = .seconds(2.5)
+
+    /// Called once the words of an album are on the card.
+    var onReveal: (() -> Void)?
     var onOpen: (() -> Void)?
     /// Called with the cover once it is there, for the page to take its colour from.
     var onPicture: ((UIImage) -> Void)? {
@@ -153,12 +163,15 @@ final class DiscoverTodayView: UIView {
         cover.onPicture = { [weak self] picture in
             self?.ground.take(picture)
             self?.onPicture?(picture)
+            self?.settle()
         }
         accessibilityElements = [face, actions]
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    isolated deinit { patience?.cancel() }
 
     var zoomCover: UIView? { cover.zoomCover }
 
@@ -384,10 +397,17 @@ final class DiscoverTodayView: UIView {
         ])
     }
 
-    func show(_ words: DiscoverTodayWords, of album: Discover.Album) {
-        ground.show(album.colour, isAnother: album.id != shown)
+    /// Shows the day's album. One that `isAwaited` keeps an outline in place of its words until `isComplete` and its cover has
+    /// come, and is revealed whole.
+    func show(_ words: DiscoverTodayWords, of album: Discover.Album, isAwaited: Bool, isComplete: Bool) {
+        let isAnother = album.id != shown
+        let wasVeiled = veil != nil
+        ground.show(album.colour, isAnother: isAnother)
         shown = album.id
+        self.isComplete = false
+        if isAnother, isAwaited { putVeilUp() } else if isAnother { reveal(animated: false) }
         cover.show(album, side: stance.cover)
+        if !isAnother, veil == nil { fadeNews(words) }
         titleLabel.text = words.title
         artistLabel.text = words.artist
         reasonLabel.text = words.reason
@@ -408,6 +428,59 @@ final class DiscoverTodayView: UIView {
         actions.show(words.place, canPreview: words.canPreview, isPreviewing: words.isPreviewing)
         face.accessibilityLabel = words.spoken
         accessibilityElements = [face] + actions.buttons
+        self.isComplete = isComplete
+        settle(animated: wasVeiled)
+    }
+
+    /// What the outline stands in for: all but the ground and what a finger presses.
+    private var contents: [UIView] { subviews.filter { $0 !== ground && $0 !== face && $0 !== veil } }
+
+    private func putVeilUp() {
+        if veil == nil {
+            let fresh = DiscoverTodayVeil(stance, tint: .white.withAlphaComponent(0.16))
+            fresh.frame = bounds
+            fresh.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            insertSubview(fresh, aboveSubview: ground)
+            veil = fresh
+        }
+        contents.forEach { $0.alpha = 0 }
+        patience?.cancel()
+        patience = Task { [weak self] in
+            try? await Task.sleep(for: Self.patience)
+            guard !Task.isCancelled else { return }
+            self?.reveal(animated: true)
+        }
+    }
+
+    /// Reveals the card once nothing of it is missing.
+    private func settle(animated: Bool = true) {
+        guard veil != nil, isComplete, cover.hasCome else { return }
+        reveal(animated: animated)
+    }
+
+    private func reveal(animated: Bool) {
+        patience?.cancel()
+        patience = nil
+        guard let veil else { return }
+        self.veil = nil
+        layoutIfNeeded()
+        UIView.animate(withDuration: animated && window != nil ? 0.45 : 0, delay: 0, options: [.curveEaseInOut, .allowUserInteraction]) {
+            self.contents.filter { $0 !== veil }.forEach { $0.alpha = 1 }
+            veil.alpha = 0
+        } completion: { _ in
+            veil.removeFromSuperview()
+        }
+        onReveal?()
+    }
+
+    /// Has a story or a fact that comes later pass over what stood in its place.
+    private func fadeNews(_ words: DiscoverTodayWords) {
+        guard window != nil, storyLabel.text != words.story || facts != [words.facts, words.length] else { return }
+        for label in [storyLabel, factsLabel] as [UILabel] {
+            let fade = CATransition()
+            fade.duration = 0.3
+            label.layer.add(fade, forKey: "news")
+        }
     }
 
     override func layoutSubviews() {
@@ -481,6 +554,52 @@ final class DiscoverTodayView: UIView {
         let lines = max(0, Int(room / factsLabel.font.lineHeight))
         let fitting = facts.joined().prefix(lines).joined(separator: "\n")
         if factsLabel.text != fitting { factsLabel.text = fitting }
+    }
+}
+
+extension DiscoverTodayView {
+
+    /// A part of the card as a block: where it is, read from the left, and how round.
+    struct Part {
+        let frame: CGRect
+        let radius: CGFloat
+    }
+
+    /// Where a card of this stance and size has its cover, its words and its buttons.
+    static func outline(_ stance: Stance, in size: CGSize, traits: UITraitCollection) -> [Part] {
+        let fonts = Fonts(isLarge: stance.isLarge, traits: traits)
+        let stands = !stance.lies
+        let coverTop = stands ? pad + fonts.eyebrow.lineHeight + gapUnderEyebrow : (size.height - stance.cover) / 2
+        var parts = [Part(frame: CGRect(x: pad, y: coverTop, width: stance.cover, height: stance.cover), radius: 12)]
+        let start = stands ? pad : stance.fold?.upperBound ?? pad + stance.cover + besideCover
+        let room = max(size.width - pad - start, 0) * (stance.hasAside ? 0.6 : 1)
+        func line(_ font: UIFont, at y: CGFloat, _ share: CGFloat, from x: CGFloat, of width: CGFloat) {
+            let height = (font.lineHeight * 0.66).rounded()
+            parts.append(Part(frame: CGRect(x: x, y: y + (font.lineHeight - height) / 2, width: width * share, height: height), radius: min(height / 2, 7)))
+        }
+        line(fonts.eyebrow, at: pad, stands ? 0.36 : 0.3, from: start, of: room)
+        if stands {
+            let beside = pad + stance.cover + pad
+            let width = max(size.width - pad - beside, 0)
+            parts.append(Part(frame: CGRect(x: beside, y: coverTop, width: min(width, 64), height: 44), radius: 10))
+            for (place, share) in [0.8, 0.55].enumerated() {
+                line(fonts.reason, at: coverTop + stance.cover - CGFloat(2 - place) * fonts.reason.lineHeight, share, from: beside, of: width)
+            }
+        }
+        var y = stands ? coverTop + stance.cover + gapUnderCover : pad + fonts.eyebrow.lineHeight + gapWhereItLies
+        line(fonts.title, at: y, 0.72, from: start, of: room)
+        y += fonts.title.lineHeight + gapUnderTitle
+        line(fonts.artist, at: y, 0.44, from: start, of: room)
+        y += fonts.artist.lineHeight + 2 * gapWhereItLies
+        let foot = size.height - pad - DiscoverActionRow.height
+        for share in [0.96, 0.9, 0.62] where y + fonts.story.lineHeight <= foot - gapOverButtons {
+            line(fonts.story, at: y, share, from: start, of: room)
+            y += fonts.story.lineHeight
+        }
+        let half = DiscoverActionRow.height / 2
+        parts.append(Part(frame: CGRect(x: start, y: foot, width: min(150, room * 0.6), height: DiscoverActionRow.height), radius: half))
+        parts.append(Part(frame: CGRect(x: start + min(150, room * 0.6) + 10, y: foot, width: DiscoverActionRow.height, height: DiscoverActionRow.height), radius: half))
+        return parts
     }
 }
 

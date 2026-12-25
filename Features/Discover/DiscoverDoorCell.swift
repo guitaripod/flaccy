@@ -105,6 +105,6 @@ final class DiscoverDoorCell: UICollectionViewCell {
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        covers.forEach { $0.reset() }
+        covers.forEach { $0.rest() }
     }
 }

@@ -205,15 +205,15 @@ final class AppCommandTarget {
     }
 
     func togglePlayPause() {
-        AudioPlayer.shared.togglePlayPause()
+        if !PreviewPlayer.shared.obey(.toggle) { AudioPlayer.shared.togglePlayPause() }
     }
 
     func nextTrack() {
-        AudioPlayer.shared.nextTrack()
+        if !PreviewPlayer.shared.obey(.next) { AudioPlayer.shared.nextTrack() }
     }
 
     func previousTrack() {
-        AudioPlayer.shared.previousTrack()
+        if !PreviewPlayer.shared.obey(.previous) { AudioPlayer.shared.previousTrack() }
     }
 
     func toggleShuffle() {

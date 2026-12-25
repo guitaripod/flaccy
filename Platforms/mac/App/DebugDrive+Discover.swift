@@ -13,17 +13,19 @@ extension DebugDrive {
     /// that album's menu and `undo` takes it back in the note that follows. `section:<albums|songs|…>` goes to another
     /// section, `offer` has another device play from there on, so the strip with Play Here stands under every screen after
     /// it, `hover` puts the pointer over the second album of every shelf and line of every list on the screen before
-    /// it, and `keys:<key> <key> …` presses keys on the screen before it, `down`, `return`, `tab`, `back-tab`,
-    /// `cmd-f`, a letter and their like, and logs what had them after each. `drag:<W>x<H>` pulls the window's corner to that
-    /// size and back and logs what its frames cost. `--shot-discover-sizes 1000x640,1440x900` captures
-    /// them all at each size, and `--shot-discover-look light` or `dark` in that look. A window wider than its display is
-    /// captured as far as the display goes and drawn whole beside it.
+    /// it, `hear[:<title>]` plays that album's previews from there on and `pause` pauses them or goes on, `arrival`, as the
+    /// first of the list, captures the page twice a second while it loads, and `keys:<key> <key> …` presses keys on the
+    /// screen before it, `down`, `return`, `tab`, `back-tab`, `cmd-f`, a letter and their like, and logs what had them after
+    /// each. `drag:<W>x<H>` pulls the window's corner to that size and back and logs what its frames cost.
+    /// `--shot-discover-sizes 1000x640,1440x900` captures them all at each size, and `--shot-discover-look light` or `dark` in
+    /// that look. A window wider than its display is captured as far as the display goes and drawn whole beside it.
     static func shootDiscover(_ screens: String, window: NSWindow?) async {
         if let look = value(after: "--shot-discover-look") { NSApp.appearance = NSAppearance(named: look == "light" ? .aqua : .darkAqua) }
         show(.discover)
         window?.orderFront(nil)
         try? await Task.sleep(for: .seconds(1))
         DiscoverStore.shared.open()
+        if screens.hasPrefix("arrival") { await captureArrival(of: window) }
         await DiscoverStore.shared.settle()
         try? await Task.sleep(for: .seconds(1))
         for size in value(after: "--shot-discover-sizes")?.split(separator: ",").map(String.init) ?? [""] {
@@ -41,6 +43,28 @@ extension DebugDrive {
             }
         }
         MidgarLog.info("DISCOVER SHOTS DONE", category: .general)
+    }
+
+    /// Captures the page every half second while its files come in, for a server that answers slowly.
+    private static func captureArrival(of window: NSWindow?) async {
+        standInSight(window)
+        for moment in 0..<16 {
+            try? await Task.sleep(for: .milliseconds(500))
+            capture(window: window, name: String(format: "flaccy-shot-discover-arrival-%02d", moment))
+        }
+    }
+
+    /// Opens an album and plays its songs as previews, which go on under every screen after it.
+    private static func hear(_ title: String, in window: NSWindow?) async -> Bool {
+        guard let album = DiscoverDemo.album(title), let stack = findStack(window: window), let page = stack.stack.first as? MacDiscoverViewController else {
+            return miss("hear:\(title)")
+        }
+        show(.discover)
+        page.demoActions.open(album)
+        try? await Task.sleep(for: .seconds(2.5))
+        (stack.topViewController as? MacDiscoverAlbumViewController)?.demoHear()
+        try? await Task.sleep(for: .seconds(2.5))
+        return false
     }
 
     /// Moves the window to its display's upper corner, since only what is on a display is captured.
@@ -75,6 +99,12 @@ extension DebugDrive {
             return false
         case "offer":
             await PlayOnStage.pose(controlling: false)
+            try? await Task.sleep(for: .seconds(1))
+            return false
+        case "arrival": return false
+        case "hear": return await hear(value, in: window)
+        case "pause":
+            PreviewPlayer.shared.obey(.toggle)
             try? await Task.sleep(for: .seconds(1))
             return false
         case "section":

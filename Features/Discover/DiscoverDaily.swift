@@ -42,12 +42,7 @@ final class DiscoverDaily {
 
     /// Whether half a minute of one of its songs is on.
     var isPlaying: Bool {
-        today.map { PreviewPlayer.shared.currentKey?.hasPrefix("\($0.leaf.id) ") == true } ?? false
-    }
-
-    /// Stops what the card plays, once Home is left for another place.
-    func hush() {
-        if isPlaying { PreviewPlayer.shared.stop() }
+        today.map { PreviewPlayer.shared.isPlaying && PreviewPlayer.shared.isOn(album: $0.leaf.id) } ?? false
     }
 
     /// Reads how the album's story begins, once, for a card with room for it: the catalogue's own words, and then those of the

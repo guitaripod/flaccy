@@ -130,7 +130,6 @@ final class WantlistViewController: UIViewController {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         setBarsDark(false)
-        PreviewPlayer.shared.stop()
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -560,8 +559,8 @@ extension WantlistViewController: UICollectionViewDelegate {
             })
         }
         if !isAlbum, !title.isEmpty {
-            let previewing = PreviewPlayer.shared.currentKey == meta.normKey
-            sheet.addAction(UIAlertAction(title: previewing ? String(localized: "Stop Preview") : String(localized: "Play Preview"), style: .default) { [weak self] _ in
+            let previewing = PreviewPlayer.shared.isPlaying && PreviewPlayer.shared.currentKey == meta.normKey
+            sheet.addAction(UIAlertAction(title: previewing ? String(localized: "Pause Preview") : String(localized: "Play Preview"), style: .default) { [weak self] _ in
                 self?.playPreview(title: title, artist: artist, key: meta.normKey)
             })
         }
@@ -582,7 +581,7 @@ extension WantlistViewController: UICollectionViewDelegate {
 
     private func playPreview(title: String, artist: String, key: String) {
         if PreviewPlayer.shared.currentKey == key {
-            PreviewPlayer.shared.stop()
+            PreviewPlayer.shared.obey(.toggle)
             return
         }
         Task { [weak self] in
@@ -592,10 +591,7 @@ extension WantlistViewController: UICollectionViewDelegate {
                 }
                 return
             }
-            PreviewPlayer.shared.toggle(key: key, url: url)
-            if let self {
-                ToastView.show(String(localized: "Previewing \(title)"), in: self.view, style: .success)
-            }
+            PreviewPlayer.shared.play([PreviewPlayer.Clip(key: key, url: url, title: title, artist: artist, album: nil)])
         }
     }
 

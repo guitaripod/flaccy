@@ -23,22 +23,16 @@ final class DiscoverSkeletonView: UIView {
     func show(_ metrics: DiscoverMetrics, traits: UITraitCollection) {
         blocks.forEach { $0.removeFromSuperview() }
         blocks = []
-        let front = metrics.front
         let height = metrics.todayHeight(of: "", traits: traits)
-        var y = safeAreaInsets.top + 8
-        add(CGRect(x: metrics.leading, y: y, width: front.hasStage ? front.today : metrics.usable, height: height), radius: 24)
-        if front.hasStage {
-            var x = metrics.leading + front.today + front.gap
-            for _ in 0..<front.lists {
-                for place in 0..<front.places {
-                    add(CGRect(x: x, y: y + Discover.Board.placeHeight * CGFloat(place) + 44, width: front.list, height: Discover.Board.placeHeight - 12), radius: 10)
-                }
-                x += front.list + front.gap
-            }
+        var y = safeAreaInsets.top
+        for block in Self.today(metrics, height: height, isReversed: effectiveUserInterfaceLayoutDirection == .rightToLeft) {
+            block.frame.origin.y += y
+            addSubview(block)
+            blocks.append(block)
         }
         y += height + 20
-        for place in 0..<5 { add(CGRect(x: metrics.leading + CGFloat(place) * 92, y: y, width: 84, height: DiscoverChipsCell.height), radius: DiscoverChipsCell.height / 2) }
-        y += DiscoverChipsCell.height + 24
+        for place in 0..<5 { add(CGRect(x: metrics.leading + CGFloat(place) * 92, y: y, width: 84, height: DiscoverChipsRow.height), radius: DiscoverChipsRow.height / 2) }
+        y += DiscoverChipsRow.height + 24
         while y < bounds.height {
             add(CGRect(x: metrics.leading, y: y, width: 170, height: 22), radius: 6)
             var x = metrics.leading
@@ -71,26 +65,39 @@ final class DiscoverSkeletonView: UIView {
     /// Mirrored for a page that is read from the right.
     private func add(_ frame: CGRect, radius: CGFloat) {
         let isReversed = effectiveUserInterfaceLayoutDirection == .rightToLeft
-        let block = UIView(frame: isReversed ? CGRect(x: bounds.width - frame.maxX, y: frame.minY, width: frame.width, height: frame.height) : frame)
-        block.backgroundColor = .flaccyTertiaryFill
-        block.layer.cornerRadius = radius
-        block.layer.cornerCurve = .continuous
+        let place = isReversed ? CGRect(x: bounds.width - frame.maxX, y: frame.minY, width: frame.width, height: frame.height) : frame
+        let block = Self.block(place, radius: radius)
         addSubview(block)
         blocks.append(block)
     }
 
     private func breathe() {
-        guard !UIAccessibility.isReduceMotionEnabled else { return }
-        let now = CACurrentMediaTime()
-        for (place, block) in blocks.enumerated() {
-            let pulse = CABasicAnimation(keyPath: "opacity")
-            (pulse.fromValue, pulse.toValue, pulse.duration) = (1, 0.45, 0.8)
-            pulse.autoreverses = true
-            pulse.repeatCount = .infinity
-            pulse.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-            pulse.beginTime = now + Double(place) * 0.04
-            pulse.fillMode = .backwards
-            block.layer.add(pulse, forKey: "breathe")
+        DiscoverBreath.begin(in: blocks.filter { !($0 is DiscoverTodayVeil) }.map(\.layer))
+    }
+
+    /// The top of the page: the outline of today's album and, on a stage, the places of the lists beside it.
+    static func today(_ metrics: DiscoverMetrics, height: CGFloat, isReversed: Bool) -> [UIView] {
+        let front = metrics.front
+        let width = front.hasStage ? front.today : metrics.usable
+        let veil = DiscoverTodayVeil.card(DiscoverTodayView.Stance(in: CGSize(width: width, height: height), on: front, fold: metrics.foldAcrossToday))
+        veil.frame = CGRect(x: metrics.leading, y: 0, width: width, height: height)
+        var blocks: [UIView] = [veil]
+        for list in 0..<(front.hasStage ? front.lists : 0) {
+            let x = metrics.leading + front.today + front.gap + CGFloat(list) * (front.list + front.gap)
+            for place in 0..<front.places {
+                let frame = CGRect(x: x, y: Discover.Board.placeHeight * CGFloat(place) + 44, width: front.list, height: Discover.Board.placeHeight - 12)
+                blocks.append(block(frame, radius: 10))
+            }
         }
+        if isReversed { blocks.forEach { $0.frame.origin.x = metrics.width - $0.frame.maxX } }
+        return blocks
+    }
+
+    private static func block(_ frame: CGRect, radius: CGFloat) -> UIView {
+        let block = UIView(frame: frame)
+        block.backgroundColor = .flaccyTertiaryFill
+        block.layer.cornerRadius = radius
+        block.layer.cornerCurve = .continuous
+        return block
     }
 }

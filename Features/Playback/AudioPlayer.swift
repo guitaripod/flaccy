@@ -110,6 +110,8 @@ final class AudioPlayer: AudioPlaying {
     /// races otherwise blank the lock-screen and Dynamic Island art).
     var nowPlayingArtworkImage: PlatformImage?
     var nowPlayingArtworkKey: String?
+    /// The cover the system shows with the preview that is on, `nil` in it while it is on its way.
+    var previewCover: (art: String, image: PlatformImage?)?
     #if os(macOS)
     /// True while the system's controls show the device Play On controls instead of this Mac's own music.
     var systemShowsControlledDevice = false

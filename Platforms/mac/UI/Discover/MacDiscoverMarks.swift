@@ -136,7 +136,7 @@ final class MacDiscoverCornerButton: MacHomeInteractiveView {
         case wanted
         case play
         case hear
-        case stop
+        case pause
 
         init(_ place: Discover.Place) {
             self = switch place {
@@ -152,7 +152,7 @@ final class MacDiscoverCornerButton: MacHomeInteractiveView {
             case .wanted: "checkmark"
             case .play: "play.fill"
             case .hear: "headphones"
-            case .stop: "stop.fill"
+            case .pause: "pause.fill"
             }
         }
 
@@ -162,7 +162,7 @@ final class MacDiscoverCornerButton: MacHomeInteractiveView {
             case .wanted: DiscoverCopy.want(true)
             case .play: DiscoverCopy.play
             case .hear: String(localized: "Play Preview")
-            case .stop: String(localized: "Stop Preview")
+            case .pause: String(localized: "Pause Preview")
             }
         }
     }

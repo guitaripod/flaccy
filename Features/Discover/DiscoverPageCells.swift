@@ -31,36 +31,101 @@ class DiscoverBlockCell: UICollectionViewCell {
     }
 }
 
-/// The chips that narrow the page to one family of music.
-final class DiscoverChipsCell: UICollectionViewCell {
+/// A block the page makes before it is scrolled to and keeps from then on, with its height already worked out.
+class DiscoverKeptBlock: UIView {
 
-    static let reuseID = "DiscoverChipsCell"
+    private var known: (width: CGFloat, size: UIContentSizeCategory, height: CGFloat)?
+
+    /// How tall the block is in `width`, measured once for as long as nothing it shows changes.
+    final func height(in width: CGFloat) -> CGFloat {
+        let size = traitCollection.preferredContentSizeCategory
+        if let known, known.width == width, known.size == size { return known.height }
+        let room = CGSize(width: width, height: UIView.layoutFittingCompressedSize.height)
+        let height = systemLayoutSizeFitting(room, withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel).height
+        known = (width, size, height)
+        return height
+    }
+
+    final func measureAnew() {
+        known = nil
+    }
+
+    /// Lays `content` over the block. One no wider than `most` stays at the leading edge.
+    final func host(_ content: UIView, most: CGFloat? = nil) {
+        content.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(content)
+        let trailing = most == nil ? content.trailingAnchor.constraint(equalTo: trailingAnchor) : content.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor)
+        NSLayoutConstraint.activate([
+            content.topAnchor.constraint(equalTo: topAnchor), content.bottomAnchor.constraint(equalTo: bottomAnchor),
+            content.leadingAnchor.constraint(equalTo: leadingAnchor), trailing,
+        ])
+        guard let most else { return }
+        let widest = content.widthAnchor.constraint(equalToConstant: most)
+        widest.priority = .defaultHigh
+        widest.isActive = true
+    }
+}
+
+/// The place on the page of a block that is kept.
+final class DiscoverKeptCell: UICollectionViewCell {
+
+    /// One for every kind of block, so each finds the cell it stood in again.
+    enum ReuseID: String, CaseIterable {
+        case chips = "DiscoverChips"
+        case browse = "DiscoverBrowse"
+        case sources = "DiscoverSources"
+    }
+
+    private weak var block: DiscoverKeptBlock?
+    private var sides = (left: CGFloat(0), right: CGFloat(0))
+
+    func hold(_ block: DiscoverKeptBlock, _ metrics: DiscoverMetrics) {
+        let isReversed = effectiveUserInterfaceLayoutDirection == .rightToLeft
+        sides = isReversed ? (metrics.trailing, metrics.leading) : (metrics.leading, metrics.trailing)
+        if block.superview !== contentView {
+            contentView.subviews.forEach { $0.removeFromSuperview() }
+            contentView.addSubview(block)
+            self.block = block
+        }
+        setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard let block, block.superview === contentView else { return }
+        let room = contentView.bounds
+        let frame = CGRect(x: sides.left, y: 0, width: max(room.width - sides.left - sides.right, 0), height: room.height)
+        if block.frame != frame { block.frame = frame }
+    }
+
+    override func preferredLayoutAttributesFitting(_ layoutAttributes: UICollectionViewLayoutAttributes) -> UICollectionViewLayoutAttributes {
+        guard let block else { return layoutAttributes }
+        layoutAttributes.size.height = block.height(in: max(layoutAttributes.size.width - sides.left - sides.right, 0))
+        return layoutAttributes
+    }
+}
+
+/// The chips that narrow the page to one family of music.
+final class DiscoverChipsRow: DiscoverKeptBlock {
+
     static let height: CGFloat = 36
 
     private let stack = UIStackView()
     private lazy var row = SidewaysRow(stack)
     private var chips: [(family: Discover.Family?, button: UIButton)] = []
-    private var sides: (leading: NSLayoutConstraint, trailing: NSLayoutConstraint)!
     var onChoose: ((Discover.Family?) -> Void)?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         stack.spacing = 8
         row.clipsToBounds = false
-        contentView.addSubview(row)
-        sides = (row.leadingAnchor.constraint(equalTo: contentView.leadingAnchor), row.trailingAnchor.constraint(equalTo: contentView.trailingAnchor))
-        NSLayoutConstraint.activate([
-            row.topAnchor.constraint(equalTo: contentView.topAnchor), row.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
-            sides.leading, sides.trailing,
-        ])
+        host(row)
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
-    func show(_ families: [Discover.Family], chosen: Discover.Family?, _ metrics: DiscoverMetrics) {
-        sides.leading.constant = metrics.leading
-        sides.trailing.constant = -metrics.trailing
+    func show(_ families: [Discover.Family], chosen: Discover.Family?) {
         let wanted: [Discover.Family?] = [nil] + families.map(Optional.some)
         if wanted != chips.map(\.family) {
             chips.forEach { $0.button.removeFromSuperview() }
@@ -229,9 +294,8 @@ final class DiscoverPromptCell: DiscoverBlockCell {
 }
 
 /// The way to every album there is.
-final class DiscoverBrowseCell: DiscoverBlockCell {
+final class DiscoverBrowseBlock: DiscoverKeptBlock {
 
-    static let reuseID = "DiscoverBrowseCell"
     private let button = UIButton(configuration: .plain())
     var onPress: (() -> Void)?
 
@@ -258,16 +322,17 @@ final class DiscoverBrowseCell: DiscoverBlockCell {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
-    func show(_ albums: Int, _ metrics: DiscoverMetrics) {
-        keep(metrics)
-        button.configuration?.title = String(localized: "Browse All \(albums) Albums")
+    func show(_ albums: Int) {
+        let title = String(localized: "Browse All \(albums) Albums")
+        guard button.configuration?.title != title else { return }
+        button.configuration?.title = title
+        measureAnew()
     }
 }
 
 /// Where everything on the page comes from and under which licence, with the way there.
-final class DiscoverSourcesCell: DiscoverBlockCell, UITextViewDelegate {
+final class DiscoverSourcesBlock: DiscoverKeptBlock {
 
-    static let reuseID = "DiscoverSourcesCell"
     private let text = UITextView()
 
     override init(frame: CGRect) {
@@ -278,15 +343,11 @@ final class DiscoverSourcesCell: DiscoverBlockCell, UITextViewDelegate {
         text.textContainerInset = .zero
         text.textContainer.lineFragmentPadding = 0
         text.adjustsFontForContentSizeCategory = true
+        text.attributedText = DiscoverSources.page.attributed(font: .scaled(.footnote, size: 12, weight: .regular, maxSize: 20), colour: .flaccySecondaryLabel)
+        text.linkTextAttributes = [.foregroundColor: UIColor.tintColor]
         host(text, most: 720)
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
-
-    func show(_ metrics: DiscoverMetrics) {
-        keep(metrics)
-        text.attributedText = DiscoverSources.page.attributed(font: .scaled(.footnote, size: 12, weight: .regular, maxSize: 20), colour: .flaccySecondaryLabel)
-        text.linkTextAttributes = [.foregroundColor: UIColor.tintColor]
-    }
 }

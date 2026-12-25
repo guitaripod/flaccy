@@ -54,13 +54,13 @@ final class DiscoverTracksPart: DiscoverPart {
             onOwned?(place)
         } else if let clip = line.clip {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            PreviewPlayer.shared.toggle(key: clip.key, url: clip.url)
+            PreviewPlayer.shared.toggle(clip)
         }
     }
 
     /// Lights the song whose half minute is on.
     func followPreview() {
-        let key = PreviewPlayer.shared.currentKey
+        let key = PreviewPlayer.shared.isPlaying ? PreviewPlayer.shared.currentKey : nil
         for case let row as DiscoverSongRow in rows.arrangedSubviews { row.isPlaying = key != nil && row.line.clip?.key == key }
     }
 }
@@ -142,9 +142,9 @@ private final class DiscoverSongRow: UIControl {
     }
 
     private func dress() {
-        mark.image = line.isOwned ? UIImage(systemName: "checkmark") : line.clip == nil ? nil : UIImage(systemName: isPlaying ? "stop.fill" : "play.fill")
+        mark.image = line.isOwned ? UIImage(systemName: "checkmark") : line.clip == nil ? nil : UIImage(systemName: isPlaying ? "pause.fill" : "play.fill")
         mark.tintColor = line.isOwned ? .systemGreen : .white.withAlphaComponent(isPlaying ? 1 : 0.6)
         wash.alpha = isPlaying ? 1 : 0
-        accessibilityHint = line.isOwned ? nil : line.clip == nil ? nil : isPlaying ? String(localized: "Stop Preview") : String(localized: "Play Preview")
+        accessibilityHint = line.isOwned ? nil : line.clip == nil ? nil : isPlaying ? String(localized: "Pause Preview") : String(localized: "Play Preview")
     }
 }

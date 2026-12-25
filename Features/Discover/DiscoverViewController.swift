@@ -15,8 +15,16 @@ final class DiscoverViewController: UIViewController {
     private var source: Source!
     private var metrics: DiscoverMetrics?
     private var skeleton: DiscoverSkeletonView?
-    /// How far each shelf has been moved.
-    private var travelled: [Discover.ShelfKind: CGFloat] = [:]
+    /// The day's album whose words have been on the page, which is not made to wait for them again.
+    private var revealed: String?
+    private let shelves = DiscoverShelfMaker()
+    private lazy var chips = DiscoverChipsRow()
+    private lazy var browseAll = DiscoverBrowseBlock()
+    private lazy var sources = DiscoverSourcesBlock()
+    /// How often the page has been drawn, by which a shelf knows whether it has shown the last.
+    private var turn = 0
+    /// How tall the words over each line of shelves are, kept until the page is drawn again.
+    private var headers: [[DiscoverPageModel.Block]: CGFloat] = [:]
     private lazy var wantlistButton = barButton(DiscoverCopy.wantlist, FlaccySidebarOutline.wantlist.symbol) { [weak self] in self?.openWantlist() }
     private lazy var browseButton = barButton(DiscoverCopy.browseAll, "square.grid.2x2") { [weak self] in self?.browse() }
     private var barFoot: BarFoot?
@@ -37,6 +45,8 @@ final class DiscoverViewController: UIViewController {
         view.addSubview(backdrop)
         setupCollectionView()
         setupSource()
+        setupShelves()
+        DiscoverScoreBadge.drawAhead(for: view)
         placeBarButtons()
         setupSearch()
         model.onChange = { [weak self] in self?.render() }
@@ -60,11 +70,6 @@ final class DiscoverViewController: UIViewController {
         barFoot?.read(showsVerticalBar)
         barFoot?.apply(to: navigationController, on: self)
         placeBarButtons()
-    }
-
-    override func viewDidDisappear(_ animated: Bool) {
-        super.viewDidDisappear(animated)
-        if navigationController?.topViewController === self || navigationController == nil { PreviewPlayer.shared.stop() }
     }
 
     override func viewDidLayoutSubviews() {
@@ -103,7 +108,9 @@ final class DiscoverViewController: UIViewController {
     /// and a name between them would be given a row of its own below, empty until the page is scrolled.
     private func followTheScroll() {
         let scrolled = collectionView.contentOffset.y + collectionView.adjustedContentInset.top
-        backdrop.frame = CGRect(x: 0, y: -scrolled, width: view.bounds.width, height: HomeBackdropView.fadeHeight)
+        let place = CGRect(x: 0, y: -scrolled, width: view.bounds.width, height: HomeBackdropView.fadeHeight)
+        if backdrop.frame != place { backdrop.frame = place }
+        backdrop.isHidden = scrolled > HomeBackdropView.fadeHeight
         if (tabBarController as? AppTabBarController)?.padSidebar?.tabsLieAcrossTheTop == true {
             if navigationItem.titleView != nil { navigationItem.titleView = nil }
             return
@@ -200,14 +207,60 @@ final class DiscoverViewController: UIViewController {
         guard isViewLoaded, let metrics else { return }
         showState()
         guard model.state == .ready else { return }
+        turn += 1
+        headers = [:]
         let shown = Set(source.snapshot().itemIdentifiers)
         var snapshot = NSDiffableDataSourceSnapshot<[DiscoverPageModel.Block], DiscoverPageModel.Block>()
-        for line in model.lines(on: metrics.front) {
+        let lines = model.lines(on: metrics.front)
+        for line in lines {
             snapshot.appendSections([line])
             snapshot.appendItems(line, toSection: line)
         }
         snapshot.reconfigureItems(snapshot.itemIdentifiers.filter(shown.contains))
         source.apply(snapshot, animatingDifferences: !shown.isEmpty && view.window != nil && !UIAccessibility.isReduceMotionEnabled)
+        shelves.prepare([
+            { [weak self] in self.map { $0.makeReady($0.shownChips()) } },
+            { [weak self] in self.map { page in page.model.edition.map { page.makeReady(page.shownBrowse($0)) } } },
+            { [weak self] in self.map { $0.makeReady($0.sources) } },
+        ])
+        shelves.make(lines.joined().compactMap { if case .shelf(let kind) = $0 { kind } else { nil } })
+    }
+
+    private func shownChips() -> DiscoverChipsRow {
+        chips.show(model.page.families, chosen: model.family)
+        chips.onChoose = { [weak self] in self?.narrow(to: $0) }
+        return chips
+    }
+
+    private func shownBrowse(_ edition: DiscoverEdition) -> DiscoverBrowseBlock {
+        browseAll.show(edition.world.count(in: model.family))
+        browseAll.onPress = { [weak self] in self?.browse() }
+        return browseAll
+    }
+
+    /// Lays a block out that nobody has scrolled to yet, and works out how tall it is.
+    private func makeReady(_ block: DiscoverKeptBlock) {
+        guard let metrics, block.superview == nil else { return }
+        let width = collectionView.bounds.width - metrics.leading - metrics.trailing
+        block.frame = CGRect(x: 0, y: 0, width: width, height: block is DiscoverChipsRow ? DiscoverChipsRow.height : block.height(in: width))
+        shelves.lay(block)
+    }
+
+    /// Has the shelves further down made while the page is read, and shows each what it shows now.
+    private func setupShelves() {
+        shelves.delegate = actions
+        shelves.work(on: view)
+        shelves.content = { [weak self] kind in
+            guard let self, let metrics, let edition = model.edition, let shelf = model.shelf(kind),
+                  let line = source.snapshot().sectionIdentifiers.first(where: { $0.contains(.shelf(kind)) }), let place = line.firstIndex(of: .shelf(kind))
+            else { return nil }
+            return (content(of: shelf, edition, metrics, at: place, on: line), metrics.lane(place, of: line.count).width)
+        }
+    }
+
+    override func didReceiveMemoryWarning() {
+        super.didReceiveMemoryWarning()
+        shelves.letGo()
     }
 
     /// Puts the shape of the page up while its first files are on their way, or says why there is nothing.
@@ -257,12 +310,23 @@ final class DiscoverViewController: UIViewController {
     }
 
     private func narrow(to family: Discover.Family?) {
-        travelled = [:]
+        shelves.rewind()
         actions.family = family
         model.narrow(to: family)
     }
 
     #if DEBUG
+    /// The page's list, for an exercise to scroll.
+    var demoList: UICollectionView { collectionView }
+
+    /// Whether the songs of today's album have been read, so there is something to hear.
+    var demoCanHearToday: Bool { model.today?.clips.isEmpty == false }
+
+    /// Plays today's album as its card's button does.
+    func demoHearToday() {
+        model.today?.togglePreviews()
+    }
+
     /// Puts a chip on, for a capture.
     func demoNarrow(to family: Discover.Family?) {
         narrow(to: family)
@@ -292,11 +356,6 @@ extension DiscoverViewController: UICollectionViewDelegate {
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         followTheScroll()
-    }
-
-    func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
-        guard let shelf = cell as? DiscoverShelfCell, let kind = shelf.kind else { return }
-        travelled[kind] = shelf.shelf.travelled
     }
 }
 
@@ -332,7 +391,7 @@ private extension DiscoverViewController {
     func height(of line: [DiscoverPageModel.Block], _ metrics: DiscoverMetrics) -> NSCollectionLayoutDimension {
         switch line[0] {
         case .waiting, .today: .absolute(todayHeight(metrics))
-        case .chips: .absolute(DiscoverChipsCell.height)
+        case .chips: .absolute(DiscoverChipsRow.height)
         case .shelf:
             .absolute(line.map { block in
                 if case .shelf(let kind) = block { metrics.height(ofShelf: kind, under: headerHeight(of: line, metrics)) } else { 0 }
@@ -344,7 +403,8 @@ private extension DiscoverViewController {
     /// How tall the words over the shelves of a line are. The ones that need most set it for all, so the rows stand level.
     func headerHeight(of line: [DiscoverPageModel.Block], _ metrics: DiscoverMetrics) -> CGFloat {
         guard let edition = model.edition else { return metrics.header }
-        return line.enumerated().map { place, block in
+        if let known = headers[line] { return known }
+        let height = line.enumerated().map { place, block in
             guard case .shelf(let kind) = block else { return metrics.header }
             let lane = metrics.lane(place, of: line.count)
             return DiscoverShelfHeader.height(
@@ -352,6 +412,8 @@ private extension DiscoverViewController {
                 hasButton: !kind.holdsDoors, width: lane.width - lane.leading - lane.trailing, traits: traitCollection
             )
         }.max() ?? metrics.header
+        headers[line] = height
+        return height
     }
 
     static func gap(under block: DiscoverPageModel.Block) -> CGFloat {
@@ -368,12 +430,10 @@ private extension DiscoverViewController {
     func setupSource() {
         collectionView.register(DiscoverStageCell.self, forCellWithReuseIdentifier: DiscoverStageCell.reuseID)
         collectionView.register(DiscoverWaitingCell.self, forCellWithReuseIdentifier: DiscoverWaitingCell.reuseID)
-        collectionView.register(DiscoverChipsCell.self, forCellWithReuseIdentifier: DiscoverChipsCell.reuseID)
         collectionView.register(DiscoverNoticeCell.self, forCellWithReuseIdentifier: DiscoverNoticeCell.reuseID)
         collectionView.register(DiscoverPromptCell.self, forCellWithReuseIdentifier: DiscoverPromptCell.reuseID)
-        collectionView.register(DiscoverShelfCell.self, forCellWithReuseIdentifier: DiscoverShelfCell.reuseID)
-        collectionView.register(DiscoverBrowseCell.self, forCellWithReuseIdentifier: DiscoverBrowseCell.reuseID)
-        collectionView.register(DiscoverSourcesCell.self, forCellWithReuseIdentifier: DiscoverSourcesCell.reuseID)
+        collectionView.register(DiscoverShelfPlace.self, forCellWithReuseIdentifier: DiscoverShelfPlace.reuseID)
+        for id in DiscoverKeptCell.ReuseID.allCases { collectionView.register(DiscoverKeptCell.self, forCellWithReuseIdentifier: id.rawValue) }
         source = Source(collectionView: collectionView) { [weak self] collectionView, path, block in
             self?.cell(for: block, at: path, in: collectionView) ?? UICollectionViewCell()
         }
@@ -400,9 +460,8 @@ private extension DiscoverViewController {
             show(album, words, edition, metrics, in: cell)
             return cell
         case .chips:
-            let cell: DiscoverChipsCell = dequeue(DiscoverChipsCell.reuseID)
-            cell.show(model.page.families, chosen: model.family, metrics)
-            cell.onChoose = { [weak self] in self?.narrow(to: $0) }
+            let cell: DiscoverKeptCell = dequeue(DiscoverKeptCell.ReuseID.chips.rawValue)
+            cell.hold(shownChips(), metrics)
             return cell
         case .locked, .unknown:
             let cell: DiscoverPromptCell = dequeue(DiscoverPromptCell.reuseID)
@@ -411,20 +470,19 @@ private extension DiscoverViewController {
             return cell
         case .shelf(let kind):
             guard let shelf = model.shelf(kind) else { return nil }
-            let cell: DiscoverShelfCell = dequeue(DiscoverShelfCell.reuseID)
+            let cell: DiscoverShelfPlace = dequeue(DiscoverShelfPlace.reuseID)
             let line = source.sectionIdentifier(for: path.section) ?? [block]
-            cell.shelf.delegate = actions
-            cell.show(content(of: shelf, edition, metrics, at: path.item, on: line), isShared: line.count > 1)
-            cell.shelf.travelled = travelled[kind] ?? 0
+            let made = shelves.shelf(kind)
+            made.show(content(of: shelf, edition, metrics, at: path.item, on: line))
+            cell.hold(made, isShared: line.count > 1)
             return cell
         case .browse:
-            let cell: DiscoverBrowseCell = dequeue(DiscoverBrowseCell.reuseID)
-            cell.show(edition.world.count(in: model.family), metrics)
-            cell.onPress = { [weak self] in self?.browse() }
+            let cell: DiscoverKeptCell = dequeue(DiscoverKeptCell.ReuseID.browse.rawValue)
+            cell.hold(shownBrowse(edition), metrics)
             return cell
         case .sources:
-            let cell: DiscoverSourcesCell = dequeue(DiscoverSourcesCell.reuseID)
-            cell.show(metrics)
+            let cell: DiscoverKeptCell = dequeue(DiscoverKeptCell.ReuseID.sources.rawValue)
+            cell.hold(sources, metrics)
             return cell
         }
     }
@@ -440,7 +498,8 @@ private extension DiscoverViewController {
             size: DiscoverShelfView.Size(
                 cover: metrics.cover, between: metrics.between, card: hasDoors ? metrics.door : metrics.card, header: headerHeight(of: line, metrics),
                 leading: lane.leading, trailing: lane.trailing
-            )
+            ),
+            turn: turn
         )
     }
 
@@ -448,8 +507,9 @@ private extension DiscoverViewController {
         cell.delegate = actions
         let card = cell.show(DiscoverStageCell.Content(
             album: album, words: words, beside: model.stage(on: metrics.front), world: edition.world, person: model.person, day: model.day,
-            metrics: metrics, height: todayHeight(metrics)
+            metrics: metrics, height: todayHeight(metrics), isAwaited: revealed != album.id, isComplete: model.today?.isReading != true
         ))
+        card.onReveal = { [weak self] in self?.revealed = album.id }
         card.onOpen = { [weak self, weak cell] in
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             self?.actions.open(album) { cell?.today?.zoomCover }

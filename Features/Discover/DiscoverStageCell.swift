@@ -17,6 +17,9 @@ final class DiscoverStageCell: UICollectionViewCell {
         let day: Discover.Day
         let metrics: DiscoverMetrics
         let height: CGFloat
+        /// Whether the album has not been on the page yet, and whether all that is said of it has been read.
+        let isAwaited: Bool
+        let isComplete: Bool
     }
 
     private(set) var today: DiscoverTodayView?
@@ -62,7 +65,7 @@ final class DiscoverStageCell: UICollectionViewCell {
         }
         let width = metrics.usable - CGFloat(content.beside.count) * (metrics.front.list + metrics.front.gap)
         let view = card(DiscoverTodayView.Stance(in: CGSize(width: width, height: content.height), on: metrics.front, fold: metrics.foldAcrossToday))
-        view.show(content.words, of: content.album)
+        view.show(content.words, of: content.album, isAwaited: content.isAwaited, isComplete: content.isComplete)
         return view
     }
 
@@ -92,46 +95,30 @@ final class DiscoverStageCell: UICollectionViewCell {
 final class DiscoverWaitingCell: UICollectionViewCell {
 
     static let reuseID = "DiscoverWaitingCell"
-    private let card = UIView()
-    private let label = UILabel()
-    private let spinner = UIActivityIndicatorView(style: .medium)
-    private var sides: (leading: NSLayoutConstraint, trailing: NSLayoutConstraint)!
+    private var shown: DiscoverMetrics?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        card.backgroundColor = .flaccyQuaternaryFill
-        card.layer.cornerRadius = 24
-        card.layer.cornerCurve = .continuous
-        card.translatesAutoresizingMaskIntoConstraints = false
-        label.font = .scaled(.subheadline, size: 15, weight: .medium, maxSize: 23)
-        label.adjustsFontForContentSizeCategory = true
-        label.textColor = .flaccySecondaryLabel
-        label.textAlignment = .center
-        label.numberOfLines = 0
-        label.text = String(localized: "Getting the catalog. Today's Album is picked from it.")
-        let column = UIStackView(arrangedSubviews: [spinner, label])
-        column.axis = .vertical
-        column.spacing = 12
-        column.translatesAutoresizingMaskIntoConstraints = false
-        contentView.addSubview(card)
-        card.addSubview(column)
-        sides = (
-            card.leadingAnchor.constraint(equalTo: contentView.leadingAnchor), card.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
-        )
-        NSLayoutConstraint.activate([
-            card.topAnchor.constraint(equalTo: contentView.topAnchor), card.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
-            sides.leading, sides.trailing,
-            column.centerXAnchor.constraint(equalTo: card.centerXAnchor), column.centerYAnchor.constraint(equalTo: card.centerYAnchor),
-            column.widthAnchor.constraint(lessThanOrEqualTo: card.widthAnchor, constant: -48),
-        ])
+        isAccessibilityElement = true
+        accessibilityLabel = String(localized: "Getting the catalog. Today's Album is picked from it.")
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
     func show(_ metrics: DiscoverMetrics) {
-        sides.leading.constant = metrics.leading
-        sides.trailing.constant = -metrics.trailing
-        spinner.startAnimating()
+        guard metrics != shown else { return }
+        shown = metrics
+        contentView.subviews.forEach { $0.removeFromSuperview() }
+        let height = metrics.todayHeight(of: "", traits: traitCollection)
+        for block in DiscoverSkeletonView.today(metrics, height: height, isReversed: effectiveUserInterfaceLayoutDirection == .rightToLeft) {
+            contentView.addSubview(block)
+        }
+        DiscoverBreath.begin(in: contentView.subviews.filter { !($0 is DiscoverTodayVeil) }.map(\.layer))
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window != nil { DiscoverBreath.begin(in: contentView.subviews.filter { !($0 is DiscoverTodayVeil) }.map(\.layer)) }
     }
 }

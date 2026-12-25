@@ -9,7 +9,7 @@ extension AudioPlayer {
 
         center.playCommand.addTarget { @Sendable [weak self] _ in
             DispatchQueue.main.async {
-                guard let self, !self.shownBySystem.isPlaying else { return }
+                guard !PreviewPlayer.shared.obey(.play), let self, !self.shownBySystem.isPlaying else { return }
                 self.shownBySystem.togglePlayPause()
             }
             return .success
@@ -17,14 +17,16 @@ extension AudioPlayer {
 
         center.pauseCommand.addTarget { @Sendable [weak self] _ in
             DispatchQueue.main.async {
-                guard let self, self.shownBySystem.isPlaying else { return }
+                guard !PreviewPlayer.shared.obey(.pause), let self, self.shownBySystem.isPlaying else { return }
                 self.shownBySystem.togglePlayPause()
             }
             return .success
         }
 
         center.togglePlayPauseCommand.addTarget { @Sendable [weak self] _ in
-            DispatchQueue.main.async { self?.shownBySystem.togglePlayPause() }
+            DispatchQueue.main.async {
+                if !PreviewPlayer.shared.obey(.toggle) { self?.shownBySystem.togglePlayPause() }
+            }
             return .success
         }
 
@@ -32,13 +34,17 @@ extension AudioPlayer {
         // Island transport. Skip-interval commands steal those slots on iOS.
         center.nextTrackCommand.isEnabled = true
         center.nextTrackCommand.addTarget { @Sendable [weak self] _ in
-            DispatchQueue.main.async { self?.shownBySystem.nextTrack() }
+            DispatchQueue.main.async {
+                if !PreviewPlayer.shared.obey(.next) { self?.shownBySystem.nextTrack() }
+            }
             return .success
         }
 
         center.previousTrackCommand.isEnabled = true
         center.previousTrackCommand.addTarget { @Sendable [weak self] _ in
-            DispatchQueue.main.async { self?.shownBySystem.previousTrack() }
+            DispatchQueue.main.async {
+                if !PreviewPlayer.shared.obey(.previous) { self?.shownBySystem.previousTrack() }
+            }
             return .success
         }
 
@@ -48,7 +54,9 @@ extension AudioPlayer {
                 return .commandFailed
             }
             let position = positionEvent.positionTime
-            DispatchQueue.main.async { self?.shownBySystem.seek(to: position) }
+            DispatchQueue.main.async {
+                if !PreviewPlayer.shared.obey(.seek(position)) { self?.shownBySystem.seek(to: position) }
+            }
             return .success
         }
 
@@ -68,7 +76,7 @@ extension AudioPlayer {
         center.skipForwardCommand.addTarget { @Sendable [weak self] event in
             let interval = (event as? MPSkipIntervalCommandEvent)?.interval ?? 15
             DispatchQueue.main.async {
-                guard let self else { return }
+                guard !PreviewPlayer.shared.obey(.seek(PreviewPlayer.shared.currentTime + interval)), let self else { return }
                 let shown = self.shownBySystem
                 shown.seek(to: min(shown.duration, shown.currentTime + interval))
             }
@@ -77,7 +85,7 @@ extension AudioPlayer {
         center.skipBackwardCommand.addTarget { @Sendable [weak self] event in
             let interval = (event as? MPSkipIntervalCommandEvent)?.interval ?? 15
             DispatchQueue.main.async {
-                guard let self else { return }
+                guard !PreviewPlayer.shared.obey(.seek(PreviewPlayer.shared.currentTime - interval)), let self else { return }
                 let shown = self.shownBySystem
                 shown.seek(to: max(0, shown.currentTime - interval))
             }

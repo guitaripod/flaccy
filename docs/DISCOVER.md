@@ -91,7 +91,7 @@ The page of an album whether or not the library has it. An owned one offers Play
 1. **Header**: cover, title, artist, date, kind and length, genres, the critics' score, and where it stands, with the same three buttons as Today's Album.
 2. **You and this artist**: "214 plays · 6 of 9 albums in your library", when it is true.
 3. **Critics**: the score, how many reviews it stands on, and every publication with its own score. A review with an address opens it.
-4. **Songs**: every one with its length, who wrote it, and half a minute of it; songs the library already has play whole. One songwriter for the whole album is said once, under Details.
+4. **Songs**: every one with its length, who wrote it, and half a minute of it; songs the library already has play whole. What plays goes on while the person walks through the app, and is paused, passed over and stopped from any page, the lock screen and the media keys. One songwriter for the whole album is said once, under Details.
 5. **The story**: what the album is, then Background, Recording, Music, Artwork, Reception and Legacy where the article has them. In the person's own language when that Wikipedia has the album.
 6. **Who made it**: the players and the people behind the desk, with what each did.
 7. **Around the world**: chart peaks and certifications by country.

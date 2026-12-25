@@ -132,8 +132,8 @@ final class MacDiscoverPreviewButton: MacDiscoverTile {
     }
 
     private func dress() {
-        let job: MacDiscoverCornerButton.Job = isPlaying ? .stop : .hear
-        icon.image = MacSymbolImage.configured(isPlaying ? "stop.fill" : "play.fill", pointSize: 12.5, weight: .bold)
+        let job: MacDiscoverCornerButton.Job = isPlaying ? .pause : .hear
+        icon.image = MacSymbolImage.configured(isPlaying ? "pause.fill" : "play.fill", pointSize: 12.5, weight: .bold)
         toolTip = job.words
         setAccessibilityLabel(job.words)
         CATransaction.begin()

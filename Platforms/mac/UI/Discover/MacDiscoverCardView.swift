@@ -149,7 +149,7 @@ final class MacDiscoverCardView: MacDiscoverTile {
         if canHear, isHovered || isHeard {
             let button = hear ?? button { [weak self] in self?.onHear?() }
             hear = button
-            button.job = isHeard ? .stop : .hear
+            button.job = isHeard ? .pause : .hear
             button.isHidden = false
         } else {
             hear?.isHidden = true

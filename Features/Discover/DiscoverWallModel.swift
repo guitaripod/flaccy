@@ -133,14 +133,15 @@ final class DiscoverWallModel {
         }
     }
 
-    /// The cards the filter leaves. Sorted another way or narrowed, a ranking's numbers would say something untrue, so they
+    /// The cards the filter leaves, each album once. Sorted another way or narrowed, a ranking's numbers would say something untrue, so they
     /// go.
     @concurrent
     private static func hung(_ all: [Discover.Card], _ world: Discover.World, _ person: Discover.Person, _ filter: Discover.Filter, _ sort: Discover.Sort) async -> Hung {
         let albums = all.map(\.album)
         let byAlbum = Dictionary(all.map { ($0.album, $0) }, uniquingKeysWith: { first, _ in first })
         let isWhole = filter.count == 0 && sort == .listed
-        let cards = filter.applied(world, person, to: albums, sort: sort).compactMap { byAlbum[$0] }.map { card in
+        var hung: Set<Int> = []
+        let cards = filter.applied(world, person, to: albums, sort: sort).filter { hung.insert($0).inserted }.compactMap { byAlbum[$0] }.map { card in
             var card = card
             if !isWhole { (card.rank, card.moved) = (0, .unsaid) }
             return card

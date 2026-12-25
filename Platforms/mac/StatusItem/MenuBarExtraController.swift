@@ -80,7 +80,12 @@ final class MenuBarExtraController: NSObject, NSMenuDelegate {
         menu.removeAllItems()
         let player = AudioPlayer.shared
 
-        if let track = player.currentTrack {
+        if let clip = PreviewPlayer.shared.current {
+            for line in [clip.title, [String(localized: "Preview"), clip.artist].filter { !$0.isEmpty }.joinedByDots()] {
+                menu.addItem(withTitle: line, action: nil, keyEquivalent: "").isEnabled = false
+            }
+            menu.addItem(.separator())
+        } else if let track = player.currentTrack {
             if let artwork = track.artwork
                 ?? AlbumArtworkCache.shared.thumbnail(forAlbum: track.albumTitle, artist: track.artist) {
                 let artworkItem = NSMenuItem()
@@ -104,9 +109,10 @@ final class MenuBarExtraController: NSObject, NSMenuDelegate {
             menu.addItem(.separator())
         }
 
-        let hasQueue = !player.queue.isEmpty
+        let previews = PreviewPlayer.shared
+        let hasQueue = !player.queue.isEmpty || previews.current != nil
         let playPause = menu.addItem(
-            withTitle: player.isPlaying ? String(localized: "Pause") : String(localized: "Play"),
+            withTitle: (previews.current == nil ? player.isPlaying : previews.isPlaying) ? String(localized: "Pause") : String(localized: "Play"),
             action: #selector(togglePlayPause), keyEquivalent: ""
         )
         playPause.target = self
@@ -154,15 +160,15 @@ final class MenuBarExtraController: NSObject, NSMenuDelegate {
     }
 
     @objc private func togglePlayPause() {
-        AudioPlayer.shared.togglePlayPause()
+        if !PreviewPlayer.shared.obey(.toggle) { AudioPlayer.shared.togglePlayPause() }
     }
 
     @objc private func nextTrack() {
-        AudioPlayer.shared.nextTrack()
+        if !PreviewPlayer.shared.obey(.next) { AudioPlayer.shared.nextTrack() }
     }
 
     @objc private func previousTrack() {
-        AudioPlayer.shared.previousTrack()
+        if !PreviewPlayer.shared.obey(.previous) { AudioPlayer.shared.previousTrack() }
     }
 
     @objc private func toggleLove() {

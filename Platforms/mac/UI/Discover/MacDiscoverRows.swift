@@ -127,7 +127,7 @@ final class MacDiscoverRowView: MacDiscoverTile {
             addSubview(button)
             needsLayout = true
         }
-        button.job = isHeard ? .stop : .hear
+        button.job = isHeard ? .pause : .hear
         button.isHidden = false
     }
 

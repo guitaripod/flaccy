@@ -268,7 +268,6 @@ final class ArtistDetailViewController: NSViewController {
         super.viewDidDisappear()
         downloads = nil
         NotificationCenter.default.removeObserver(self, name: AudioPlayer.trackDidChange, object: nil)
-        PreviewPlayer.shared.stop()
     }
 
     /// Gives the page the margins and the feature cards the place its width allows.

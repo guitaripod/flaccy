@@ -66,11 +66,10 @@ final class MacHomeTodaysAlbum {
         }
     }
 
-    /// Home is left for another place: nothing of it plays on.
+    /// Home is left for another place.
     func leave() {
         looking?.cancel()
         looking = nil
-        daily.hush()
     }
 
     private func dress() {

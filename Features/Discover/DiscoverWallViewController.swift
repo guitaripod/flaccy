@@ -5,19 +5,21 @@ import UIKit
 /// filters stand in a column of their own where there is room and behind a button where there is not.
 final class DiscoverWallViewController: UIViewController {
 
-    private typealias Source = UICollectionViewDiffableDataSource<Int, Int>
-
     private static let gapBetweenRows: CGFloat = 22
+    /// The largest wall whose changes are worked out cover by cover.
+    private static let mostMoved = 2000
 
     private let model: DiscoverWallModel
     private lazy var actions = DiscoverActions(host: self)
     private var collectionView: FoldAwareCollectionView!
-    private var source: Source!
     private var grid: Discover.Grid?
     /// How the covers stand on both sides of an iPhone Duo's fold.
     private var pages: AdaptiveLayout.FoldGrid?
     private var filters: DiscoverFiltersView?
-    private var byAlbum: [Int: Discover.Card] = [:]
+    /// The albums on the wall, as the collection view was last told of them.
+    private var cards: [Discover.Card] = []
+    /// What the words over the wall were when its layout was worked out.
+    private var said = ""
     private let spinner = UIActivityIndicatorView(style: .medium)
 
     init(_ wall: DiscoverWall, family: Discover.Family? = nil) {
@@ -61,6 +63,7 @@ final class DiscoverWallViewController: UIViewController {
         collectionView.backgroundColor = .clear
         collectionView.alwaysBounceVertical = true
         collectionView.allowsFocus = true
+        collectionView.dataSource = self
         collectionView.delegate = self
         collectionView.prefetchDataSource = self
         collectionView.accessibilityIdentifier = "discover.wall"
@@ -68,16 +71,6 @@ final class DiscoverWallViewController: UIViewController {
         setContentScrollView(collectionView)
         collectionView.register(DiscoverCardCell.self, forCellWithReuseIdentifier: DiscoverCardCell.reuseID)
         collectionView.register(DiscoverWallHeader.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: DiscoverWallHeader.reuseID)
-        source = Source(collectionView: collectionView) { [weak self] collectionView, path, album in
-            let cell = collectionView.dequeueReusableCell(withReuseIdentifier: DiscoverCardCell.reuseID, for: path) as! DiscoverCardCell
-            self?.show(album, in: cell)
-            return cell
-        }
-        source.supplementaryViewProvider = { [weak self] collectionView, kind, path in
-            let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: DiscoverWallHeader.reuseID, for: path) as! DiscoverWallHeader
-            self.map { header.show($0.subtitle) }
-            return header
-        }
     }
 
     private var subtitle: String {
@@ -95,10 +88,18 @@ final class DiscoverWallViewController: UIViewController {
             )
         } ?? rows(of: grid, height: height)
         section.boundarySupplementaryItems = [NSCollectionLayoutBoundarySupplementaryItem(
-            layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(40)),
+            layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .absolute(headerHeight(environment, grid))),
             elementKind: UICollectionView.elementKindSectionHeader, alignment: .top
         )]
         return section
+    }
+
+    /// How tall the words over the wall are. They are measured here, since a part that sizes itself has every row of the wall
+    /// worked out, and all albums make 17,599 of them.
+    private func headerHeight(_ environment: NSCollectionLayoutEnvironment, _ grid: Discover.Grid) -> CGFloat {
+        let aside = grid.filters > 0 ? grid.filters + 32 : 0
+        let covered = pages == nil ? view.safeAreaInsets.left + view.safeAreaInsets.right : 0
+        return DiscoverWallHeader.height(subtitle, in: environment.container.effectiveContentSize.width - 2 * grid.margin - aside - covered)
     }
 
     /// How wide a cover is: as the grid has it, or as both pages beside a fold have room for.
@@ -201,16 +202,7 @@ final class DiscoverWallViewController: UIViewController {
     private func render() {
         navigationItem.setFittingTitle(model.title)
         if model.isHung { spinner.stopAnimating() } else { spinner.startAnimating() }
-        byAlbum = Dictionary(model.cards.map { ($0.album, $0) }, uniquingKeysWith: { first, _ in first })
-        var seen: Set<Int> = []
-        let albums = model.cards.map(\.album).filter { seen.insert($0).inserted }
-        let shown = Set(source.snapshot().itemIdentifiers)
-        var snapshot = NSDiffableDataSourceSnapshot<Int, Int>()
-        snapshot.appendSections([0])
-        snapshot.appendItems(albums)
-        snapshot.reconfigureItems(albums.filter(shown.contains))
-        let isNear = abs(albums.count - shown.count) < 400
-        source.apply(snapshot, animatingDifferences: isNear && !shown.isEmpty && view.window != nil && !UIAccessibility.isReduceMotionEnabled)
+        hang(model.cards)
         redrawHeader()
         filters?.show(model)
         if let grid { placeFilters(grid) }
@@ -218,15 +210,53 @@ final class DiscoverWallViewController: UIViewController {
         (presentedViewController as? UINavigationController)?.viewControllers.compactMap { $0 as? DiscoverFiltersViewController }.first?.render()
     }
 
+    /// Hangs `fresh` in place of what hangs now. A small change moves the covers it is about; the whole catalogue, whose tens
+    /// of thousands of albums would hold the page up to compare, is simply hung anew.
+    private func hang(_ fresh: [Discover.Card]) {
+        let (old, new) = (cards.map(\.album), fresh.map(\.album))
+        guard old != new else {
+            cards = fresh
+            return redraw()
+        }
+        let isSmall = max(old.count, new.count) < Self.mostMoved && abs(old.count - new.count) < 400
+        guard isSmall, !old.isEmpty, view.window != nil, !UIAccessibility.isReduceMotionEnabled else {
+            cards = fresh
+            return collectionView.reloadData()
+        }
+        let moves = new.difference(from: old).inferringMoves()
+        collectionView.performBatchUpdates {
+            cards = fresh
+            for move in moves {
+                switch move {
+                case .remove(let place, _, nil): collectionView.deleteItems(at: [IndexPath(item: place, section: 0)])
+                case .insert(let place, _, let from?): collectionView.moveItem(at: IndexPath(item: from, section: 0), to: IndexPath(item: place, section: 0))
+                case .insert(let place, _, nil): collectionView.insertItems(at: [IndexPath(item: place, section: 0)])
+                case .remove: break
+                }
+            }
+        }
+        redraw()
+    }
+
+    /// Says anew what hangs here, in as many lines as that takes.
     private func redrawHeader() {
+        if subtitle != said {
+            said = subtitle
+            collectionView.collectionViewLayout.invalidateLayout()
+        }
         let path = IndexPath(item: 0, section: 0)
         (collectionView.supplementaryView(forElementKind: UICollectionView.elementKindSectionHeader, at: path) as? DiscoverWallHeader)?.show(subtitle)
     }
 
+    /// Shows the covers on screen again as they stand now.
     private func redraw() {
-        var snapshot = source.snapshot()
-        snapshot.reconfigureItems(snapshot.itemIdentifiers)
-        source.apply(snapshot, animatingDifferences: false)
+        for path in collectionView.indexPathsForVisibleItems {
+            (collectionView.cellForItem(at: path) as? DiscoverCardCell).map { show(at: path, in: $0) }
+        }
+    }
+
+    private func album(at path: IndexPath) -> Int? {
+        cards.indices.contains(path.item) ? cards[path.item].album : nil
     }
 
     /// Says that the filters leave nothing, with the way out.
@@ -241,10 +271,28 @@ final class DiscoverWallViewController: UIViewController {
         contentUnavailableConfiguration = configuration
     }
 
-    private func show(_ album: Int, in cell: DiscoverCardCell) {
-        guard let world = model.world, let card = byAlbum[album], grid != nil else { return }
+    private func show(at path: IndexPath, in cell: DiscoverCardCell) {
+        guard let world = model.world, grid != nil, cards.indices.contains(path.item) else { return }
+        let card = cards[path.item]
         cell.card.show(DiscoverCardLook(card, on: model.kind, in: world, model.person, model.day), side: cover)
-        cell.card.onCorner = { [weak self] in self?.actions.pressCorner(of: album) }
+        cell.card.onCorner = { [weak self] in self?.actions.pressCorner(of: card.album) }
+    }
+}
+
+extension DiscoverWallViewController: UICollectionViewDataSource {
+
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { cards.count }
+
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: DiscoverCardCell.reuseID, for: indexPath) as! DiscoverCardCell
+        show(at: indexPath, in: cell)
+        return cell
+    }
+
+    func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView {
+        let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: DiscoverWallHeader.reuseID, for: indexPath) as! DiscoverWallHeader
+        header.show(subtitle)
+        return header
     }
 }
 
@@ -252,15 +300,15 @@ extension DiscoverWallViewController: UICollectionViewDelegate, UICollectionView
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         collectionView.deselectItem(at: indexPath, animated: true)
-        guard let album = source.itemIdentifier(for: indexPath) else { return }
+        guard let album = album(at: indexPath) else { return }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         actions.open(album) { [weak self] in
-            self.flatMap { $0.collectionView.zoomCover(at: $0.source.indexPath(for: album)) }
+            self.flatMap { wall in wall.collectionView.zoomCover(at: wall.cards.firstIndex { $0.album == album }.map { IndexPath(item: $0, section: 0) }) }
         }
     }
 
     func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemsAt indexPaths: [IndexPath], point: CGPoint) -> UIContextMenuConfiguration? {
-        guard let path = indexPaths.first, let album = source.itemIdentifier(for: path), let cell = collectionView.cellForItem(at: path) else { return nil }
+        guard let path = indexPaths.first, let album = album(at: path), let cell = collectionView.cellForItem(at: path) else { return nil }
         return UIContextMenuConfiguration(identifier: path as NSIndexPath, previewProvider: nil) { [weak self] _ in self?.actions.menu(for: album, from: cell) }
     }
 
@@ -271,7 +319,7 @@ extension DiscoverWallViewController: UICollectionViewDelegate, UICollectionView
     func collectionView(_ collectionView: UICollectionView, prefetchItemsAt indexPaths: [IndexPath]) {
         guard let world = model.world, grid != nil else { return }
         let pixels = Int((cover * max(traitCollection.displayScale, 1)).rounded(.up))
-        for album in indexPaths.compactMap(source.itemIdentifier) {
+        for album in indexPaths.compactMap(album(at:)) {
             let art = world.album(album).art
             Task { _ = await DiscoverCovers.shared.cover(art, pixels: pixels) }
         }
@@ -283,17 +331,26 @@ final class DiscoverWallHeader: UICollectionReusableView {
 
     static let reuseID = "DiscoverWallHeader"
     private let label = UILabel()
+    private static let gaps = (over: CGFloat(4), under: CGFloat(14))
+    private static var font: UIFont { .scaled(.subheadline, size: 15, weight: .regular, maxSize: 23) }
+
+    /// How tall it is around `words` in `width`.
+    static func height(_ words: String, in width: CGFloat) -> CGFloat {
+        let room = CGSize(width: max(width, 1), height: .greatestFiniteMagnitude)
+        let size = (words as NSString).boundingRect(with: room, options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: font], context: nil).size
+        return (max(size.height, font.lineHeight).rounded(.up) + gaps.over + gaps.under).rounded(.up)
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        label.font = .scaled(.subheadline, size: 15, weight: .regular, maxSize: 23)
+        label.font = Self.font
         label.adjustsFontForContentSizeCategory = true
         label.textColor = .flaccySecondaryLabel
         label.numberOfLines = 0
         label.translatesAutoresizingMaskIntoConstraints = false
         addSubview(label)
         NSLayoutConstraint.activate([
-            label.topAnchor.constraint(equalTo: topAnchor, constant: 4), label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -14),
+            label.topAnchor.constraint(equalTo: topAnchor, constant: Self.gaps.over), label.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -Self.gaps.under),
             label.leadingAnchor.constraint(equalTo: leadingAnchor), label.trailingAnchor.constraint(equalTo: trailingAnchor),
         ])
     }

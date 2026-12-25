@@ -67,11 +67,6 @@ final class MacDiscoverAlbumViewController: NSViewController {
         FlaccyLifestream.opened(.discoverAlbum)
     }
 
-    override func viewDidDisappear() {
-        super.viewDidDisappear()
-        if model.isPlaying { PreviewPlayer.shared.stop() }
-    }
-
     override func viewDidLayout() {
         super.viewDidLayout()
         backdrop.frame = view.bounds
@@ -197,6 +192,11 @@ final class MacDiscoverAlbumViewController: NSViewController {
     }
 
     #if DEBUG
+    /// Plays the album's previews as its button does, for a capture.
+    func demoHear() {
+        model.togglePreviews()
+    }
+
     /// Opens the places that have the album, for a capture.
     func demoGet() { header.demoGet() }
 

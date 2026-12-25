@@ -171,7 +171,7 @@ final class MainWindowController: NSWindowController {
                   event.modifierFlags.intersection([.command, .option, .control]).isEmpty,
                   !Self.keepsSpace(self.window?.firstResponder)
             else { return event }
-            AudioPlayer.shared.togglePlayPause()
+            if !PreviewPlayer.shared.obey(.toggle) { AudioPlayer.shared.togglePlayPause() }
             return nil
         }
     }

@@ -258,7 +258,7 @@ extension ArtistDetailViewController {
         let lackingShelf = UICollectionView.CellRegistration<DiscoverShelfCell, ArtistPageItem> { [weak self] cell, _, _ in
             guard let self, let content = self.lackingContent else { return }
             cell.shelf.delegate = self.discover
-            cell.show(content, isShared: false)
+            cell.shelf.show(content)
         }
         let portrait = UICollectionView.CellRegistration<ArtistPortraitCell, ArtistPageItem> { [weak self] cell, _, item in
             guard let self else { return }

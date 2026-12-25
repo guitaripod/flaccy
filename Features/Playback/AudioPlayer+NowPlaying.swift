@@ -97,6 +97,7 @@ extension AudioPlayer {
     /// directly (loadTrack, auto-advance, queue exhaustion) can never leave
     /// the lock-screen / menu-bar Now Playing widget stale.
     func updateNowPlayingInfo() {
+        guard !showPreviewInSystem() else { return }
         let center = MPNowPlayingInfoCenter.default()
         let shown = shownBySystem
         center.playbackState = shown.isPlaying ? .playing : .paused

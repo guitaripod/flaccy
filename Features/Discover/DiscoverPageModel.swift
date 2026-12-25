@@ -30,6 +30,8 @@ final class DiscoverPageModel {
     /// The catalogue `page` was made from; its cards point into this one.
     private(set) var edition: DiscoverEdition?
     private(set) var person = Discover.Person()
+    /// The year the critics' list on the page is of.
+    private var criticsYear = 0
     /// The day's album with its details, which its card reads from.
     private(set) var today: DiscoverAlbumModel?
     private var making: Task<Void, Never>?
@@ -83,9 +85,9 @@ final class DiscoverPageModel {
         making?.cancel()
         let (person, day, family, pick) = (store.person, store.day, family, store.pick)
         making = Task {
-            let page = await Self.page(edition.world, person, day, family: family, today: pick)
+            let (page, year) = await Self.page(edition.world, person, day, family: family, today: pick)
             guard !Task.isCancelled else { return }
-            (self.page, self.edition, self.person) = (page, edition, person)
+            (self.page, criticsYear, self.edition, self.person) = (page, year, edition, person)
             readToday()
             onChange()
         }
@@ -107,8 +109,8 @@ final class DiscoverPageModel {
     }
 
     @concurrent
-    private static func page(_ world: Discover.World, _ person: Discover.Person, _ day: Discover.Day, family: Discover.Family?, today: Discover.Pick?) async -> Discover.Page {
-        Discover.Page(world, person, day, family: family, today: today)
+    private static func page(_ world: Discover.World, _ person: Discover.Person, _ day: Discover.Day, family: Discover.Family?, today: Discover.Pick?) async -> (Discover.Page, criticsYear: Int) {
+        (Discover.Page(world, person, day, family: family, today: today), Discover.Page.criticsYear(world, day))
     }
 
     func shelf(_ kind: Discover.ShelfKind) -> Discover.Shelf? {
@@ -119,7 +121,7 @@ final class DiscoverPageModel {
     private var front: Discover.FrontPage? {
         edition.map { edition in
             Discover.FrontPage(
-                page: page, criticsYear: Discover.Page.criticsYear(edition.world, day), isWhole: edition.isWhole, isKnown: person.isKnown, isOld: store.failure != nil, isOpen: isOpen
+                page: page, criticsYear: criticsYear, isWhole: edition.isWhole, isKnown: person.isKnown, isOld: store.failure != nil, isOpen: isOpen
             )
         }
     }

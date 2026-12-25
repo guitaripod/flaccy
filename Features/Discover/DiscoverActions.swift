@@ -66,7 +66,7 @@ final class DiscoverActions: DiscoverShelfDelegate {
         perform(.get, album, from: source)
     }
 
-    /// Plays half a minute of every song of an album, or stops.
+    /// Plays half a minute of every song of an album, or pauses it.
     func hear(_ album: Discover.Album) {
         perform(.hear(isOn: deeds.isHeard(album)), album, from: nil)
     }

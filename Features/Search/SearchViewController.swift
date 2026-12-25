@@ -111,11 +111,6 @@ final class SearchViewController: UIViewController, SonglinkShareable {
         )
     }
 
-    override func viewDidDisappear(_ animated: Bool) {
-        super.viewDidDisappear(animated)
-        if scope == .discover { PreviewPlayer.shared.stop() }
-    }
-
     @objc private func libraryDidChange() {
         guard !query.isEmpty, scope == .library else { return }
         runSearch()
@@ -283,7 +278,7 @@ final class SearchViewController: UIViewController, SonglinkShareable {
         UISelectionFeedbackGenerator().selectionChanged()
         searchController.searchBar.selectedScopeButtonIndex = scope.rawValue
         searchController.searchBar.placeholder = scope.prompt
-        if scope == .discover { DiscoverStore.shared.open() } else { PreviewPlayer.shared.stop() }
+        if scope == .discover { DiscoverStore.shared.open() }
         discover.view.isHidden = scope != .discover
         collectionView.isHidden = scope == .discover
         contentUnavailableConfiguration = nil

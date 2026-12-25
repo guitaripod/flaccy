@@ -83,11 +83,6 @@ final class MacDiscoverViewController: NSViewController {
         model.open()
     }
 
-    override func viewDidDisappear() {
-        super.viewDidDisappear()
-        PreviewPlayer.shared.stop()
-    }
-
     private func wire() {
         chips.clearChipID = Self.everything
         chips.onSelectChip = { [weak self] id in self?.narrow(to: Discover.Family.allCases.first { "\($0)" == id }) }
@@ -162,6 +157,7 @@ extension MacDiscoverViewController {
     private func fit() -> Bool {
         guard let front, model.state == .ready, !lines.isEmpty, lines(on: front) == lines, beside == standing(beside: front) else { return false }
         stage.fit(front)
+        waiting.show(front)
         for (kind, lane) in lanes(on: front) { shelves[kind]?.fit(fit(on: front, in: lane)) }
         place()
         return true
@@ -212,6 +208,7 @@ extension MacDiscoverViewController {
         notice.isHidden = !blocks.contains(.notice)
         waiting.isHidden = !blocks.contains(.waiting)
         stage.isHidden = !blocks.contains(.today)
+        waiting.show(front)
         prompt.isHidden = blocks.isDisjoint(with: [.locked, .unknown])
         notice.show(model.notice ?? "")
         if !prompt.isHidden { prompt.show(blocks.contains(.locked) ? model.lockedPrompt : model.unknownPrompt) }
@@ -225,7 +222,7 @@ extension MacDiscoverViewController {
 
     private func showToday() {
         guard let album = model.today?.album, let words = model.todaysWords else { return }
-        stage.today.show(words, of: album)
+        stage.today.show(words, of: album, isComplete: model.today?.isReading != true)
     }
 
     private func showChips() {

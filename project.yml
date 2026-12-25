@@ -272,10 +272,12 @@ targets:
           - Discover/DiscoverRows.swift
           - Discover/DiscoverSearchViewController.swift
           - Discover/DiscoverShelfCell.swift
+          - Discover/DiscoverShelfMaker.swift
           - Discover/DiscoverSkeletonView.swift
           - Discover/DiscoverSources+UIKit.swift
           - Discover/DiscoverStageCell.swift
           - Discover/DiscoverScoreView.swift
+          - Discover/DiscoverTodayVeil.swift
           - Discover/DiscoverTodayView.swift
           - Discover/DiscoverTracksPart.swift
           - Discover/DiscoverViewController.swift
@@ -385,6 +387,7 @@ targets:
           - NowPlaying/BehindTheSongView.swift
           - NowPlaying/NowPlayingBehindTheSong.swift
           - NowPlaying/NowPlayingViewController+BehindTheSong.swift
+          - NowPlaying/FloatingCardDock.swift
           - NowPlaying/MiniPlayerView.swift
           - NowPlaying/MorphSpring.swift
           - NowPlaying/NameLine.swift
@@ -475,6 +478,7 @@ targets:
           - Showcase/ShowcaseHeroView.swift
           - Showcase/ShowcaseRowView.swift
           - Showcase/ShowcaseViewController.swift
+          - Wantlist/PreviewCardView.swift
           - Wantlist/WantlistViewController.swift
           - WatchSync/WatchCatalogPublisher.swift
           - WatchSync/WatchDiscover.swift

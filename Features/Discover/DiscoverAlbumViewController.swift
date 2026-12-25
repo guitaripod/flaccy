@@ -35,6 +35,9 @@ final class DiscoverAlbumViewController: UIViewController, CoverZoomPage {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
+    /// Whether the page is this album's.
+    func shows(_ album: Discover.Album) -> Bool { model.album.id == album.id }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         overrideUserInterfaceStyle = .dark
@@ -62,7 +65,6 @@ final class DiscoverAlbumViewController: UIViewController, CoverZoomPage {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         setBarsDark(false)
-        if model.isPlaying, isMovingFromParent { PreviewPlayer.shared.stop() }
     }
 
     override func viewDidLayoutSubviews() {

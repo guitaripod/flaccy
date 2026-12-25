@@ -90,7 +90,6 @@ final class HomeViewController: UIViewController {
         super.viewDidDisappear(animated)
         lookingAhead?.cancel()
         lookingAhead = nil
-        if navigationController?.topViewController === self { daily.hush() }
     }
 
     /// Has Discover pick the albums of the days to come, once a Home that shows the day's has been looked at for a moment, so

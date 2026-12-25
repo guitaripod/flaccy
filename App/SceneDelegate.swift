@@ -15,7 +15,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private var movePresenter: ServerMovePresenter?
     private var commandTarget: AppCommandTarget?
     private var sidebar: FlaccySidebar?
-    private var offerDock: PlayOnOfferDock?
+    private var cardDock: FloatingCardDock?
     private var audioFileDrop: AudioFileDrop?
     private var openedAudioFiles: OpenedAudioFiles?
     private let folderPoller = LibraryFolderPoller()
@@ -69,7 +69,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         openedAudioFiles = OpenedAudioFiles(library: tabs.library, host: rootVC.view)
         RemoteLaunch.start()
         installPlayOnNotices(in: window)
-        installPlayOnOffer(root: rootVC, tabs: tabs)
+        installFloatingCards(root: rootVC, tabs: tabs)
         #if DEBUG
         RemoteExercise.runIfRequested()
         RemoteStreamDrill.runIfRequested()
@@ -93,6 +93,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         LibraryWalkExercise.runIfRequested(window: window, tabs: tabs, player: playerContainer)
         PerfWalkExercise.runIfRequested(window: window, tabs: tabs, player: playerContainer)
         TransitionWalkExercise.runIfRequested(tabs: tabs, player: playerContainer)
+        DiscoverScrollExercise.runIfRequested(tabs: tabs)
+        PreviewsExercise.runIfRequested(window: window, tabs: tabs, player: playerContainer)
         RecapOpenExercise.runIfRequested(tabs: tabs)
         RecapNotificationExercise.runIfRequested()
         YearInMusicExercise.runIfRequested(tabs: tabs)
@@ -288,12 +290,12 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
     }
 
-    /// The card over the mini player that offers the music another device plays while this one is quiet.
-    private func installPlayOnOffer(root: RootContainerViewController, tabs: AppTabBarController) {
-        let dock = PlayOnOfferDock(root: root, tabs: tabs, player: playerContainer)
+    /// The card over the mini player: the preview that is on, or the music another device plays while this one is quiet.
+    private func installFloatingCards(root: RootContainerViewController, tabs: AppTabBarController) {
+        let dock = FloatingCardDock(root: root, tabs: tabs, player: playerContainer)
         dock.install()
         root.onLayout = { [weak dock] in dock?.place() }
-        offerDock = dock
+        cardDock = dock
     }
 
     /// The iPhone's sidebar over the first screen of each tab, built a second after the window shows; an iPad has
@@ -338,7 +340,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
         tabs.onAccessoryLayoutChange = { [weak self, weak playerContainer] in
             playerContainer?.refreshExternalDock()
-            self?.offerDock?.place(animated: true)
+            self?.cardDock?.place(animated: true)
         }
         playerContainer.onExternalDockPresence = { [weak tabs] presence in
             tabs?.setAccessoryPresence(presence)

@@ -22,7 +22,7 @@ final class DiscoverDeeds {
             case .openShelved: String(localized: "Go to Album")
             case .want(let isWanted): DiscoverCopy.want(!isWanted)
             case .get: DiscoverCopy.getIt
-            case .hear(let isOn): isOn ? String(localized: "Stop Preview") : String(localized: "Play Preview")
+            case .hear(let isOn): isOn ? String(localized: "Pause Preview") : String(localized: "Play Preview")
             case .openArtist: String(localized: "Go to Artist")
             case .share: String(localized: "Share")
             case .dismiss: DiscoverCopy.notInterested
@@ -35,7 +35,7 @@ final class DiscoverDeeds {
             case .openShelved: "square.stack"
             case .want(let isWanted): isWanted ? "plus.circle" : "minus.circle"
             case .get: "arrow.down.to.line"
-            case .hear(let isOn): isOn ? "stop.fill" : "play.circle"
+            case .hear(let isOn): isOn ? "pause.fill" : "play.circle"
             case .openArtist: "music.mic"
             case .share: "square.and.arrow.up"
             case .dismiss: "hand.thumbsdown"
@@ -87,16 +87,17 @@ final class DiscoverDeeds {
         AudioPlayer.shared.play(own.tracks, startingAt: 0)
     }
 
-    /// Plays half a minute of every song in a row, or stops when it is this album that is on.
+    /// Plays half a minute of every song in a row, or pauses and goes on when it is this album that is on.
     func hear(_ album: Discover.Album) {
         hearing?.cancel()
-        guard !isHeard(album) else { return PreviewPlayer.shared.stop() }
+        guard !PreviewPlayer.shared.isOn(album: album.id) else {
+            PreviewPlayer.shared.obey(.toggle)
+            return
+        }
         hearing = Task {
             let samples = await DiscoverSamples.shared.samples(of: album.apple)
             guard !Task.isCancelled else { return }
-            let clips = samples.enumerated().compactMap { index, sample in
-                URL(string: sample.url).map { PreviewPlayer.Clip(key: "\(album.id) \(index)", url: $0) }
-            }
+            let clips = samples.enumerated().compactMap { index, sample in Self.clip(sample, titled: sample.title, at: index, of: album) }
             if clips.isEmpty {
                 say(String(localized: "Apple has no preview of “\(album.title)”"), false)
             } else {
@@ -106,7 +107,14 @@ final class DiscoverDeeds {
     }
 
     func isHeard(_ album: Discover.Album) -> Bool {
-        PreviewPlayer.shared.currentKey?.hasPrefix("\(album.id) ") == true
+        PreviewPlayer.shared.isPlaying && PreviewPlayer.shared.isOn(album: album.id)
+    }
+
+    /// Half a minute of the song at `index` of an album, `nil` when Apple has none.
+    static func clip(_ sample: Discover.Sample, titled title: String, at index: Int, of album: Discover.Album) -> PreviewPlayer.Clip? {
+        URL(string: sample.url).map {
+            PreviewPlayer.Clip(key: "\(album.id) \(index)", url: $0, title: title, artist: sample.credit.isEmpty ? album.credit : sample.credit, album: album)
+        }
     }
 
     /// Says no to an album, with a way back.

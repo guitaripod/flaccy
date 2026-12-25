@@ -674,15 +674,15 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc func togglePlayPause(_ sender: Any?) {
-        AudioPlayer.shared.togglePlayPause()
+        if !PreviewPlayer.shared.obey(.toggle) { AudioPlayer.shared.togglePlayPause() }
     }
 
     @objc func nextTrack(_ sender: Any?) {
-        AudioPlayer.shared.nextTrack()
+        if !PreviewPlayer.shared.obey(.next) { AudioPlayer.shared.nextTrack() }
     }
 
     @objc func previousTrack(_ sender: Any?) {
-        AudioPlayer.shared.previousTrack()
+        if !PreviewPlayer.shared.obey(.previous) { AudioPlayer.shared.previousTrack() }
     }
 
     @objc func toggleEqualizer(_ sender: Any?) {
@@ -825,8 +825,9 @@ extension MacAppDelegate: NSMenuItemValidation {
         case #selector(toggleLove(_:)), #selector(showSongVolume(_:)), #selector(songLouder(_:)), #selector(songQuieter(_:)),
              #selector(getInfo(_:)), #selector(editArtwork(_:)):
             return AudioPlayer.shared.currentTrack != nil
-        case #selector(togglePlayPause(_:)), #selector(nextTrack(_:)), #selector(previousTrack(_:)),
-             #selector(toggleShuffle(_:)), #selector(cycleRepeatMode(_:)):
+        case #selector(togglePlayPause(_:)), #selector(nextTrack(_:)), #selector(previousTrack(_:)):
+            return PreviewPlayer.shared.current != nil || !AudioPlayer.shared.queue.isEmpty
+        case #selector(toggleShuffle(_:)), #selector(cycleRepeatMode(_:)):
             return !AudioPlayer.shared.queue.isEmpty
         default:
             return true

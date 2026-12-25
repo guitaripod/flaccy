@@ -7,7 +7,8 @@ import UIKit
 final class DiscoverCoverView: UIView {
 
     private let picture = CoverImageView()
-    private let blank = DiscoverBlankCover()
+    /// The name of an album without a picture, made for the first one that has none.
+    private var blank: DiscoverBlankCover?
     private var loading: Task<Void, Never>?
     private var shown: String?
 
@@ -19,20 +20,8 @@ final class DiscoverCoverView: UIView {
         picture.contentMode = .scaleAspectFill
         picture.clipsToBounds = true
         picture.shapeAsCover(radius: radius)
-        picture.translatesAutoresizingMaskIntoConstraints = false
-        blank.translatesAutoresizingMaskIntoConstraints = false
+        picture.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         addSubview(picture)
-        picture.addSubview(blank)
-        NSLayoutConstraint.activate([
-            picture.topAnchor.constraint(equalTo: topAnchor),
-            picture.leadingAnchor.constraint(equalTo: leadingAnchor),
-            picture.trailingAnchor.constraint(equalTo: trailingAnchor),
-            picture.bottomAnchor.constraint(equalTo: bottomAnchor),
-            blank.topAnchor.constraint(equalTo: topAnchor),
-            blank.leadingAnchor.constraint(equalTo: leadingAnchor),
-            blank.trailingAnchor.constraint(equalTo: trailingAnchor),
-            blank.bottomAnchor.constraint(equalTo: bottomAnchor),
-        ])
     }
 
     @available(*, unavailable)
@@ -43,26 +32,42 @@ final class DiscoverCoverView: UIView {
 
     var image: UIImage? { picture.image }
 
+    /// Whether what is shown is all there will be: the picture, or the name of an album without one.
+    var hasCome: Bool { picture.image != nil || blank?.isHidden == false }
+
     /// Shows the cover of `album` where it is `side` points wide. `meanwhile` stands in until it has come.
     func show(_ album: Discover.Album, side: CGFloat, meanwhile: UIImage? = nil) {
         let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : UITraitCollection.current.displayScale
         let pixels = Int((side * max(scale, 1)).rounded(.up))
         let wanted = album.art.isEmpty ? album.id : "\(album.art)@\(pixels)"
         guard wanted != shown else { return }
-        reset()
+        loading?.cancel()
+        loading = nil
         shown = wanted
-        picture.backgroundColor = album.colour == 0 ? .flaccyFill : UIColor(cover: album.colour)
-        blank.isHidden = !album.art.isEmpty
-        guard !album.art.isEmpty else { return blank.show(album, side: side) }
-        if let held = DiscoverCovers.shared.held(album.art, pixels: pixels) {
+        if album.art.isEmpty || blank != nil { showBlank(album, side: side) }
+        if !album.art.isEmpty, let held = DiscoverCovers.shared.held(album.art, pixels: pixels) {
             take(UIImage(cgImage: held), at: wanted, fades: false)
             return
         }
-        picture.image = meanwhile
+        picture.backgroundColor = album.colour == 0 ? .flaccyFill : UIColor(cover: album.colour)
+        picture.image = album.art.isEmpty ? nil : meanwhile
+        guard !album.art.isEmpty else { return }
         loading = Task { [weak self] in
             guard let cover = await DiscoverCovers.shared.cover(album.art, pixels: pixels), !Task.isCancelled else { return }
             self?.take(UIImage(cgImage: cover), at: wanted, fades: meanwhile == nil)
         }
+    }
+
+    private func showBlank(_ album: Discover.Album, side: CGFloat) {
+        blank?.isHidden = !album.art.isEmpty
+        guard album.art.isEmpty else { return }
+        let sheet = blank ?? DiscoverBlankCover(frame: picture.bounds)
+        if blank == nil {
+            sheet.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            picture.addSubview(sheet)
+            blank = sheet
+        }
+        sheet.show(album, side: side)
     }
 
     private func take(_ cover: UIImage, at wanted: String, fades: Bool) {
@@ -71,11 +76,11 @@ final class DiscoverCoverView: UIView {
         onPicture?(cover)
     }
 
-    func reset() {
+    /// Gives up a picture that is still on its way. One that is there stays until the next takes its place.
+    func rest() {
         loading?.cancel()
         loading = nil
-        shown = nil
-        picture.image = nil
+        if picture.image == nil { shown = nil }
     }
 }
 
@@ -95,43 +100,84 @@ extension UIColor {
     static let discoverLoss = UIColor { $0.userInterfaceStyle == .dark ? .systemRed : UIColor(red: 0.7, green: 0.06, blue: 0.06, alpha: 1) }
 }
 
-/// What the critics gave an album out of 100, in a small dark capsule on its cover.
-final class DiscoverScoreBadge: UIView {
+/// What the critics gave an album out of 100, in a small dark capsule on its cover. Every number is drawn once and is a
+/// picture from then on: a page of albums shows a few dozen of them hundreds of times.
+final class DiscoverScoreBadge: UIImageView {
 
-    private let label = UILabel()
+    private nonisolated struct Face: Hashable, Sendable {
+        let score: Int
+        let category: UIContentSizeCategory
+        let scale: CGFloat
+        let isReversed: Bool
+    }
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        backgroundColor = .black.withAlphaComponent(0.66)
-        layer.cornerCurve = .continuous
-        layer.cornerRadius = 6
+    private static var faces: [Face: UIImage] = [:]
+    private var score = 0
+
+    init() {
+        super.init(frame: .zero)
         isUserInteractionEnabled = false
-        label.font = UIFontMetrics(forTextStyle: .caption1).scaledFont(for: .monospacedDigitSystemFont(ofSize: 12, weight: .bold), maximumPointSize: 17)
-        label.adjustsFontForContentSizeCategory = true
-        label.textColor = .white
-        label.setContentHuggingPriority(.required, for: .horizontal)
-        label.setContentCompressionResistancePriority(.required, for: .horizontal)
-        label.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(label)
-        NSLayoutConstraint.activate([
-            label.topAnchor.constraint(equalTo: topAnchor, constant: 3),
-            label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -3),
-            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
-            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
-        ])
+        contentMode = .center
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitDisplayScale.self]) { (badge: DiscoverScoreBadge, _) in badge.show(badge.score) }
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
     func show(_ score: Int) {
+        self.score = score
         isHidden = score == 0
-        let star = NSTextAttachment(image: UIImage(systemName: "star.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 8.5, weight: .bold))?
-            .withTintColor(.systemYellow, renderingMode: .alwaysOriginal) ?? UIImage())
-        star.bounds = CGRect(x: 0, y: 0.5, width: 9.5, height: 9)
-        let text = NSMutableAttributedString(attachment: star)
-        text.append(NSAttributedString(string: " \(score.formatted())"))
-        label.attributedText = text
+        guard score > 0 else { return }
+        let face = Face(
+            score: score, category: traitCollection.preferredContentSizeCategory, scale: max(traitCollection.displayScale, 1),
+            isReversed: effectiveUserInterfaceLayoutDirection == .rightToLeft
+        )
+        let drawn = Self.faces[face] ?? Self.draw(face, Self.font(traitCollection), Self.star)
+        Self.faces[face] = drawn
+        if image !== drawn { image = drawn }
+    }
+
+    private static func font(_ traits: UITraitCollection) -> UIFont {
+        UIFontMetrics(forTextStyle: .caption1).scaledFont(for: .monospacedDigitSystemFont(ofSize: 12, weight: .bold), maximumPointSize: 17, compatibleWith: traits)
+    }
+
+    private static let star = UIImage(systemName: "star.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 8.5, weight: .bold))?
+        .withTintColor(.systemYellow, renderingMode: .alwaysOriginal)
+
+    /// Draws every score there is away from the main thread, before a page of albums needs them one by one.
+    static func drawAhead(for view: UIView) {
+        let traits = view.traitCollection
+        let faces = (1...100).map { score in
+            Face(score: score, category: traits.preferredContentSizeCategory, scale: max(traits.displayScale, 1), isReversed: view.effectiveUserInterfaceLayoutDirection == .rightToLeft)
+        }.filter { Self.faces[$0] == nil }
+        guard !faces.isEmpty else { return }
+        let (font, star) = (font(traits), star)
+        Task {
+            let drawn = await drawn(faces, font, star)
+            Self.faces.merge(drawn) { known, _ in known }
+        }
+    }
+
+    @concurrent
+    private nonisolated static func drawn(_ faces: [Face], _ font: UIFont, _ star: UIImage?) async -> [Face: UIImage] {
+        Dictionary(uniqueKeysWithValues: faces.map { ($0, draw($0, font, star)) })
+    }
+
+    private nonisolated static func draw(_ face: Face, _ font: UIFont, _ symbol: UIImage?) -> UIImage {
+        let number = NSAttributedString(string: face.score.formatted(), attributes: [.font: font, .foregroundColor: UIColor.white])
+        let words = number.size()
+        let star = CGSize(width: 9.5, height: 9)
+        let gap: CGFloat = 3.5
+        let size = CGSize(width: (12 + star.width + gap + words.width).rounded(.up), height: (6 + font.lineHeight).rounded(.up))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = face.scale
+        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            UIColor.black.withAlphaComponent(0.66).setFill()
+            UIBezierPath(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 6).fill()
+            let baseline = 3 + font.ascender
+            symbol?.draw(in: CGRect(x: face.isReversed ? size.width - 6 - star.width : 6, y: baseline - star.height - 0.5, width: star.width, height: star.height))
+            number.draw(at: CGPoint(x: face.isReversed ? 6 : 6 + star.width + gap, y: 3))
+        }
     }
 }
 
@@ -162,29 +208,28 @@ final class DiscoverCornerButton: UIButton {
     }
 
     var job = Job.want {
-        didSet { dress(animated: oldValue != job && window != nil) }
+        didSet { if oldValue != job { dress(animated: window != nil) } }
     }
 
+    /// How large the part a finger may press is.
+    static let reach: CGFloat = 44
+
+    override var intrinsicContentSize: CGSize { CGSize(width: Self.reach, height: Self.reach) }
+
     override init(frame: CGRect) {
-        super.init(frame: frame)
+        super.init(frame: CGRect(x: frame.minX, y: frame.minY, width: Self.reach, height: Self.reach))
+        for direction in [NSLayoutConstraint.Axis.horizontal, .vertical] {
+            setContentHuggingPriority(.required, for: direction)
+            setContentCompressionResistancePriority(.required, for: direction)
+        }
         disc.isUserInteractionEnabled = false
         disc.layer.cornerRadius = Self.side / 2
-        disc.translatesAutoresizingMaskIntoConstraints = false
+        disc.frame = bounds.insetBy(dx: (Self.reach - Self.side) / 2, dy: (Self.reach - Self.side) / 2)
         symbol.contentMode = .center
         symbol.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 13, weight: .bold)
-        symbol.translatesAutoresizingMaskIntoConstraints = false
+        symbol.frame = disc.bounds
         addSubview(disc)
         disc.addSubview(symbol)
-        NSLayoutConstraint.activate([
-            widthAnchor.constraint(equalToConstant: 44),
-            heightAnchor.constraint(equalToConstant: 44),
-            disc.widthAnchor.constraint(equalToConstant: Self.side),
-            disc.heightAnchor.constraint(equalToConstant: Self.side),
-            disc.centerXAnchor.constraint(equalTo: centerXAnchor),
-            disc.centerYAnchor.constraint(equalTo: centerYAnchor),
-            symbol.centerXAnchor.constraint(equalTo: disc.centerXAnchor),
-            symbol.centerYAnchor.constraint(equalTo: disc.centerYAnchor),
-        ])
         dress(animated: false)
         isAccessibilityElement = false
     }

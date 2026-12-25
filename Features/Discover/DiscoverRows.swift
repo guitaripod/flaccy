@@ -162,7 +162,7 @@ final class DiscoverRowView: UIView {
     }
 
     func reset() {
-        cover.reset()
+        cover.rest()
         onOpen = nil
         onCorner = nil
         menu = nil
