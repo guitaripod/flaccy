@@ -1,0 +1,9 @@
+{
+  "name": "Flaccy 2.5: an album a day, picked on the device",
+  "type": "APP_ENHANCEMENTS",
+  "description": "Flaccy plays a listener's own music at full quality on iPhone, iPad, Mac and Apple Watch. Version 2.5 adds Discover, the music they do not own yet. It picks one album a day from the music they play, says why, shows what the critics said and plays half a minute of its songs. Shelves of new, coming and highly rated records follow, and Get It leads to the shops that sell the files. The matching runs on the device against a catalog everyone gets alike, with no account. An in-app event marks the new year with an album a day.",
+  "publish-start-date": "2027-01-01T09:00:00Z",
+  "publish-end-date": "2027-01-31T09:00:00Z",
+  "device-families": "IPHONE,IPAD,APPLE_WATCH,MAC",
+  "notes": "Solo developer. 2.5.0 is live on iPhone and iPad. The in-app event is \"An Album a Day in 2027\"."
+}

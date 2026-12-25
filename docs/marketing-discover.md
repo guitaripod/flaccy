@@ -86,5 +86,5 @@ Read again with `libra app flaccy --markdown` ("First-run funnel" and "Retention
 ## Later, if it works
 
 - A partner tag on the stores that pay one. The list is in one place (`DiscoverStores.swift`, `stores.rs`), and the accounts have to be opened by the founder.
-- An in-app event for a week of prize winners or the critics' year, after the pattern of `store/events/flaccy-2/`.
+- Another in-app event, for a week of prize winners or the critics' year. The first, "An Album a Day in 2027" (`store/events/album-a-day/`, 1 to 31 January), goes to review once 2.5.0 is live.
 - A custom product page with Discover's picture first, for searches such as "new music releases" and "album recommendations".
