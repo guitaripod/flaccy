@@ -45,7 +45,7 @@ final class TVButtonRow: UIStackView {
     private func fit() {
         let buttons = arrangedSubviews.compactMap { $0 as? TVButton }
         buttons.forEach { $0.isTight = false }
-        let width = buttons.reduce(0) { $0 + $1.intrinsicContentSize.width } + roomySpacing * CGFloat(max(buttons.count - 1, 0))
+        let width = buttons.reduce(0) { $0 + $1.wantedWidth } + roomySpacing * CGFloat(max(buttons.count - 1, 0))
         let isTight = width > room
         buttons.forEach { $0.isTight = isTight }
         spacing = isTight ? 20 : roomySpacing

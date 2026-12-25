@@ -100,10 +100,15 @@ final class TVButton: UIButton {
         configuration?.image = symbol.flatMap { UIImage(systemName: $0) }
     }
 
+    /// How wide the button is when nothing presses it. A round one says so in a constraint, which a button's own sizes leave out.
+    var wantedWidth: CGFloat {
+        if case .round(let side) = style { side } else { intrinsicContentSize.width }
+    }
+
     /// Moves the button's sides in when its label would otherwise be cut in `room`.
     func fit(_ room: CGFloat) {
         isTight = false
-        isTight = intrinsicContentSize.width > room
+        isTight = wantedWidth > room
     }
 
     /// Gives the button its menu. One that takes the place of an open menu would lead the focus back to its first line, so it waits
@@ -146,9 +151,12 @@ final class TVButton: UIButton {
         alpha = isEnabled ? 1 : 0.4
         accessibilityTraits = isOn ? [.button, .selected] : .button
         layer.shadowOpacity = focused ? 0.45 : 0
-        let scale: CGFloat = isHighlighted ? 1 : focused ? 1.08 : 1
+        let scale: CGFloat = isHighlighted || !focused ? 1 : 1 + growth
         transform = CGAffineTransform(scaleX: scale, y: scale)
     }
+
+    /// How much the button grows under the focus: a long one by less, so that it stays off its neighbours.
+    private var growth: CGFloat { min(0.08, 24 / max(bounds.width, 1)) }
 
     private func showSpinner(focused: Bool) {
         guard isBusy else {
