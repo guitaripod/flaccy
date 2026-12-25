@@ -437,18 +437,28 @@ final class TVPlayerViewController: UIViewController {
         setResting(false, duration: animated ? 0.3 : 0)
     }
 
-    /// The controls stay where they are, too faint to see, since a view that is gone cannot keep the focus.
+    /// The controls stay where they are behind a mask that lets nothing through, since a view that is gone or has no alpha
+    /// cannot keep the focus, and one that is only very faint still shows on a dark screen.
     private func setResting(_ rests: Bool, duration: TimeInterval) {
+        let fading: [UIView] = [scrubber, controls]
+        for part in fading where part.mask == nil {
+            let mask = UIView(frame: part.bounds.insetBy(dx: -400, dy: -400))
+            mask.backgroundColor = .black
+            mask.alpha = rests ? 1 : 0
+            part.mask = mask
+        }
         let height = view.bounds.height
         let grown: CGFloat = isPlace ? 1.35 : 1.3
         let middle = height / 2 - 60 - column.frame.minY
         let move = CGAffineTransform(translationX: 0, y: middle - coverSide / 2).scaledBy(x: grown, y: grown)
         UIView.animate(withDuration: duration, delay: 0, options: [.curveEaseInOut, .allowUserInteraction, .beginFromCurrentState]) {
-            self.scrubber.alpha = rests ? 0.02 : 1
-            self.controls.alpha = rests ? 0.02 : 1
+            for part in fading { part.mask?.alpha = rests ? 0 : 1 }
             self.cover.transform = rests ? move : .identity
             self.words.transform = rests ? CGAffineTransform(translationX: 0, y: middle + self.coverSide * grown / 2 + 34 - self.coverSide - 28) : .identity
             if self.isPlace { self.tabBarController?.tabBar.alpha = rests ? 0 : 1 }
+        } completion: { [weak self] _ in
+            guard self?.isResting == false else { return }
+            for part in fading { part.mask = nil }
         }
     }
 }
