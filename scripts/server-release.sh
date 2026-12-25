@@ -689,10 +689,16 @@ step_release_notes() {
     fi
 }
 
+### git-subtree calls itself once per commit in a row, and the usual 8 MB of stack run out in this history.
+split_history() (
+    ulimit -s unlimited 2>/dev/null || true
+    git -C "$(git -C "$APP_DIR" rev-parse --show-toplevel)" subtree split -q --prefix="$(app_prefix)" HEAD
+)
+
 ensure_split_sha() {
     [[ -n "$SPLIT_SHA" ]] && return 0
     detail "splitting $(app_prefix) out of the monorepo history"
-    SPLIT_SHA="$(git -C "$(git -C "$APP_DIR" rev-parse --show-toplevel)" subtree split -q --prefix="$(app_prefix)" HEAD)" \
+    SPLIT_SHA="$(split_history)" \
         || { problem "git subtree split failed"; return 1; }
 }
 
