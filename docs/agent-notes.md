@@ -371,6 +371,8 @@ Flaccy adapts only when linked against the iOS 27.1 SDK (Xcode 27.1; `xcrun vtoo
   - A `.fullScreen` presentation takes the presenting view out of its window, so a toast goes to the window itself.
   - A cell filled inside a list's animated apply can leave hidden stack views standing: fill it in `UIView.performWithoutAnimation`.
   - `UICollectionView.reloadIndexTitles`, haptics and a web view do not exist there; links are a QR code (`TVLinkViewController`).
+  - A label's own shrinking (`adjustsFontSizeToFitWidth`) over two lines loses the second one in Thai, so the paywall measures its headline (`TVPaywallViewController.fitHeadline`).
+- **Long words.** Buttons side by side stand in a `TVButtonRow` that knows its room and draws their sides in where the labels would be cut; one alone calls `TVButton.fit`. The paywall puts Restore on a line of its own, and a plan's badge leaves when it takes the name's room. Look at Russian, Polish, Thai and Indonesian first, with `--posed-prices` for the paywall.
 
 ## Flaccy Server on Windows (2026-12-22)
 
