@@ -172,6 +172,9 @@ final class TVPlayerViewController: UIViewController {
         observers.append(NotificationCenter.default.addObserver(forName: AudioPlayer.playbackProgressDidChange, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.showTime() }
         })
+        observers.append(NotificationCenter.default.addObserver(forName: AudioPlayer.volumeDidChange, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.controls.refreshVolume() }
+        })
     }
 
     private func showTrack(animated: Bool = true) {

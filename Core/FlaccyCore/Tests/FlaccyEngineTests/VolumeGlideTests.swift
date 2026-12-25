@@ -1,11 +1,11 @@
-#if os(macOS)
+#if os(macOS) || os(tvOS)
 import AVFoundation
 import FlaccyCore
 import XCTest
 @testable import FlaccyEngine
 
 /// A level another device sends is known at once, reached by the sound in small steps, and dropped when a hand on this
-/// Mac's own slider says otherwise. Runs on the person's own defaults, so it puts the volume back.
+/// device's own slider says otherwise. Runs on the person's own defaults, so it puts the volume back.
 final class VolumeGlideTests: XCTestCase {
 
     @MainActor func testALevelFromAnotherDeviceIsReachedWithoutAStep() async throws {

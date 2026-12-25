@@ -50,7 +50,7 @@ protocol AudioPlaying: AnyObject {
     func moveInQueue(from sourceIndex: Int, to destinationIndex: Int)
     func insertNext(_ track: Track)
     func addToQueue(_ track: Track)
-    #if os(macOS)
+    #if os(macOS) || os(tvOS)
     var volume: Float { get set }
     #endif
     var sleepTimerRemaining: TimeInterval? { get }
@@ -86,7 +86,7 @@ final class AudioPlayer: AudioPlaying {
     static let queueDidChange = PlaybackEngine.queueDidChange
     static let sleepTimerDidUpdate = PlaybackEngine.sleepTimerDidUpdate
     static let queueRestoreDidFinish = PlaybackEngine.queueRestoreDidFinish
-    #if os(macOS)
+    #if os(macOS) || os(tvOS)
     static let volumeDidChange = PlaybackEngine.volumeDidChange
     #endif
 

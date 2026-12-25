@@ -29,7 +29,7 @@ final class PlayOnPresencePublisher {
             PlaybackEngine.trackDidChange, PlaybackEngine.queueDidChange, PlaybackEngine.shuffleRepeatDidChange,
             PlaybackEngine.sleepTimerDidUpdate, PlaybackEngine.queueRestoreDidFinish,
         ]
-        #if os(macOS)
+        #if os(macOS) || os(tvOS)
         changes.append(PlaybackEngine.volumeDidChange)
         #endif
         for name in changes {
@@ -123,7 +123,7 @@ final class PlayOnPresencePublisher {
         now.name = service.ownName
         now.kind = PlayOnService.ownKind
         now.durationMs = current == nil ? 0 : Int64((engine.duration * 1000).rounded())
-        #if os(macOS)
+        #if os(macOS) || os(tvOS)
         now.volume = Double(engine.volume)
         #endif
         now.shuffle = engine.shuffleEnabled
@@ -179,7 +179,7 @@ final class PlayOnPresencePublisher {
     }
 
     private static var caps: [String] {
-        #if os(macOS)
+        #if os(macOS) || os(tvOS)
         ["volume", "queue", "sleep"]
         #else
         ["queue", "sleep"]

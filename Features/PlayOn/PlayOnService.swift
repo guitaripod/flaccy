@@ -30,6 +30,8 @@ final class PlayOnService {
 
     /// How a platform shows what Play On has to say, set by the app at launch.
     var present: (@MainActor (String, NoticeStyle) -> Void)?
+    /// Told the level another device has just given this one's player, from 0 to 1.
+    var levelWasTurned: (@MainActor (Double) -> Void)?
 
     private(set) var isOnline = false
     private(set) var target: String?

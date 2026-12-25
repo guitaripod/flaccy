@@ -132,7 +132,7 @@ extension PlaybackEngine {
         let player = AVQueuePlayer(items: [item])
         player.automaticallyWaitsToMinimizeStalling = false
         player.actionAtItemEnd = sleepAtEndOfTrack ? .pause : .advance
-        #if os(macOS)
+        #if os(macOS) || os(tvOS)
         player.volume = volume
         #endif
         installTimeControlObservation(on: player)

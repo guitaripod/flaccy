@@ -146,7 +146,7 @@ final class PlayOnRoutedPlayer: AudioPlaying {
     func songTimesDidChange() { local.songTimesDidChange() }
     var trackURLsInUse: [URL] { local.trackURLsInUse }
 
-    #if os(macOS)
+    #if os(macOS) || os(tvOS)
     var volume: Float {
         get { remote ? Float(service.remoteVolume ?? 0) : local.volume }
         set {

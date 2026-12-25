@@ -233,7 +233,7 @@ Play On is how one device shows what the person's other devices play, moves the 
  "format":"FLAC · 24/96","sleep":{"endsAtMs":1766160000000}|{"endOfSong":true}|null,"caps":["volume","queue","sleep"]}
 ```
 
-`kind` is `iphone`, `ipad`, `mac`, `linux` or `other`. `volume` is the player's own level from 0 to 1, not the system's. `queueId` changes whenever the queue is replaced and `rev` counts the edits since; `index` and `count` are the place in the queue and its length; `next` is up to the next 20 songs. `context.kind` is `album`, `artist`, `playlist`, `genre`, `station`, `search` or `songs`. `caps` lists what the device accepts besides the transport: a device without `volume` hides the slider.
+`kind` is `iphone`, `ipad`, `mac`, `tv`, `linux` or `other`. `volume` is the player's own level from 0 to 1, not the system's; a Mac, an Apple TV and the Linux client have one, an iPhone and an iPad do not. `queueId` changes whenever the queue is replaced and `rev` counts the edits since; `index` and `count` are the place in the queue and its length; `next` is up to the next 20 songs. `context.kind` is `album`, `artist`, `playlist`, `genre`, `station`, `search` or `songs`. `caps` lists what the device accepts besides the transport: a device without `volume` hides the slider.
 
 A device's position now is `positionMs + (serverNow − at)` while it plays, capped at `durationMs`, where `serverNow` is the receiver's clock plus the largest `at − received` seen on this connection. A frame replayed to a new socket can be minutes old, so a client that wants to control a device first sends it `playon.refresh`.
 
@@ -265,7 +265,7 @@ A device's position now is `positionMs + (serverNow − at)` while it plays, cap
 
 **Choosing a device.** A list of devices is driven by one of them: the device itself, or the one it controls. Choosing another device moves the driven device's music there when it plays, or when it is paused and the chosen device has nothing loaded; otherwise the person takes control of the chosen device as it is, and neither device's music changes (`Choice` in both models). A device that loads moved music stops controlling another.
 
-Rate: a client sends seeks when a scrub ends, volume at once and then at most four times a second, the last level always (a computer reaches a level it is sent over a fifth of a second, so it is not heard as steps), and nothing while a slider is held.
+Rate: a client sends seeks when a scrub ends, volume at once and then at most four times a second, the last level always (a computer or an Apple TV reaches a level it is sent over a fifth of a second, so it is not heard as steps), and nothing while a slider is held.
 
 ## 10. Storage
 

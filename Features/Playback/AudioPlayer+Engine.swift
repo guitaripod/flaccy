@@ -20,7 +20,7 @@ extension AudioPlayer {
         set { engine.autoplaySimilarWhenQueueEnds = newValue }
     }
 
-    #if os(macOS)
+    #if os(macOS) || os(tvOS)
     var volume: Float {
         get { engine.volume }
         set { engine.volume = newValue }

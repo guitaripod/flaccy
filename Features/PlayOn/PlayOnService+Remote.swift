@@ -264,7 +264,7 @@ extension PlayOnService {
             center.post(name: PlaybackEngine.shuffleRepeatDidChange, object: nil)
         }
         if force || snapshot.sleep != old.sleep { center.post(name: PlaybackEngine.sleepTimerDidUpdate, object: nil) }
-        #if os(macOS)
+        #if os(macOS) || os(tvOS)
         if force || snapshot.volume != old.volume { center.post(name: PlaybackEngine.volumeDidChange, object: nil) }
         #endif
         if target != nil { center.post(name: PlaybackEngine.playbackProgressDidChange, object: nil) }

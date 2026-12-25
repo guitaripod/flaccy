@@ -18,6 +18,10 @@ final class TVRouter {
         TVToast.show(message, style: style, at: root?.placeForMessages ?? .init(), in: window)
     }
 
+    func showVolume(_ level: Double) {
+        TVVolumeView.show(level, atFoot: root?.placeForMessages.isAtFoot ?? false, in: window)
+    }
+
     /// Lets the light behind the library take a cover's colours.
     func light(_ cover: TVCover.Key?) {
         guard let cover else { return }

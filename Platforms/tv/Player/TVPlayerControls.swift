@@ -20,11 +20,12 @@ final class TVPlayerControls: UIView {
     private lazy var queue = TVButton(nil, symbol: "list.bullet", style: .round(68)) { [weak self] in self?.onPanel?(.queue) }
     private lazy var sleep = TVButton(nil, symbol: "moon.zzz", style: .round(68))
     private lazy var devices = TVButton(nil, symbol: PlayOnCopy.buttonSymbol, style: .round(68)) { [weak self] in self?.onPanel?(.devices) }
+    private lazy var volume = TVButton(nil, symbol: "speaker.wave.3.fill", style: .round(68))
     private lazy var more = TVButton(nil, symbol: "ellipsis", style: .round(68))
     private let name = UILabel.tv(font: TVFont.small, color: TVColor.secondInk, alignment: .center)
 
     private var transport: [TVButton] { [shuffle, previous, play, forward, again] }
-    private var extras: [TVButton] { [love, lyrics, queue, devices, sleep, more] }
+    private var extras: [TVButton] { [love, lyrics, queue, devices, volume, sleep, more] }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -36,7 +37,7 @@ final class TVPlayerControls: UIView {
         addSubview(column)
         column.pin(to: self)
         name.heightAnchor.constraint(equalToConstant: 32).isActive = true
-        for button in [sleep, more] { button.showsMenuAsPrimaryAction = true }
+        for button in [volume, sleep, more] { button.showsMenuAsPrimaryAction = true }
         refresh()
     }
 
@@ -53,7 +54,7 @@ final class TVPlayerControls: UIView {
             (play, player.isPlaying ? String(localized: "Pause") : HomeCopy.play), (forward, String(localized: "Next Track")),
             (again, repeatName(player.repeatMode)), (love, isLoved ? String(localized: "Unlove") : String(localized: "Love")),
             (lyrics, String(localized: "Lyrics")), (queue, String(localized: "Up Next")), (devices, PlayOnCopy.title),
-            (sleep, sleepName), (more, HomeCopy.more),
+            (volume, volumeName), (sleep, sleepName), (more, HomeCopy.more),
         ]
     }
 
@@ -97,10 +98,45 @@ final class TVPlayerControls: UIView {
         sleep.isOn = sleeps
         sleep.set(nil, symbol: sleeps ? "moon.zzz.fill" : "moon.zzz")
         sleep.offer(sleepMenu(isOn: sleeps))
+        refreshVolume()
         more.offer(track.map { TVTrackMenu.playerMenu(for: $0) })
         for button in [love, more] { button.isEnabled = track != nil }
         for (button, name) in names { button.accessibilityLabel = name }
         nameFocused()
+    }
+
+    /// The level of whatever plays the music: this Apple TV's own, or that of the device it controls, nil when that has none.
+    private var level: Double? {
+        let service = PlayOnService.shared
+        return service.target == nil ? Double(AudioPlayer.shared.volume) : service.remoteVolume
+    }
+
+    private var volumeName: String {
+        [String(localized: "Volume"), TVVolumeView.words(level ?? 0)].joinedByDots()
+    }
+
+    /// Follows the level alone, which a finger on another device's slider changes several times a second.
+    func refreshVolume() {
+        let level = level
+        volume.isHidden = level == nil
+        guard let level else { return }
+        volume.set(nil, symbol: TVVolumeView.symbol(level))
+        volume.accessibilityLabel = volumeName
+        volume.offer(volumeMenu(at: level))
+        nameFocused()
+    }
+
+    private func volumeMenu(at level: Double) -> UIMenu {
+        let lines = [1, 0.8, 0.6, 0.4, 0.2, 0].map { step in
+            UIAction(
+                title: step == 0 ? String(localized: "Mute") : TVVolumeView.words(step), image: UIImage(systemName: TVVolumeView.symbol(step)),
+                state: TVVolumeView.words(step) == TVVolumeView.words(level) ? .on : .off
+            ) { _ in
+                AudioPlayer.shared.volume = Float(step)
+                TVRouter.shared.showVolume(step)
+            }
+        }
+        return UIMenu(title: volumeName, children: lines)
     }
 
     private func sleepMenu(isOn: Bool) -> UIMenu {
