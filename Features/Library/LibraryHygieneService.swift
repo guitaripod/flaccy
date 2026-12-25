@@ -59,7 +59,7 @@ nonisolated enum LibraryHygieneService {
             }
             for url in loserURLs {
                 do {
-                    try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+                    try FileManager.default.discardItem(at: url)
                 } catch {
                     MidgarLog.error("Trash failed for \(url.lastPathComponent): \(error.localizedDescription)", category: .content)
                 }

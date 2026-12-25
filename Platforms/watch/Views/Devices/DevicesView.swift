@@ -94,6 +94,7 @@ extension WristRemote.Device {
         switch kind {
         case .iphone: "iphone"
         case .ipad: "ipad"
+        case .tv: "appletv"
         case .mac: "laptopcomputer"
         case .linux: "pc"
         case .other: "hifispeaker"

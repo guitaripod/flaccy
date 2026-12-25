@@ -9,6 +9,7 @@ import UserNotifications
 /// Consent lives in UserDefaults on purpose: a reinstall also resets
 /// notification authorization, so asking again is right. The second look's
 /// reminder goes only to someone who agreed under the wording that names it.
+/// An Apple TV shows no notifications, so nothing is ever scheduled there.
 final class TrialReminderScheduler {
 
     static let shared = TrialReminderScheduler()
@@ -47,6 +48,9 @@ final class TrialReminderScheduler {
     /// Requests alert and sound authorization; on a grant the reminders are
     /// scheduled at once, on a denial the toggle stays off so Settings can say so.
     func enable() async -> Bool {
+        #if os(tvOS)
+        return false
+        #else
         let granted: Bool
         do {
             granted = try await center.requestAuthorization(options: [.alert, .sound])
@@ -63,6 +67,7 @@ final class TrialReminderScheduler {
         MidgarLog.info("Trial reminders enabled", category: .purchases)
         await refresh()
         return true
+        #endif
     }
 
     func disable() {
@@ -125,6 +130,9 @@ final class TrialReminderScheduler {
     /// calendar components so a device asleep at that minute still delivers it
     /// next.
     static func requests(for reminders: [TrialRunway.Reminder], welcomeBackEnds: Date) -> [UNNotificationRequest] {
+        #if os(tvOS)
+        []
+        #else
         reminders.map { reminder in
             let content = UNMutableNotificationContent()
             content.title = title(for: reminder.kind)
@@ -139,6 +147,7 @@ final class TrialReminderScheduler {
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
             return UNNotificationRequest(identifier: reminder.kind.rawValue, content: content, trigger: trigger)
         }
+        #endif
     }
 
     private static func title(for kind: TrialRunway.Reminder.Kind) -> String {

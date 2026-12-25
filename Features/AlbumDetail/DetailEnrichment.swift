@@ -1,4 +1,4 @@
-#if canImport(UIKit)
+#if os(iOS)
 import UIKit
 #else
 import Foundation
@@ -8,7 +8,7 @@ import Foundation
 /// app's Liquid Glass language with a Reduce Transparency fallback.
 enum DetailChip {
 
-#if canImport(UIKit)
+#if os(iOS)
 
     /// A rounded glass capsule label used for genre tags.
     static func genre(_ text: String) -> UIView {

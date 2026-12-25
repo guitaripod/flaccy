@@ -39,6 +39,7 @@ let package = Package(
     name: "FlaccyCore",
     platforms: [
         .iOS(.v18),
+        .tvOS(.v18),
         .watchOS(.v11),
         .macOS(.v15),
     ],

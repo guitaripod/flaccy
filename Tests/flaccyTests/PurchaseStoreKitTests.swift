@@ -6,7 +6,11 @@ import StoreKitTest
 import Testing
 import UIKit
 
+#if os(tvOS)
+@testable import Flaccy
+#else
 @testable import flaccy
+#endif
 
 /// Buys every plan through `PurchaseManager` on a `MidgarStore` with Flaccy's own configuration against
 /// `Flaccy.storekit`, the file the scheme runs with, so the products, the welcome-back lifetime and the mapping from
@@ -16,16 +20,16 @@ import UIKit
 @MainActor
 @Suite(.serialized, .timeLimit(.minutes(2)))
 struct PurchaseStoreKitTests {
-    private struct Harness {
+    struct Harness {
         let store: MidgarStore
         let manager: PurchaseManager
         let session: SKTestSession
     }
 
-    private static let configurationURL = Bundle(for: SecondLookTests.self).url(forResource: "Flaccy", withExtension: "storekit")
+    private static let configurationURL = Bundle(for: LedgerStub.self).url(forResource: "Flaccy", withExtension: "storekit")
         ?? URL(fileURLWithPath: "Flaccy.storekit")
 
-    private func makeHarness(configuration: URL = Self.configurationURL) async throws -> Harness {
+    func makeHarness(configuration: URL = Self.configurationURL) async throws -> Harness {
         let session = try SKTestSession(contentsOf: configuration)
         session.resetToDefaultState()
         session.clearTransactions()
@@ -259,7 +263,7 @@ struct PurchaseStoreKitTests {
         return manager.state == .purchased(.lifetime)
     }
 
-    private func eventually(timeout: Duration = .seconds(10), _ condition: () async -> Bool) async -> Bool {
+    func eventually(timeout: Duration = .seconds(10), _ condition: () async -> Bool) async -> Bool {
         let clock = ContinuousClock()
         let deadline = clock.now.advanced(by: timeout)
         while clock.now < deadline {

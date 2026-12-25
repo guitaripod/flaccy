@@ -54,6 +54,7 @@ enum PlayOnCopy {
         switch PlayOnService.ownKind {
         case .mac: String(localized: "This Mac")
         case .ipad: String(localized: "This iPad")
+        case .tv: String(localized: "This Apple TV")
         default: String(localized: "This iPhone")
         }
     }
@@ -63,6 +64,7 @@ enum PlayOnCopy {
         case .iphone: "iphone"
         case .ipad: "ipad"
         case .mac: "laptopcomputer"
+        case .tv: "appletv"
         case .linux: "pc"
         case .other: "hifispeaker"
         }

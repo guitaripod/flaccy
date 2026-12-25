@@ -127,7 +127,7 @@ final class AudioPlayer: AudioPlaying {
     }
 
     private func registerLifecycleObservers() {
-        #if os(iOS)
+        #if canImport(UIKit)
         NotificationCenter.default.addObserver(
             self, selector: #selector(handleWillResignActive), name: UIApplication.willResignActiveNotification, object: nil
         )

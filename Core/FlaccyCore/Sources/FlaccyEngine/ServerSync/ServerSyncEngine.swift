@@ -56,6 +56,8 @@ public struct ServerSyncConnection: Sendable, Equatable {
     public var userID: String
     public var role: ServerRole
     public var imported: ServerSyncImportReport
+    /// Where this same server was reached until now, when it is joined again at another of its addresses.
+    public var movedFrom: URL?
 }
 
 /// Syncs the library database with one Flaccy Server: the playlists, loves, lyric offsets, settings and play history of the person.

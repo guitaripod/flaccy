@@ -25,7 +25,9 @@ enum RemoteDownloadAnnouncer {
         let message = outcome.reason.map {
             RemoteCopy.downloadFailed(done: outcome.downloaded, total: outcome.total, reason: $0)
         } ?? RemoteCopy.downloaded(outcome.downloaded)
-        #if canImport(UIKit)
+        #if os(tvOS)
+        TVRouter.shared.toast(message, style: failed ? .error : .success)
+        #elseif canImport(UIKit)
         UINotificationFeedbackGenerator().notificationOccurred(failed ? .error : .success)
         ToastView.show(message, in: window, style: failed ? .error : .success)
         #else

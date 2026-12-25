@@ -62,8 +62,7 @@ final class LibraryGate {
     }
 
     private static var freeSpace: Int64? {
-        let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-        let values = try? folder?.resourceValues(forKeys: [.volumeAvailableCapacityKey])
+        let values = try? AppFolders.support.deletingLastPathComponent().resourceValues(forKeys: [.volumeAvailableCapacityKey])
         return values?.volumeAvailableCapacity.map(Int64.init)
     }
 

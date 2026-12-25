@@ -19,8 +19,7 @@ nonisolated enum LibraryPaths {
     /// The Documents folder, looked up once: it cannot move while the app
     /// runs, and every row of every library load asks for it through
     /// `Track.from`, where asking `FileManager` each time cost a launch seconds.
-    private static let documentsRoot =
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].standardizedFileURL
+    private static let documentsRoot = AppFolders.documents
     #endif
 
     /// The root as a plain path. `URL.path` is string work; `standardizedFileURL`

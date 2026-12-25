@@ -4,7 +4,7 @@ import FlaccyCore
 
 extension PlaybackEngine {
 
-    #if os(iOS)
+    #if canImport(UIKit)
     /// Registers the audio session handlers. The session posts on whichever thread it likes, so every handler is
     /// `nonisolated`: Swift 6 traps a main-actor `@objc` entry the moment it runs elsewhere. Each reads what it needs
     /// from the notification and then hops to the main queue.

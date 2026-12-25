@@ -12,7 +12,7 @@ nonisolated final class EqualizerStore: @unchecked Sendable {
     private static let writeDelay: TimeInterval = 0.5
 
     init(directory: URL? = nil) {
-        let base = directory ?? (FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let base = directory ?? (AppFolders.support
             .appendingPathComponent("flaccy", isDirectory: true))
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         url = base.appendingPathComponent("equalizer.json")

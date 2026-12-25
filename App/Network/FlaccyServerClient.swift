@@ -130,11 +130,11 @@ actor FlaccyServerClient: ServerSyncTransport {
         return session.webSocketTask(with: call)
     }
 
-    private nonisolated static func escaped(_ segment: String) -> String {
+    nonisolated static func escaped(_ segment: String) -> String {
         segment.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? segment
     }
 
-    private func request(
+    func request(
         _ method: String, _ path: String, query: [URLQueryItem] = [], incarnation: String? = nil,
         timeout: TimeInterval = FlaccyServerClient.callTimeout
     ) throws -> URLRequest {
@@ -153,7 +153,7 @@ actor FlaccyServerClient: ServerSyncTransport {
         return call
     }
 
-    private func decode<T: Decodable>(_ type: T.Type, from call: URLRequest) async throws -> T {
+    func decode<T: Decodable>(_ type: T.Type, from call: URLRequest) async throws -> T {
         let data = try await send(call)
         do {
             return try JSONDecoder().decode(type, from: data)
@@ -162,7 +162,7 @@ actor FlaccyServerClient: ServerSyncTransport {
         }
     }
 
-    private func send(_ call: URLRequest) async throws -> Data {
+    func send(_ call: URLRequest) async throws -> Data {
         let data: Data
         let response: URLResponse
         do {

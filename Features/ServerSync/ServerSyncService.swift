@@ -22,6 +22,8 @@ nonisolated enum ServerSyncService {
     static var platform: String {
         #if os(macOS)
         "macos"
+        #elseif os(tvOS)
+        "tvos"
         #else
         "ios"
         #endif
@@ -31,6 +33,8 @@ nonisolated enum ServerSyncService {
     static var deviceName: String {
         #if os(macOS)
         Host.current().localizedName ?? "Mac"
+        #elseif os(tvOS)
+        TVDeviceName.current
         #else
         DeviceKind.isPad ? "iPad" : "iPhone"
         #endif

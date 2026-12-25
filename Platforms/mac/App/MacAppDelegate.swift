@@ -25,6 +25,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     private var musicOpenedBeforeLaunch: [URL] = []
     /// The word that the music folder is not there, while it is up, which its return takes back.
     private var offlineAlert: NSAlert?
+    private lazy var joinAlert = MacServerJoinAlert { [weak self] in self?.mainWindowController?.window }
 
     static func main() {
         let app = NSApplication.shared
@@ -59,6 +60,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         SongVersions.shared.start()
         DiskCaches.keepTidy()
         installPlayOnNotices()
+        joinAlert.start()
         #if !LEGACY_MAC_HANDOFF
         WidgetShelfPublisher.shared.start()
         #endif

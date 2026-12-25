@@ -29,7 +29,9 @@ extension AudioPlayer {
     private func offerNewMix(of track: Track, playFromStart: @escaping @MainActor () -> Void) {
         let message = String(localized: "New mix of \u{201C}\(track.title)\u{201D}")
         let actionTitle = String(localized: "Play from start")
-        #if canImport(UIKit)
+        #if os(tvOS)
+        MidgarLog.info("\(message). It plays from the next start; \(actionTitle) needs a pointer", category: .playback)
+        #elseif canImport(UIKit)
         guard let window = Self.frontWindow else { return }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         ToastView.showAction(message, actionTitle: actionTitle, in: window, style: .info) {

@@ -12,6 +12,9 @@ import AppKit
 /// pouring out from behind it. A library with no art yet gets Flaccy's waveform in the paywall's palette.
 enum PaywallHeroStage {
 
+    /// The colours of a paywall that has no cover to take them from.
+    static let paletteSeed = "flaccy-lifetime"
+
     static func look(palette: ArtworkPalette, followsCovers: Bool) -> MidgarHeroLook {
         MidgarHeroLook(
             atmosphere: .glow,
@@ -27,7 +30,7 @@ enum PaywallHeroStage {
     /// The sidebar's Flaccy Pro stage: the paywall's light over the listener's own covers, taking each front cover's
     /// colours as the hand moves on.
     static var sidebarLook: MidgarHeroLook {
-        look(palette: ArtworkPaletteExtractor.fallbackPalette(seed: PaywallViewController.paletteSeed), followsCovers: true)
+        look(palette: ArtworkPaletteExtractor.fallbackPalette(seed: paletteSeed), followsCovers: true)
     }
 
     /// The light at the floor of an owner's sidebar: the song that plays as Share Lyrics' bars, live, in the colours

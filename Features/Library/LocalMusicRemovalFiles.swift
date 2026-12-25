@@ -97,7 +97,7 @@ nonisolated enum LocalMusicRemovalFiles {
     private static let pendingKey = "flaccy.localMusicRemoval.pending"
 
     static var holdingRoot: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        AppFolders.support
             .appendingPathComponent("Removing Music", isDirectory: true)
     }
 
@@ -213,7 +213,7 @@ nonisolated enum LocalMusicRemovalFiles {
         for (index, path) in paths.enumerated() {
             let item = root.appendingPathComponent(path)
             do {
-                try FileManager.default.trashItem(at: item, resultingItemURL: nil)
+                try FileManager.default.discardItem(at: item)
                 outcome.removed += 1
                 if path.contains("/") { folders.insert(item.deletingLastPathComponent()) }
             } catch {

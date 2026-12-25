@@ -582,17 +582,21 @@ final class PurchaseManager {
     }
 
     /// Buys the offer's product with the confirmation sheet anchored to `anchor`,
-    /// the paywall's scene or window.
+    /// the paywall's scene or window. An Apple TV shows it over whatever is on the screen.
     func purchase(_ offer: PurchaseOffer, confirmIn anchor: PurchaseAnchor?) async throws -> PurchaseOutcome {
         guard let store else { throw PurchaseFailure.other }
         let productID = offer.storeProduct.id
         let result: MidgarPurchaseResult
         do {
+            #if os(tvOS)
+            result = try await store.purchase(productID)
+            #else
             if let anchor {
                 result = try await store.purchase(productID, confirmIn: anchor)
             } else {
                 result = try await store.purchase(productID)
             }
+            #endif
         } catch let error as MidgarStoreError where PurchaseFailure.isCancellation(error) {
             MidgarLog.info("Purchase cancelled by user", category: .purchases)
             return .cancelled

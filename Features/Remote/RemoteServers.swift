@@ -186,12 +186,13 @@ actor RemoteServers {
         address: String, name: String? = nil, authentication: RemoteAuthentication, serverType: String? = nil, pin: String? = nil
     ) async throws -> RemoteServerRecord {
         let base = try await base(from: address, isExact: serverType != nil)
-        let existing = try list().first { ServerAddress.isSame($0.baseURL, base.absoluteString) && $0.username == authentication.username }
+        let visitor = SubsonicClient(serverID: "", base: base, credentials: authentication.credentials, pin: pin)
+        let hello = try await visitor.ping()
+        let extensions = try await visitor.extensions()
+        try Task.checkCancellation()
+        let existing = try row(of: base, username: authentication.username)
         let id = existing?.id ?? UUID().uuidString.lowercased()
         let probe = SubsonicClient(serverID: id, base: base, credentials: authentication.credentials, pin: pin)
-        let hello = try await probe.ping()
-        let extensions = try await probe.extensions()
-        try Task.checkCancellation()
         try credentialStore.setSecret(authentication.secret, for: id)
         var record = existing ?? RemoteServerRecord(
             id: id,
@@ -213,6 +214,12 @@ actor RemoteServers {
         await announceChange()
         Task { _ = try? await RemoteCatalogSync.shared.sync(serverID: id) }
         return record
+    }
+
+    /// The row a server already has. It is looked up once the server has answered, with nothing awaited before it is saved: two
+    /// adds of one server at the same moment end in one row and never in its songs twice.
+    private func row(of base: URL, username: String) throws -> RemoteServerRecord? {
+        try list().first { ServerAddress.isSame($0.baseURL, base.absoluteString) && $0.username == username }
     }
 
     /// Changes a server's name, address or secret. A new address or secret is checked first.
@@ -252,6 +259,25 @@ actor RemoteServers {
         try database.saveRemoteServer(record)
         await announceChange()
         return record
+    }
+
+    /// Reaches a server at another of its own addresses from now on, once it has answered there. Its songs, sign-in and name stay.
+    func relocate(id: String, to base: URL, pin: String?, secret renewed: String? = nil) async throws {
+        guard var record = try database.fetchRemoteServer(id: id), record.baseURL != base.absoluteString else { return }
+        guard let secret = renewed ?? credentialStore.secret(for: id) else { throw RemoteFailure.keychain }
+        let credentials: SubsonicCredentials = record.auth == .apiKey
+            ? .apiKey(secret)
+            : .password(username: record.username, password: secret)
+        let probe = SubsonicClient(serverID: id, base: base, credentials: credentials, pin: pin)
+        _ = try await probe.ping()
+        if renewed != nil { try credentialStore.setSecret(secret, for: id) }
+        record.baseURL = base.absoluteString
+        record.certificatePin = pin
+        try database.saveRemoteServer(record)
+        clients[id] = probe
+        RemoteAvailability.shared.setReachable(serverID: id, true)
+        RemoteLog.info("Server \(record.name) moved to another of its addresses")
+        await announceChange()
     }
 
     /// Removes a server and everything that came from it: its songs, the playlist places that

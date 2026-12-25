@@ -48,7 +48,9 @@ extension AudioPlayer {
             guard !isPlaying else { return }
         }
         guard !Task.isCancelled, let window = Self.frontWindow else { return }
-        #if canImport(UIKit)
+        #if os(tvOS)
+        TVRouter.shared.toast(TVServerKeeper.shared.removedFrom.map(TVServerCopy.removedTitle) ?? message, style: .error)
+        #elseif canImport(UIKit)
         UINotificationFeedbackGenerator().notificationOccurred(.warning)
         ToastView.show(message, in: window, style: .error)
         #else

@@ -13,6 +13,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private var deferredPaywallObserver: NSObjectProtocol?
     private var mergePresenter: ServerMergePresenter?
     private var movePresenter: ServerMovePresenter?
+    private var joinAlert: ServerJoinAlert?
     private var commandTarget: AppCommandTarget?
     private var sidebar: FlaccySidebar?
     private var cardDock: FloatingCardDock?
@@ -69,6 +70,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         openedAudioFiles = OpenedAudioFiles(library: tabs.library, host: rootVC.view)
         RemoteLaunch.start()
         installPlayOnNotices(in: window)
+        joinAlert = ServerJoinAlert(window: window)
+        joinAlert?.start()
         installFloatingCards(root: rootVC, tabs: tabs)
         #if DEBUG
         RemoteExercise.runIfRequested()

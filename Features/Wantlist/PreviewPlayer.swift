@@ -59,7 +59,7 @@ final class PreviewPlayer {
                 if AudioPlayer.local.isPlaying { PreviewPlayer.shared.stop() }
             }
         }
-        #if os(iOS)
+        #if canImport(UIKit)
         pauseWhenTheSystemDoes()
         #endif
     }
@@ -231,7 +231,7 @@ final class PreviewPlayer {
         NotificationCenter.default.post(name: Self.didChange, object: self)
     }
 
-    #if os(iOS)
+    #if canImport(UIKit)
     /// A call, another app's sound or headphones pulled out silence the clip; this keeps what is shown of it true.
     private func pauseWhenTheSystemDoes() {
         let center = NotificationCenter.default

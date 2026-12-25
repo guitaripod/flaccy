@@ -193,7 +193,7 @@ extension LibraryViewModel {
         let key = currentIndexKey(segment: .artists)
         let canIndex = searchQuery.isEmpty
         let result = await Task.detached(priority: .utility) { () -> ArtistsWarmResult in
-            let items = LibraryViewModel.artists(albums: albums, roster: roster)
+            let items = LibraryListing.artists(albums: albums, roster: roster)
             let playCounts = sort == .mostPlayed ? LibraryViewModel.artistPlayCounts(period: period) : nil
             let lastPlayed = sort == .recentlyPlayed ? LibraryViewModel.artistLastPlayedMap(meta: meta) : nil
             let sorted = LibraryViewModel.sortedArtists(items, sort: sort, playCounts: playCounts, lastPlayed: lastPlayed)
@@ -241,7 +241,7 @@ extension LibraryViewModel {
         }
         let (tracks, albums) = (library.allTracks, library.albums)
         let fetch = Task.detached(priority: .utility) { () -> PlaylistsWarmResult in
-            let playlists = LibraryViewModel.fetchPlaylists()
+            let playlists = LibraryListing.playlists()
             let folders = LibraryViewModel.fetchPlaylistFolders()
             let suggestions = SuggestedPlaylistService.build(pool: CleanLibrarySetting.uniquePool(tracks), albums: albums)
             return PlaylistsWarmResult(playlists: playlists, folders: folders, suggestions: suggestions)

@@ -1,8 +1,8 @@
 import Foundation
 
-#if canImport(UIKit)
+#if os(iOS)
 import UIKit
-#else
+#elseif os(macOS)
 import AppKit
 #endif
 
@@ -35,7 +35,7 @@ enum ImportReplacementAlert {
         String(localized: "The versions you have now stay in Previous Versions for 30 days.")
     }
 
-    #if canImport(UIKit)
+    #if os(iOS)
     static func ask(_ prompt: ImportReplacementPrompt, from presenter: UIViewController?) async -> ImportReplacementChoice {
         guard var top = presenter else { return .keepBoth }
         while let presented = top.presentedViewController { top = presented }
@@ -57,7 +57,7 @@ enum ImportReplacementAlert {
             host.present(alert, animated: true)
         }
     }
-    #else
+    #elseif os(macOS)
     static func ask(_ prompt: ImportReplacementPrompt, in window: NSWindow?) async -> ImportReplacementChoice {
         let alert = NSAlert()
         alert.messageText = title(for: prompt)

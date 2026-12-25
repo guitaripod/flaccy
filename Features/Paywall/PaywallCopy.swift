@@ -321,6 +321,24 @@ extension PaywallCopy {
 
     /// What Flaccy does, Flaccy Server first because it reaches every other device the person owns. The iPhone and iPad list
     /// the AI features where the models are offered and the watch; the Mac lists its menu bar player instead.
+    #if os(tvOS)
+    /// What Flaccy Pro holds on the TV, where Discover, the equalizer and Recap have no page.
+    static var features: [PaywallFeature] { [server, lossless, lyrics, playOn, everyDevice] }
+
+    private static var playOn: PaywallFeature {
+        PaywallFeature(
+            symbolName: PlayOnCopy.buttonSymbol, title: String(localized: "Play On"),
+            detail: String(localized: "Move the music between this Apple TV, your phone and your computer.")
+        )
+    }
+
+    private static var everyDevice: PaywallFeature {
+        PaywallFeature(
+            symbolName: "checkmark.seal", title: String(localized: "One purchase, every device"),
+            detail: String(localized: "iPhone, iPad, Mac, Apple Watch and Apple TV.")
+        )
+    }
+    #else
     static var features: [PaywallFeature] {
         var list = [server, lossless, sound, discover]
         #if os(iOS)
@@ -329,15 +347,18 @@ extension PaywallCopy {
         list += [lyrics, scrobbling, yearInMusic]
         #if os(iOS)
         list.append(watch)
-        #else
+        #elseif os(macOS)
         list.append(menuBar)
         #endif
         return list
     }
+    #endif
 
     private static var server: PaywallFeature {
         #if os(iOS)
         let detail = String(localized: "Flaccy Server plays the music on your computer here, with playlists, loves, plays and song volumes in step.")
+        #elseif os(tvOS)
+        let detail = String(localized: "The music on your computer plays here, with playlists, loves and plays in step on all your devices.")
         #else
         let detail = String(localized: "Share this Mac's library with your iPhone and iPad, with playlists, loves, plays and song volumes in step.")
         #endif
@@ -420,7 +441,7 @@ extension PaywallCopy {
             detail: String(localized: "Sync tracks and play from your wrist, no phone needed.")
         )
     }
-    #else
+    #elseif os(macOS)
     private static var menuBar: PaywallFeature {
         PaywallFeature(
             symbolName: "menubar.dock.rectangle",

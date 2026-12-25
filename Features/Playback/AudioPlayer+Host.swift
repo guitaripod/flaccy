@@ -1,7 +1,7 @@
 import AVFoundation
 import MidgarCore
 import FlaccyCore
-#if os(iOS)
+#if canImport(UIKit)
 import UIKit
 #endif
 
@@ -50,7 +50,7 @@ extension AudioPlayer: PlaybackEngineHost {
 
     @discardableResult
     func activateAudioSession() -> Bool {
-        #if os(iOS)
+        #if canImport(UIKit)
         do {
             try AVAudioSession.sharedInstance().setActive(true)
             return true
@@ -94,7 +94,7 @@ extension AudioPlayer: PlaybackEngineHost {
     /// moment the queue used to be kept, so it is also kept when the music stops there: the point after which iOS may
     /// close the app and Resume would otherwise find nothing.
     private func keepQueueWhenStoppedInBackground() {
-        #if os(iOS)
+        #if canImport(UIKit)
         guard !isPlaying, UIApplication.shared.applicationState == .background else { return }
         engine.saveQueueState()
         #endif

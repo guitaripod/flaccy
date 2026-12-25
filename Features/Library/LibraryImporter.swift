@@ -283,12 +283,16 @@ nonisolated enum LibraryImporter {
     /// bytes land before the old file moves out of the way.
     private static func shortfall(for items: [ImportPlan.Item], at directory: URL) -> StorageShortfall? {
         let needed = items.reduce(Int64(0)) { $0 + ($1.size ?? 0) }
-        guard needed > 0,
-              let available = try? directory.resourceValues(
-                forKeys: [.volumeAvailableCapacityForImportantUsageKey]
-              ).volumeAvailableCapacityForImportantUsage,
-              needed > available
-        else { return nil }
+        guard needed > 0, let available = freeBytes(at: directory), needed > available else { return nil }
         return StorageShortfall(needed: needed, available: available)
+    }
+
+    private static func freeBytes(at directory: URL) -> Int64? {
+        #if os(tvOS)
+        (try? directory.resourceValues(forKeys: [.volumeAvailableCapacityKey]))?.volumeAvailableCapacity.map(Int64.init)
+        #else
+        (try? directory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
+            .volumeAvailableCapacityForImportantUsage
+        #endif
     }
 }

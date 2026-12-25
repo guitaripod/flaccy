@@ -16,6 +16,6 @@ nonisolated struct FlaccyServerSetupGateway: ServerSetupGateway {
 
     func connect(link: FlaccyServerLink, deviceName: String) async throws -> ServerSetupConnection {
         let connection = try await ServerSyncService.engine.connect(link: link, deviceName: deviceName)
-        return ServerSetupConnection(serverName: connection.serverName, baseURL: connection.baseURL, pin: connection.pin)
+        return ServerSetupConnection(serverName: connection.serverName, baseURL: connection.baseURL, pin: connection.pin, movedFrom: connection.movedFrom)
     }
 }

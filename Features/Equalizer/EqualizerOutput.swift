@@ -41,7 +41,7 @@ final class EqualizerOutputWatcher {
 
     func start() {
         current = Self.read()
-        #if os(iOS)
+        #if canImport(UIKit)
         token = NotificationCenter.default.addObserver(
             forName: AVAudioSession.routeChangeNotification,
             object: nil,
@@ -67,7 +67,7 @@ final class EqualizerOutputWatcher {
 
     /// The rate the current output runs at, in hertz, or nil when the system does not say.
     static func outputSampleRate() -> Double? {
-        #if os(iOS)
+        #if canImport(UIKit)
         let rate = AVAudioSession.sharedInstance().sampleRate
         #else
         guard let device = defaultOutputDevice() else { return nil }
@@ -76,7 +76,7 @@ final class EqualizerOutputWatcher {
         return rate > 0 ? rate : nil
     }
 
-    #if os(iOS)
+    #if canImport(UIKit)
     private static func read() -> EqualizerOutput? {
         guard let port = AVAudioSession.sharedInstance().currentRoute.outputs.first else { return nil }
         let kind: EqualizerOutput.Kind

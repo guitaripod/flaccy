@@ -43,7 +43,10 @@ final class ServerSyncLifecycle {
         isActive = true
         Task { await engine.foregrounded() }
         refreshLiveChannel()
+        if liveChannel == nil { Task { await ServerJoinRequests.shared.refresh() } }
+        #if !os(tvOS)
         addMusicIfMissing()
+        #endif
     }
 
     func enteredBackground() {

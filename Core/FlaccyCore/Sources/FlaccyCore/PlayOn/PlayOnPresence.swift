@@ -25,7 +25,7 @@ public enum PlayOn {
 
     /// What sort of device it is.
     public enum Kind: String, Sendable, Hashable {
-        case iphone, ipad, mac, linux, other
+        case iphone, ipad, mac, tv, linux, other
 
         public init(word: String) {
             self = Kind(rawValue: word) ?? .other

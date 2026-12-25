@@ -12,7 +12,7 @@ import Foundation
 nonisolated enum LibraryStartupProbe {
 
     private static var record: IndexedLibraryRecord {
-        let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let folder = AppFolders.support
             .appendingPathComponent("flaccy", isDirectory: true)
         return IndexedLibraryRecord(folder: folder, defaults: .standard)
     }

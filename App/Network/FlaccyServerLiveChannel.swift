@@ -7,8 +7,8 @@ import MidgarCore
 ///
 /// A `poke` frame is a hint to pull, never data, and a connection that opens pulls once itself; every other frame, and the moments
 /// the channel opens and closes, go to Play On (section 9.1), which also sends its presence and commands through `send(_:)`. The channel reconnects with a jittered backoff that grows to a
-/// minute, and stops for good when the server refuses the token, since the engine's own polling reports why. While the channel
-/// is down the engine keeps polling, so nothing depends on it.
+/// minute, and stops for good when the server refuses the token, after one more sync that learns why and tells the screens. While
+/// the channel is down the engine keeps polling, so nothing depends on it.
 actor FlaccyServerLiveChannel {
 
     typealias Backoff = @Sendable (_ attempt: Int) -> Double
@@ -82,6 +82,7 @@ actor FlaccyServerLiveChannel {
             switch await connectOnce() {
             case .refused:
                 MidgarLog.notice("The live channel was refused; relying on polling", category: .sync)
+                onPoke()
                 return
             case .opened:
                 failures = 0

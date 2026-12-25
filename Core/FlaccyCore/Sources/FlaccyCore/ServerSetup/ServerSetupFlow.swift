@@ -19,11 +19,14 @@ public struct ServerSetupConnection: Sendable, Equatable {
     public var serverName: String
     public var baseURL: URL
     public var pin: String?
+    /// Where the same server was reached until now, whose music is already in the library.
+    public var movedFrom: URL?
 
-    public init(serverName: String, baseURL: URL, pin: String? = nil) {
+    public init(serverName: String, baseURL: URL, pin: String? = nil, movedFrom: URL? = nil) {
         self.serverName = serverName
         self.baseURL = baseURL
         self.pin = pin
+        self.movedFrom = movedFrom
     }
 }
 

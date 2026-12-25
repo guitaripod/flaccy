@@ -36,7 +36,7 @@ nonisolated final class ScanJournal: @unchecked Sendable {
     }
 
     /// Where the records lie: beside the database.
-    static let home = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+    static let home = AppFolders.support
         .appendingPathComponent("flaccy", isDirectory: true)
 
     let replay: ScanJournalReplay

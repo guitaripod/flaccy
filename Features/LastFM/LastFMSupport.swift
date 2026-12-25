@@ -64,11 +64,16 @@ enum KeychainStore {
     }
 }
 
+#if os(tvOS)
+/// An Apple TV signs in on a nearby iPhone, so the system asks for no window.
+final class WebAuthContextProvider: NSObject {}
+#else
 final class WebAuthContextProvider: NSObject, ASWebAuthenticationPresentationContextProviding {
     let anchor: ASPresentationAnchor
     init(anchor: ASPresentationAnchor) { self.anchor = anchor }
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor { anchor }
 }
+#endif
 
 enum LastFMError: Error, LocalizedError {
     case invalidCallbackURL

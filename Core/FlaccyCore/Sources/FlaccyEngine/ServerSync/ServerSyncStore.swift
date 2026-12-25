@@ -79,6 +79,14 @@ final class ServerSyncStore: Sendable {
         }
     }
 
+    /// The address and key of the server this device syncs with, changed together; everything else about the link stays.
+    func setServerAddress(_ url: String, pin: String?) throws {
+        try database.dbQueue.write { db in
+            try SyncMeta.set(db, SyncMeta.serverURL, url)
+            if let pin { try SyncMeta.set(db, SyncMeta.serverPin, pin) } else { try SyncMeta.remove(db, SyncMeta.serverPin) }
+        }
+    }
+
     /// Starts syncing with a server: stores its identity and, when the account may write, marks what the library holds as waiting to
     /// be imported and imports the first playlists, all in one short transaction. Replaces any earlier server.
     func attach(_ enrollment: ServerSyncEnrollment, role: ServerRole) throws -> ServerSyncImportReport {

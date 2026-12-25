@@ -20,7 +20,7 @@ final class PaywallViewController: NSViewController {
 
     private static let accent = NSColor(red: 0.45, green: 0.86, blue: 0.92, alpha: 1)
 
-    static let paletteSeed = "flaccy-lifetime"
+    static let paletteSeed = PaywallHeroStage.paletteSeed
 
     private let backdrop = AmbientBackdropView()
     private let heroView = MidgarHeroView(

@@ -39,7 +39,9 @@ extension AudioPlayer {
     /// (mirrors `PurchaseManager.noteTrackStarted`'s trial-start exclusion).
     func recordReviewSuccessUnlessSample() {
         guard let track = currentTrack, !SampleMusicService.isSample(track.fileURL) else { return }
+        #if !os(tvOS)
         ReviewPrompt.noteSongFinished(title: track.title, artist: track.artist)
+        #endif
     }
 
     /// Write-ahead persists the scrobble, then flushes through the pending

@@ -7,6 +7,7 @@ options:
   deploymentTarget:
     iOS: "18.6"
     macOS: "26.0"
+    tvOS: "18.0"
     watchOS: "11.0"
 settings:
   base:
@@ -415,6 +416,7 @@ targets:
           - PlayOn/PlayOnOfferView.swift
           - PlayOn/PlayOnRouteButton.swift
           - PlayOn/PlayOnViewController.swift
+          - ServerSync/ServerJoinAlert.swift
           - Paywall/PaywallViewController.swift
           - Paywall/PlanBadgeView.swift
           - Paywall/PlanPickerView.swift

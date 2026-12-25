@@ -1,6 +1,6 @@
 import FlaccyCore
 import Foundation
-#if canImport(UIKit)
+#if os(iOS)
 import UIKit
 #endif
 
@@ -12,7 +12,7 @@ final class DownloadHold {
     /// Called when the app is out of sight and may not go on.
     var onExpiry: (() -> Void)?
 
-    #if canImport(UIKit)
+    #if os(iOS)
     private let work: ContinuedWork
 
     init(work: ContinuedWork = .downloads) {

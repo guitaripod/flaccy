@@ -167,6 +167,57 @@ nonisolated final class AddServerTests: XCTestCase {
         XCTAssertEqual(first.id, second.id)
     }
 
+    @MainActor func testTheSameServerAddedTwiceAtOnceIsOneRow() async throws {
+        let port = try await server(.navidrome).port
+        let servers = RemoteServers(database: try emptyLibrary(), credentialStore: RemoteCredentialStore(backend: MemoryRemoteSecrets()))
+        let account = RemoteAuthentication.password(username: "ana", password: "pw")
+
+        async let first = servers.add(address: "http://127.0.0.1:\(port)", authentication: account)
+        async let second = servers.add(address: "http://127.0.0.1:\(port)", authentication: account)
+        let ids = try await [first.id, second.id]
+
+        XCTAssertEqual(ids[0], ids[1])
+        let stored = try await servers.list()
+        XCTAssertEqual(stored.count, 1)
+    }
+
+    @MainActor func testAServerAtAnotherOfItsAddressesKeepsItsRow() async throws {
+        let home = try await server(.navidrome).port
+        let away = try await server(.navidrome).port
+        let secrets = RemoteCredentialStore(backend: MemoryRemoteSecrets())
+        let servers = RemoteServers(database: try emptyLibrary(), credentialStore: secrets)
+        let added = try await servers.add(
+            address: "http://127.0.0.1:\(home)", name: "Study", authentication: .password(username: "ana", password: "pw")
+        )
+
+        try await servers.relocate(id: added.id, to: XCTUnwrap(URL(string: "http://127.0.0.1:\(away)")), pin: nil, secret: "new")
+
+        let stored = try await servers.list()
+        let moved = try XCTUnwrap(stored.first)
+        XCTAssertEqual(moved.id, added.id)
+        XCTAssertEqual(moved.name, "Study")
+        XCTAssertEqual(moved.baseURL, "http://127.0.0.1:\(away)")
+        XCTAssertEqual(secrets.secret(for: added.id), "new")
+    }
+
+    @MainActor func testAServerStaysWhereItWasWhenNothingAnswersAtTheOtherAddress() async throws {
+        let home = try await server(.navidrome).port
+        let silent = try await server(.website).port
+        let secrets = RemoteCredentialStore(backend: MemoryRemoteSecrets())
+        let servers = RemoteServers(database: try emptyLibrary(), credentialStore: secrets)
+        let added = try await servers.add(address: "http://127.0.0.1:\(home)", authentication: .password(username: "ana", password: "pw"))
+        let other = try XCTUnwrap(URL(string: "http://127.0.0.1:\(silent)"))
+
+        do {
+            try await servers.relocate(id: added.id, to: other, pin: nil, secret: "new")
+            XCTFail("moved to a page that is no server")
+        } catch {}
+
+        let stored = try await servers.list()
+        XCTAssertEqual(stored.map(\.baseURL), ["http://127.0.0.1:\(home)"])
+        XCTAssertEqual(secrets.secret(for: added.id), "pw")
+    }
+
     @MainActor func testAFormPutAwayWhileTheServerIsAskedAddsNothing() async throws {
         let isAsked = expectation(description: "the server is asked with the password")
         isAsked.assertForOverFulfill = false

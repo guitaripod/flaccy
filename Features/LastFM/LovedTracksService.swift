@@ -161,8 +161,7 @@ nonisolated final class LovedTracksService: @unchecked Sendable {
         ListenHistory.trackKey(title: title, artist: artist)
     }
 
-    private static let documentsPath = FileManager.default
-        .urls(for: .documentDirectory, in: .userDomainMask)[0].standardizedFileURL.path
+    private static let documentsPath = AppFolders.documents.path
 
     private func relativePath(for url: URL) -> String {
         if let song = RemoteTrackPath(assetURL: url) { return song.path }

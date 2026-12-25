@@ -63,7 +63,7 @@ nonisolated enum RemoteCacheLayout {
     }
 
     static func pinnedRoot(base: URL? = nil) -> URL {
-        (base ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0])
+        (base ?? AppFolders.support)
             .appendingPathComponent("Remote", isDirectory: true)
     }
 

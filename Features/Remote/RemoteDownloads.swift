@@ -50,8 +50,13 @@ enum RemoteDownloads {
     /// a report: purgeable space is counted as available, because it is.
     private nonisolated static func freeBytes() -> Int64 {
         let home = URL(fileURLWithPath: NSHomeDirectory())
+        #if os(tvOS)
+        let values = try? home.resourceValues(forKeys: [.volumeAvailableCapacityKey])
+        return Int64(values?.volumeAvailableCapacity ?? 0)
+        #else
         let values = try? home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
         return Int64(values?.volumeAvailableCapacityForImportantUsage ?? 0)
+        #endif
     }
 
     /// What downloading these songs in the person's quality is expected to take.

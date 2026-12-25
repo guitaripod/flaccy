@@ -146,7 +146,7 @@ extension PlaybackEngine {
     /// iOS restarting its media services fails every item there is. `handleMediaServicesReset()` builds the player again
     /// at the same song, so the song is not to blame. The Mac sends no such notice, so there it is a failure like others.
     private static func isMediaServicesReset(_ error: (any Error)?) -> Bool {
-        #if os(iOS)
+        #if canImport(UIKit)
         return (error as? AVError)?.code == .mediaServicesWereReset
         #else
         return false

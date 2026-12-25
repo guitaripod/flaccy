@@ -132,7 +132,7 @@ public final class PlaybackEngine {
 
     public init() {
         registerPlayerItemObservers()
-        #if os(iOS)
+        #if canImport(UIKit)
         registerAudioSessionObservers()
         #endif
     }

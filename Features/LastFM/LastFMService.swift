@@ -82,12 +82,14 @@ nonisolated final class LastFMService: @unchecked Sendable {
                     callbackURLScheme: "flaccy",
                     completionHandler: Self.completionHandler(resuming: continuation)
                 )
+                #if !os(tvOS)
                 let contextProvider = WebAuthContextProvider(anchor: anchor)
                 session.presentationContextProvider = contextProvider
                 session.prefersEphemeralWebBrowserSession = false
+                self.authContextProvider = contextProvider
+                #endif
 
                 started = session
-                self.authContextProvider = contextProvider
                 self.authSession = session
                 guard session.start() else {
                     self.releaseAuthSession(session)
@@ -143,7 +145,9 @@ nonisolated final class LastFMService: @unchecked Sendable {
     /// Clearing the stale session first is what makes a retry work.
     @MainActor
     func discardAuthSession() {
+        #if !os(tvOS)
         authSession?.cancel()
+        #endif
         authSession = nil
         authContextProvider = nil
     }

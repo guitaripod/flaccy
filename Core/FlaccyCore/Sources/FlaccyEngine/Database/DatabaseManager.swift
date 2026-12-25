@@ -51,7 +51,7 @@ public final class DatabaseManager: Sendable {
     }
 
     private static var libraryFile: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        AppFolders.support
             .appendingPathComponent("flaccy/library.sqlite")
     }
 

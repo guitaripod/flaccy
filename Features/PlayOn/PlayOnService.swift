@@ -190,7 +190,7 @@ final class PlayOnService {
         case "error":
             refused(code: frame["code"].string ?? "", message: frame["message"].string ?? "")
         default:
-            break
+            _ = ServerJoinRequests.shared.take(frame)
         }
     }
 
@@ -294,6 +294,7 @@ final class PlayOnService {
         case "macos": return .mac
         case "linux": return .linux
         case "ios": return .iphone
+        case "tvos": return .tv
         default: return .other
         }
     }
@@ -301,6 +302,8 @@ final class PlayOnService {
     static var ownKind: PlayOn.Kind {
         #if os(macOS)
         .mac
+        #elseif os(tvOS)
+        .tv
         #else
         DeviceKind.isPad ? .ipad : .iphone
         #endif
@@ -417,11 +420,14 @@ final class PlayOnService {
         roster.clock.serverNow(localMs: Self.nowMs)
     }
 
-    /// True while this device should keep its channel open with the app in the background: always on a Mac, and on an iPhone
-    /// or iPad while it plays, and for a little while after, so a pause from another device can be undone.
+    /// True while this device should keep its channel open with the app in the background: always on a Mac, on an Apple TV
+    /// while it plays, and on an iPhone or iPad while it plays and for a little while after, so a pause from another device
+    /// can be undone.
     var keepsChannelInBackground: Bool {
         #if os(macOS)
         true
+        #elseif os(tvOS)
+        AudioPlayer.local.engine.isPlaying
         #else
         AudioPlayer.local.engine.isPlaying || backgroundGrace != .invalid
         #endif

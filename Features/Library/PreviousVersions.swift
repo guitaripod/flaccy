@@ -24,7 +24,7 @@ nonisolated enum PreviousVersionError: LocalizedError {
 nonisolated enum PreviousVersions {
 
     static var folder: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        AppFolders.support
             .appendingPathComponent("Previous Versions", isDirectory: true)
     }
 
