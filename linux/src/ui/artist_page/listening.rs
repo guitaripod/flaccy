@@ -10,7 +10,6 @@ use flaccy_library::artist_listening::{ArtistListening, ListeningFacts, Standing
 use flaccy_library::listen_history::title_key;
 use flaccy_shared::dotted_line::dots_kept;
 use flaccy_shared::load_progress::group_digits;
-use gtk::pango;
 use std::cell::Cell;
 
 use std::rc::Rc;
@@ -88,9 +87,9 @@ pub fn card(
     let heading_row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
     let heading = gtk::Label::builder()
         .label(format!("You & {artist}"))
+        .wrap(true)
         .xalign(0.0)
         .hexpand(true)
-        .ellipsize(pango::EllipsizeMode::End)
         .build();
     heading.add_css_class("title-2");
     heading.add_css_class("artist-section-title");
