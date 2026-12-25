@@ -4,6 +4,8 @@ import UIKit
 enum TVMetrics {
     static let side: CGFloat = 90
     static let top: CGFloat = 60
+    /// What the sides leave of the canvas.
+    static let room: CGFloat = 1920 - side * 2
     static let sectionSpacing: CGFloat = 56
     static let itemSpacing: CGFloat = 44
     static let rowSpacing: CGFloat = 52

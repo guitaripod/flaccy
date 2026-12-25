@@ -40,10 +40,17 @@ final class TVButton: UIButton {
     /// Closer sides, for a label in a language of long words. Only the pills have sides to move.
     var isTight = false {
         didSet {
-            guard isTight != oldValue else { return }
+            guard isTight != oldValue, isPill else { return }
             configuration?.contentInsets.leading = isTight ? 24 : 40
             configuration?.contentInsets.trailing = isTight ? 24 : 40
             configuration?.imagePadding = isTight ? 10 : 16
+        }
+    }
+
+    private var isPill: Bool {
+        switch style {
+        case .prominent, .standard: true
+        case .small, .round: false
         }
     }
 

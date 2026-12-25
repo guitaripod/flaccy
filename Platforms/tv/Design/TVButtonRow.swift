@@ -4,8 +4,8 @@ import UIKit
 /// focus stays where the person left it.
 final class TVButtonRow: UIStackView {
 
-    /// How wide the row may be, which whoever holds it says once it is laid out.
-    var room = CGFloat.greatestFiniteMagnitude {
+    /// How wide the row may be. Whoever holds it says so, once it is laid out where that depends on the window.
+    var room: CGFloat {
         didSet { if room != oldValue { fit() } }
     }
 
@@ -14,12 +14,15 @@ final class TVButtonRow: UIStackView {
 
     var first: TVButton? { arrangedSubviews.first as? TVButton }
 
-    init(spacing: CGFloat) {
+    init(spacing: CGFloat, room: CGFloat = .greatestFiniteMagnitude, _ buttons: [TVButton] = []) {
+        self.room = room
         roomySpacing = spacing
         super.init(frame: .zero)
         axis = .horizontal
         alignment = .center
         self.spacing = spacing
+        buttons.forEach(addArrangedSubview)
+        fit()
     }
 
     @available(*, unavailable)

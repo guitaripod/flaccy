@@ -22,7 +22,7 @@ final class TVWelcomeViewController: UIViewController {
         let title = UILabel.tv(String(localized: "Your music, on the big screen"), font: TVFont.hero, lines: 2, alignment: .center)
         title.accessibilityTraits = .header
         let body = UILabel.tv(TVServerCopy.pitch, font: TVFont.body, color: TVColor.secondInk, lines: 3, alignment: .center)
-        let buttons = UIStackView.tv(.horizontal, spacing: 40, alignment: .center, [connect, sample, guide])
+        let buttons = TVButtonRow(spacing: 40, room: TVMetrics.room, [connect, sample, guide])
         let words = UIStackView.tv(.vertical, spacing: 22, alignment: .center, [title, body, buttons])
         words.setCustomSpacing(56, after: body)
         view.add(hero, words)

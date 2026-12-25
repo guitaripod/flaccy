@@ -8,6 +8,9 @@ import UIKit
 /// button that buys itself.
 final class TVPaywallViewController: UIViewController {
 
+    private static let heroWidth: CGFloat = 800
+    private static let gap: CGFloat = 80
+
     private let manager: PurchaseManager
     private let backdrop = TVBackdropView()
     private let hero = MidgarHeroView(
@@ -77,10 +80,9 @@ final class TVPaywallViewController: UIViewController {
         backdrop.pin(to: view)
         hero.surface = .dark
         let kicker = UILabel.tv(String(localized: "FLACCY LIFETIME"), font: TVFont.kicker, color: TVColor.secondInk)
-        let title = UILabel.tv(String(localized: "Own your music.\nForever."), font: TVFont.hero, lines: 0)
-        title.accessibilityTraits = .header
+        let title = Self.headline()
         cheaper.isHidden = true
-        let legal = UIStackView.tv(.horizontal, spacing: 24, alignment: .center, [restore, terms, privacy])
+        let legal = makeLegal()
         let sale = UIStackView.tv(.vertical, spacing: 14, alignment: .fill, [kicker, title, state, plans, trouble, cheaper, footnote])
         sale.setCustomSpacing(18, after: title)
         sale.setCustomSpacing(34, after: state)
@@ -91,19 +93,42 @@ final class TVPaywallViewController: UIViewController {
         NSLayoutConstraint.activate([
             hero.topAnchor.constraint(equalTo: view.topAnchor, constant: 60),
             hero.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: TVMetrics.side),
-            hero.widthAnchor.constraint(equalToConstant: 800),
+            hero.widthAnchor.constraint(equalToConstant: Self.heroWidth),
             hero.bottomAnchor.constraint(equalTo: features.topAnchor, constant: -30),
             features.leadingAnchor.constraint(equalTo: hero.leadingAnchor),
             features.widthAnchor.constraint(equalTo: hero.widthAnchor),
             features.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -TVMetrics.top),
-            sale.leadingAnchor.constraint(equalTo: hero.trailingAnchor, constant: 80),
+            sale.leadingAnchor.constraint(equalTo: hero.trailingAnchor, constant: Self.gap),
             sale.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -TVMetrics.side),
             sale.topAnchor.constraint(greaterThanOrEqualTo: view.topAnchor, constant: TVMetrics.top),
             sale.bottomAnchor.constraint(equalTo: legal.topAnchor, constant: -34),
             legal.leadingAnchor.constraint(equalTo: sale.leadingAnchor),
-            legal.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -40),
+            legal.trailingAnchor.constraint(lessThanOrEqualTo: sale.trailingAnchor),
             legal.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -TVMetrics.top),
         ])
+    }
+
+    /// The headline keeps to its two lines and is the first to shrink where a language's words fill the page, so what is sold, what it
+    /// costs and how it renews are never cut.
+    private static func headline() -> UILabel {
+        let title = UILabel.tv(String(localized: "Own your music.\nForever."), font: TVFont.hero, lines: 2)
+        title.accessibilityTraits = .header
+        title.adjustsFontSizeToFitWidth = true
+        title.minimumScaleFactor = 0.5
+        title.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        return title
+    }
+
+    /// Restore, the terms and the privacy policy: one line where they fit under the plans with the spinner of Restore, and the two
+    /// links on a second line in the languages with longer words.
+    private func makeLegal() -> UIStackView {
+        let spinner: CGFloat = 56
+        let room = TVMetrics.room - Self.heroWidth - Self.gap - spinner
+        let spacing: CGFloat = 24
+        let width = [restore, terms, privacy].reduce(spacing * 2) { $0 + $1.intrinsicContentSize.width }
+        guard width > room else { return .tv(.horizontal, spacing: spacing, alignment: .center, [restore, terms, privacy]) }
+        let links = UIStackView.tv(.horizontal, spacing: spacing, alignment: .center, [terms, privacy])
+        return .tv(.vertical, spacing: 14, alignment: .leading, [restore, links])
     }
 
     private static func row(_ feature: PaywallFeature) -> UIView {
@@ -113,7 +138,7 @@ final class TVPaywallViewController: UIViewController {
         icon.contentMode = .center
         icon.widthAnchor.constraint(equalToConstant: 60).isActive = true
         let title = UILabel.tv(feature.title, font: TVFont.bodyBold)
-        let detail = UILabel.tv(feature.detail, font: TVFont.caption, color: TVColor.secondInk, lines: 2)
+        let detail = UILabel.tv(feature.detail, font: TVFont.caption, color: TVColor.secondInk, lines: 3)
         let words = UIStackView.tv(.vertical, spacing: 2, [title, detail])
         let row = UIStackView.tv(.horizontal, spacing: 24, alignment: .center, [icon, words])
         row.isAccessibilityElement = true

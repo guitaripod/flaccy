@@ -86,7 +86,7 @@ final class TVTrackListViewController: TVLibraryPage {
         cover.layer.shadowOpacity = 0.45
         cover.layer.shadowRadius = 40
         cover.layer.shadowOffset = CGSize(width: 0, height: 24)
-        let buttons = UIStackView.tv(.horizontal, spacing: 28, alignment: .center, [playButton, shuffleButton])
+        let buttons = TVButtonRow(spacing: 28, room: Self.coverSide, [playButton, shuffleButton])
         let side = UIStackView.tv(.vertical, spacing: 8, alignment: .leading, [cover, titleLabel, artistLabel, detailLabel, buttons, artistButton])
         side.setCustomSpacing(34, after: cover)
         side.setCustomSpacing(28, after: detailLabel)
