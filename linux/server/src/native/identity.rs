@@ -15,7 +15,7 @@ use crate::state::AppState;
 use crate::sync::CURRENT_VERSION;
 
 const PROTOCOL_VERSION: u32 = 1;
-const FEATURES: [&str; 4] = ["sync", "live", "playon", "album.covers"];
+const FEATURES: [&str; 5] = ["sync", "live", "playon", "album.covers", super::join_routes::FEATURE];
 const LOCAL_ENROLL_FEATURE: &str = "local.enroll";
 const MODE: &str = "easy";
 const MAX_INSTANCE_CHARS: usize = 64;
@@ -65,7 +65,7 @@ pub async fn hello(State(state): State<AppState>, MaybeAuthed(principal): MaybeA
     })
 }
 
-fn user_json(user: &User) -> Value {
+pub(super) fn user_json(user: &User) -> Value {
     json!({ "id": user.id.as_str(), "name": user.name, "role": user.role.as_str() })
 }
 

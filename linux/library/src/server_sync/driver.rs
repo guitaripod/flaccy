@@ -221,6 +221,11 @@ impl Driver {
         Ok(self.signed(db)?.remove_device(id)?)
     }
 
+    /// Lets a device that asks to join the connected server in, or turns it away. Tries once, five seconds at most.
+    pub fn answer_waiting(&self, db: &Db, id: &str, allow: bool) -> Result<()> {
+        Ok(self.signed(db)?.answer_waiting(id, allow)?)
+    }
+
     fn signed(&self, db: &Db) -> Result<Transport> {
         let (url, pin) = self.endpoint(db)?;
         Ok(Transport::probing(&url).pinned(pin.as_deref()).with_token(self.tokens.load()))

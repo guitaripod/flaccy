@@ -77,6 +77,7 @@ pub async fn upgrade(
 struct Attachment {
     pokes: tokio::sync::broadcast::Receiver<Poke>,
     stopping: watch::Receiver<bool>,
+    requests: watch::Receiver<u64>,
     registration: Registration,
 }
 
@@ -85,13 +86,15 @@ struct Connection {
     hub: LiveHub,
     timing: LiveTiming,
     session: Session,
+    /// Whether this device was last told that somebody waits to join.
+    shows_requests: bool,
 }
 
 impl Connection {
     fn new(state: AppState, session: Session) -> Self {
         let hub = state.0.live.clone();
         let timing = hub.timing();
-        Self { state, hub, timing, session }
+        Self { state, hub, timing, session, shows_requests: false }
     }
 
     /// Subscribes to pokes and joins the hub before the 101 answer goes out, so no commit after it is missed.
@@ -99,6 +102,7 @@ impl Connection {
         Attachment {
             pokes: self.state.0.sync.subscribe(),
             stopping: self.hub.stopping(),
+            requests: self.hub.request_changes(),
             registration: self.hub.register(&self.session.user, &self.session.device),
         }
     }
@@ -110,6 +114,9 @@ impl Connection {
                 return;
             }
         }
+        if !matches!(self.on_requests(&mut socket).await, Flow::Continue) {
+            return;
+        }
         let flow = self.pump(&mut socket, &mut attachment).await;
         if let Flow::Close(code, reason) = flow {
             let frame = CloseFrame { code, reason: reason.into() };
@@ -118,7 +125,7 @@ impl Connection {
     }
 
     async fn pump(&mut self, socket: &mut WebSocket, attachment: &mut Attachment) -> Flow {
-        let Attachment { pokes, stopping, registration } = attachment;
+        let Attachment { pokes, stopping, requests, registration } = attachment;
         let mut ping = every(self.timing.ping);
         let mut revalidate = every(self.timing.revalidate);
         let silence = sleep_until(Instant::now() + self.timing.silence);
@@ -135,6 +142,7 @@ impl Connection {
                 }
                 Some(outbound) = registration.outbox.recv() => self.on_outbound(socket, outbound).await,
                 poke = pokes.recv() => self.on_poke(socket, poke, pokes).await,
+                Ok(()) = requests.changed() => self.on_requests(socket).await,
                 _ = ping.tick() => deliver(socket, Message::Ping(Vec::new().into())).await,
                 _ = &mut silence => Flow::Close(CLOSE_NORMAL, "silent"),
                 _ = revalidate.tick() => self.check_token().await,
@@ -176,6 +184,27 @@ impl Connection {
             Some(head) => deliver(socket, Message::Text(json!({ "t": "poke", "head": head }).to_string().into())).await,
             None => Flow::Continue,
         }
+    }
+
+    /// Sends the devices waiting to join to a device whose person may answer them: whenever they change, and never an empty
+    /// list to a device that was shown none.
+    async fn on_requests(&mut self, socket: &mut WebSocket) -> Flow {
+        if !matches!(self.session.role, Role::Admin | Role::Member) {
+            return Flow::Continue;
+        }
+        let waiting = match self.state.0.security.waiting_requests().await {
+            Ok(waiting) => waiting,
+            Err(error) => {
+                logger::warn(CATEGORY, &format!("could not read the devices waiting to join: {error}"));
+                return Flow::Continue;
+            }
+        };
+        if waiting.is_empty() && !self.shows_requests {
+            return Flow::Continue;
+        }
+        self.shows_requests = !waiting.is_empty();
+        let list: Vec<Value> = waiting.iter().map(super::join_routes::waiting_json).collect();
+        deliver(socket, Message::Text(json!({ "t": "requests", "waiting": list }).to_string().into())).await
     }
 
     fn relevant_head(&self, poke: &Poke) -> Option<i64> {

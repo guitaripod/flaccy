@@ -30,7 +30,7 @@ async fn hello_answers_without_a_token_and_lists_only_what_exists() {
     assert_eq!(reply.header("flaccy-protocol"), Some("1"));
     let body = reply.json();
     assert_eq!(body["protocol"], json!([1]));
-    assert_eq!(body["features"], json!(["sync", "live", "playon", "album.covers", "local.enroll"]));
+    assert_eq!(body["features"], json!(["sync", "live", "playon", "album.covers", "requests", "local.enroll"]));
     assert_eq!(body["mode"], "easy");
     assert_eq!(body["caller"], Value::Null);
     assert_eq!(body["server"]["schema"], flaccy_server::sync::CURRENT_VERSION);
@@ -134,6 +134,21 @@ async fn ten_unknown_tokens_lock_the_address_even_for_a_good_one() {
     assert_eq!(locked.status, 429);
     assert_eq!(locked.code(), "rate_limited");
     assert!(locked.header("retry-after").is_some());
+    harness.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_removed_device_that_keeps_asking_locks_nobody_out() {
+    let harness = Harness::start().await;
+    let removed = harness.enroll("alice", Role::Member).await;
+    let own = format!("/flaccy/v1/devices/{}", removed.id);
+    assert_eq!(harness.call("DELETE", &own, Some(&removed.token), &[], &[]).await.status, 200);
+    for _ in 0..25 {
+        let reply = harness.get("/flaccy/v1/me", Some(&removed.token)).await;
+        assert_eq!((reply.status, reply.code()), (401, "unauthorized".to_owned()));
+    }
+    let bob = harness.enroll("bob", Role::Member).await;
+    assert_eq!(harness.get("/flaccy/v1/me", Some(&bob.token)).await.status, 200);
     harness.stop().await;
 }
 

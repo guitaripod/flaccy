@@ -9,10 +9,39 @@
 //! `https` address in the link is checked against the pin it carries.
 
 use std::net::SocketAddr;
+use std::sync::OnceLock;
 
 use crate::config::Config;
 use crate::native::machine_name;
-use crate::net::lan;
+use crate::net::{lan, EasyHandle};
+
+/// Where the running server is reached right now, for the parts of it that tell a device. Empty until it listens, and
+/// for a server bound to one address of the owner's choosing, which knows no better than the owner what devices use.
+#[derive(Debug, Default)]
+pub struct Addresses(OnceLock<(EasyHandle, Option<String>)>);
+
+impl Addresses {
+    /// Takes the listener's addresses and the pin of the server's key when it shares on the local network.
+    pub fn follow(&self, addresses: EasyHandle, pin: Option<String>) {
+        let _ = self.0.set((addresses, pin));
+    }
+
+    /// The address and pin a device on this network uses, while the server shares here and has a local address.
+    pub fn local_reach(&self, config: &Config) -> Option<LocalReach> {
+        let (addresses, pin) = self.0.get()?;
+        let pin = pin.as_deref()?;
+        let (name, answers) = bonjour_source(config);
+        local_reach(&addresses.local_network(), &name, answers, pin)
+    }
+
+    /// What a new device is told: the tailnet first, this network next, loopback when there is nothing else.
+    pub fn device_reach(&self, config: &Config) -> Option<DeviceReach> {
+        let (addresses, _) = self.0.get()?;
+        let tailnet = addresses.tailnet_urls().into_iter().next();
+        let fallback = addresses.urls().into_iter().next();
+        device_reach(tailnet, self.local_reach(config), fallback)
+    }
+}
 
 /// How a device on the local network reaches the server.
 #[derive(Clone, Debug, PartialEq, Eq)]

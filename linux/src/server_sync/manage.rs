@@ -1,5 +1,5 @@
 use super::*;
-use flaccy_library::server_sync::{library, Blocker, SyncState};
+use flaccy_library::server_sync::{library, Blocker, SyncState, WaitingDevice};
 
 impl Service {
     /// Gives a device of the account another name.
@@ -21,6 +21,39 @@ impl Service {
             reply,
         };
         self.device_call(command, answer).await
+    }
+
+    /// Takes the server's list of devices that ask to join.
+    pub(super) fn set_waiting(&self, devices: Vec<WaitingDevice>) {
+        self.joins.borrow_mut().take(devices);
+        self.joins_changed();
+    }
+
+    /// The device to ask the person about now, if one waits that they have not answered.
+    pub fn join_question(&self) -> Option<WaitingDevice> {
+        self.joins.borrow().next().cloned()
+    }
+
+    /// Lets a device that asks to join in, or turns it away. Either way it is not asked about again.
+    pub async fn answer_join(&self, id: &str, allow: bool) -> Result<(), Failure> {
+        self.joins.borrow_mut().settle(id);
+        let (reply, answer) = async_channel::bounded(1);
+        let command = Command::AnswerWaiting { id: id.to_owned(), allow, reply };
+        let answered = self.device_call(command, answer).await;
+        self.joins_changed();
+        answered
+    }
+
+    /// The person closed the question without an answer; it is not asked again here.
+    pub fn put_join_aside(&self, id: &str) {
+        self.joins.borrow_mut().settle(id);
+        self.joins_changed();
+    }
+
+    fn joins_changed(&self) {
+        if let Some(core) = self.core.upgrade() {
+            core.hub.emit(&AppEvent::ServerJoinQuestion);
+        }
     }
 
     async fn device_call(

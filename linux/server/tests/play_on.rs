@@ -72,7 +72,7 @@ fn start(harness: &Harness, device: &Device, name: &str) -> Computer {
             LiveEvent::Up => Input::Opened,
             LiveEvent::Down | LiveEvent::Revoked => Input::Closed,
             LiveEvent::Frame(text) => Input::Frame(text),
-            LiveEvent::Poke { .. } => return,
+            LiveEvent::Poke { .. } | LiveEvent::Waiting(_) => return,
         };
         events.send(input);
     })

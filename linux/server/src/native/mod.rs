@@ -10,6 +10,7 @@ mod extract;
 mod guesses;
 mod host;
 mod identity;
+mod join_routes;
 mod library_routes;
 mod live;
 mod live_hub;
@@ -91,6 +92,10 @@ fn json_routes() -> Router<AppState> {
             "/devices/{id}",
             axum::routing::patch(identity::rename_device).delete(identity::revoke_device),
         )
+        .route("/devices/requests", post(join_routes::ask).get(join_routes::list))
+        .route("/devices/requests/{id}", get(join_routes::progress).delete(join_routes::withdraw))
+        .route("/devices/requests/{id}/allow", post(join_routes::allow))
+        .route("/devices/requests/{id}/deny", post(join_routes::deny))
         .route("/me", get(identity::me))
         .route("/sync/push", post(sync_routes::push))
         .route("/sync/pull", get(sync_routes::pull))

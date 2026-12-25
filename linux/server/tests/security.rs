@@ -4,6 +4,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use flaccy_server::credentials::Credentials;
+use flaccy_server::security::requests::{AskError, Progress, MAX_PER_SOURCE, MAX_WAITING, REQUEST_TTL};
 use flaccy_server::security::{Clock, EnrollError, Role, SecurityError, Store, UserId, VerifyError};
 use rusqlite::Connection;
 
@@ -362,8 +363,67 @@ async fn a_database_from_a_newer_version_is_refused_with_a_helpful_message() {
     raw(&dir.database()).execute("INSERT INTO schema_migrations(version, applied_at) VALUES (99, 0)", []).unwrap();
     let refusal = Store::open(&dir.database()).await.err().unwrap().to_string();
     assert!(refusal.contains("security.sqlite"), "{refusal}");
-    assert!(refusal.contains("99") && refusal.contains("up to 1"), "{refusal}");
+    assert!(refusal.contains("99") && refusal.contains("up to 2"), "{refusal}");
     assert!(refusal.contains("install that version again") || refusal.contains("restore"), "{refusal}");
+}
+
+#[tokio::test]
+async fn a_database_from_before_devices_could_ask_gains_the_requests_and_keeps_the_rest() {
+    let dir = TempDir::new();
+    let first = Store::open(&dir.database()).await.unwrap();
+    let user = owner(&first).await;
+    first.close().await.unwrap();
+    raw(&dir.database())
+        .execute_batch("DROP TABLE access_requests; DELETE FROM schema_migrations WHERE version = 2;")
+        .unwrap();
+    let second = Store::open(&dir.database()).await.unwrap();
+    assert_eq!(second.schema_version().await.unwrap(), 2);
+    assert_eq!(second.get_user(&user).await.unwrap().unwrap().name, "marcus");
+    second.ask_to_join([192, 168, 1, 9].into(), "Living Room", "tvos").await.unwrap();
+    assert_eq!(second.waiting_requests().await.unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn a_question_expires_after_ten_minutes_and_makes_room() {
+    let (store, _dir, now) = open_store().await;
+    let user = owner(&store).await;
+    let source = std::net::IpAddr::from([192, 168, 1, 9]);
+    let asked = store.ask_to_join(source, "Living Room", "tvos").await.unwrap();
+    for index in 1..MAX_WAITING {
+        store.ask_to_join([192, 168, 2, index as u8].into(), "TV", "tvos").await.unwrap();
+    }
+    assert!(matches!(store.ask_to_join(source, "TV", "tvos").await, Err(AskError::Busy { .. })));
+    advance(&now, REQUEST_TTL);
+    assert_eq!(store.request_progress(&asked.id, &asked.secret).await.unwrap(), Some(Progress::Expired));
+    assert_eq!(store.answer_request(&asked.id, &user, true).await.unwrap(), None);
+    assert!(store.ask_to_join(source, "TV", "tvos").await.is_ok());
+}
+
+#[tokio::test]
+async fn a_device_that_asks_anew_is_asked_about_once() {
+    let (store, _dir, _now) = open_store().await;
+    let user = owner(&store).await;
+    let source = std::net::IpAddr::from([192, 168, 1, 9]);
+    let left = store.ask_to_join(source, "Living Room", "tvos").await.unwrap();
+    let bedroom = store.ask_to_join(source, "Bedroom", "tvos").await.unwrap();
+    let elsewhere = store.ask_to_join([192, 168, 1, 10].into(), "Living Room", "tvos").await.unwrap();
+    let anew = store.ask_to_join(source, "Living Room", "tvos").await.unwrap();
+    let waiting: Vec<String> = store.waiting_requests().await.unwrap().into_iter().map(|request| request.id).collect();
+    assert_eq!(waiting, [bedroom.id, elsewhere.id, anew.id.clone()]);
+    assert_eq!(store.request_progress(&left.id, &left.secret).await.unwrap(), Some(Progress::Expired));
+    assert_eq!(store.answer_request(&left.id, &user, true).await.unwrap(), None);
+    assert!(matches!(store.answer_request(&anew.id, &user, true).await.unwrap(), Some(Progress::Allowed { .. })));
+}
+
+#[tokio::test]
+async fn withdrawing_and_asking_again_is_counted() {
+    let (store, _dir, _now) = open_store().await;
+    let source = std::net::IpAddr::from([192, 168, 1, 9]);
+    for _ in 0..MAX_PER_SOURCE {
+        let asked = store.ask_to_join(source, "TV", "tvos").await.unwrap();
+        assert!(store.withdraw_request(&asked.id, &asked.secret).await.unwrap());
+    }
+    assert!(matches!(store.ask_to_join(source, "TV", "tvos").await, Err(AskError::Busy { .. })));
 }
 
 #[tokio::test]
@@ -375,7 +435,7 @@ async fn reopening_keeps_the_data_the_ids_and_the_incarnation() {
     let server_id = first.server_id().await.unwrap();
     assert_eq!((incarnation.len(), server_id.len()), (36, 36));
     assert_ne!(incarnation, server_id);
-    assert_eq!(first.schema_version().await.unwrap(), 1);
+    assert_eq!(first.schema_version().await.unwrap(), 2);
     first.close().await.unwrap();
     let second = Store::open(&dir.database()).await.unwrap();
     assert_eq!(second.get_user(&user).await.unwrap().unwrap().name, "marcus");

@@ -50,6 +50,7 @@ pub fn icon_for(kind: Kind) -> &'static str {
         Kind::Iphone => "flaccy-device-phone-symbolic",
         Kind::Ipad => "flaccy-device-tablet-symbolic",
         Kind::Mac => "flaccy-device-laptop-symbolic",
+        Kind::Tv => "flaccy-device-tv-symbolic",
         Kind::Linux => "flaccy-device-desktop-symbolic",
         Kind::Other => "flaccy-speaker-symbolic",
     }

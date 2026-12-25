@@ -142,7 +142,7 @@ Examples:
         #[command(subcommand)]
         action: UserAction,
     },
-    /// List enrolled devices, and revoke one by its id.
+    /// List enrolled devices, let one that asks to join in, and revoke one by its id.
     ///
     /// The name in the list is the name the device sent when it connected. `revoke` takes the id from `list`, not the device's name. A revoked device is refused from its next request.
     #[command(arg_required_else_help = true)]
@@ -150,6 +150,8 @@ Examples:
 Examples:
   flaccy-server device list
   flaccy-server device list --user marcus
+  flaccy-server device waiting
+  flaccy-server device allow 4719
   flaccy-server device revoke <id>")]
     Device {
         #[command(subcommand)]

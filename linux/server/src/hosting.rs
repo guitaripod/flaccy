@@ -47,16 +47,12 @@ pub(crate) struct Online {
 impl Online {
     /// The address and pin a device on this network uses, while the server shares here and has a local address.
     pub fn local_reach(&self) -> Option<LocalReach> {
-        let identity = self.lan.as_ref()?;
-        let (name, answers) = reach::bonjour_source(&self.state.0.config);
-        reach::local_reach(&self.addresses.local_network(), &name, answers, identity.pin())
+        self.state.0.addresses.local_reach(&self.state.0.config)
     }
 
     /// What a new device is told: the tailnet first, this network next, loopback when there is nothing else.
     pub fn device_reach(&self) -> Option<DeviceReach> {
-        let tailnet = self.addresses.tailnet_urls().into_iter().next();
-        let fallback = self.addresses.urls().into_iter().next();
-        reach::device_reach(tailnet, self.local_reach(), fallback)
+        self.state.0.addresses.device_reach(&self.state.0.config)
     }
 }
 
@@ -140,10 +136,27 @@ async fn serve_easy(
     let hosts = AllowedHosts::new(&state.0.config.hosts, addresses.tailnet());
     let app = native::app(state.clone(), hosts);
     let tls = identity.as_ref().map(LanIdentity::acceptor);
+    let announced = identity.as_ref().map(|identity| tokio::spawn(announce(state.clone(), addresses.clone(), identity.pin().to_owned())));
+    state.0.addresses.follow(addresses.clone(), identity.as_ref().map(|identity| identity.pin().to_owned()));
     if let Some(online) = online {
         let _ = online.send(Online { state, addresses, lan: identity });
     }
-    serve_connections(listener, app, stop, tls).await
+    let outcome = serve_connections(listener, app, stop, tls).await;
+    if let Some(announced) = announced {
+        announced.abort();
+    }
+    outcome
+}
+
+/// Tells the local network about this server for as long as the task runs.
+async fn announce(state: AppState, addresses: EasyHandle, pin: String) {
+    let config = state.0.config.clone();
+    let name = state.server_name().to_owned();
+    net::advert::keep_announced(name, addresses, move |bound| {
+        let (name, answers) = reach::bonjour_source(&config);
+        reach::local_reach(bound, &name, answers, &pin)
+    })
+    .await;
 }
 
 /// The key and certificate devices on this network pin, when `lan` is on. A key that cannot be read or made stops

@@ -1,6 +1,6 @@
 # security
 
-`security.sqlite` (schema: PROTOCOL.md 10.1, migration 1) behind a cheap-to-clone `Store`.
+`security.sqlite` (schema: PROTOCOL.md 10.1, migrations 1 and 2) behind a cheap-to-clone `Store`.
 One writer thread (`dbthread::DbThread`), `synchronous = FULL` (plus `fullfsync` on macOS), WAL, files mode 0600.
 Secrets are shown once and stored as SHA-256 only. Times are Unix milliseconds.
 Every mutation writes its audit row in the same `BEGIN IMMEDIATE` transaction.
@@ -28,6 +28,15 @@ Every mutation writes its audit row in the same `BEGIN IMMEDIATE` transaction.
 - `touch_last_seen(device)` writes at most once a minute. `list_devices(Option<&UserId>)`,
   `rename_device`, `revoke_device`.
 
+- `is_revoked_token(token)` tells a removed device from a guess, so it does not lock its address out.
+
+## Asking to join (PROTOCOL.md 3.5)
+- `ask_to_join(source, name, platform) -> Asked { id, secret, code, expires_at }`: the secret is the token the device
+  will have; only its hash is kept. `AskError::Busy { retry_after }` past ten waiting or twelve from one address in ten minutes.
+- `waiting_requests()`, `request_progress(id, secret) -> Option<Progress::{Waiting, Allowed, Denied, Expired}>`,
+  `answer_request(id, user, allow)` (creates the device in the same transaction; `None` when nobody waits under that id),
+  `withdraw_request(id, secret)`. Rows go a day after they ran out.
+
 ## API keys (OpenSubsonic)
 - `create_api_key(user, name) -> (KeyId, key)` (64 hex chars), `list_api_keys(Option<&UserId>)`,
   `revoke_api_key(id)`, `authenticate_api_key(key) -> Option<Principal>` (`device: None`).
@@ -38,7 +47,7 @@ Every mutation writes its audit row in the same `BEGIN IMMEDIATE` transaction.
 - `verify_audit() -> Result<(), VerifyError::BrokenAt(seq)>`, `audit_len()`, free functions `audit::append`, `audit::verify`.
 - `hash = SHA-256(prev_hash 0 at 0 actor 0 action 0 detail)`, first `prev_hash` is 32 zero bytes.
   Actions: user.create, role.set, enroll.create, enroll.redeem, device.create, device.rename,
-  device.revoke, key.create, key.revoke, key.import, lastfm.link, lastfm.unlink, server.incarnate.
+  device.revoke, request.create, request.answer, key.create, key.revoke, key.import, lastfm.link, lastfm.unlink, server.incarnate.
 - Cannot see the newest entry being deleted; nothing after it exists to disagree.
 
 ## Last.fm

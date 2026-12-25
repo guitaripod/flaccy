@@ -19,7 +19,7 @@ use crate::lan_identity::LanIdentity;
 use crate::native::machine_name;
 use crate::net::{lan, tailnet};
 use crate::reach::{self, DeviceReach};
-use crate::security::{self, Device, Role, User};
+use crate::security::{self, Device, Role, User, WaitingRequest};
 use crate::state::AppState;
 
 const MAX_TTL: Duration = Duration::from_secs(24 * 60 * 60);
@@ -100,6 +100,25 @@ pub enum DeviceAction {
         /// Only this account's devices. An account from `user list`, not a device name.
         #[arg(long)]
         user: Option<String>,
+    },
+    /// List the devices that ask to join, with the code each one shows.
+    ///
+    /// An Apple TV asks when Flaccy on it chooses this server. A question waits ten minutes.
+    Waiting,
+    /// Let a device that asks to join in, by the code on its screen.
+    ///
+    /// It becomes a device of `--user`, or of the first admin. Flaccy on a phone or computer that already uses this server asks the same question by itself.
+    Allow {
+        /// The four digits the device shows.
+        code: String,
+        /// The account it plays as. An account from `user list`, not a device name.
+        #[arg(long)]
+        user: Option<String>,
+    },
+    /// Turn a device that asks to join away, by the code on its screen.
+    Deny {
+        /// The four digits the device shows.
+        code: String,
     },
     /// Revoke a device by the id from `device list`. It is refused from its next request.
     ///
@@ -326,6 +345,27 @@ pub async fn device(config: &Config, action: DeviceAction) -> Result<(), String>
                 say(&device_line(device, owner));
             }
         }
+        DeviceAction::Waiting => {
+            let waiting = security.waiting_requests().await.map_err(storage)?;
+            if waiting.is_empty() {
+                say("No device is asking to join.");
+            }
+            for request in &waiting {
+                say(&format!("{}  {:<20} {:<8} asked {}", request.code, request.name, request.platform, describe_moment(Some(request.created_at))));
+            }
+        }
+        DeviceAction::Allow { code, user } => {
+            let user = match &user {
+                Some(name) => existing_user(&security, name).await?,
+                None => first_admin(&security).await?,
+            };
+            let request = answer_by_code(&security, &code, &user, true).await?;
+            say(&format!("{} is in. It plays as {}.", request.name, user.name));
+        }
+        DeviceAction::Deny { code } => {
+            let request = answer_by_code(&security, &code, &first_admin(&security).await?, false).await?;
+            say(&format!("Turned {} away.", request.name));
+        }
         DeviceAction::Revoke { id } => {
             let revoked = security.revoke_device(&security::DeviceId(id.clone())).await.map_err(storage)?;
             if revoked {
@@ -336,6 +376,21 @@ pub async fn device(config: &Config, action: DeviceAction) -> Result<(), String>
         }
     }
     Ok(())
+}
+
+async fn existing_user(security: &security::Store, name: &str) -> Result<User, String> {
+    let found = security.find_user_by_name(name).await.map_err(storage)?;
+    found.ok_or_else(|| format!("There is no user called '{name}'. List the users with `flaccy-server user list`."))
+}
+
+/// Answers the waiting device that shows `code`, however the digits were typed.
+async fn answer_by_code(security: &security::Store, code: &str, user: &User, allow: bool) -> Result<WaitingRequest, String> {
+    let digits: String = code.chars().filter(char::is_ascii_digit).collect();
+    let nobody = || format!("No device is asking with the code {code}. A question waits ten minutes; see `flaccy-server device waiting`.");
+    let waiting = security.waiting_requests().await.map_err(storage)?;
+    let request = waiting.into_iter().find(|request| request.code == digits).ok_or_else(nobody)?;
+    security.answer_request(&request.id, &user.id, allow).await.map_err(storage)?.ok_or_else(nobody)?;
+    Ok(request)
 }
 
 /// `audit verify`

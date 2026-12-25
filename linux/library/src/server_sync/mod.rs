@@ -57,7 +57,7 @@ pub use poke::PokeHandle;
 pub use recorder::{clear_scalar, offer_settings, record_scalar, Recorder};
 pub use sink::ScalarSink;
 pub use songref::song_key_of;
-pub use transport::{ApiError, DeviceInfo, Transport};
+pub use transport::{ApiError, DeviceInfo, Transport, WaitingDevice};
 
 pub(crate) use schema::migrate;
 pub(crate) use store::record;

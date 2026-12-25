@@ -5,6 +5,7 @@ pub mod copy;
 mod demo;
 pub mod failure;
 mod incoming;
+pub mod joins;
 pub mod link;
 mod local;
 mod manage;
@@ -59,6 +60,7 @@ pub struct Service {
     pending: RefCell<Pending>,
     refresh_queued: Cell<bool>,
     merge: RefCell<Option<MergeReport>>,
+    joins: RefCell<joins::JoinQuestions>,
     library_songs: Cell<Option<usize>>,
     counting: Cell<bool>,
 }
@@ -391,6 +393,7 @@ pub fn start(core: &Rc<AppCore>, window: &adw::ApplicationWindow) {
         pending: RefCell::new(Pending::default()),
         refresh_queued: Cell::new(false),
         merge: RefCell::new(None),
+        joins: RefCell::default(),
         library_songs: Cell::new(None),
         counting: Cell::new(false),
     });
@@ -417,6 +420,7 @@ fn drain_reports(service: &Rc<Service>, inbox: async_channel::Receiver<Report>) 
                 Report::Dirty(dirty) => service.note_dirty(dirty),
                 Report::Loved(files) => service.repaint_hearts(&files),
                 Report::Merged(merge) => service.set_merge(merge),
+                Report::Waiting(devices) => service.set_waiting(devices),
                 Report::Library(change) => service.library_changed(change),
                 Report::Setting { key, value } => service.apply_setting(&key, value),
             }

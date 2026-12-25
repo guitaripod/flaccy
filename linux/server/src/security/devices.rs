@@ -9,7 +9,7 @@ use super::users::require_user;
 use super::{clean_name, DeviceId, Role, SecurityError, Stamp, Store, UserId};
 
 /// Platforms a device may report; anything else is stored as `other`.
-pub const PLATFORMS: [&str; 5] = ["ios", "macos", "linux", "windows", "other"];
+pub const PLATFORMS: [&str; 6] = ["ios", "tvos", "macos", "linux", "windows", "other"];
 /// A device's last-seen time is written at most this often.
 pub const LAST_SEEN_INTERVAL: Duration = Duration::from_secs(60);
 
@@ -55,30 +55,29 @@ fn device_from_row(row: &Row<'_>) -> rusqlite::Result<Device> {
     })
 }
 
-fn known_platform(platform: &str) -> &'static str {
+pub(super) fn known_platform(platform: &str) -> &'static str {
     let lowered = platform.trim().to_ascii_lowercase();
     PLATFORMS.iter().copied().find(|known| *known == lowered).unwrap_or("other")
 }
 
-/// A device ready to be written: its id, its token and the hash that is kept of it.
+/// A device ready to be written: its id and the hash that is kept of its token.
 pub(super) struct NewDevice {
     pub(super) id: DeviceId,
-    pub(super) token: String,
     name: String,
     platform: &'static str,
     token_hash: Vec<u8>,
 }
 
 impl NewDevice {
-    pub(super) fn prepare(name: &str, platform: &str) -> Result<Self, SecurityError> {
+    /// A device with a token of its own, which is shown once.
+    pub(super) fn prepare(name: &str, platform: &str) -> Result<(Self, String), SecurityError> {
         let token = new_device_token()?;
-        Ok(Self {
-            id: DeviceId(random_uuid()?),
-            name: clean_name(name)?,
-            platform: known_platform(platform),
-            token_hash: hash_secret(&token).to_vec(),
-            token,
-        })
+        Ok((Self::holding(hash_secret(&token).to_vec(), name, platform)?, token))
+    }
+
+    /// A device whose token somebody holds already; only the token's hash is known here.
+    pub(super) fn holding(token_hash: Vec<u8>, name: &str, platform: &str) -> Result<Self, SecurityError> {
+        Ok(Self { id: DeviceId(random_uuid()?), name: clean_name(name)?, platform: known_platform(platform), token_hash })
     }
 
     pub(super) fn insert(&self, transaction: &Transaction<'_>, stamp: &Stamp, user_id: &UserId) -> Result<(), SecurityError> {
@@ -101,8 +100,8 @@ impl Store {
         platform: &str,
     ) -> Result<(DeviceId, String), SecurityError> {
         let user_id = user_id.clone();
-        let new_device = NewDevice::prepare(name, platform)?;
-        let (id, token) = (new_device.id.clone(), new_device.token.clone());
+        let (new_device, token) = NewDevice::prepare(name, platform)?;
+        let id = new_device.id.clone();
         self.write(move |transaction, stamp| new_device.insert(transaction, stamp, &user_id)).await?;
         Ok((id, token))
     }
@@ -133,6 +132,16 @@ impl Store {
                     role,
                     device: Some(device),
                 }))
+        })
+        .await
+    }
+
+    /// Whether `token` was a device's until that device was revoked: whoever holds it did not guess it.
+    pub async fn is_revoked_token(&self, token: &str) -> Result<bool, SecurityError> {
+        let hash = hash_secret(token);
+        self.read(move |connection| {
+            let mut statement = connection.prepare("SELECT 1 FROM devices WHERE token_hash = ?1 AND revoked_at IS NOT NULL")?;
+            Ok(statement.exists([hash.as_slice()])?)
         })
         .await
     }

@@ -5,7 +5,7 @@ The contract between `flaccy-server` and every Flaccy client. The design reasoni
 ## 1. Conventions
 
 - Base path `/flaccy/v1`. JSON, UTF-8, `Content-Type: application/json`. Responses may be gzip or br compressed.
-- Every call except `GET /hello` and `POST /devices` needs `Authorization: Bearer <device token>`.
+- Every call except `GET /hello`, `POST /devices` and `POST /devices/requests` needs `Authorization: Bearer <device token>`; a device that asked to join (section 3.5) carries the secret it was given the same way.
 - Errors: HTTP status plus `{"error": {"code": "<snake_case>", "message": "<what failed, the cause, the next step>", "hint": "<optional>"}}`.
 - Ids that clients mint (playlist, entry, device, instance, event) are UUIDv7 in lowercase hyphenated form, except `eventId` and `songKey`, defined below.
 - A request carrying an `Origin` header, `Sec-Fetch-Site: cross-site`, or a `Host` that is not an allowed host (section 2) is answered `403 browser_refused`, on `/rest` as well. CORS is never enabled.
@@ -32,6 +32,7 @@ The server keeps `server_hlc: i64`, persisted in `server_meta`, never decreasing
 
 - **Easy mode** (default): the server binds the host's tailnet addresses (100.64.0.0/10, fd7a:115c:a1e0::/48) and loopback, re-evaluating when a network interface changes, and closes any accepted connection whose peer address is outside those ranges and loopback before reading a byte. Plain HTTP; no identity headers are read.
 - **This network** (`lan = true`, Easy mode only; the Mac's embedded server turns it on unless the person turns it off): the server also binds every private address of the host's real interfaces (10/8, 172.16/12, 192.168/16, fc00::/7 except Tailscale's fd7a:115c:a1e0::/48; never link-local, and never interfaces named for containers, virtual machines or VPNs such as `docker*`, `br-*`, `veth*`, `virbr*`, `tailscale*`, `utun*`, `wg*`), re-evaluated like the tailnet ones, and admits peers from those ranges and link-local besides tailnet and loopback. Every connection from a local network peer is TLS (1.2 or 1.3, ALPN `http/1.1`); tailnet and loopback connections stay plain HTTP on the same port. The certificate is self-signed and issued fresh at every start for one P-256 key kept in the data folder as `lan-key.der` (mode 0600), so devices trust the key, not the certificate: the **pin** is the unpadded base64url of SHA-256 over the key's uncompressed point (65 bytes, `04 ‖ X ‖ Y`). A client computes it from the leaf certificate's subject public key and refuses any other key before sending a byte (`KeyChanged`). A client that has no pin (an `https` address typed by hand on the local network) trusts the first key it is shown, holds every later handshake of that client to the same key (a redirect to another host included), and pins it at enrollment; any other `https` address typed by hand is checked against the system's certificate authorities.
+- **Announced on this network** (1.9.0): while the server has a local network address it announces itself over Bonjour as `_flaccy._tcp.local.`, so an Apple TV lists it by name. The instance name is the server's name (at most 63 bytes, and `name (2)` on a clash), the port the one it listens on, and the TXT record holds `v=1`, `url=` (the `https` address by name), `alt=` (the one by IP, when it differs) and `pin=` (section 3.4). The tailnet address is never announced. An entry that does not fit in 255 bytes means no announcement at all. A network that cannot be announced on is logged once; nothing but that list depends on it.
 - **Household mode**: a Unix socket (mode 0600) or loopback TCP behind `tailscale serve`. Identity headers are trusted only on the socket.
 - Allowed hosts, compared without the port and ignoring case. A `Host` is allowed when it is: an IP literal (IPv4, or IPv6 in brackets); a single-label name such as `arch`; `localhost`; one of the machine's own names (its host name, the short form, and the aliases `/etc/hosts` gives it); a name ending in `.ts.net`, `.local`, `.lan`, `.home.arpa` or `.internal`; or listed in the configured `hosts`, either exactly or as `*.example.com` for everything under a domain. Any other name with a dot, such as `evil.example.com` or `100.64.0.1.evil.com`, is refused: that is what a DNS-rebinding page sends, since a browser can only reach this server through a name it resolved.
 
@@ -40,14 +41,14 @@ The server keeps `server_hlc: i64`, persisted in `server_meta`, never decreasing
 ### 3.1 `GET /hello` (no token)
 ```
 { "protocol": [1], "server": {"name": "arch", "version": "1.0.0", "schema": 1},
-  "features": ["sync", "live", "playon", "album.covers", "lastfm.history"], "mode": "easy",
+  "features": ["sync", "live", "playon", "requests", "album.covers", "lastfm.history"], "mode": "easy",
   "serverTimeMs": 1790000000000, "incarnation": "<uuid>",
   "caller": null | {"user": "<id>", "role": "admin|member|guest|pending", "device": "<id or null>"} }
 ```
-`features` lists only what this build implements. `album.covers` (1.8.0) means the server keeps the pictures `pref/cover/…` keys name (section 6): a client sends no album cover to a server without it, which would delete the picture after a week. `lookups` means the server looks up covers, years, genres, artist photos and lyrics for its songs (section 6.5): a client leaves those to the server for that server's songs instead of asking the sources itself.
+`features` lists only what this build implements. `album.covers` (1.8.0) means the server keeps the pictures `pref/cover/…` keys name (section 6): a client sends no album cover to a server without it, which would delete the picture after a week. `requests` (1.9.0) means a device may ask to join without a code (section 3.5); a client that does not see it asks the person for a code from `enroll`. `lookups` means the server looks up covers, years, genres, artist photos and lyrics for its songs (section 6.5): a client leaves those to the server for that server's songs instead of asking the sources itself.
 
 ### 3.2 `POST /devices` (no token; a code)
-Request: `{ "enroll": "<code>", "name": "iPhone", "platform": "ios|macos|linux|windows|other", "instance": "<uuid>" }`.
+Request: `{ "enroll": "<code>", "name": "iPhone", "platform": "ios|tvos|macos|linux|windows|other", "instance": "<uuid>" }`.
 Response `201`: `{ "device": "<id>", "token": "<256-bit base64url>", "user": {"id","name","role"}, "serverTimeMs": …, "incarnation": "…" }`.
 The code is 128 random bits, base32 (Crockford) without padding, single use, valid ten minutes, created by `flaccy-server enroll --user <name>`. Wrong, used or expired code: `401 enroll_invalid` (same body for all three). Throttle: five wrong codes in a minute from one source address answer `429` to that address for a minute, and sixty from all addresses together answer `429` to everyone for a minute; a lock on one address never blocks another. A code is spent only by an enrollment that finishes, so a failure after the code was found good (a full disk, say) leaves it usable.
 
@@ -60,6 +61,19 @@ Household mode only: a request on the trusted socket with tailnet identity may o
 
 ### 3.4 The enrollment link
 `flaccy://server?url=<url>&enroll=<code>&name=<name>[&pin=<pin>][&alt=<url>]…`, every value percent-encoded. `url` is tried first, then each `alt` in the order given, moving on only when an address cannot be reached (a refusal or a wrong key is final). `pin` applies to every `https` address in the link. The server picks them so a device reaches it from where it is: with Tailscale up, `url` is the tailnet address and the `alt`s this network's; without it, `url` is this network's address. On this network the Bonjour name comes first (the Mac's LocalHostName, or the name avahi publishes, which avahi renames to `name-2` on a clash) because it survives a new IP from the router, and the IP last, because many devices cannot resolve `.local` (a Linux box without nss-mdns, the iPhone simulator). A machine that answers to no Bonjour name gets its IP alone. A device stores the address that answered and the pin, and checks the pin on every connection, the live channel included. Old links (`url`, `enroll`, `name` only) keep working, and a `key=` link is an OpenSubsonic API-key link, not an enrollment.
+
+### 3.5 Asking to join (1.9.0, feature `requests`)
+A device with no camera and no keyboard, an Apple TV above all, joins without a code being typed: it asks, shows four digits, and a person allows it on a device they already use.
+
+- `POST /devices/requests` (no token) `{ "name": "Living Room", "platform": "tvos" }` answers `201` `{ "request": "<id>", "secret": "<256-bit base64url>", "code": "4821", "expiresAtMs": …, "serverTimeMs": … }`. The question is open for ten minutes. A new one from the same address, name and platform takes the place of the earlier one, whose waiting call then reads `expired`. At most ten questions are open at once and at most twelve come from one source address in ten minutes, answered and withdrawn ones included; more is `429 rate_limited` with `Retry-After`.
+- `GET /devices/requests/{id}?wait=<seconds, at most 25>` with `Authorization: Bearer <secret>` answers as soon as there is something to say, or when the wait is over: `{ "status": "waiting|allowed|denied|expired", "serverTimeMs": … }`. `allowed` adds `device`, `user` `{id, name, role}`, `incarnation` and `reach` `{ "url", "alternates", "pin" }` (null when the server knows no address of its own), the same addresses an enrollment link carries, so a television that found the server on this network also learns its tailnet address. An unknown id and a wrong secret are both `404`.
+- `DELETE /devices/requests/{id}` with the secret takes the question back: `{ "withdrawn": true|false }`.
+- `GET /devices/requests` (an admin's or a member's device; an API key has no device and is refused) lists what waits: `{ "requests": [{ "id", "name", "platform", "code", "createdAtMs", "expiresAtMs" }], "serverTimeMs" }`.
+- `POST /devices/requests/{id}/allow` and `/deny` (the same callers) answer `{ "allowed": true|false, "serverTimeMs": … }`, or `410 request_gone` when it was answered, withdrawn or has run out. The device joins as the person who allowed it.
+
+**The secret is the device's token.** It is made with the question, only its hash is kept, and it opens nothing until somebody allows the question; from then on it is the bearer token of the new device, so no token ever travels in an answer. A client that lost the connection while it waited asks the same `GET` again and misses nothing. The four digits are no secret and grant nothing: they tell the person that the question on their phone is the one on the screen in front of them, so a client shows them on both sides and never accepts them as input.
+
+On the server's own computer `flaccy-server device waiting` lists the questions, and `flaccy-server device allow <code>` or `deny <code>` answers one, which is how the first device of a server joins with nothing else at hand.
 
 ## 4. Entities
 
@@ -198,6 +212,7 @@ Server to client:
 - `{"t":"poke","head":<seq>}` after a commit that changes the caller's scope (the user's own entities or `household`). Bursts are coalesced into one poke carrying the highest `head`. A poke is a hint to pull, never data; a client that connects pulls once itself.
 - `{"t":"presence","device","state","ref","positionMs","at"}`: another device of the same user. The latest frame of each device is kept in memory and replayed to a new connection. When a device's last socket closes the server relays `state: "offline"` for it and forgets its presence.
 - `{"t":"command","id","from","name","args","sentAt"}`: a command from another device of the same user. `id` is fresh, `from` is the sender's device id and `sentAt` is the server's clock in Unix milliseconds.
+- `{"t":"requests","waiting":[…]}` (1.9.0): the devices asking to join (section 3.5), each as in `GET /devices/requests`, sent to every admin's and member's device when it connects while somebody waits and again on every change. An empty list means the last one was answered; a device that was shown none is never sent one.
 - `{"t":"error","code","message"}`: `target_offline` (the target has no open socket, or is not a device of the caller's user; commands are never queued), `rate_limited` (more than 5 commands per second from the device), `bad_frame` (not a JSON object with a known `t`, or a missing field), `internal`.
 
 Client to server:
@@ -264,6 +279,8 @@ devices(id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), name TE
 enrollments(code_hash BLOB PRIMARY KEY, user_id TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, used_at INTEGER)
 api_keys(id TEXT PRIMARY KEY, user_id TEXT NOT NULL, name TEXT NOT NULL, key_hash BLOB NOT NULL UNIQUE, created_at INTEGER NOT NULL, revoked_at INTEGER)
 audit(seq INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, actor TEXT, action TEXT NOT NULL, detail TEXT, prev_hash BLOB NOT NULL, hash BLOB NOT NULL)
+access_requests(id TEXT PRIMARY KEY, secret_hash BLOB NOT NULL UNIQUE, code TEXT NOT NULL, name TEXT NOT NULL, platform TEXT NOT NULL, source TEXT NOT NULL,
+        created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, answer TEXT, device_id TEXT, user_id TEXT)   -- schema 2, rows kept a day after they run out
 server_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)   -- incarnation, server_id, schema
 lastfm_sessions(user_id TEXT PRIMARY KEY, username TEXT NOT NULL, session_key TEXT NOT NULL)
 ```
@@ -297,7 +314,7 @@ rest_progress(key_id TEXT PRIMARY KEY, last_mutation_id INTEGER NOT NULL)
 
 ## 11. Limits
 
-Mutation batch ≤ 500; request body ≤ 1 MiB (blobs ≤ 2 MiB); a scalar value ≤ 64 KiB; a playlist ≤ 20,000 alive entries and 40,000 in all, dead ones included; a `state.reseed` ≤ 1,000 entities and 400 KB; a picture ≤ 16 megapixels and 8192 pixels a side; blobs ≤ 500 MB per user; at most 512 connections, 64 per source address, a request head within 10 s and 75 s idle between requests; `limit` ≤ 5000; WebSocket frame ≤ 64 KiB. Over a limit: `413 too_large` or `429 rate_limited` with `Retry-After`.
+Mutation batch ≤ 500; request body ≤ 1 MiB (blobs ≤ 2 MiB); a scalar value ≤ 64 KiB; a playlist ≤ 20,000 alive entries and 40,000 in all, dead ones included; a `state.reseed` ≤ 1,000 entities and 400 KB; a picture ≤ 16 megapixels and 8192 pixels a side; blobs ≤ 500 MB per user; ten devices asking to join at once and twelve questions per source address in ten minutes; at most 512 connections, 64 per source address, a request head within 10 s and 75 s idle between requests; `limit` ≤ 5000; WebSocket frame ≤ 64 KiB. Over a limit: `413 too_large` or `429 rate_limited` with `Retry-After`.
 
 Refusals that wait on the server, not on the client, both carrying `Retry-After` and leaving all state untouched: `503 clock_behind` (section 1.1) when the wall clock is more than an hour behind `server_hlc`, and `507 insufficient_storage` when SQLite reports the disk full on a write (`SQLITE_FULL`) in any database, including enrollment and device changes. A client keeps its queue, shows the server's state to the person ("The clock on arch is wrong" or "arch is out of disk space", `docs/server/UX.md` section 4) and tries again by itself; it never treats either as a reason to drop mutations or reset.
 

@@ -29,6 +29,8 @@ It asks where your music is, scans it, starts the server in the background, keep
 
 On the iPhone: Settings → Servers → Add → **Flaccy Server**, then scan the code. On a Mac or Linux: open the link `setup` printed, or paste it into Add Flaccy Server. The code works once and expires in ten minutes; `flaccy-server enroll` makes another. The first time, the iPhone asks to find devices on your local network: choose Allow.
 
+On an Apple TV: open Flaccy and choose your server from the list. It shows four digits, and Flaccy on your iPhone, Mac or Linux computer asks whether to let it in: check the digits, then choose Allow. With no other device yet, run `flaccy-server device allow` and the digits on the server's computer. A server on another network is reached by its Tailscale name or address, with Tailscale on the Apple TV as well.
+
 Your server's music appears in your library under Servers. Playlists you already have, songs you loved and your listening history are combined with what the other devices have, and a card tells you what was merged.
 
 ## What happens when something is off
@@ -44,6 +46,7 @@ Your server's music appears in your library under Servers. Playlists you already
     flaccy-server status           what is running, who is connected
     flaccy-server doctor           checks Tailscale, the network, disk, ffmpeg and the databases
     flaccy-server enroll           a new code for another device
+    flaccy-server device waiting   devices that ask to join, answered with device allow CODE
     flaccy-server user add NAME    another person in your household (their own playlists and history)
     flaccy-server backup           a verified backup now (a nightly one runs by itself)
     flaccy-server export --user NAME --format json|m3u8|jsonl --out DIR
@@ -59,6 +62,7 @@ The server stores your music index, playlists, loves, ratings and listens in fil
 | You see | Do this |
 |---|---|
 | Can't reach the server | Open Tailscale on the device and on the server's computer; run `tailscale status` and `flaccy-server doctor` on the server |
+| The Apple TV doesn't list the server | Both on the same network? Is the server 1.9 or later (`flaccy-server --version`)? Otherwise choose Enter an Address on the Apple TV |
 | That code didn't work | Codes work once and last ten minutes; run `flaccy-server enroll` again |
 | The clock on the server is wrong | Fix the date and time on the server's computer (`timedatectl set-ntp true` on Linux) |
 | Out of disk space | Free space on the server's computer; Flaccy retries by itself |

@@ -26,6 +26,7 @@ pub mod frame_look;
 pub mod flaccy_server;
 pub mod flaccy_server_detail;
 pub mod flaccy_server_dialog;
+pub mod flaccy_server_join;
 pub mod flaccy_server_merge;
 pub mod genres;
 pub mod guide;

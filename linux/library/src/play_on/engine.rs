@@ -344,6 +344,7 @@ impl Engine {
             Some("macos") => Kind::Mac,
             Some("linux") => Kind::Linux,
             Some("ios") => Kind::Iphone,
+            Some("tvos") => Kind::Tv,
             _ => Kind::Other,
         }
     }

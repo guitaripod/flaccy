@@ -39,7 +39,9 @@ pub(super) fn bearer_token(headers: &HeaderMap) -> Option<&str> {
     }
 }
 
-/// Checks the bearer token against the devices, counting a failed one against the peer address.
+/// Checks the bearer token against the devices, counting a guessed one against the peer address. The token of a revoked device
+/// is no guess: a device that was removed asks a few times before it understands, and locking its address out would keep it from
+/// hearing why, and keep its place from being given back.
 pub async fn identify(parts: &Parts, state: &AppState) -> Result<Identity, ApiError> {
     let Some(token) = bearer_token(&parts.headers) else {
         return Ok(Identity::Anonymous);
@@ -60,7 +62,9 @@ pub async fn identify(parts: &Parts, state: &AppState) -> Result<Identity, ApiEr
             Ok(Identity::Known(principal))
         }
         None => {
-            state.0.bearer_throttle.record_failure(address, now);
+            if !state.0.security.is_revoked_token(token).await? {
+                state.0.bearer_throttle.record_failure(address, now);
+            }
             Ok(Identity::Unknown)
         }
     }

@@ -8,6 +8,7 @@
 //! [`TrustedChannel`] marker (Unix socket), and both sit behind
 //! [`guard_router`], which refuses browsers.
 
+pub mod advert;
 pub mod descriptors;
 pub mod guard;
 pub mod hosts;

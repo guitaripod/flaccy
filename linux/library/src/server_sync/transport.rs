@@ -141,6 +141,17 @@ pub struct DeviceInfo {
     pub revoked_at: Option<i64>,
 }
 
+/// A device that asks to join this person's server, as the live channel tells their other devices of it.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+pub struct WaitingDevice {
+    /// The id of its question.
+    pub id: String,
+    /// The name it gave itself.
+    pub name: String,
+    /// The four digits it shows on its own screen.
+    pub code: String,
+}
+
 #[derive(Deserialize)]
 struct DeviceList {
     devices: Vec<DeviceInfo>,
@@ -293,6 +304,13 @@ impl Transport {
     pub fn remove_device(&self, id: &str) -> Result<(), ApiError> {
         let path = format!("/devices/{}", crate::remote::encode_segment(id));
         decode::<Value>(self.request("DELETE", &path, None).call()).map(|_| ())
+    }
+
+    /// `POST /devices/requests/{id}/allow` or `/deny`: lets a device that asks to join in, or turns it away.
+    pub fn answer_waiting(&self, id: &str, allow: bool) -> Result<(), ApiError> {
+        let answer = if allow { "allow" } else { "deny" };
+        let path = format!("/devices/requests/{}/{answer}", crate::remote::encode_segment(id));
+        decode::<Value>(self.request("POST", &path, None).call()).map(|_| ())
     }
 
     /// `POST /sync/push`.

@@ -203,6 +203,9 @@ reachable server lets a guesser dodge the lockout.
     flaccy-server user list
     flaccy-server user role NAME ROLE
     flaccy-server device list [--user NAME]
+    flaccy-server device waiting
+    flaccy-server device allow CODE [--user NAME]
+    flaccy-server device deny CODE
     flaccy-server device revoke ID
     flaccy-server audit verify
     flaccy-server status [--json]
@@ -214,6 +217,14 @@ or a number with `s`, `m` or `h`, at most 24 hours). With `--json` it prints
 `{link, code, url, user, expiresAt}` and nothing else. A user must exist before
 being enrolled, except on a server with no users, where the first enrollment creates
 an admin.
+
+An Apple TV asks to join instead: it finds the server on the local network, or is given its
+Tailscale address, and shows four digits. Flaccy on any device you already use asks whether
+to let it in, and so does this machine: `device waiting` lists who asks, `device allow 4821`
+lets that one in as a device of the admin or of `--user`, and `device deny 4821` turns it
+away. A question lasts ten minutes. The digits only tell you which screen is asking; they
+open nothing by themselves. To be found, the server announces its name and its local network
+address over Bonjour while `lan = true`, with a responder of its own that needs no avahi.
 
 Roles are `admin`, `member`, `guest` and `pending`. Members keep their own playlists,
 loves, ratings and listens and can edit household playlists; guests read what is

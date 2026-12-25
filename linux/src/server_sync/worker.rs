@@ -7,7 +7,7 @@ use flaccy_library::play_on::{Input as PlayOnInput, PlayOnHandle};
 use flaccy_library::server_sync::live::{Live, LiveEvent};
 use flaccy_library::server_sync::{
     files_for_loves, library, resolve_ghosts, Blocker, DeviceInfo, Dirty, Driver, MergeReport,
-    ScalarSink, ServerIdentity, ServerLink, SyncError, SyncState, SyncStatus, TokenStore,
+    ScalarSink, ServerIdentity, ServerLink, SyncError, SyncState, SyncStatus, TokenStore, WaitingDevice,
 };
 use flaccy_shared::synced_settings::is_synced_setting;
 use serde_json::Value;
@@ -81,6 +81,17 @@ pub enum Command {
         /// Where the answer goes.
         reply: Reply<Result<(), SyncError>>,
     },
+    /// Let a device that asks to join in, or turn it away.
+    AnswerWaiting {
+        /// The id of its question.
+        id: String,
+        /// True to let it in.
+        allow: bool,
+        /// Where the answer goes.
+        reply: Reply<Result<(), SyncError>>,
+    },
+    /// Devices ask to join, said the live channel.
+    Waiting(Vec<WaitingDevice>),
     /// Show the server's music in the library, or take it out.
     ShowLibrary {
         /// What the server is called in the library.
@@ -134,6 +145,8 @@ pub enum Report {
     Loved(Vec<(String, bool)>),
     /// The first connect combined playlists or loves.
     Merged(MergeReport),
+    /// The devices that ask to join, none once every question is settled.
+    Waiting(Vec<WaitingDevice>),
     /// The server's music joined or left the library.
     Library(LibraryChange),
     /// Another device changed a synced setting; `None` resets it to its default.
@@ -316,6 +329,10 @@ impl Worker {
             Command::RemoveDevice { id, reply } => {
                 let _ = reply.send_blocking(self.driver.remove_device(&self.db, &id));
             }
+            Command::AnswerWaiting { id, allow, reply } => {
+                let _ = reply.send_blocking(self.driver.answer_waiting(&self.db, &id, allow));
+            }
+            Command::Waiting(devices) => tell(&self.reports, Report::Waiting(devices)),
             Command::ShowLibrary {
                 name,
                 visible,
@@ -360,7 +377,7 @@ impl Worker {
                     LiveEvent::Up => Some(PlayOnInput::Opened),
                     LiveEvent::Down | LiveEvent::Revoked => Some(PlayOnInput::Closed),
                     LiveEvent::Frame(text) => Some(PlayOnInput::Frame(text.clone())),
-                    LiveEvent::Poke { .. } => None,
+                    LiveEvent::Poke { .. } | LiveEvent::Waiting(_) => None,
                 };
                 if let Some(input) = input {
                     handle.send(input);
@@ -371,6 +388,7 @@ impl Worker {
                 LiveEvent::Down => Command::LiveUp(false),
                 LiveEvent::Poke { head } => Command::ServerPoke { head },
                 LiveEvent::Revoked => Command::LiveRevoked,
+                LiveEvent::Waiting(devices) => Command::Waiting(devices),
                 LiveEvent::Frame(_) => return,
             };
             let _ = commands.send(command);

@@ -264,15 +264,15 @@ impl Store {
             return Err(EnrollError::Invalid);
         };
         let prepared = NewDevice::prepare(name, platform);
-        let new_device = match prepared {
-            Ok(new_device) => new_device,
+        let (new_device, token) = match prepared {
+            Ok(prepared) => prepared,
             Err(error) => {
                 attempt.settle(Outcome::Neutral);
                 return Err(error.into());
             }
         };
         let hash = hash_secret(&canonical);
-        let (id, token) = (new_device.id.clone(), new_device.token.clone());
+        let id = new_device.id.clone();
         let enrolled = self
             .write(move |transaction, stamp| {
                 let Some(user_id) = spend_code(transaction, stamp, hash.as_slice())? else {

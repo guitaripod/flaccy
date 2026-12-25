@@ -88,6 +88,8 @@ pub struct Shared {
     pub rest_identities: RestIdentities,
     /// The open live-channel sockets and the presence they share.
     pub live: LiveHub,
+    /// Where devices reach this server while it runs.
+    pub addresses: crate::reach::Addresses,
     /// Keeps this computer from going to sleep under a device that plays from it.
     pub awake: Awake,
     /// The program that converts audio, `ffmpeg` unless `FLACCY_SERVER_FFMPEG` names another; `None` when this server has none.
@@ -174,6 +176,7 @@ impl AppState {
             scan: ScanProgress::default(),
             rest_identities: RestIdentities::default(),
             live: LiveHub::new(),
+            addresses: crate::reach::Addresses::default(),
             awake: Awake::default(),
             ffmpeg: options.ffmpeg,
             local_key: crate::local_key::ensure(&data_dir),

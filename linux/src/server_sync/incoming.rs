@@ -15,6 +15,7 @@ thread_local! {
 pub fn register_ui(ui: &Rc<Ui>) {
     WINDOW.with(|window| *window.borrow_mut() = Rc::downgrade(ui));
     present_merge_when_ready(ui);
+    crate::ui::flaccy_server_join::ask_when_asked(ui);
     let waiting = WAITING.with(|waiting| std::mem::take(&mut *waiting.borrow_mut()));
     for incoming in waiting {
         open_incoming(ui, incoming);

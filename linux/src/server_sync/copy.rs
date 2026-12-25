@@ -367,11 +367,34 @@ pub fn code_needed(name: &str) -> String {
     format!("{name} is a Flaccy Server. Type the code it shows, or make a new one on it.")
 }
 
+/// The question for a device that wants to join, the same words as on the iPhone and the Mac.
+pub fn join_title(device: &str) -> String {
+    format!("Let {device} in?")
+}
+
+/// What letting it in means, and the number to compare first.
+pub fn join_body(server: &str, code: &str) -> String {
+    format!(
+        "It wants to play your music from {server} and share your playlists and plays. Allow it only if it shows {code} on its screen."
+    )
+}
+
+pub const JOIN_ALLOW: &str = "Allow";
+pub const JOIN_DENY: &str = "Don\u{2019}t Allow";
+
+/// Said once the device is in.
+pub fn join_allowed(device: &str) -> String {
+    format!("{device} can play your music now")
+}
+
+pub const JOIN_FAILED: &str = "That didn\u{2019}t work. The device may have stopped waiting, or the server is out of reach. Ask again on the new device.";
+
 /// How a platform word from the server reads in the device list.
 pub fn platform_label(platform: &str) -> String {
     match platform {
         "ios" => "iPhone".to_owned(),
         "macos" => "Mac".to_owned(),
+        "tvos" => "Apple TV".to_owned(),
         "linux" => "Linux".to_owned(),
         "windows" => "Windows".to_owned(),
         "" | "other" => String::new(),

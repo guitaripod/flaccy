@@ -159,6 +159,8 @@ pub enum AppEvent {
     RemoteChanged,
     /// Flaccy Server sync changed: connected or disconnected, or its status line has a new state.
     ServerSyncChanged,
+    /// Another device asks to join the Flaccy Server, or its question is settled.
+    ServerJoinQuestion,
     /// Play On changed what it shows: the person's other devices, the device this computer controls or a move under way.
     PlayOnChanged,
     /// Discover has something else to show: a newer catalogue, another day's

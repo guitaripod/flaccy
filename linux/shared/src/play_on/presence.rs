@@ -58,6 +58,8 @@ pub enum Kind {
     Ipad,
     /// A Mac.
     Mac,
+    /// An Apple TV.
+    Tv,
     /// A Linux computer.
     Linux,
     /// Anything else.
@@ -71,6 +73,7 @@ impl Kind {
             "iphone" => Kind::Iphone,
             "ipad" => Kind::Ipad,
             "mac" => Kind::Mac,
+            "tv" => Kind::Tv,
             "linux" => Kind::Linux,
             _ => Kind::Other,
         }
@@ -82,6 +85,7 @@ impl Kind {
             Kind::Iphone => "iphone",
             Kind::Ipad => "ipad",
             Kind::Mac => "mac",
+            Kind::Tv => "tv",
             Kind::Linux => "linux",
             Kind::Other => "other",
         }

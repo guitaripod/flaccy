@@ -61,6 +61,7 @@ pub mod enroll;
 pub mod keys;
 pub mod lastfm;
 mod maintenance;
+pub mod requests;
 pub mod rest;
 pub mod schema;
 pub mod users;
@@ -70,6 +71,7 @@ pub use devices::{Device, Principal};
 pub use enroll::{EnrollError, Enrolled};
 pub use keys::{ApiKey, LegacyImport};
 pub use lastfm::LastfmSession;
+pub use requests::{AskError, Progress, WaitingRequest};
 pub use users::{Role, User};
 
 string_id! {

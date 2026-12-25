@@ -64,6 +64,7 @@ struct Inner {
     users: Mutex<HashMap<String, UserLive>>,
     timing: Mutex<LiveTiming>,
     stop: watch::Sender<bool>,
+    requests: watch::Sender<u64>,
     next_id: AtomicU64,
 }
 
@@ -105,11 +106,13 @@ impl LiveHub {
     /// An empty hub with the default timing.
     pub fn new() -> Self {
         let (stop, _) = watch::channel(false);
+        let (requests, _) = watch::channel(0);
         Self {
             inner: Arc::new(Inner {
                 users: Mutex::new(HashMap::new()),
                 timing: Mutex::new(LiveTiming::default()),
                 stop,
+                requests,
                 next_id: AtomicU64::new(0),
             }),
         }
@@ -132,6 +135,16 @@ impl LiveHub {
     /// Receives `true` once the server is stopping.
     pub(super) fn stopping(&self) -> watch::Receiver<bool> {
         self.inner.stop.subscribe()
+    }
+
+    /// Moves whenever a device asks to join, takes the question back or is answered.
+    pub(super) fn request_changes(&self) -> watch::Receiver<u64> {
+        self.inner.requests.subscribe()
+    }
+
+    /// Tells every connection that the devices waiting to join are others than a moment ago.
+    pub(super) fn requests_changed(&self) {
+        self.inner.requests.send_modify(|count| *count += 1);
     }
 
     /// Tells every connection to close with a going-away code.

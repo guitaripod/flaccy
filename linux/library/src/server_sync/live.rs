@@ -1,6 +1,7 @@
 //! The client of the live channel (`docs/server/PROTOCOL.md` section 9): a blocking WebSocket on a thread of its own that tells the sync worker when another device changed something, so a change shows within a second instead of at the next poll. Pokes go to the worker; presence, commands and the server's refusals go on as [`LiveEvent::Frame`] for Play On (section 9.1), which sends its own frames through a [`LiveOutbox`]. It never talks to the interface.
 
 use super::bell::Bell;
+use super::transport::WaitingDevice;
 use crate::logger;
 use crate::remote::pinned_tls::PinnedTls;
 use rustls::ClientConfig;
@@ -42,6 +43,8 @@ pub enum LiveEvent {
     },
     /// The server no longer accepts this device's token.
     Revoked,
+    /// The devices that ask to join and wait for a person's answer; none once every question is settled.
+    Waiting(Vec<WaitingDevice>),
     /// A presence, command or error frame, as the server sent it, for Play On.
     Frame(String),
 }
@@ -92,6 +95,8 @@ pub enum Frame {
     Command,
     /// The server refused a frame this client sent.
     Failure(String),
+    /// The devices that ask to join.
+    Waiting(Vec<WaitingDevice>),
     /// Anything else, which a newer server may send.
     Unknown,
 }
@@ -106,8 +111,17 @@ pub fn parse_frame(text: &str) -> Frame {
         Some("presence") => Frame::Presence,
         Some("command") => Frame::Command,
         Some("error") => Frame::Failure(value["code"].as_str().unwrap_or_default().to_owned()),
+        Some("requests") => match value["waiting"].as_array() {
+            Some(entries) => Frame::Waiting(readable(entries)),
+            None => Frame::Unknown,
+        },
         _ => Frame::Unknown,
     }
+}
+
+/// The waiting devices this version can read; one it cannot is left out, as on the Apple clients.
+fn readable(entries: &[serde_json::Value]) -> Vec<WaitingDevice> {
+    entries.iter().filter_map(|entry| serde_json::from_value(entry.clone()).ok()).collect()
 }
 
 /// The WebSocket address of the live channel of the server at `base`, an http or https base URL.
@@ -403,6 +417,7 @@ fn handle_frame(text: &str, notify: &dyn Fn(LiveEvent)) {
             logger::debug(LOG, &format!("live: server error frame {code}"));
             notify(LiveEvent::Frame(text.to_owned()));
         }
+        Frame::Waiting(devices) => notify(LiveEvent::Waiting(devices)),
         Frame::Unknown => logger::debug(LOG, "live: unknown frame ignored"),
     }
 }
@@ -427,6 +442,15 @@ mod tests {
         );
         assert_eq!(parse_frame(r#"{"t":"future"}"#), Frame::Unknown);
         assert_eq!(parse_frame("not json"), Frame::Unknown);
+    }
+
+    #[test]
+    fn devices_that_ask_to_join_are_read_and_an_unreadable_one_is_left_out() {
+        let frame = r#"{"t":"requests","waiting":[{"id":"a","name":"Living Room","platform":"tvos","code":"0412","expiresAtMs":9},{"id":7}]}"#;
+        let tv = WaitingDevice { id: "a".into(), name: "Living Room".into(), code: "0412".into() };
+        assert_eq!(parse_frame(frame), Frame::Waiting(vec![tv]));
+        assert_eq!(parse_frame(r#"{"t":"requests","waiting":[]}"#), Frame::Waiting(vec![]));
+        assert_eq!(parse_frame(r#"{"t":"requests"}"#), Frame::Unknown);
     }
 
     #[test]
