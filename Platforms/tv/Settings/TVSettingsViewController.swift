@@ -2,6 +2,7 @@ import FlaccyCore
 import FlaccyEngine
 import MidgarBoardUI
 import MidgarCore
+import MidgarUI
 import UIKit
 
 /// Settings on the TV: the server the music comes from, Flaccy Pro, how the music plays, and the ways to reach me. Each row says
@@ -16,7 +17,7 @@ final class TVSettingsViewController: UIViewController, UICollectionViewDelegate
         case server, reconnect, leave, connect
         case plan, restore
         case soundCheck, autoplay
-        case bug, privacy, terms, version
+        case bug, usageCounts, privacy, terms, version
     }
 
     private let symbol = UIImageView()
@@ -130,7 +131,7 @@ final class TVSettingsViewController: UIViewController, UICollectionViewDelegate
         snapshot.appendItems(serverRows, toSection: .server)
         snapshot.appendItems(PurchaseManager.shared.state.isPurchased ? [.plan] : [.plan, .restore], toSection: .pro)
         snapshot.appendItems([.soundCheck, .autoplay], toSection: .playback)
-        snapshot.appendItems([.bug, .privacy, .terms, .version], toSection: .about)
+        snapshot.appendItems([.bug, .usageCounts, .privacy, .terms, .version], toSection: .about)
         let known = Set(data?.snapshot().itemIdentifiers ?? [])
         snapshot.reconfigureItems(snapshot.itemIdentifiers.filter { known.contains($0) })
         data?.apply(snapshot, animatingDifferences: false)
@@ -165,6 +166,8 @@ final class TVSettingsViewController: UIViewController, UICollectionViewDelegate
             )
         case .bug:
             return .init(symbol: MidgarBugBoard.symbolName, title: MidgarBugBoard.title, detail: MidgarBugBoard.detail)
+        case .usageCounts:
+            return .init(symbol: "chart.bar", title: MidgarUsageCounts.title, value: MidgarUsageCounts.status, leadsOn: false)
         case .privacy: return .init(symbol: "hand.raised", title: String(localized: "Privacy Policy"))
         case .terms: return .init(symbol: "doc.text", title: String(localized: "Terms of Use"))
         case .version: return .init(symbol: "info.circle", title: String(localized: "Version"), value: Self.version, leadsOn: false)
@@ -210,6 +213,7 @@ final class TVSettingsViewController: UIViewController, UICollectionViewDelegate
         case .soundCheck: SoundCheckCopy.hint
         case .autoplay: String(localized: "Keeps a similar-music station going when the queue ends")
         case .bug: MidgarBugBoard.invitation
+        case .usageCounts: MidgarUsageCounts.promise
         case .privacy, .terms: String(localized: "Opens on your phone.")
         case .version: String(localized: "Flaccy for Apple TV")
         }
@@ -251,6 +255,7 @@ final class TVSettingsViewController: UIViewController, UICollectionViewDelegate
         case .soundCheck: SoundCheckStore.shared.setOn(!SoundCheckStore.shared.isOn)
         case .autoplay: AudioPlayer.shared.autoplaySimilarWhenQueueEnds.toggle()
         case .bug: MidgarBugBoard.open(from: self)
+        case .usageCounts: MidgarSignals.isEnabled.toggle()
         case .privacy: present(TVLinkViewController(title: String(localized: "Privacy Policy"), url: LegalLinks.privacyURL), animated: true)
         case .terms: present(TVLinkViewController(title: String(localized: "Terms of Use"), url: LegalLinks.termsURL), animated: true)
         case .version: break
