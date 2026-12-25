@@ -262744,132 +262744,132 @@
         }
       }
     },
-    "Nothing here yet. Is the computer with your music on, with Flaccy Server 1.9 or later? Every server can also be reached by its address.": {
+    "Nothing here yet. Is the computer with your music on, with Flaccy Server 1.9 or later? If it shares over Tailscale only, enter its address, or put this line in its configuration file and start it again:": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا شيء هنا بعد. هل الحاسوب الذي يحمل موسيقاك مُشغَّل، ويعمل عليه Flaccy Server 1.9 أو أحدث؟ يمكن الوصول إلى كل خادم بعنوانه أيضًا."
+            "value": "لا شيء هنا بعد. هل الحاسوب الذي يحمل موسيقاك مُشغَّل، ويعمل عليه Flaccy Server 1.9 أو أحدث؟ إذا كان يشارك عبر Tailscale فقط، فأدخل عنوانه، أو أضف هذا السطر إلى ملف إعداداته وأعد تشغيله:"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her er endnu intet. Er computeren med din musik tændt, med Flaccy Server 1.9 eller nyere? Alle servere kan også nås via deres adresse."
+            "value": "Her er endnu intet. Er computeren med din musik tændt, med Flaccy Server 1.9 eller nyere? Hvis den kun deler via Tailscale, så indtast dens adresse, eller føj denne linje til dens konfigurationsfil, og start den igen:"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hier ist noch nichts. Ist der Computer mit deiner Musik eingeschaltet, auf dem Flaccy Server 1.9 oder neuer läuft? Jeder Server ist außerdem über seine Adresse erreichbar."
+            "value": "Hier ist noch nichts. Ist der Computer mit deiner Musik eingeschaltet, auf dem Flaccy Server 1.9 oder neuer läuft? Teilt er nur über Tailscale, gib seine Adresse ein oder füge diese Zeile in seine Konfigurationsdatei ein und starte ihn neu:"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todavía no hay nada. ¿Está encendido el ordenador con tu música, con Flaccy Server 1.9 o posterior? También se puede llegar a cada servidor por su dirección."
+            "value": "Todavía no hay nada. ¿Está encendido el ordenador con tu música, con Flaccy Server 1.9 o posterior? Si solo comparte por Tailscale, introduce su dirección o añade esta línea a su archivo de configuración y reinícialo:"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Täällä ei ole vielä mitään. Onko musiikkisi sisältävä tietokone päällä ja siinä Flaccy Server 1.9 tai uudempi? Jokaiseen palvelimeen pääsee myös sen osoitteella."
+            "value": "Täällä ei ole vielä mitään. Onko musiikkisi sisältävä tietokone päällä ja siinä Flaccy Server 1.9 tai uudempi? Jos se jakaa vain Tailscalen kautta, anna sen osoite tai lisää tämä rivi sen asetustiedostoon ja käynnistä se uudelleen:"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien ici pour l’instant. L’ordinateur qui contient votre musique est-il allumé, avec Flaccy Server 1.9 ou une version plus récente ? Chaque serveur reste aussi joignable par son adresse."
+            "value": "Rien ici pour l’instant. L’ordinateur qui contient votre musique est-il allumé, avec Flaccy Server 1.9 ou une version plus récente ? S’il ne partage que par Tailscale, saisissez son adresse, ou ajoutez cette ligne à son fichier de configuration et redémarrez-le :"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Belum ada apa-apa di sini. Apakah komputer dengan musik Anda menyala dan menjalankan Flaccy Server 1.9 atau yang lebih baru? Setiap server juga bisa dihubungi lewat alamatnya."
+            "value": "Belum ada apa-apa di sini. Apakah komputer dengan musik Anda menyala dan menjalankan Flaccy Server 1.9 atau yang lebih baru? Jika hanya berbagi lewat Tailscale, masukkan alamatnya, atau tambahkan baris ini ke file konfigurasinya lalu mulai ulang:"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ekkert hér enn. Er tölvan með tónlistinni þinni í gangi, með Flaccy Server 1.9 eða nýrri? Það er líka hægt að ná í hvern netþjón með vistfanginu hans."
+            "value": "Ekkert hér enn. Er tölvan með tónlistinni þinni í gangi, með Flaccy Server 1.9 eða nýrri? Ef hann deilir aðeins um Tailscale skaltu slá inn vistfangið hans, eða bæta þessari línu í stillingaskrána hans og endurræsa hann:"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non c’è ancora nulla. Il computer con la tua musica è acceso, con Flaccy Server 1.9 o successivo? Ogni server si può raggiungere anche con il suo indirizzo."
+            "value": "Non c’è ancora nulla. Il computer con la tua musica è acceso, con Flaccy Server 1.9 o successivo? Se condivide solo tramite Tailscale, inserisci il suo indirizzo, oppure aggiungi questa riga al suo file di configurazione e riavvialo:"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まだ何もありません。音楽があるコンピュータの電源が入っていて、Flaccy Server 1.9 以降が動いていますか？ どのサーバーもアドレスで接続できます。"
+            "value": "まだ何もありません。音楽があるコンピュータの電源が入っていて、Flaccy Server 1.9 以降が動いていますか？ Tailscale だけで共有している場合は、アドレスを入力するか、設定ファイルに次の行を追加して再起動してください："
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "아직 아무것도 없어요. 음악이 있는 컴퓨터가 켜져 있고 Flaccy Server 1.9 이상이 실행 중인가요? 모든 서버는 주소로도 연결할 수 있어요."
+            "value": "아직 아무것도 없어요. 음악이 있는 컴퓨터가 켜져 있고 Flaccy Server 1.9 이상이 실행 중인가요? Tailscale로만 공유하고 있다면 주소를 입력하거나, 설정 파일에 다음 줄을 추가하고 다시 시작하세요:"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ingenting her ennå. Er datamaskinen med musikken din på, med Flaccy Server 1.9 eller nyere? Alle servere kan også nås via adressen sin."
+            "value": "Ingenting her ennå. Er datamaskinen med musikken din på, med Flaccy Server 1.9 eller nyere? Hvis den bare deler via Tailscale, skriver du inn adressen, eller legger til denne linjen i konfigurasjonsfilen og starter den på nytt:"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Na razie nic tu nie ma. Czy komputer z muzyką jest włączony i działa na nim Flaccy Server 1.9 lub nowszy? Do każdego serwera można też dotrzeć po jego adresie."
+            "value": "Na razie nic tu nie ma. Czy komputer z muzyką jest włączony i działa na nim Flaccy Server 1.9 lub nowszy? Jeśli udostępnia tylko przez Tailscale, wpisz jego adres albo dodaj ten wiersz do jego pliku konfiguracji i uruchom go ponownie:"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ainda não há nada aqui. O computador com sua música está ligado, com o Flaccy Server 1.9 ou mais recente? Qualquer servidor também pode ser acessado pelo endereço."
+            "value": "Ainda não há nada aqui. O computador com sua música está ligado, com o Flaccy Server 1.9 ou mais recente? Se ele só compartilha pelo Tailscale, digite o endereço ou adicione esta linha ao arquivo de configuração e reinicie-o:"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Здесь пока пусто. Включён ли компьютер с вашей музыкой и есть ли на нём Flaccy Server 1.9 или новее? К любому серверу можно также подключиться по его адресу."
+            "value": "Здесь пока пусто. Включён ли компьютер с вашей музыкой и есть ли на нём Flaccy Server 1.9 или новее? Если он доступен только через Tailscale, введите его адрес или добавьте эту строку в его файл настроек и перезапустите его:"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inget här än. Är datorn med din musik påslagen, med Flaccy Server 1.9 eller senare? Varje server går också att nå via sin adress."
+            "value": "Inget här än. Är datorn med din musik påslagen, med Flaccy Server 1.9 eller senare? Om den bara delar via Tailscale anger du dess adress, eller lägger till den här raden i dess konfigurationsfil och startar om den:"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ยังไม่มีอะไรที่นี่ คอมพิวเตอร์ที่มีเพลงของคุณเปิดอยู่ และติดตั้ง Flaccy Server 1.9 ขึ้นไปหรือไม่ เซิร์ฟเวอร์ทุกเครื่องยังเข้าถึงได้ด้วยที่อยู่ของมัน"
+            "value": "ยังไม่มีอะไรที่นี่ คอมพิวเตอร์ที่มีเพลงของคุณเปิดอยู่ และติดตั้ง Flaccy Server 1.9 ขึ้นไปหรือไม่ หากแชร์ผ่าน Tailscale เท่านั้น ให้ป้อนที่อยู่ของเซิร์ฟเวอร์ หรือเพิ่มบรรทัดนี้ในไฟล์การตั้งค่าแล้วเริ่มใหม่:"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Henüz bir şey yok. Müziğinizin olduğu bilgisayar açık mı ve Flaccy Server 1.9 veya üstü mü? Her sunucuya adresiyle de ulaşılabilir."
+            "value": "Henüz bir şey yok. Müziğinizin olduğu bilgisayar açık mı ve Flaccy Server 1.9 veya üstü mü? Yalnızca Tailscale üzerinden paylaşıyorsa adresini girin ya da yapılandırma dosyasına şu satırı ekleyip yeniden başlatın:"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chưa có gì ở đây. Máy tính có nhạc của bạn đã bật chưa, và có Flaccy Server 1.9 trở lên không? Mọi máy chủ cũng có thể truy cập bằng địa chỉ của nó."
+            "value": "Chưa có gì ở đây. Máy tính có nhạc của bạn đã bật chưa, và có Flaccy Server 1.9 trở lên không? Nếu máy chủ chỉ chia sẻ qua Tailscale, hãy nhập địa chỉ của nó, hoặc thêm dòng này vào tệp cấu hình rồi khởi động lại:"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这里还没有内容。存有你音乐的电脑是否已开机，并运行 Flaccy Server 1.9 或更高版本？每台服务器也都可以通过其地址访问。"
+            "value": "这里还没有内容。存有你音乐的电脑是否已开机，并运行 Flaccy Server 1.9 或更高版本？如果它仅通过 Tailscale 共享，请输入其地址，或将这一行添加到其配置文件并重新启动："
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這裡還沒有內容。存有你音樂的電腦是否已開機，並執行 Flaccy Server 1.9 或更新版本？每台伺服器也都可以透過其位址連線。"
+            "value": "這裡還沒有內容。存有你音樂的電腦是否已開機，並執行 Flaccy Server 1.9 或更新版本？如果它僅透過 Tailscale 分享，請輸入其位址，或將這一行加入其設定檔並重新啟動："
           }
         }
       }

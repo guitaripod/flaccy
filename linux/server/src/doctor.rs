@@ -243,10 +243,17 @@ pub async fn bind_check(config: &Config, environment: &DoctorEnvironment<'_>, in
     }
 }
 
-/// With `lan = true`, the address devices on this network are given, or why there is none.
+/// The address devices on this network are given, or why there is none. A server that shares over Tailscale only is told
+/// that an Apple TV here does not see it; one bound to an address of its own has nothing to turn on.
 fn network_check(config: &Config, interfaces: &[IpAddr]) -> Option<Check> {
     if !config.shares_on_local_network() {
-        return None;
+        return (!config.lan && config.address == "127.0.0.1").then(|| {
+            Check::note(
+                "Network",
+                "shared over Tailscale only, so an Apple TV or another device on this network does not find this server by itself; \
+                 `lan = true` in the configuration file and a restart (`flaccy-server service restart`) let them",
+            )
+        });
     }
     let pin = match LanIdentity::read_pin(&config.data_dir()) {
         Ok(Some(pin)) => pin,

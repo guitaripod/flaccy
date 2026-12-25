@@ -103,7 +103,15 @@ fn the_network_line_waits_for_the_first_start_then_names_the_address() {
     LanIdentity::load_or_create(&config.data_dir(), &[]).unwrap();
     let after = network_check(&config, &interfaces).unwrap();
     assert!(after.line().contains(":4545 over TLS"), "{}", after.line());
-    assert!(network_check(&sandbox.config(""), &interfaces).is_none());
+}
+
+#[test]
+fn a_server_kept_to_tailscale_is_told_that_devices_here_do_not_find_it() {
+    let sandbox = Sandbox::new("networkoff");
+    let interfaces = vec!["192.168.1.5".parse().unwrap()];
+    let off = network_check(&sandbox.config(""), &interfaces).unwrap();
+    assert!(!off.failed() && off.line().contains("Apple TV") && off.line().contains("`lan = true`"), "{}", off.line());
+    assert!(network_check(&sandbox.config("address = \"0.0.0.0\"\n"), &interfaces).is_none());
 }
 
 #[test]
@@ -278,7 +286,7 @@ async fn the_report_prints_every_line_and_flags_a_failure() {
     let failed = report(&config, &environment(&runner), &mut terminal).await;
     assert!(failed, "Tailscale is missing in this fake world");
     let lines: Vec<&str> = terminal.output.lines().collect();
-    let order = ["Tailscale", "Bind", "Clock", "Music", "Disk", "Disk space", "ffmpeg", "Database", "Backups", "Devices"];
+    let order = ["Tailscale", "Bind", "Network", "Clock", "Music", "Disk", "Disk space", "ffmpeg", "Database", "Backups", "Devices"];
     let found: Vec<&str> = lines.iter().filter(|line| !line.starts_with(' ')).map(|line| line[line.find(' ').unwrap() + 1..].split(':').next().unwrap()).collect();
     assert_eq!(found, order, "{}", terminal.output);
 }

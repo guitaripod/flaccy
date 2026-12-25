@@ -69,9 +69,13 @@ final class TVConnectViewController: TVConnectPage {
             self?.navigationController?.pushViewController(TVSetupGuideViewController(), animated: true)
         })
         list.show(options)
-        say(hint: servers.isEmpty && waited
-            ? String(localized: "Nothing here yet. Is the computer with your music on, with Flaccy Server 1.9 or later? Every server can also be reached by its address.")
-            : nil)
+        let isLost = servers.isEmpty && waited
+        say(
+            hint: isLost
+                ? String(localized: "Nothing here yet. Is the computer with your music on, with Flaccy Server 1.9 or later? If it shares over Tailscale only, enter its address, or put this line in its configuration file and start it again:")
+                : nil,
+            command: isLost ? "lan = true" : nil
+        )
         guard leadsToServer, !servers.isEmpty, view.window != nil else { return }
         view.layoutIfNeeded()
         setNeedsFocusUpdate()
