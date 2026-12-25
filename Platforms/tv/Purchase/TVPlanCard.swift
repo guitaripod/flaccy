@@ -1,0 +1,90 @@
+import FlaccyCore
+import UIKit
+
+/// One plan on the paywall. Pressing it buys it, so the card says all there is to know: what it is called, what it costs, and
+/// what the money does.
+final class TVPlanCard: UIButton {
+
+    private let nameLabel = UILabel.tv(font: TVFont.section)
+    private let badge = UILabel.tv(font: TVFont.small, alignment: .center)
+    private let badgeGround = UIView()
+    private let price = UILabel.tv(font: TVFont.title)
+    private let caption = UILabel.tv(font: TVFont.caption, color: TVColor.secondInk, lines: 0)
+    private let spinner = UIActivityIndicatorView(style: .medium)
+    private let ground = UIView()
+    private var leads = false
+
+    init(action: @escaping () -> Void) {
+        super.init(frame: .zero)
+        configuration = nil
+        ground.layer.cornerRadius = 28
+        ground.layer.cornerCurve = .continuous
+        ground.layer.shadowColor = UIColor.black.cgColor
+        ground.layer.shadowRadius = 26
+        ground.layer.shadowOffset = CGSize(width: 0, height: 14)
+        badgeGround.layer.cornerRadius = 10
+        badgeGround.addSubview(badge)
+        badge.pin(to: badgeGround, insets: .init(top: 4, leading: 14, bottom: 4, trailing: 14))
+        badgeGround.setContentHuggingPriority(.required, for: .horizontal)
+        badgeGround.setContentCompressionResistancePriority(.required, for: .horizontal)
+        price.setContentHuggingPriority(.required, for: .horizontal)
+        price.setContentCompressionResistancePriority(.required, for: .horizontal)
+        let spacer = UIView()
+        spacer.setContentHuggingPriority(.init(1), for: .horizontal)
+        let top = UIStackView.tv(.horizontal, spacing: 18, alignment: .center, [nameLabel, badgeGround, spacer, spinner, price])
+        let column = UIStackView.tv(.vertical, spacing: 8, [top, caption])
+        addSubview(ground)
+        addSubview(column)
+        ground.pin(to: self)
+        column.pin(to: self, insets: .init(top: 26, leading: 36, bottom: 28, trailing: 36))
+        for view in [ground, column] { view.isUserInteractionEnabled = false }
+        addAction(UIAction { _ in action() }, for: .primaryActionTriggered)
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        paint()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    var isBusy = false {
+        didSet {
+            if isBusy { spinner.startAnimating() } else { spinner.stopAnimating() }
+        }
+    }
+
+    func show(name: String, badge text: String?, price amount: String, caption words: String, hint: String, leads: Bool) {
+        self.leads = leads
+        nameLabel.text = name
+        badge.text = text
+        badgeGround.isHidden = text == nil
+        price.text = amount
+        caption.text = words
+        accessibilityLabel = [name, amount, words].joined(separator: ". ")
+        accessibilityHint = hint
+        paint()
+    }
+
+    private func paint() {
+        let focused = isFocused
+        ground.backgroundColor = focused ? TVColor.focused : UIColor(white: 1, alpha: leads ? 0.16 : 0.09)
+        ground.layer.shadowOpacity = focused ? 0.5 : 0
+        nameLabel.textColor = focused ? TVColor.focusedInk : TVColor.ink
+        price.textColor = nameLabel.textColor
+        caption.textColor = focused ? TVColor.focusedSecondInk : TVColor.secondInk
+        badgeGround.backgroundColor = focused ? TVColor.focusedInk : TVColor.accent
+        badge.textColor = focused ? .white : TVColor.focusedInk
+        spinner.color = nameLabel.textColor
+        let scale: CGFloat = isHighlighted ? 1 : focused ? 1.035 : 1
+        transform = CGAffineTransform(scaleX: scale, y: scale)
+    }
+
+    override var isHighlighted: Bool {
+        didSet { UIView.animate(withDuration: 0.12) { self.paint() } }
+    }
+
+    override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
+        super.didUpdateFocus(in: context, with: coordinator)
+        coordinator.addCoordinatedAnimations { self.paint() }
+    }
+}

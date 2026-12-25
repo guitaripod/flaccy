@@ -139,6 +139,382 @@ targets:
           CODE_SIGN_STYLE: Manual
           PROVISIONING_PROFILE_SPECIFIER: flaccy AppStore 2026
 
+  flaccyTV:
+    templates:
+      - MidgarApp
+    templateAttributes:
+      platform: tvOS
+    sources:
+      - path: Platforms/tv
+        type: syncedFolder
+        excludes:
+          - Info.plist
+          - flaccyTV.entitlements
+      - path: App
+        includes:
+          - DiskCaches.swift
+          - FlaccyCoreExport.swift
+          - FlaccyLifestream.swift
+          - FlaccyMidgar.swift
+          - LegalLinks.swift
+          - LibraryGate.swift
+          - ModelRegion/FlaccyModelRegion.swift
+          - Network/ArtistImageClient.swift
+          - Network/BoundedHTTPSFetcher.swift
+          - Network/DiscoverClient.swift
+          - Network/FlaccyAPIClient.swift
+          - Network/FlaccyLinkClient.swift
+          - Network/FlaccyServerClient+Join.swift
+          - Network/FlaccyServerClient.swift
+          - Network/FlaccyServerLiveChannel.swift
+          - Network/GrokipediaClient.swift
+          - Network/ITunesSearchClient.swift
+          - Network/LastFMClient.swift
+          - Network/LocalNetworkAccess.swift
+          - Network/LyricsClient.swift
+          - Network/MetadataEnrichmentClient.swift
+          - Network/MusicBrainzClient.swift
+          - Network/MusicServerFinder.swift
+          - Network/PinnedServerTrust.swift
+          - Network/RemoteImageClient.swift
+          - Network/RequestPacing.swift
+          - Network/SampleDownloadClient.swift
+          - Network/SonglinkClient.swift
+          - Network/SubsonicClient.swift
+          - Network/WikipediaClient.swift
+          - PendingNotifications.swift
+          - SampleDebugHooks.swift
+          - ScreenshotSeeder.swift
+          - Secrets.swift
+          - Track+Records.swift
+          - UI/CoverLight.swift
+          - UI/CoverWashPicture.swift
+          - UI/DeviceKind.swift
+          - UI/IconTextRow.swift
+          - UI/ImageCache.swift
+          - UI/LineEndings.swift
+          - UI/PlatformImage.swift
+          - UI/ReadingDirection.swift
+          - UI/WholeWordWidths.swift
+      - path: Features
+        includes:
+          - AlbumDetail/Album.swift
+          - AlbumDetail/DetailEnrichment.swift
+          - AlbumDetail/DiscCopy.swift
+          - ArtistDetail/ArtistImageService.swift
+          - ArtistDetail/ArtistPageModel.swift
+          - ArtistDetail/ArtistPhotoLookup.swift
+          - ArtistDetail/ArtistPortraitService.swift
+          - ArtistDetail/ArtistProfileService.swift
+          - ArtistDetail/ArtistStoryLink.swift
+          - ArtistDetail/SimilarArtistService.swift
+          - Artwork/AlbumArtworkCache.swift
+          - Artwork/AlbumArtworkEditor.swift
+          - Artwork/ArtworkChangeObserver.swift
+          - Artwork/ArtworkPalette.swift
+          - Artwork/CoverFeed.swift
+          - Artwork/CoverSearchSession.swift
+          - Artwork/OnlineArtworkSearch.swift
+          - Discover/DiscoverBreath.swift
+          - Discover/DiscoverCardLook.swift
+          - Discover/DiscoverCardWords.swift
+          - Discover/DiscoverCopy.swift
+          - Discover/DiscoverCovers.swift
+          - Discover/DiscoverEdition.swift
+          - Discover/DiscoverFiles.swift
+          - Discover/DiscoverLacking.swift
+          - Discover/DiscoverListening.swift
+          - Discover/DiscoverMemory.swift
+          - Discover/DiscoverSamples.swift
+          - Discover/DiscoverSources.swift
+          - Discover/DiscoverStore.swift
+          - Discover/DiscoverStory.swift
+          - Enrichment/EnrichmentCoordinator.swift
+          - Enrichment/EnrichmentJobCopy.swift
+          - Enrichment/EnrichmentRefresh.swift
+          - Enrichment/EnrichmentReportViewModel.swift
+          - Enrichment/EnrichmentTasks.swift
+          - Enrichment/GroqService.swift
+          - Enrichment/MetadataEnrichmentService.swift
+          - Enrichment/MetadataSources.swift
+          - Enrichment/MusicBrainzReleaseGroups.swift
+          - Equalizer/EqualizerCopy.swift
+          - Equalizer/EqualizerDemoSignal.swift
+          - Equalizer/EqualizerEngine.swift
+          - Equalizer/EqualizerOutput.swift
+          - Equalizer/EqualizerStore.swift
+          - Equalizer/EqualizerTap.swift
+          - Equalizer/EqualizerTheme.swift
+          - Genres/LibraryGenres.swift
+          - Home/DisplayWarmup.swift
+          - Home/HomeCopy.swift
+          - Home/HomeFeed.swift
+          - Home/HomeFirstScreen.swift
+          - Home/HomeHistoryPrefetch.swift
+          - Home/HomeLaunchGate.swift
+          - Home/HomeLayoutStore.swift
+          - Home/HomePromoContent.swift
+          - LastFM/LastFMModels.swift
+          - LastFM/LastFMService+Charts.swift
+          - LastFM/LastFMService+Discovery.swift
+          - LastFM/LastFMService+Info.swift
+          - LastFM/LastFMService+Profile.swift
+          - LastFM/LastFMService+Scrobbling.swift
+          - LastFM/LastFMService+Transport.swift
+          - LastFM/LastFMService.swift
+          - LastFM/LastFMStatsService.swift
+          - LastFM/LastFMSupport.swift
+          - LastFM/ListenHistorySync.swift
+          - LastFM/LovedTracksService.swift
+          - Library/AlbumLookup.swift
+          - Library/AudioFingerprinter.swift
+          - Library/CleanLibrarySetting.swift
+          - Library/CoverAdoption.swift
+          - Library/EmbeddedCoverAdoption.swift
+          - Library/FileManager+Discard.swift
+          - Library/FolderCoverAdoption.swift
+          - Library/ImportOutcomeCopy.swift
+          - Library/ImportProgressReporter.swift
+          - Library/ImportReplacement.swift
+          - Library/LengthCopy.swift
+          - Library/Library+DebutSummary.swift
+          - Library/Library+FolderCovers.swift
+          - Library/Library+FolderPass.swift
+          - Library/Library+Revisions.swift
+          - Library/Library+TrackNumbers.swift
+          - Library/Library.swift
+          - Library/LibraryFolderListing.swift
+          - Library/LibraryHygiene.swift
+          - Library/LibraryHygieneService.swift
+          - Library/LibraryImportInspector.swift
+          - Library/LibraryImporter.swift
+          - Library/LibraryItems.swift
+          - Library/LibraryLayoutMode.swift
+          - Library/LibraryListing.swift
+          - Library/LibraryLoadPhaseCopy.swift
+          - Library/LibraryOrganizeCopy.swift
+          - Library/LibraryPaths.swift
+          - Library/LibrarySource.swift
+          - Library/LibraryStartupProbe.swift
+          - Library/LocalArtworkFinder.swift
+          - Library/LocalMusicRemoval.swift
+          - Library/LocalMusicRemovalCopy.swift
+          - Library/LocalMusicRemovalFiles.swift
+          - Library/MetadataService.swift
+          - Library/OpenedMusic.swift
+          - Library/PendingRestore.swift
+          - Library/PlaylistCopy.swift
+          - Library/PlaylistRecents.swift
+          - Library/PlaylistSongOrder.swift
+          - Library/PlaylistSuggestionLoader.swift
+          - Library/PreviousMix.swift
+          - Library/PreviousVersions.swift
+          - Library/ScanCoverLedger.swift
+          - Library/ScanJournal.swift
+          - Library/SongDetailsPass.swift
+          - Library/SongVersions.swift
+          - Library/SpellingMemo.swift
+          - Library/SuggestedPlaylistService.swift
+          - Library/TrackVersion.swift
+          - ListeningGuide/ListeningGuideContent.swift
+          - Lyrics/LyricWipe.swift
+          - Lyrics/LyricsEdgeFade.swift
+          - Lyrics/LyricsLoad.swift
+          - Lyrics/LyricsPrecache.swift
+          - Lyrics/LyricsRequestGate.swift
+          - Lyrics/LyricsService.swift
+          - Lyrics/LyricsStatusCopy.swift
+          - Lyrics/LyricsTimingNoteCopy.swift
+          - NowPlaying/BehindTheSongCopy.swift
+          - NowPlaying/BehindTheSongSource.swift
+          - NowPlaying/NowPlayingViewModel.swift
+          - Paywall/FunnelSignals.swift
+          - Paywall/PaywallCopy.swift
+          - Paywall/PaywallCover.swift
+          - Paywall/PaywallHeroStage.swift
+          - Paywall/PosedPrices.swift
+          - Paywall/PurchaseFailure.swift
+          - Paywall/PurchaseManager.swift
+          - Paywall/TrialReminderScheduler.swift
+          - PlayOn/PlayOnCopy.swift
+          - PlayOn/PlayOnHandoff.swift
+          - PlayOn/PlayOnMemory.swift
+          - PlayOn/PlayOnOutbox.swift
+          - PlayOn/PlayOnPresencePublisher.swift
+          - PlayOn/PlayOnRoutedPlayer.swift
+          - PlayOn/PlayOnService+Inbox.swift
+          - PlayOn/PlayOnService+Moves.swift
+          - PlayOn/PlayOnService+Offer.swift
+          - PlayOn/PlayOnService+Remote.swift
+          - PlayOn/PlayOnService.swift
+          - PlayOn/PlayOnShelf.swift
+          - PlayOn/PlayOnStage.swift
+          - Playback/AudioPlayer+Engine.swift
+          - Playback/AudioPlayer+Failures.swift
+          - Playback/AudioPlayer+Host.swift
+          - Playback/AudioPlayer+NowPlaying.swift
+          - Playback/AudioPlayer+Previews.swift
+          - Playback/AudioPlayer+Remote.swift
+          - Playback/AudioPlayer+RemoteCommands.swift
+          - Playback/AudioPlayer+Revisions.swift
+          - Playback/AudioPlayer+Scrobbling.swift
+          - Playback/AudioPlayer+Stations.swift
+          - Playback/AudioPlayer.swift
+          - Playback/PlaybackFailureCopy.swift
+          - Playback/PlaybackFeedback.swift
+          - Playback/PlaylistPlayheadRecorder.swift
+          - Playback/RecentContextStore.swift
+          - Playback/StationBuilder.swift
+          - Recap/RecapLibraryIndexCache.swift
+          - Recap/RecapModels.swift
+          - Recap/RecapTeaser.swift
+          - Recap/YearInMusicModels.swift
+          - Recap/YearInMusicService.swift
+          - Remote/AddServerViewModel.swift
+          - Remote/DownloadHold.swift
+          - Remote/DownloadRing.swift
+          - Remote/RemoteAvailability.swift
+          - Remote/RemoteCacheFiles.swift
+          - Remote/RemoteCatalogSync.swift
+          - Remote/RemoteCopy.swift
+          - Remote/RemoteCredentialStore.swift
+          - Remote/RemoteDownloadAnnouncer.swift
+          - Remote/RemoteDownloadFollower.swift
+          - Remote/RemoteDownloadOffer.swift
+          - Remote/RemoteDownloadQueue.swift
+          - Remote/RemoteDownloads.swift
+          - Remote/RemoteFailure.swift
+          - Remote/RemoteLaunch.swift
+          - Remote/RemoteLog.swift
+          - Remote/RemoteResourceLoader.swift
+          - Remote/RemoteServerReports.swift
+          - Remote/RemoteServers.swift
+          - Remote/RemoteServersViewModel.swift
+          - Remote/RemoteStreamCache.swift
+          - Remote/RemoteSyncStatus.swift
+          - Remote/ServerMove.swift
+          - Remote/ServerMoveCopy.swift
+          - Remote/ServerMoveFiles.swift
+          - Samples/SampleDownloadPolicy.swift
+          - Samples/SampleMusicService.swift
+          - ServerSync/AddFlaccyServerViewModel.swift
+          - ServerSync/FailureCopy.swift
+          - ServerSync/FlaccyServerJoinGateway.swift
+          - ServerSync/FlaccyServerLibrary.swift
+          - ServerSync/FlaccyServerNudge.swift
+          - ServerSync/FlaccyServerRowModel.swift
+          - ServerSync/FlaccyServerSetupFollowUp.swift
+          - ServerSync/FlaccyServerSetupGateway.swift
+          - ServerSync/FlaccyServerStatusStore.swift
+          - ServerSync/RemoteLibraryVisibility.swift
+          - ServerSync/ServerJoinRequests.swift
+          - ServerSync/ServerMergeSummary.swift
+          - ServerSync/ServerSyncEntitlement.swift
+          - ServerSync/ServerSyncLifecycle.swift
+          - ServerSync/ServerSyncService.swift
+          - ServerSync/SyncStatusLine.swift
+          - ServerSync/SyncedSettingsSink.swift
+          - SmartPlaylists/SmartPlaylistCopy.swift
+          - SmartPlaylists/SmartPlaylistLibrary.swift
+          - SongTimes/SongTimesStore.swift
+          - SongVolume/SongVolumeCopy.swift
+          - SongVolume/SongVolumeEditSession.swift
+          - SongVolume/SongVolumeStore.swift
+          - Sound/SignalPathSummary.swift
+          - SoundCheck/SoundCheckCopy.swift
+          - SoundCheck/SoundCheckFile.swift
+          - SoundCheck/SoundCheckStore.swift
+          - Themes/ThemeCopy.swift
+          - Themes/ThemePalettes.swift
+          - Themes/ThemeShape.swift
+          - TrackInfo/TrackInfoCopy.swift
+          - TrackInfo/TrackInfoService.swift
+          - Wantlist/MusicKitService.swift
+          - Wantlist/PreviewPlayer.swift
+          - Wantlist/WantlistDemo.swift
+          - Wantlist/WantlistService.swift
+          - Wantlist/WantlistViewModel.swift
+      - path: Resources/Localizable.xcstrings
+      - path: linux/data/musicbrainz-genres.txt
+        buildPhase: resources
+    dependencies:
+      - package: FlaccyCore
+      - package: FlaccyCore
+        product: FlaccyEngine
+      - package: FlaccyServerCore
+      - package: GRDB
+      - package: MidgarKit
+        product: MidgarBoardUI
+      - package: MidgarKit
+        product: MidgarCore
+      - package: MidgarKit
+        product: MidgarCommerce
+      - package: MidgarKit
+        product: MidgarCommerceUI
+      - package: MidgarKit
+        product: MidgarUI
+      - package: MidgarKit
+        product: MidgarPortal
+      - package: MidgarKit
+        product: MidgarStage
+    entitlements:
+      path: Platforms/tv/flaccyTV.entitlements
+      properties:
+        com.apple.developer.user-management:
+          - runs-as-current-user
+        keychain-access-groups: *midgarKeychainGroups
+    scheme:
+      storeKitConfiguration: Tests/flaccyUITests/Flaccy.storekit
+      testTargets:
+        - flaccyTVTests
+    settings:
+      base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: App Icon & Top Shelf Image
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Platforms/tv/Info.plist
+        LD_RUNPATH_SEARCH_PATHS: ["$(inherited)", "@executable_path/Frameworks"]
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        PRODUCT_BUNDLE_IDENTIFIER: com.midgarcorp.flaccy
+        PRODUCT_NAME: Flaccy
+        STRING_CATALOG_GENERATE_SYMBOLS: YES
+        SUPPORTED_PLATFORMS: appletvos appletvsimulator
+        SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY: YES
+        TARGETED_DEVICE_FAMILY: "3"
+      configs:
+        Debug:
+          CODE_SIGN_STYLE: Automatic
+        Release:
+          CODE_SIGN_IDENTITY: *distributionIdentity
+          CODE_SIGN_STYLE: Manual
+          PROVISIONING_PROFILE_SPECIFIER: flaccy tvOS App Store
+
+  flaccyTVTests:
+    templates:
+      - MidgarUnitTests
+    templateAttributes:
+      platform: tvOS
+    sources:
+      - path: Tests/flaccyTVTests
+      - path: Tests/flaccyTests/PurchaseStoreKitTests.swift
+      - path: Tests/flaccyUITests/Flaccy.storekit
+        buildPhase: resources
+    dependencies:
+      - target: flaccyTV
+    settings:
+      base:
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        MARKETING_VERSION: "1.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.midgarcorp.flaccyTVTests
+        PRODUCT_NAME: $(TARGET_NAME)
+        SUPPORTED_PLATFORMS: appletvos appletvsimulator
+        SWIFT_EMIT_LOC_STRINGS: NO
+        SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY: YES
+        TARGETED_DEVICE_FAMILY: "3"
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Flaccy.app/Flaccy
+
   flaccyMac: &macApp
     templates:
       - MidgarApp

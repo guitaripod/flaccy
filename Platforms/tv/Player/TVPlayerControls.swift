@@ -1,0 +1,148 @@
+import FlaccyCore
+import FlaccyEngine
+import UIKit
+
+/// The player's buttons, in two rows: what moves the music, and what to see and do beside it. The name of the round button under
+/// the focus is written below them, since a symbol alone says little from a sofa.
+final class TVPlayerControls: UIView {
+
+    var onPanel: ((TVPlayerPanel) -> Void)?
+
+    private let shuffle = TVButton(nil, symbol: "shuffle", style: .round(76)) { AudioPlayer.shared.toggleShuffle() }
+    private let previous = TVButton(nil, symbol: "backward.fill", style: .round(84)) { AudioPlayer.shared.previousTrack() }
+    let play = TVButton(nil, symbol: "play.fill", style: .round(104)) { TVPlayPause.press() }
+    private let forward = TVButton(nil, symbol: "forward.fill", style: .round(84)) { AudioPlayer.shared.nextTrack() }
+    private let again = TVButton(nil, symbol: "repeat", style: .round(76)) { AudioPlayer.shared.cycleRepeatMode() }
+    private lazy var love = TVButton(nil, symbol: "heart", style: .round(68)) {
+        if let track = AudioPlayer.shared.currentTrack { TVTrackMenu.love(track) }
+    }
+    private lazy var lyrics = TVButton(nil, symbol: "quote.bubble", style: .round(68)) { [weak self] in self?.onPanel?(.lyrics) }
+    private lazy var queue = TVButton(nil, symbol: "list.bullet", style: .round(68)) { [weak self] in self?.onPanel?(.queue) }
+    private lazy var sleep = TVButton(nil, symbol: "moon.zzz", style: .round(68))
+    private lazy var devices = TVButton(nil, symbol: PlayOnCopy.buttonSymbol, style: .round(68)) { [weak self] in self?.onPanel?(.devices) }
+    private lazy var more = TVButton(nil, symbol: "ellipsis", style: .round(68))
+    private let name = UILabel.tv(font: TVFont.small, color: TVColor.secondInk, alignment: .center)
+
+    private var transport: [TVButton] { [shuffle, previous, play, forward, again] }
+    private var extras: [TVButton] { [love, lyrics, queue, devices, sleep, more] }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        let first = UIStackView.tv(.horizontal, spacing: 36, alignment: .center, transport)
+        first.semanticContentAttribute = .playback
+        let second = UIStackView.tv(.horizontal, spacing: 32, alignment: .center, extras)
+        let column = UIStackView.tv(.vertical, spacing: 26, alignment: .center, [first, second, name])
+        column.setCustomSpacing(18, after: second)
+        addSubview(column)
+        column.pin(to: self)
+        name.heightAnchor.constraint(equalToConstant: 32).isActive = true
+        for button in [sleep, more] { button.showsMenuAsPrimaryAction = true }
+        refresh()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    override var preferredFocusEnvironments: [any UIFocusEnvironment] { [play] }
+
+    private var names: [(TVButton, String)] {
+        let player = AudioPlayer.shared
+        let isLoved = player.currentTrack.map { LovedTracksService.shared.isLoved(track: $0) } ?? false
+        return [
+            (shuffle, HomeCopy.shuffle), (previous, String(localized: "Previous Track")),
+            (play, player.isPlaying ? String(localized: "Pause") : HomeCopy.play), (forward, String(localized: "Next Track")),
+            (again, repeatName(player.repeatMode)), (love, isLoved ? String(localized: "Unlove") : String(localized: "Love")),
+            (lyrics, String(localized: "Lyrics")), (queue, String(localized: "Up Next")), (devices, PlayOnCopy.title),
+            (sleep, sleepName), (more, HomeCopy.more),
+        ]
+    }
+
+    private func repeatName(_ mode: RepeatMode) -> String {
+        switch mode {
+        case .off: String(localized: "Repeat")
+        case .all: String(localized: "Repeating the queue")
+        case .one: String(localized: "Repeating this song")
+        }
+    }
+
+    private var sleepName: String {
+        let player = AudioPlayer.shared
+        if player.sleepAtEndOfTrack { return String(localized: "Flaccy stops at the end of this song.") }
+        guard let left = player.sleepTimerRemaining else { return String(localized: "Sleep Timer") }
+        return String(localized: "Flaccy stops in \(max(Int((left / 60).rounded(.up)), 1)) minutes.")
+    }
+
+    /// Whether the song is asked for and has not arrived.
+    var isWaiting = false {
+        didSet { if isWaiting != oldValue { play.isBusy = isWaiting } }
+    }
+
+    func show(panel: TVPlayerPanel?) {
+        lyrics.isOn = panel == .lyrics
+        queue.isOn = panel == .queue
+        devices.isOn = panel == .devices || PlayOnService.shared.target != nil
+    }
+
+    func refresh() {
+        let player = AudioPlayer.shared
+        let track = player.currentTrack
+        play.set(nil, symbol: player.isPlaying ? "pause.fill" : "play.fill")
+        shuffle.isOn = player.shuffleEnabled
+        again.isOn = player.repeatMode != .off
+        again.set(nil, symbol: player.repeatMode == .one ? "repeat.1" : "repeat")
+        let isLoved = track.map { LovedTracksService.shared.isLoved(track: $0) } ?? false
+        love.isOn = isLoved
+        love.set(nil, symbol: isLoved ? "heart.fill" : "heart")
+        let sleeps = player.sleepTimerRemaining != nil || player.sleepAtEndOfTrack
+        sleep.isOn = sleeps
+        sleep.set(nil, symbol: sleeps ? "moon.zzz.fill" : "moon.zzz")
+        sleep.offer(sleepMenu(isOn: sleeps))
+        more.offer(track.map { TVTrackMenu.playerMenu(for: $0) })
+        for button in [love, more] { button.isEnabled = track != nil }
+        for (button, name) in names { button.accessibilityLabel = name }
+        nameFocused()
+    }
+
+    private func sleepMenu(isOn: Bool) -> UIMenu {
+        var lines: [UIMenuElement] = [15, 30, 45, 60].map { minutes in
+            UIAction(title: String(localized: "\(minutes) minutes"), image: UIImage(systemName: "timer")) { [weak self] _ in
+                AudioPlayer.shared.setSleepTimer(minutes: minutes)
+                self?.saySleep()
+            }
+        }
+        lines.append(UIAction(title: String(localized: "End of Track"), image: UIImage(systemName: "forward.end")) { [weak self] _ in
+            AudioPlayer.shared.setSleepTimerEndOfTrack()
+            self?.saySleep()
+        })
+        if isOn {
+            lines.append(UIAction(title: String(localized: "Cancel Timer"), image: UIImage(systemName: "xmark.circle"), attributes: .destructive) { [weak self] _ in
+                AudioPlayer.shared.cancelSleepTimer()
+                self?.refresh()
+            })
+        }
+        return UIMenu(title: String(localized: "Sleep Timer"), children: lines)
+    }
+
+    private func saySleep() {
+        refresh()
+        TVRouter.shared.toast(sleepName, style: .success)
+    }
+
+    override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
+        super.didUpdateFocus(in: context, with: coordinator)
+        nameFocused()
+    }
+
+    private func nameFocused() {
+        name.text = names.first { $0.0.isFocused }?.1 ?? " "
+    }
+}
+
+extension TVTrackMenu {
+
+    /// The player's own menu: where the song leads, and what else can be done with it.
+    static func playerMenu(for track: Track) -> UIMenu {
+        let lines = menu(for: track).children
+        return UIMenu(title: track.title, children: Array(lines.dropFirst(3)))
+    }
+}

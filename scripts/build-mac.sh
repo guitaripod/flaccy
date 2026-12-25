@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Sync the working tree to the Mac and compile the Apple clients there.
-# The Linux box authors; the Mac (over Tailscale) owns the iOS/macOS/watchOS SDKs.
+# The Linux box authors; the Mac (over Tailscale) owns the iOS/macOS/watchOS/tvOS SDKs.
 # scripts/test-shared.sh gates the builds: a cross-language change that breaks
 # the FlaccyCore/flaccy-shared parity proof must never reach a device build.
 # The Mac keeps its own gitignored App/Secrets.swift, so the sync must never
 # delete it; everything else mirrors this tree exactly, uncommitted work included.
-# After an iOS or macOS build, scripts/check-strings.py names every compiled
+# After an iOS, macOS or tvOS build, scripts/check-strings.py names every compiled
 # string the catalog lacks or has not translated — a report, never a failure.
 #
-#   scripts/build-mac.sh            # build iOS + macOS + watchOS
-#   scripts/build-mac.sh ios        # one platform only: ios | mac | watch
+#   scripts/build-mac.sh            # build iOS + macOS + watchOS + tvOS
+#   scripts/build-mac.sh ios        # one platform only: ios | mac | watch | tv
 set -euo pipefail
 
 ONLY="${1:-all}"
@@ -59,15 +59,17 @@ case "$ONLY" in
     ios)   build_one flaccy "generic/platform=iOS Simulator" ios ;;
     mac)   build_one flaccyMac "platform=macOS" mac ;;
     watch) build_one "flaccyWatch Watch App" "generic/platform=watchOS Simulator" watch ;;
+    tv)    build_one flaccyTV "generic/platform=tvOS Simulator" tv ;;
     all)
         build_one flaccy "generic/platform=iOS Simulator" ios
         build_one flaccyMac "platform=macOS" mac
         build_one "flaccyWatch Watch App" "generic/platform=watchOS Simulator" watch
+        build_one flaccyTV "generic/platform=tvOS Simulator" tv
         ;;
-    *) echo "unknown platform: $ONLY (use ios|mac|watch)"; exit 2 ;;
+    *) echo "unknown platform: $ONLY (use ios|mac|watch|tv)"; exit 2 ;;
 esac
 
 if [[ "$ONLY" != watch ]]; then
-    python3 scripts/check-strings.py build/dd-ios build/dd-mac || true
+    python3 scripts/check-strings.py build/dd-ios build/dd-mac build/dd-tv || true
 fi
 REMOTE

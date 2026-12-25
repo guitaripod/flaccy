@@ -160,3 +160,42 @@ Play On is how a person moves music between their devices and works one from ano
 - **Losing touch.** A device that goes offline is let go with "Kitchen went offline. This device plays its own music again." A dropped connection keeps control for fifteen seconds, then "Lost touch with Kitchen. This device plays its own music again." and the transport shows this device again. The device the music moved to says "Now playing here, from Studio." Playing something here while controlling another device stops controlling it.
 - **States.** No server: "Play your music on any of your devices", "Play On moves what's playing between your iPhone, iPad, Mac and Linux computer, and works every control from any of them. It runs through your own Flaccy Server." with **Set Up Flaccy Server**. Not Pro (Apple): "Play On comes with Flaccy Pro, together with sync between your devices." with **See Flaccy Pro**, never shown by itself. Connecting: "Connecting to arch…". Alone: "No other devices are online", "Open Flaccy on another device connected to arch, and it shows up here."
 
+## 10. Apple TV
+
+Flaccy for Apple TV plays from a Flaccy Server and keeps no music of its own: tvOS gives an app no lasting storage, so what is on the television is a copy of the library that is made again whenever the system clears it. The rule for the whole of it is that nobody types on a remote unless they chose to.
+
+**First launch.** "Your music, on the big screen", over a wall of covers, with three buttons: **Connect to Flaccy Server** (focused), **Play the Sample Album** and **What Is Flaccy Server?**. The sample plays the full player with no server and no account, so the first music is one press away. The guide says what the server is in one screen, with a QR code that opens the setup page on the phone, and stays open: "Leave this open. Your server appears here as soon as it runs."
+
+**Where is your server?** The servers on this network list themselves by name (Bonjour), with their computer's address under each. **Enter an Address** takes a name or an address on Tailscale for a server that is somewhere else, and says where to read it. After a few seconds with nothing found the page says what to check: "Nothing here yet. Is the computer with your music on, with Flaccy Server 1.9 or later?"
+
+**Allow this Apple TV.** Four big digits, "arch is asking on your iPhone, iPad, Mac or Linux computer, wherever Flaccy is open. Check that it shows this number, then choose Allow." and, for a household with no other device yet, the one command to run on the server's computer. The question reaches the other devices at once:
+
+| Where | What it shows |
+|---|---|
+| iPhone, iPad, Mac | An alert: "Let Living Room in?", "The number is 4821" and "It wants to play your music from arch and share your playlists and plays. Allow it only if it shows 4821 on its screen." with **Allow** and **Don't Allow**. It waits behind whatever is open and is never shown twice; a question that is answered elsewhere, withdrawn or run out takes its alert away. |
+| Linux | The same question in a dialog. |
+| The server's computer | `flaccy-server device waiting`, then `flaccy-server device allow 4821` |
+
+A server older than 1.9 has no such question, so the television asks for a code from Add a Device (Mac) or `flaccy-server enroll` instead, says which update ends that, and keeps what was typed when the code is wrong.
+
+**Your music is here.** The covers fly in as the server's songs arrive, the count climbs, and the first song can play before the last one has been read. **Shuffle Library** fills the room at once, **Look Around** opens Home.
+
+**What each trouble looks like.** Every one is a whole page or a card with a symbol, a sentence for what failed, one for what to do and a button that does it, focused:
+
+| Situation | What it says | Button |
+|---|---|---|
+| Nobody answered in ten minutes | Nobody answered in time. Open Flaccy on your iPhone, iPad, Mac or Linux computer, then ask again. | Ask Again |
+| Don't Allow | arch said no. Somebody chose Don't Allow. Ask again whenever you are ready. | Ask Again |
+| Out of reach while connecting | Can't reach arch, with the same words as section 3 | Try Again |
+| Out of reach later | The library stays and the pages work. What is asked of the server says "arch isn't answering. The music goes on as soon as it does." and playing resumes by itself. | |
+| Removed from the server | arch no longer knows this Apple TV. Connect again to bring your music back. | Connect to Flaccy Server |
+| The system cleared the storage | Apple TV cleared Flaccy's storage to make room. Your music and playlists are safe on arch. The library comes back by itself. | |
+| The server has no songs | No music on arch yet. Add music to the folder arch shares. It shows up here by itself. (It looks every fifteen seconds.) | |
+| The library cannot be opened | What went wrong, on a page of its own | Try Again |
+
+**At home and away.** A television that joined over the home network learns the server's Tailscale address in the same answer, and the other way round. It tries the addresses it knows by itself when one stops answering, so moving it, or a router that hands out new addresses, needs nothing from the person.
+
+**The remote.** Play/Pause works on every page and starts the library shuffled when nothing is queued. Back always goes one step back, and from a tab's page to the tabs. In the player the clickpad's edges skip, a press on the bar scrubs, and lyrics, the queue and Play On open beside the cover without covering it. Holding a song, an album or a playlist opens its menu.
+
+**Flaccy Pro.** The free days start with the first of the person's own songs and are shared with their other devices through the App Store purchase alone; one purchase unlocks the television too, and the paywall says so before it shows a price. It is never opened by itself: a locked song says what happened and leads to it when it is pressed. Buying, restoring, a purchase that waits for a parent, a cancelled one and a store that does not answer each have their own words and leave the focus on the next thing to press.
+

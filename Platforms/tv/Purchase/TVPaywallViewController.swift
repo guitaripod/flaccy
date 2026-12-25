@@ -1,0 +1,270 @@
+import FlaccyCore
+import FlaccyEngine
+import MidgarCore
+import MidgarStage
+import UIKit
+
+/// The paywall on the TV: the person's own covers and what Flaccy Pro holds on the left, and on the right the two plans, each a
+/// button that buys itself.
+final class TVPaywallViewController: UIViewController {
+
+    private let manager: PurchaseManager
+    private let backdrop = TVBackdropView()
+    private let hero = MidgarHeroView(
+        look: PaywallHeroStage.look(palette: TVColor.brand, followsCovers: false)
+    )
+    private let state = UILabel.tv(font: TVFont.body, color: TVColor.secondInk, lines: 3)
+    private let cheaper = UILabel.tv(font: TVFont.caption, color: TVColor.accent, lines: 2)
+    private let footnote = UILabel.tv(font: TVFont.small, color: TVColor.secondInk, lines: 3)
+    private lazy var lifetime = TVPlanCard { [weak self] in self?.buy(.lifetime) }
+    private lazy var yearly = TVPlanCard { [weak self] in self?.buy(.yearly) }
+    private lazy var restore = TVButton(String(localized: "Restore Purchases"), symbol: nil, style: .small) { [weak self] in self?.restorePurchases() }
+    private lazy var terms = TVButton(String(localized: "Terms of Use"), symbol: nil, style: .small) { [weak self] in
+        self?.present(TVLinkViewController(title: String(localized: "Terms of Use"), url: LegalLinks.termsURL), animated: true)
+    }
+    private lazy var privacy = TVButton(String(localized: "Privacy Policy"), symbol: nil, style: .small) { [weak self] in
+        self?.present(TVLinkViewController(title: String(localized: "Privacy Policy"), url: LegalLinks.privacyURL), animated: true)
+    }
+    private let trouble = TVStatusView()
+    private lazy var plans = UIStackView.tv(.vertical, spacing: 24, [lifetime, yearly])
+    private var offers: [PurchaseOffer] = []
+    private var isLoading = true
+    private var hasCelebrated = false
+    private var leadsToYearly = false
+    private var buying: PurchasePlan? {
+        didSet {
+            lifetime.isBusy = buying == .lifetime
+            yearly.isBusy = buying == .yearly
+        }
+    }
+    private var isRestoring = false {
+        didSet { restore.isBusy = isRestoring }
+    }
+
+    init(manager: PurchaseManager = .shared) {
+        self.manager = manager
+        super.init(nibName: nil, bundle: nil)
+        modalPresentationStyle = .fullScreen
+        modalTransitionStyle = .crossDissolve
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        build()
+        render()
+        for name in [PurchaseManager.stateDidChange, PurchaseManager.entitlementsDidLoad] {
+            NotificationCenter.default.addObserver(self, selector: #selector(purchaseStateChanged), name: name, object: nil)
+        }
+        Task { await lightHero() }
+        Task {
+            await load()
+            manager.notePaywallShown()
+        }
+        MidgarLog.info("Paywall presented (state \(manager.state))", category: .purchases)
+    }
+
+    override var preferredFocusEnvironments: [any UIFocusEnvironment] {
+        if !trouble.isHidden { return [trouble] }
+        if offers.isEmpty { return [restore] }
+        return [lifetime.isHidden || leadsToYearly ? yearly : lifetime]
+    }
+
+    private func build() {
+        view.addSubview(backdrop)
+        backdrop.pin(to: view)
+        hero.surface = .dark
+        let kicker = UILabel.tv(String(localized: "FLACCY LIFETIME"), font: TVFont.kicker, color: TVColor.secondInk)
+        let title = UILabel.tv(String(localized: "Own your music.\nForever."), font: TVFont.hero, lines: 0)
+        title.accessibilityTraits = .header
+        cheaper.isHidden = true
+        let legal = UIStackView.tv(.horizontal, spacing: 24, alignment: .center, [restore, terms, privacy])
+        let sale = UIStackView.tv(.vertical, spacing: 14, alignment: .fill, [kicker, title, state, plans, trouble, cheaper, footnote])
+        sale.setCustomSpacing(18, after: title)
+        sale.setCustomSpacing(34, after: state)
+        sale.setCustomSpacing(26, after: plans)
+        trouble.heightAnchor.constraint(equalToConstant: 380).isActive = true
+        let features = UIStackView.tv(.vertical, spacing: 28, PaywallCopy.features.map(Self.row))
+        view.add(hero, features, sale, legal)
+        NSLayoutConstraint.activate([
+            hero.topAnchor.constraint(equalTo: view.topAnchor, constant: 60),
+            hero.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: TVMetrics.side),
+            hero.widthAnchor.constraint(equalToConstant: 800),
+            hero.bottomAnchor.constraint(equalTo: features.topAnchor, constant: -30),
+            features.leadingAnchor.constraint(equalTo: hero.leadingAnchor),
+            features.widthAnchor.constraint(equalTo: hero.widthAnchor),
+            features.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -TVMetrics.top),
+            sale.leadingAnchor.constraint(equalTo: hero.trailingAnchor, constant: 80),
+            sale.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -TVMetrics.side),
+            sale.topAnchor.constraint(greaterThanOrEqualTo: view.topAnchor, constant: TVMetrics.top),
+            sale.bottomAnchor.constraint(equalTo: legal.topAnchor, constant: -34),
+            legal.leadingAnchor.constraint(equalTo: sale.leadingAnchor),
+            legal.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -40),
+            legal.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -TVMetrics.top),
+        ])
+    }
+
+    private static func row(_ feature: PaywallFeature) -> UIView {
+        let icon = UIImageView(image: UIImage(systemName: feature.symbolName))
+        icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 34, weight: .semibold)
+        icon.tintColor = TVColor.accent
+        icon.contentMode = .center
+        icon.widthAnchor.constraint(equalToConstant: 60).isActive = true
+        let title = UILabel.tv(feature.title, font: TVFont.bodyBold)
+        let detail = UILabel.tv(feature.detail, font: TVFont.caption, color: TVColor.secondInk, lines: 2)
+        let words = UIStackView.tv(.vertical, spacing: 2, [title, detail])
+        let row = UIStackView.tv(.horizontal, spacing: 24, alignment: .center, [icon, words])
+        row.isAccessibilityElement = true
+        row.accessibilityLabel = "\(feature.title). \(feature.detail)"
+        return row
+    }
+
+    private func load() async {
+        isLoading = true
+        render()
+        await manager.loadOffersIfNeeded()
+        await manager.loadLapsedOfferIfNeeded()
+        isLoading = false
+        render()
+        setNeedsFocusUpdate()
+    }
+
+    private func render() {
+        offers = manager.offersToPresent
+        state.text = PaywallCopy.statusLine(for: manager.state)
+        let hasOffers = !offers.isEmpty
+        plans.isHidden = !hasOffers
+        trouble.isHidden = hasOffers || manager.state.isPurchased
+        footnote.isHidden = !hasOffers
+        if !hasOffers { sayTrouble() }
+        let life = offers.first { $0.plan == .lifetime }
+        let year = offers.first { $0.plan == .yearly }
+        lifetime.isHidden = life == nil
+        yearly.isHidden = year == nil
+        if let life {
+            var ends: Date?
+            if case .available(let endsAt) = manager.lapsedOfferState { ends = endsAt }
+            lifetime.show(
+                name: PaywallCopy.lifetimeTitle(for: life), badge: PaywallCopy.lifetimeBadge(for: life), price: life.displayPrice,
+                caption: PaywallCopy.lifetimeCaption(lifetime: life, yearly: year, welcomeBackEnds: ends),
+                hint: PaywallCopy.purchaseHint(plan: .lifetime), leads: true
+            )
+        }
+        if let year {
+            yearly.show(
+                name: String(localized: "Yearly"), badge: nil, price: String(localized: "\(year.displayPrice)/yr"),
+                caption: PaywallCopy.yearlyCaption, hint: PaywallCopy.purchaseHint(plan: .yearly), leads: false
+            )
+            footnote.text = PaywallCopy.yearlyFootnote(yearly: year)
+        } else {
+            footnote.isHidden = true
+        }
+    }
+
+    private func sayTrouble() {
+        guard !isLoading else {
+            trouble.show(symbol: nil, title: String(localized: "Contacting the App Store…"), body: nil)
+            return
+        }
+        trouble.show(
+            symbol: "wifi.exclamationmark", title: String(localized: "The plans didn’t load"),
+            body: PurchaseFailure.unreachable.localizedDescription,
+            actions: [.init(title: String(localized: "Try Again"), symbol: "arrow.clockwise") { [weak self] in Task { await self?.load() } }]
+        )
+    }
+
+    /// The person's most played covers on the stage, or Flaccy's own waveform before there are any.
+    private func lightHero() async {
+        let hand = await PaywallCover.loadHand()
+        guard let front = hand.first else {
+            hero.show(PaywallHeroStage.waveform)
+            return
+        }
+        hero.look = PaywallHeroStage.look(palette: TVColor.brand, followsCovers: true)
+        hero.show(PaywallHeroStage.cards(from: hand))
+        backdrop.show(albumTitle: front.albumTitle, artist: front.artist)
+    }
+
+    private func buy(_ plan: PurchasePlan) {
+        guard buying == nil, !isRestoring, let offer = offers.first(where: { $0.plan == plan }) else { return }
+        buying = plan
+        hero.pulse()
+        Task {
+            defer { buying = nil }
+            do {
+                switch try await manager.purchase(offer, confirmIn: view.window?.windowScene) {
+                case .purchased: finish()
+                case .pending:
+                    say(
+                        String(localized: "Purchase Pending"),
+                        String(localized: "Your purchase is awaiting approval. Playback unlocks automatically once it completes.")
+                    )
+                case .cancelled: offerCheaperPlan(after: offer)
+                }
+            } catch {
+                MidgarLog.error("Purchase failed: \(error.localizedDescription)", category: .purchases)
+                say(String(localized: "Purchase Failed"), String(localized: "The purchase couldn't be completed: \(error.localizedDescription)"))
+            }
+        }
+    }
+
+    /// Someone who backed out of Lifetime at Apple's sheet finds the focus on Yearly once, with a line that says what it costs.
+    private func offerCheaperPlan(after offer: PurchaseOffer) {
+        guard let plan = manager.cheaperPlan(afterCancelling: offer) else { return }
+        manager.noteCheaperPlanOffered()
+        cheaper.text = PaywallCopy.cheaperPlanLine(yearly: plan)
+        UIView.animate(withDuration: TVMetrics.Duration.fade) { self.cheaper.isHidden = false }
+        leadsToYearly = true
+        setNeedsFocusUpdate()
+        updateFocusIfNeeded()
+        UIAccessibility.post(notification: .announcement, argument: cheaper.text)
+    }
+
+    private func restorePurchases() {
+        guard buying == nil, !isRestoring else { return }
+        isRestoring = true
+        Task {
+            defer { isRestoring = false }
+            switch await manager.restore() {
+            case .restored: finish()
+            case .nothingToRestore:
+                say(String(localized: "Nothing to Restore"), String(localized: "No previous purchase was found for this Apple Account."))
+            case .cancelled: break
+            case .failed:
+                say(String(localized: "Restore Failed"), String(localized: "Couldn't reach the App Store. Check your connection and try again."))
+            }
+        }
+    }
+
+    /// Pro can arrive without a press here: an approval, or a purchase on the person's iPhone. Whatever lies over the page then,
+    /// such as the word that the purchase waits, has had its answer and goes first.
+    @objc private func purchaseStateChanged() {
+        render()
+        guard manager.state.isPurchased, buying == nil, !isRestoring else { return }
+        guard let over = presentedViewController else { return finish() }
+        over.dismiss(animated: true) { [weak self] in self?.finish() }
+    }
+
+    /// Celebrates on the stage, then goes back to where the person was, where the music now plays.
+    private func finish() {
+        guard !hasCelebrated else { return }
+        hasCelebrated = true
+        hero.celebrate()
+        let thanks = manager.state == .purchased(.lifetime)
+            ? String(localized: "You own Flaccy. Thank you.") : PaywallCopy.statusLine(for: manager.state)
+        Task { [weak self] in
+            if let watched = MidgarHeroView.celebrationWorthWatching { try? await Task.sleep(for: watched) }
+            self?.dismiss(animated: true) {
+                TVRouter.shared.toast(thanks, style: .success)
+            }
+        }
+    }
+
+    private func say(_ title: String, _ message: String) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: String(localized: "OK"), style: .default))
+        present(alert, animated: true)
+    }
+}

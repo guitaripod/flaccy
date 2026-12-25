@@ -24,7 +24,7 @@ word or with an argument needs a right-to-left mark (U+200F) in front. And it
 names the sentences that count a year: a number takes the thousands separator,
 so the notice in December once said "Your 2,026 Year in Music is here".
 
-Usage: python3 scripts/check-strings.py [--strict] [--unused] [--watch | --widgets] build/dd-ios build/dd-mac
+Usage: python3 scripts/check-strings.py [--strict] [--unused] [--watch | --widgets] build/dd-ios build/dd-mac build/dd-tv
 """
 import json
 import pathlib
@@ -39,6 +39,7 @@ SOURCE_DIRS = (
     str(ROOT / "App") + "/",
     str(ROOT / "Features") + "/",
     str(ROOT / "Platforms" / "mac") + "/",
+    str(ROOT / "Platforms" / "tv") + "/",
     str(ROOT / "Platforms" / "widgets" / "Shared") + "/",
 )
 WATCH_CATALOG = ROOT / "Platforms" / "watch" / "Localizable.xcstrings"
