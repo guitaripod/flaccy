@@ -94,6 +94,7 @@ struct LibraryView: View {
                 Button(action: shuffleAll) {
                     Label("Shuffle All", systemImage: "shuffle")
                         .font(.headline)
+                        .foregroundStyle(isDimmed ? Color.white : Color.black)
                 }
                 .listRowBackground(shuffleBackground)
                 .accessibilityHint(Text("Plays everything on this watch in random order"))

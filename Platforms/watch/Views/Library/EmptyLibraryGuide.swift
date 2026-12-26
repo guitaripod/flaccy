@@ -14,14 +14,15 @@ struct EmptyLibraryView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 10) {
-                Image(systemName: "music.note.list")
-                    .font(.system(size: 26))
-                    .foregroundStyle(isDimmed ? AnyShapeStyle(Color.secondary) : AnyShapeStyle(WatchTheme.accentGradient))
-                    .accessibilityHidden(true)
-                Text("No Music Yet")
-                    .font(.headline)
-                    .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 8) {
+                Label {
+                    Text("No Music Yet")
+                } icon: {
+                    Image(systemName: "music.note.list")
+                        .foregroundStyle(isDimmed ? AnyShapeStyle(Color.secondary) : AnyShapeStyle(WatchTheme.accentGradient))
+                }
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
 
                 VStack(spacing: 6) {
                     GuideStep(number: 1, symbol: "iphone", text: "Add music to Flaccy on your iPhone")
@@ -49,7 +50,7 @@ struct EmptyLibraryView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
+            .padding(.bottom, 8)
         }
     }
 }

@@ -1,5 +1,6 @@
 import FlaccyCore
 import SwiftUI
+import WatchKit
 
 /// The Up Next sheet: the playing track on top, then everything queued after
 /// it. Tap a row to jump there, swipe to remove it.
@@ -42,6 +43,7 @@ struct QueueView: View {
 
     private func upNextRow(_ item: MediaItem, absoluteIndex: Int) -> some View {
         Button {
+            WKInterfaceDevice.current().play(.click)
             player.jumpTo(index: absoluteIndex)
             dismiss()
         } label: {
@@ -75,7 +77,7 @@ struct QueueView: View {
                 .foregroundStyle(WatchTheme.accentGradient)
             Text("Nothing Up Next")
                 .font(.footnote.weight(.semibold))
-            Text("Touch and hold a song or album to add it.")
+            Text("Swipe a song in an album to add it.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -91,36 +93,45 @@ private struct NowPlayingRow: View {
     let isPlaying: Bool
 
     var body: some View {
-        HStack(spacing: 8) {
-            QueueRowLabel(item: item)
-            Image(systemName: "speaker.wave.3.fill")
-                .symbolEffect(.variableColor.iterative, isActive: isPlaying)
-                .font(.caption)
-                .foregroundStyle(WatchTheme.accent)
-                .accessibilityLabel(isPlaying ? "Playing" : "Paused")
-        }
+        QueueRowLabel(item: item, isCurrent: true, isPlaying: isPlaying)
+            .accessibilityValue(isPlaying ? "Playing" : "Paused")
     }
 }
 
 private struct QueueRowLabel: View {
     let item: MediaItem
+    var isCurrent = false
+    var isPlaying = false
+
+    private static let side = (WatchScreen.width * 0.19).rounded()
 
     var body: some View {
         HStack(spacing: 8) {
-            ArtworkView(data: item.artworkData, seed: item.albumTitle + item.artist, cornerRadius: 6)
-                .frame(width: 30, height: 30)
+            ArtworkView(data: item.artworkData, seed: item.albumTitle + item.artist, cornerRadius: 6, side: Self.side)
+                .overlay { if isCurrent { nowPlayingBadge } }
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.title)
                     .font(.footnote.weight(.semibold))
-                    .lineLimit(1)
+                    .lineLimit(2)
                 Text(item.artist)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
             }
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// The moving speaker over the playing song's cover, where it takes nothing from the title.
+    private var nowPlayingBadge: some View {
+        Image(systemName: "speaker.wave.3.fill")
+            .symbolEffect(.variableColor.iterative, isActive: isPlaying)
+            .font(.system(size: Self.side * 0.4, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: Self.side, height: Self.side)
+            .background(.black.opacity(0.45), in: WatchTheme.coverShape(radius: 6))
     }
 }

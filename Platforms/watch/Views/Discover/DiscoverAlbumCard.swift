@@ -10,17 +10,13 @@ struct DiscoverAlbumCard: View {
 
     let album: Discover.Leaf
 
-    /// How big the cover is, which leaves the name of the album in sight under it.
-    private static let side = (WKInterfaceDevice.current().screenBounds.width * 0.6).rounded()
     private var place: Discover.Place { WatchDiscoverStore.shared.place(of: album) }
 
     var body: some View {
-        VStack(spacing: 6) {
-            VStack(spacing: 4) {
+        VStack(spacing: 8) {
+            HStack(spacing: 10) {
                 if !typeSize.isAccessibilitySize {
-                    DiscoverCover(album: album, size: .page, cornerRadius: 14)
-                        .frame(width: Self.side, height: Self.side)
-                        .padding(.bottom, 2)
+                    DiscoverCover(album: album, size: .page, cornerRadius: 12, side: WatchScreen.headCover)
                 }
                 words
             }
@@ -28,47 +24,48 @@ struct DiscoverAlbumCard: View {
             .accessibilityLabel(Text("\(album.title) by \(album.credit)"))
             .accessibilityValue(Text(verbatim: spoken))
             wantlist
+            story
         }
         .frame(maxWidth: .infinity)
-        .multilineTextAlignment(.center)
-        .padding(.vertical, 4)
+        .padding(.bottom, 4)
     }
 
-    @ViewBuilder private var words: some View {
-        Text(album.title)
-            .font(.headline)
-        Text(album.credit)
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        if album.score > 0 {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 4) { critics }
-                VStack(spacing: 0) { critics }
-            }
-        }
-        if !facts.isEmpty {
-            Text(verbatim: facts)
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(album.title)
+                .font(.headline)
+                .lineLimit(typeSize.isAccessibilitySize ? 5 : 3)
+                .minimumScaleFactor(0.85)
+            Text(album.credit)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
+                .lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
+            if album.score > 0 { critics }
         }
-        if let reason {
-            Text(verbatim: reason)
-                .font(.caption2)
-        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ViewBuilder private var critics: some View {
+    /// What it is and whose music led to it, under the button, for whoever reads on. VoiceOver has heard it above.
+    private var story: some View {
+        VStack(spacing: 2) {
+            if album.score > 0, album.reviews > 0 { Text(verbatim: WatchFormat.reviews(album.reviews)).foregroundStyle(.secondary) }
+            if !facts.isEmpty { Text(verbatim: facts).foregroundStyle(.secondary) }
+            if let reason { Text(verbatim: reason) }
+        }
+        .font(.caption2)
+        .multilineTextAlignment(.center)
+        .accessibilityHidden(true)
+    }
+
+    private var critics: some View {
         HStack(spacing: 4) {
             Image(systemName: "star.fill")
                 .foregroundStyle(.yellow)
             Text(album.score, format: .number)
                 .fontWeight(.bold)
         }
-        if album.reviews > 0 {
-            Text(verbatim: WatchFormat.reviews(album.reviews))
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-        }
+        .font(.caption)
     }
 
     @ViewBuilder private var wantlist: some View {
@@ -82,13 +79,11 @@ struct DiscoverAlbumCard: View {
                 WKInterfaceDevice.current().play(isWanted ? .click : .success)
                 WatchDiscoverStore.shared.want(album, !isWanted)
             } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: isWanted ? "checkmark" : "plus")
-                    Text(WatchFormat.wantlist)
-                }
+                CapsuleLabel(title: Text(WatchFormat.wantlist), symbol: isWanted ? "checkmark" : "plus", height: 44)
+                    .foregroundStyle(isWanted ? Color.white : Color.black.opacity(0.85))
+                    .background(isWanted ? AnyShapeStyle(.white.opacity(0.24)) : AnyShapeStyle(WatchTheme.accentGradient), in: Capsule())
             }
-            .buttonStyle(.borderedProminent)
-            .tint(isWanted ? Color.white.opacity(0.24) : WatchTheme.accent)
+            .buttonStyle(PressScaleButtonStyle())
             .accessibilityLabel(isWanted ? Text("Remove from Wantlist") : Text("Add to Wantlist"))
         }
     }
@@ -124,8 +119,7 @@ struct TodaysAlbumRow: View {
                     .foregroundStyle(isDimmed ? Color.secondary : WatchTheme.accent)
                 HStack(spacing: 10) {
                     if !typeSize.isAccessibilitySize {
-                        DiscoverCover(album: album, size: .row, cornerRadius: 8)
-                            .frame(width: 44, height: 44)
+                        DiscoverCover(album: album, size: .row, cornerRadius: 8, side: WatchScreen.rowCover)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(album.title)

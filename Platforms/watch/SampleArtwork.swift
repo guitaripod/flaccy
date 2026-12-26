@@ -58,7 +58,11 @@ enum SampleArtwork {
 
     /// The seeded catalog keeps the look of its iPhone covers; any other album
     /// title falls back to a palette and motif chosen by hashing the title.
+    /// `--pale-covers` makes them all white, the hardest ground for white words.
     private static func design(for albumTitle: String) -> Design {
+        if ProcessInfo.processInfo.arguments.contains("--pale-covers") {
+            return design(top: 0xFFFFFF, bottom: 0xF1F1EE, accent: 0xD8D8D0, motif: 0)
+        }
         switch albumTitle {
         case "Parallax Hours": return design(top: 0x2B1A46, bottom: 0x0C0714, accent: 0xFF6B9D, motif: 0)
         case "Aurorae": return design(top: 0x0E3B4A, bottom: 0x061318, accent: 0x6FE3C8, motif: 4)

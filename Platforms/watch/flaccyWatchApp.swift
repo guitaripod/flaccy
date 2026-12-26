@@ -41,6 +41,9 @@ struct FlaccyWatchApp: App {
                     }
                     WatchSyncReceiver.shared.activate()
                     await store.load()
+                    #if targetEnvironment(simulator)
+                    SamplePhone.installIfRequested(songs: store.allTracks)
+                    #endif
                     restoreLastSession()
                     #if DEBUG && targetEnvironment(simulator)
                     WatchReceiveExercise.runIfRequested()
@@ -56,6 +59,7 @@ struct FlaccyWatchApp: App {
     /// Brings back the queue and position the person left, paused, once the
     /// library can say which of those tracks are still on the watch.
     private func restoreLastSession() {
+        guard !LibraryShots.startsFresh else { return }
         guard let snapshot = PlaybackSessionStore.shared.load() else { return }
         player.restore(from: snapshot, in: store.allTracks)
         #if targetEnvironment(simulator)

@@ -82,7 +82,7 @@ private struct RequestAlbumRemovalKey: EnvironmentKey {
 extension EnvironmentValues {
 
     /// Asks the nearest `albumRemovalFlow` to confirm removing an album from the
-    /// watch. Rows call it from a swipe, a long press or a VoiceOver action
+    /// watch. Rows call it from a swipe or a VoiceOver action
     /// without owning any dialog state of their own.
     var requestAlbumRemoval: (MediaAlbum) -> Void {
         get { self[RequestAlbumRemovalKey.self] }

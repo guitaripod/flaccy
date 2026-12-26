@@ -15,6 +15,10 @@ struct ContinuePage: View {
     let onShowNowPlaying: () -> Void
     let onShowDevices: () -> Void
 
+    @State private var look: CoverLook?
+
+    private static let buttonHeight = max(46, (WatchScreen.width * 0.26).rounded())
+
     var body: some View {
         Group {
             if let summary = player.resumeSummary {
@@ -45,64 +49,60 @@ struct ContinuePage: View {
     private func continueContent(
         _ summary: (title: String, artist: String, albumTitle: String, artworkData: Data?)
     ) -> some View {
-        ScrollView {
-            VStack(spacing: 4) {
-                if !typeSize.isAccessibilitySize {
-                    ArtworkView(data: summary.artworkData, seed: summary.albumTitle, cornerRadius: 14)
-                        .frame(width: 80, height: 80)
-                        .shadow(color: .black.opacity(0.35), radius: 8, y: 4)
-                        .accessibilityHidden(true)
-                }
-                Text(summary.title)
-                    .font(.headline)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(typeSize.isAccessibilitySize ? 4 : 1)
-                    .minimumScaleFactor(0.8)
-                Text(summary.artist)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
-                if let point = player.resumePoint {
-                    WatchSegmentedProgress(segments: point.segments(), isDimmed: isDimmed)
-                        .accessibilityHidden(true)
-                }
-                HStack(spacing: 6) {
-                    Button(action: resume) {
-                        Label("Resume", systemImage: "play.fill")
-                            .font(.headline)
-                            .foregroundStyle(isDimmed ? Color.white : Color.black)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(resumeBackground, in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    Button(action: shuffle) {
-                        Image(systemName: "shuffle")
-                            .font(.system(size: 17, weight: .semibold))
-                            .frame(width: 44, height: 44)
-                            .background(Color.white.opacity(0.18), in: Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text("Shuffle All"))
-                    .disabled(store.allTracks.isEmpty)
-                }
-                .padding(.top, 2)
-            }
-            .frame(maxWidth: .infinity)
+        ViewThatFits(in: .vertical) {
+            continueStack(summary)
+            ScrollView { continueStack(summary) }
         }
-        .background { backdrop(summary) }
+        .padding(.horizontal, WatchScreen.edge)
+        .padding(.bottom, WatchScreen.edge)
+        .ignoresSafeArea(edges: .bottom)
+        .containerBackground(for: .tabView) {
+            ArtworkBackdrop(data: summary.artworkData, seed: summary.albumTitle, look: look, controlsHeight: 130)
+        }
+        .task(id: player.currentItem?.id) {
+            guard let item = player.currentItem else { return }
+            look = await CoverLooks.shared.look(of: item)
+        }
         .accessibilityElement(children: .contain)
     }
 
-    @ViewBuilder
-    private func backdrop(_ summary: (title: String, artist: String, albumTitle: String, artworkData: Data?)) -> some View {
-        if !isDimmed {
-            ArtworkView(data: summary.artworkData, seed: summary.albumTitle, cornerRadius: 0)
-                .blur(radius: 28)
-                .opacity(0.5)
-                .scaleEffect(1.3)
-                .ignoresSafeArea()
-                .accessibilityHidden(true)
+    private func continueStack(
+        _ summary: (title: String, artist: String, albumTitle: String, artworkData: Data?)
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Spacer(minLength: 0)
+            Text(summary.title)
+                .font(.title3.weight(.semibold))
+                .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
+                .minimumScaleFactor(0.8)
+            Text(summary.artist)
+                .font(.footnote)
+                .foregroundStyle(.white.opacity(0.78))
+                .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+            if let point = player.resumePoint {
+                WatchSegmentedProgress(segments: point.segments(), isDimmed: isDimmed)
+                    .padding(.vertical, 2)
+                    .accessibilityHidden(true)
+            }
+            HStack(spacing: 6) {
+                Button(action: resume) {
+                    CapsuleLabel(title: Text("Resume"), symbol: "play.fill", height: Self.buttonHeight)
+                        .foregroundStyle(isDimmed ? Color.white : Color.black)
+                        .background(resumeBackground, in: Capsule())
+                }
+                .handGestureShortcut(.primaryAction)
+                Button(action: shuffle) {
+                    Image(systemName: "shuffle")
+                        .font(.system(size: 18, weight: .semibold))
+                        .frame(width: Self.buttonHeight * 1.15, height: Self.buttonHeight)
+                        .background(Color.white.opacity(0.2), in: Capsule())
+                }
+                .accessibilityLabel(Text("Shuffle All"))
+                .disabled(store.allTracks.isEmpty)
+            }
+            .buttonStyle(PressScaleButtonStyle())
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var shuffleContent: some View {
@@ -113,7 +113,7 @@ struct ContinuePage: View {
             Button(action: shuffle) {
                 VStack(spacing: 4) {
                     Image(systemName: "shuffle")
-                        .font(.system(size: 28, weight: .bold))
+                        .font(.system(size: WatchScreen.width * 0.2, weight: .bold))
                     Text("Shuffle All")
                         .font(.title3.weight(.bold))
                     if !store.allTracks.isEmpty {
@@ -124,14 +124,17 @@ struct ContinuePage: View {
                 }
                 .foregroundStyle(isDimmed ? Color.white : Color.black)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(resumeBackground, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(resumeBackground, in: WatchScreen.footShape)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressScaleButtonStyle())
+            .handGestureShortcut(.primaryAction)
             .disabled(store.allTracks.isEmpty)
             .opacity(store.allTracks.isEmpty ? 0.45 : 1)
             .accessibilityHint(Text("Plays everything on this watch in random order"))
         }
         .padding(.horizontal, 4)
+        .padding(.bottom, 4)
+        .ignoresSafeArea(edges: .bottom)
     }
 
     /// Nothing on the wrist, nothing loading and nothing arriving: the guide is the only useful thing to show.

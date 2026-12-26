@@ -21,8 +21,17 @@ enum WatchFormat {
         return formatter
     }()
 
+    private static let shortRuntimeFormatter: DateComponentsFormatter = {
+        let formatter = DateComponentsFormatter()
+        formatter.allowedUnits = [.hour, .minute]
+        formatter.unitsStyle = .short
+        formatter.zeroFormattingBehavior = .dropAll
+        return formatter
+    }()
+
+    /// A size with its unit held on the same line.
     static func bytes(_ count: Int64) -> String {
-        byteFormatter.size(max(0, count))
+        byteFormatter.size(max(0, count)).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     static func songs(_ count: Int) -> String {
@@ -57,6 +66,11 @@ enum WatchFormat {
     static func runtime(_ interval: TimeInterval) -> String {
         let minutes = max(1, (interval / 60).rounded())
         return runtimeFormatter.string(from: minutes * 60) ?? ""
+    }
+
+    /// The runtime as a page's head shows it, "1 hr, 26 min", in the space beside a cover.
+    static func shortRuntime(_ interval: TimeInterval) -> String {
+        shortRuntimeFormatter.string(from: max(1, (interval / 60).rounded()) * 60) ?? ""
     }
 
     static func inventory(albums: Int, songs songCount: Int) -> String {

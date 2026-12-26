@@ -15,6 +15,12 @@ enum LibraryShots {
 
     static var forcesEmptyLibrary: Bool { has("--shot-empty") }
 
+    /// `--shot-shuffle` forgets the saved session, so the pager opens on Shuffle All.
+    static var startsFresh: Bool { has("--shot-shuffle") }
+
+    /// `--hold-volume` leaves the volume on screen after a turn of the crown, long enough for a UI test to read it.
+    static var holdsVolume: Bool { has("--hold-volume") }
+
     /// The page the vertical pager opens on. The library flags below all aim
     /// at the On Watch list, so any of them, or `--shot-page library`, starts
     /// there; otherwise the pager opens on Continue.

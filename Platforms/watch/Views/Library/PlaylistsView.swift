@@ -54,10 +54,6 @@ struct PlaylistRow: View {
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.forward")
-                .font(.caption2.weight(.bold))
-                .foregroundStyle(.tertiary)
-                .accessibilityHidden(true)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .ignore)
@@ -94,9 +90,12 @@ struct PlaylistDetailView: View {
     private func list(_ playlist: WatchPlaylist) -> some View {
         List {
             Section {
-                header(playlist)
-                    .frame(maxWidth: .infinity)
-                    .listRowBackground(Color.clear)
+                CollectionHeader(
+                    artwork: cover(of: playlist)?.artworkData, seed: playlist.name, title: playlist.name, items: playlist.items,
+                    onPlay: { start(player.playInOrder, playlist) }, onShuffle: { start(player.playShuffled, playlist) }
+                )
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: WatchScreen.edge, bottom: 4, trailing: WatchScreen.edge))
             }
             Section {
                 ForEach(Array(playlist.items.enumerated()), id: \.element.id) { index, item in
@@ -104,8 +103,12 @@ struct PlaylistDetailView: View {
                         PlaylistTrackRow(item: item, isCurrent: player.currentItem == item)
                     }
                     .buttonStyle(.plain)
+                    .queueSwipeActions(for: item, player: player)
                     .id(index == 0 ? "tracks" : item.id)
                 }
+            }
+            Section {
+                QueueCollectionButtons(items: playlist.items)
             } footer: {
                 footnote(playlist)
                     .font(.caption2)
@@ -113,6 +116,7 @@ struct PlaylistDetailView: View {
                     .textCase(nil)
             }
         }
+        .artworkWash(of: cover(of: playlist))
         .screenshotScroll(anchor: .top)
     }
 
@@ -120,34 +124,9 @@ struct PlaylistDetailView: View {
         playlist.isSmart ? Text("Kept up to date by your iPhone. Shows the songs on this watch.") : Text("Shows the songs on this watch.")
     }
 
-    private func header(_ playlist: WatchPlaylist) -> some View {
-        VStack(spacing: 6) {
-            Image(systemName: playlist.isSmart ? "gearshape" : "music.note.list")
-                .font(.title2)
-                .foregroundStyle(WatchTheme.accentGradient)
-                .accessibilityHidden(true)
-            Text(playlist.name)
-                .font(.headline)
-                .multilineTextAlignment(.center)
-                .lineLimit(3)
-            Text(verbatim: [WatchFormat.songs(playlist.items.count), WatchFormat.runtime(playlist.totalDuration)].joinedByDots())
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            HStack(spacing: 8) {
-                Button { play(playlist, at: 0) } label: {
-                    Label("Play", systemImage: "play.fill")
-                }
-                Button { playShuffled(playlist) } label: {
-                    Image(systemName: "shuffle")
-                }
-                .accessibilityLabel(Text("Shuffle"))
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.small)
-            .tint(WatchTheme.accent)
-            .padding(.top, 2)
-        }
-        .padding(.vertical, 4)
+    /// A playlist wears the cover of its first song that has one.
+    private func cover(of playlist: WatchPlaylist) -> MediaItem? {
+        playlist.items.first { $0.artworkData != nil }
     }
 
     private func play(_ playlist: WatchPlaylist, at index: Int) {
@@ -155,10 +134,8 @@ struct PlaylistDetailView: View {
         onShowNowPlaying()
     }
 
-    private func playShuffled(_ playlist: WatchPlaylist) {
-        guard !playlist.items.isEmpty else { return }
-        if !player.shuffleEnabled { player.toggleShuffle() }
-        player.play(playlist.items, startingAt: Int.random(in: playlist.items.indices))
+    private func start(_ play: ([MediaItem]) -> Void, _ playlist: WatchPlaylist) {
+        play(playlist.items)
         onShowNowPlaying()
     }
 }
@@ -182,7 +159,7 @@ struct PlaylistTrackRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.title)
                     .font(.body)
-                    .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                    .lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
                 Text(item.artist)
                     .font(.caption2)
                     .foregroundStyle(.secondary)

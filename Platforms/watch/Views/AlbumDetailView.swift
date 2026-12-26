@@ -11,9 +11,12 @@ struct AlbumDetailView: View {
     var body: some View {
         List {
             Section {
-                header
-                    .frame(maxWidth: .infinity)
-                    .listRowBackground(Color.clear)
+                CollectionHeader(
+                    artwork: album.artworkData, seed: album.id, title: album.artist, items: album.items,
+                    onPlay: { start(player.playInOrder) }, onShuffle: { start(player.playShuffled) }
+                )
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: WatchScreen.edge, bottom: 4, trailing: WatchScreen.edge))
             }
             Section {
                 ForEach(Array(album.items.enumerated()), id: \.element.id) { index, item in
@@ -21,10 +24,11 @@ struct AlbumDetailView: View {
                         TrackRow(item: item, index: index, isCurrent: player.currentItem == item)
                     }
                     .buttonStyle(.plain)
-                    .swipeActions(edge: .leading, allowsFullSwipe: false) { queueActions(for: [item]) }
+                    .queueSwipeActions(for: item, player: player)
                     .id(rowIdentity(at: index, of: item))
                 }
             }
+            Section { QueueCollectionButtons(items: album.items) }
             Section {
                 RemoveAlbumButton(album: album)
             } footer: {
@@ -32,6 +36,7 @@ struct AlbumDetailView: View {
             }
         }
         .navigationTitle(album.title)
+        .artworkWash(of: album.items.first { $0.artworkData != nil })
         .albumRemovalFlow(onRemoved: onRemoved)
         .screenshotScroll(anchor: .bottom)
     }
@@ -49,57 +54,13 @@ struct AlbumDetailView: View {
             .textCase(nil)
     }
 
-    private var header: some View {
-        VStack(spacing: 8) {
-            ArtworkView(data: album.artworkData, seed: album.id, cornerRadius: 16)
-                .frame(width: 96, height: 96)
-            Text(album.title)
-                .font(.headline)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-            Text(album.artist)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            HStack(spacing: 8) {
-                Button(action: { play(at: 0) }) {
-                    Label("Play", systemImage: "play.fill")
-                }
-                Button(action: playShuffled) {
-                    Image(systemName: "shuffle")
-                }
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.small)
-            .tint(WatchTheme.accent)
-            .padding(.top, 2)
-        }
-        .padding(.vertical, 4)
-        .swipeActions(edge: .leading, allowsFullSwipe: false) { queueActions(for: album.items) }
-    }
-
-    @ViewBuilder
-    private func queueActions(for items: [MediaItem]) -> some View {
-        Button {
-            player.playNext(items)
-        } label: {
-            Label("Play Next", systemImage: "text.insert")
-        }
-        Button {
-            player.enqueue(items)
-        } label: {
-            Label("Add to Queue", systemImage: "text.append")
-        }
-    }
-
     private func play(at index: Int) {
         player.play(album.items, startingAt: index)
         onShowNowPlaying()
     }
 
-    private func playShuffled() {
-        guard !album.items.isEmpty else { return }
-        if !player.shuffleEnabled { player.toggleShuffle() }
-        player.play(album.items, startingAt: Int.random(in: album.items.indices))
+    private func start(_ play: ([MediaItem]) -> Void) {
+        play(album.items)
         onShowNowPlaying()
     }
 }
@@ -124,7 +85,7 @@ struct TrackRow: View {
             }
             Text(item.title)
                 .font(.body)
-                .lineLimit(1)
+                .lineLimit(2)
             Spacer(minLength: 0)
         }
         .padding(.vertical, 1)

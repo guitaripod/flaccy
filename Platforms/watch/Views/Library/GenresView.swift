@@ -63,10 +63,9 @@ struct GenreRow: View {
     let shelf: GenreShelf
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             if !typeSize.isAccessibilitySize {
-                ArtworkView(data: shelf.albums.lazy.compactMap(\.artworkData).first, seed: shelf.name, cornerRadius: 8)
-                    .frame(width: 40, height: 40)
+                ArtworkView(data: shelf.albums.lazy.compactMap(\.artworkData).first, seed: shelf.name, cornerRadius: 8, side: WatchScreen.rowCover)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: shelf.name)
@@ -77,10 +76,6 @@ struct GenreRow: View {
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.forward")
-                .font(.caption2.weight(.bold))
-                .foregroundStyle(.tertiary)
-                .accessibilityHidden(true)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .ignore)

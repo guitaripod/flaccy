@@ -63,20 +63,27 @@ struct DeviceRemoteView: View {
     }
 
     private func controls(_ device: WristRemote.Device) -> some View {
-        let width = WKInterfaceDevice.current().screenBounds.width
-        return ViewThatFits(in: .vertical) {
-            layout(device, metrics: .scaled(1.5, screenWidth: width))
-            layout(device, metrics: .scaled(1, screenWidth: width))
-            layout(device, metrics: .scaled(0.5, screenWidth: width))
-            layout(device, metrics: .scaled(0, screenWidth: width))
-            ScrollView { layout(device, metrics: .scaled(0, screenWidth: width)) }
+        ViewThatFits(in: .vertical) {
+            ForEach(NowPlayingMetrics.roomiestFirst, id: \.self) { metrics in
+                layout(device, metrics: metrics)
+            }
+            ScrollView { layout(device, metrics: .smallest) }
         }
-        .padding(.horizontal, 2)
+        .padding(.horizontal, WatchScreen.edge)
+        .toolbar {
+            if !isDimmed {
+                ToolbarItem(placement: .bottomBar) { moveButton(device) }
+            }
+        }
     }
 
     private func layout(_ device: WristRemote.Device, metrics: NowPlayingMetrics) -> some View {
-        VStack(spacing: metrics.spacing + 2) {
-            song(device)
+        VStack(spacing: metrics.spacing) {
+            Spacer(minLength: 0)
+            if let notice = DeviceNotice(remote) { DeviceNoticeLabel(notice: notice) }
+            SongTitle(
+                title: device.hasMusic ? device.title : String(localized: "Not playing"), artist: device.artist, metrics: metrics
+            )
             scrubber(device, metrics)
             TransportButtons(
                 metrics: metrics, isPlaying: device.isPlaying,
@@ -84,25 +91,8 @@ struct DeviceRemoteView: View {
                 onPlayPause: { remote.press(device.isPlaying ? .pause : .play, on: device) },
                 onNext: { remote.press(.next, on: device) }
             )
-            if let notice = DeviceNotice(remote) {
-                DeviceNoticeLabel(notice: notice)
-            } else if !isDimmed {
-                moveButton(device)
-            }
         }
-    }
-
-    private func song(_ device: WristRemote.Device) -> some View {
-        VStack(spacing: 1) {
-            MarqueeText(
-                text: device.hasMusic ? device.title : String(localized: "Not playing"), font: .headline, alignment: .center,
-                isAnimated: !isDimmed
-            )
-            MarqueeText(text: device.artist, font: .caption, alignment: .center, isAnimated: !isDimmed)
-                .foregroundStyle(.white.opacity(isDimmed ? 0.6 : 0.72))
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
+        .padding(.bottom, NowPlayingMetrics.barGap)
     }
 
     private func scrubber(_ device: WristRemote.Device, _ metrics: NowPlayingMetrics) -> some View {
@@ -118,33 +108,22 @@ struct DeviceRemoteView: View {
                     scrubFraction: $scrubFraction,
                     onSeek: { remote.press(.seek(ms: Int64($0 * duration * 1000)), on: device) }
                 )
-                times(shown: scrubFraction.map { $0 * duration } ?? position, duration: duration)
+                if metrics.showsTimes {
+                    PlaybackTimes(shown: scrubFraction.map { $0 * duration } ?? position, duration: duration)
+                }
             }
         }
         .playbackOrder()
     }
 
-    private func times(shown: TimeInterval, duration: TimeInterval) -> some View {
-        HStack {
-            Text(TimeFormat.string(shown))
-            Spacer()
-            Text("-" + TimeFormat.string(max(0, duration - shown)))
-        }
-        .font(.caption2.monospacedDigit())
-        .foregroundStyle(.white.opacity(0.6))
-        .opacity(isDimmed ? 0 : 1)
-        .accessibilityHidden(true)
-    }
-
     private func moveButton(_ device: WristRemote.Device) -> some View {
         Button { isChoosing = true } label: {
             Label("Play On…", systemImage: DevicesView.symbol)
+                .labelStyle(.titleAndIcon)
                 .font(.footnote.weight(.semibold))
                 .lineLimit(1)
-                .frame(maxWidth: .infinity, minHeight: 30)
-                .background(Color.white.opacity(0.14), in: Capsule())
         }
-        .buttonStyle(PressScaleButtonStyle())
+        .tint(Color.white.opacity(0.16))
         .disabled(!device.hasMusic || (remote.state?.devices.count ?? 0) < 2)
         .accessibilityHint(Text("Moves the music to another device"))
     }

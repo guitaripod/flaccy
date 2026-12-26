@@ -82,6 +82,7 @@ struct StorageView: View {
                 .id("end")
             }
             .padding(.vertical, 4)
+            .padding(.horizontal, WatchScreen.edge)
         }
         .screenshotScroll(anchor: .bottom)
     }

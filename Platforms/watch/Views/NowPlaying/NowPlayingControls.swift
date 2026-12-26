@@ -1,27 +1,34 @@
 import FlaccyCore
 import SwiftUI
+import WatchKit
 
-/// Sizes that change between the roomy and the squeezed Now Playing layouts.
-struct NowPlayingMetrics: Equatable {
-    let artwork: CGFloat
+/// Sizes that change between the roomy and the squeezed layouts of a player's controls.
+struct NowPlayingMetrics: Hashable {
     let playButton: CGFloat
     let skipButton: CGFloat
-    let secondaryHeight: CGFloat
     let progressHeight: CGFloat
     let spacing: CGFloat
+    let hasLargeTitle: Bool
+    let showsTimes: Bool
 
-    /// Fullness runs from 1.5 (every control at its roomiest) down to 0 (the
-    /// smallest size that still keeps every target tappable); the view takes
-    /// the roomiest one that fits the case it is on.
-    static func scaled(_ fullness: CGFloat, screenWidth: CGFloat) -> NowPlayingMetrics {
-        NowPlayingMetrics(
-            artwork: (screenWidth * (0.2 + 0.14 * fullness)).rounded(),
-            playButton: 34 + 12 * fullness,
-            skipButton: 30 + 10 * fullness,
-            secondaryHeight: 22 + 8 * fullness,
-            progressHeight: 14 + 8 * fullness,
-            spacing: 1 + 5 * fullness
-        )
+    var titleFont: Font { hasLargeTitle ? .title3.weight(.semibold) : .headline }
+    var artistFont: Font { hasLargeTitle ? .footnote : .caption }
+
+    /// The view takes the first that fits its case, so every one is filled with the largest targets it has room for.
+    static let roomiestFirst = stride(from: 1.0, through: 0, by: -0.125).map { NowPlayingMetrics(fullness: $0) } + [smallest]
+    /// Keeps the play button clear of the bar under it.
+    static let barGap: CGFloat = 4
+    /// The largest texts on the smallest case leave no room for the times, and every button matters more.
+    static let smallest = NowPlayingMetrics(fullness: 0, showsTimes: false)
+
+    /// Fullness runs from 1 (every control at its roomiest) down to 0 (the smallest that is still easy to hit).
+    private init(fullness: CGFloat, showsTimes: Bool = true) {
+        playButton = (36 + 26 * fullness).rounded()
+        skipButton = (34 + 20 * fullness).rounded()
+        progressHeight = (11 + 11 * fullness).rounded()
+        spacing = 1 + 6 * fullness
+        hasLargeTitle = fullness > 0.6
+        self.showsTimes = showsTimes
     }
 }
 
@@ -39,9 +46,14 @@ struct TransportRow: View {
 
     var body: some View {
         TransportButtons(
-            metrics: metrics, isPlaying: player.isPlaying, onPrevious: player.previous, onPlayPause: player.togglePlayPause,
-            onNext: player.next
+            metrics: metrics, isPlaying: player.isPlaying, onPrevious: { skip(player.previous) },
+            onPlayPause: player.togglePlayPause, onNext: { skip(player.next) }
         )
+    }
+
+    private func skip(_ move: () -> Void) {
+        WKInterfaceDevice.current().play(.click)
+        move()
     }
 }
 
@@ -57,12 +69,9 @@ struct TransportButtons: View {
     var body: some View {
         HStack(spacing: 0) {
             skipButton("backward.fill", label: "Previous", action: onPrevious)
-            Spacer(minLength: 0)
             playPauseButton
-            Spacer(minLength: 0)
             skipButton("forward.fill", label: "Next", action: onNext)
         }
-        .padding(.horizontal, 6)
         .playbackOrder()
     }
 
@@ -71,7 +80,7 @@ struct TransportButtons: View {
             Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                 .font(.system(size: metrics.playButton * 0.42, weight: .bold))
                 .foregroundStyle(isLuminanceReduced ? Color.white.opacity(0.85) : Color.black.opacity(0.85))
-                .frame(width: metrics.playButton + 14, height: metrics.playButton)
+                .frame(width: metrics.playButton * 1.35, height: metrics.playButton)
                 .background(
                     Capsule().fill(isLuminanceReduced ? Color.white.opacity(0.18) : WatchTheme.accent)
                 )
@@ -85,9 +94,10 @@ struct TransportButtons: View {
     private func skipButton(_ symbol: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: metrics.skipButton * 0.42, weight: .semibold))
+                .font(.system(size: metrics.skipButton * 0.5, weight: .semibold))
                 .foregroundStyle(.white.opacity(isLuminanceReduced ? 0.7 : 1))
-                .frame(width: metrics.skipButton + 12, height: metrics.skipButton)
+                .frame(maxWidth: .infinity)
+                .frame(height: metrics.playButton)
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleButtonStyle())
@@ -95,57 +105,58 @@ struct TransportButtons: View {
     }
 }
 
-struct SecondaryControlsRow: View {
+struct ShuffleModeButton: View {
     @Environment(WatchAudioPlayer.self) private var player
-    let metrics: NowPlayingMetrics
-    let onShowQueue: () -> Void
 
     var body: some View {
-        HStack(spacing: 0) {
-            toggleButton(
-                "shuffle",
-                isActive: player.shuffleEnabled,
-                label: "Shuffle",
-                value: player.shuffleEnabled ? "On" : "Off",
-                action: player.toggleShuffle
-            )
-            Spacer(minLength: 0)
-            toggleButton("list.bullet", isActive: false, label: "Up Next", value: nil, action: onShowQueue)
-            Spacer(minLength: 0)
-            toggleButton(
-                player.repeatMode == .one ? "repeat.1" : "repeat",
-                isActive: player.repeatMode != .off,
-                label: "Repeat",
-                value: repeatValue,
-                action: player.cycleRepeatMode
-            )
-        }
-        .padding(.horizontal, 6)
+        ModeButton(
+            symbol: "shuffle", isActive: player.shuffleEnabled, label: "Shuffle",
+            value: player.shuffleEnabled ? "On" : "Off", action: player.toggleShuffle
+        )
+    }
+}
+
+struct QueueButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        ModeButton(symbol: "list.bullet", isActive: false, label: "Up Next", value: nil, action: action)
+    }
+}
+
+struct RepeatModeButton: View {
+    @Environment(WatchAudioPlayer.self) private var player
+
+    var body: some View {
+        ModeButton(
+            symbol: player.repeatMode == .one ? "repeat.1" : "repeat", isActive: player.repeatMode != .off, label: "Repeat",
+            value: value, action: player.cycleRepeatMode
+        )
     }
 
-    private var repeatValue: LocalizedStringKey {
+    private var value: LocalizedStringKey {
         switch player.repeatMode {
         case .off: "Off"
         case .all: "All"
         case .one: "One"
         }
     }
+}
 
-    private func toggleButton(
-        _ symbol: String,
-        isActive: Bool,
-        label: LocalizedStringKey,
-        value: LocalizedStringKey?,
-        action: @escaping () -> Void
-    ) -> some View {
+/// A round button of the bottom bar, filled with the accent while what it stands for is on.
+private struct ModeButton: View {
+    let symbol: String
+    let isActive: Bool
+    let label: LocalizedStringKey
+    let value: LocalizedStringKey?
+    let action: () -> Void
+
+    var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: metrics.secondaryHeight * 0.46, weight: .semibold))
-                .foregroundStyle(isActive ? WatchTheme.accent : Color.white.opacity(0.75))
-                .frame(width: metrics.secondaryHeight + 18, height: metrics.secondaryHeight)
-                .background(Capsule().fill(isActive ? WatchTheme.accent.opacity(0.22) : Color.white.opacity(0.1)))
+                .foregroundStyle(isActive ? Color.black.opacity(0.85) : Color.white)
         }
-        .buttonStyle(PressScaleButtonStyle())
+        .tint(isActive ? WatchTheme.accent : Color.white.opacity(0.16))
         .accessibilityLabel(label)
         .accessibilityValue(value ?? "")
     }

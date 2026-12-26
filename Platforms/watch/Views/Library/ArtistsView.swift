@@ -38,10 +38,9 @@ struct ArtistRow: View {
     let artist: MediaArtist
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             if !typeSize.isAccessibilitySize {
-                ArtworkView(data: artist.albums.lazy.compactMap(\.artworkData).first, seed: artist.name, cornerRadius: 20)
-                    .frame(width: 40, height: 40)
+                ArtworkView(data: artist.albums.lazy.compactMap(\.artworkData).first, seed: artist.name, cornerRadius: WatchScreen.rowCover / 2, side: WatchScreen.rowCover)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(artist.name)
@@ -52,10 +51,6 @@ struct ArtistRow: View {
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.forward")
-                .font(.caption2.weight(.bold))
-                .foregroundStyle(.tertiary)
-                .accessibilityHidden(true)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .ignore)

@@ -18,34 +18,41 @@ extension ArtworkTint {
     }
 }
 
-/// Finds each track's tint once, off the main thread, and remembers it.
-actor ArtworkTintCache {
+/// What a cover lends to the screens about it: its colour, and how pale it is where white words have to be read on it.
+struct CoverLook: Sendable, Equatable {
+    var tint: ArtworkTint?
+    /// From 0 for a black cover to 1 for a white one.
+    var lightness = 0.0
+}
 
-    static let shared = ArtworkTintCache()
+/// Finds each cover's look once, off the main thread, and remembers it.
+actor CoverLooks {
 
-    private var tints: [String: ArtworkTint?] = [:]
+    static let shared = CoverLooks()
+
+    private var looks: [String: CoverLook] = [:]
     private var order: [String] = []
     private static let capacity = 24
 
-    func tint(for item: MediaItem) -> ArtworkTint? {
-        if let cached = tints[item.id] { return cached }
-        let tint = item.artworkData.flatMap(Self.dominantTint(in:))
-        remember(tint, for: item.id)
-        return tint
+    func look(of item: MediaItem) -> CoverLook {
+        if let cached = looks[item.id] { return cached }
+        let look = item.artworkData.flatMap(Self.look(in:)) ?? CoverLook()
+        remember(look, for: item.id)
+        return look
     }
 
-    private func remember(_ tint: ArtworkTint?, for id: String) {
-        tints[id] = .some(tint)
+    private func remember(_ look: CoverLook, for id: String) {
+        looks[id] = look
         order.append(id)
         if order.count > Self.capacity {
-            tints.removeValue(forKey: order.removeFirst())
+            looks.removeValue(forKey: order.removeFirst())
         }
     }
 
     private static let sampleSide = ArtworkTint.sampleSide
 
     /// Downsamples to a swatch the size `ArtworkTint.dominant(inRGBA:)` reads.
-    private static func dominantTint(in data: Data) -> ArtworkTint? {
+    private static func look(in data: Data) -> CoverLook? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -70,6 +77,14 @@ actor ArtworkTintCache {
             return true
         }
         guard drawn else { return nil }
-        return ArtworkTint.dominant(inRGBA: pixels)
+        return CoverLook(tint: ArtworkTint.dominant(inRGBA: pixels), lightness: lightness(ofRGBA: pixels))
+    }
+
+    /// The mean luma of the swatch.
+    private static func lightness(ofRGBA pixels: [UInt8]) -> Double {
+        let luma = stride(from: 0, to: pixels.count, by: 4).reduce(0.0) { sum, index in
+            sum + 0.299 * Double(pixels[index]) + 0.587 * Double(pixels[index + 1]) + 0.114 * Double(pixels[index + 2])
+        }
+        return min(1, luma / (255 * Double(max(1, pixels.count / 4))))
     }
 }

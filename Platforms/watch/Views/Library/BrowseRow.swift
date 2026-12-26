@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A row that pushes a screen: glyph, title, one line of detail and a chevron.
+/// A row that pushes a screen: glyph, title and a line of detail.
 /// Artists and Storage share it so the two read as siblings in the list.
 struct BrowseRow: View {
 
@@ -30,10 +30,6 @@ struct BrowseRow: View {
                     .lineLimit(typeSize.isAccessibilitySize ? 6 : 3)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.forward")
-                .font(.caption2.weight(.bold))
-                .foregroundStyle(.tertiary)
-                .accessibilityHidden(true)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .ignore)

@@ -95,9 +95,11 @@ enum SampleContent {
     static func seedIfNeeded(in documentsDirectory: URL) async {
         let fileManager = FileManager.default
         let marker = documentsDirectory.appendingPathComponent(markerRelativePath)
-        guard !fileManager.fileExists(atPath: marker.path) else { return }
+        let isRestoring = ProcessInfo.processInfo.arguments.contains("--reseed")
+        guard isRestoring || !fileManager.fileExists(atPath: marker.path) else { return }
 
-        for entry in entriesMarkerLast() {
+        for entry in entriesMarkerLast() where !isRestoring
+            || !fileManager.fileExists(atPath: documentsDirectory.appendingPathComponent(entry.relativePath).path) {
             write(entry, in: documentsDirectory, fileManager: fileManager)
         }
     }
@@ -118,7 +120,7 @@ enum SampleContent {
 
     /// The idempotence marker is the very last file written, so a seed that was
     /// cut short is simply redone on the next launch instead of being mistaken
-    /// for a finished library.
+    /// for a finished library. `--reseed` writes back what a removal took away.
     private static func entriesMarkerLast() -> [Entry] {
         let all = catalog.flatMap { album in
             album.tracks.enumerated().map { Entry(album: album, track: $1, number: $0 + 1) }

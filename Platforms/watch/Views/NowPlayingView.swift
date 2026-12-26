@@ -14,8 +14,7 @@ private struct NowPlayingScreen: View {
     @Environment(WatchAudioPlayer.self) private var player
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
-    @State private var tint: ArtworkTint?
-    @State private var scrubFraction: Double?
+    @State private var look: CoverLook?
     @State private var isShowingQueue = NowPlayingScreen.opensQueueForScreenshots
     @State private var isVolumeVisible = false
     @State private var volumeChangeCount = 0
@@ -50,6 +49,7 @@ private struct NowPlayingScreen: View {
                     .onChange(of: player.volume) { volumeDidChange() }
                     .task(id: isVolumeVisible ? volumeChangeCount : -1) { await hideVolumeAfterPause() }
                     .sheet(isPresented: $isShowingQueue) { QueueView() }
+                    .toolbar { modes }
             } else {
                 notPlaying
             }
@@ -57,82 +57,38 @@ private struct NowPlayingScreen: View {
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .containerBackground(for: .navigation) { background }
-        .task(id: player.currentItem?.id) { await refreshTint() }
+        .task(id: player.currentItem?.id) { await refreshLook() }
+    }
+
+    /// Shuffle, the queue and repeat stand in the corners at the foot of the glass, which the system rounds them into.
+    @ToolbarContentBuilder private var modes: some ToolbarContent {
+        if !isLuminanceReduced {
+            ToolbarItemGroup(placement: .bottomBar) {
+                ShuffleModeButton()
+                QueueButton { isShowingQueue = true }
+                RepeatModeButton()
+            }
+        }
     }
 
     private func nowPlaying(_ item: MediaItem) -> some View {
-        let width = WKInterfaceDevice.current().screenBounds.width
-        return ViewThatFits(in: .vertical) {
-            layout(item, metrics: .scaled(1.5, screenWidth: width))
-            layout(item, metrics: .scaled(1.25, screenWidth: width))
-            layout(item, metrics: .scaled(1, screenWidth: width))
-            layout(item, metrics: .scaled(0.75, screenWidth: width))
-            layout(item, metrics: .scaled(0.5, screenWidth: width))
-            layout(item, metrics: .scaled(0.25, screenWidth: width))
-            layout(item, metrics: .scaled(0, screenWidth: width))
-            ScrollView { layout(item, metrics: .scaled(0, screenWidth: width)) }
+        ViewThatFits(in: .vertical) {
+            ForEach(NowPlayingMetrics.roomiestFirst, id: \.self) { metrics in
+                layout(item, metrics: metrics)
+            }
+            ScrollView { layout(item, metrics: .smallest) }
         }
-        .padding(.horizontal, 2)
+        .padding(.horizontal, WatchScreen.edge)
     }
 
     private func layout(_ item: MediaItem, metrics: NowPlayingMetrics) -> some View {
         VStack(spacing: metrics.spacing) {
-            header(item, metrics: metrics)
-            scrubber(metrics)
+            Spacer(minLength: 0)
+            SongTitle(title: item.title, artist: item.artist, metrics: metrics)
+            PlaybackScrubber(metrics: metrics)
             TransportRow(metrics: metrics)
-            if !isLuminanceReduced {
-                SecondaryControlsRow(metrics: metrics) { isShowingQueue = true }
-            }
         }
-    }
-
-    private func header(_ item: MediaItem, metrics: NowPlayingMetrics) -> some View {
-        HStack(spacing: 9) {
-            ArtworkView(data: item.artworkData, seed: item.albumTitle + item.artist, cornerRadius: 10)
-                .frame(width: metrics.artwork, height: metrics.artwork)
-                .opacity(isLuminanceReduced ? 0.7 : 1)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                MarqueeText(text: item.title, font: .headline, isAnimated: !isLuminanceReduced)
-                MarqueeText(text: item.artist, font: .caption, isAnimated: !isLuminanceReduced)
-                    .foregroundStyle(.white.opacity(isLuminanceReduced ? 0.6 : 0.72))
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func scrubber(_ metrics: NowPlayingMetrics) -> some View {
-        VStack(spacing: 0) {
-            NowPlayingProgressBar(
-                progress: player.progress,
-                duration: player.duration,
-                isDimmed: isLuminanceReduced,
-                height: metrics.progressHeight,
-                scrubFraction: $scrubFraction,
-                onSeek: seek
-            )
-            timeRow
-        }
-        .playbackOrder()
-    }
-
-    private var timeRow: some View {
-        let shownTime = scrubFraction.map { $0 * player.duration } ?? player.currentTime
-        return HStack {
-            Text(TimeFormat.string(shownTime))
-            Spacer()
-            Text("-" + TimeFormat.string(max(0, player.duration - shownTime)))
-        }
-        .font(.caption2.monospacedDigit())
-        .foregroundStyle(.white.opacity(0.6))
-        .opacity(isLuminanceReduced ? 0 : 1)
-        .accessibilityHidden(true)
-    }
-
-    private func seek(to fraction: Double) {
-        player.seek(to: fraction * player.duration)
-        WKInterfaceDevice.current().play(.click)
+        .padding(.bottom, NowPlayingMetrics.barGap)
     }
 
     private var volumeOverlay: some View {
@@ -150,29 +106,25 @@ private struct NowPlayingScreen: View {
     /// The pill stays only while the crown keeps moving: each turn restarts
     /// this wait, and the fade begins once the crown has been still.
     private func hideVolumeAfterPause() async {
-        guard isVolumeVisible else { return }
+        guard isVolumeVisible, !LibraryShots.holdsVolume else { return }
         try? await Task.sleep(for: Self.volumeHUDDuration)
         guard !Task.isCancelled else { return }
         isVolumeVisible = false
     }
 
-    private func refreshTint() async {
+    private func refreshLook() async {
         guard let item = player.currentItem else {
-            tint = nil
+            look = nil
             return
         }
-        let found = await ArtworkTintCache.shared.tint(for: item)
-        withAnimation(.easeInOut(duration: 0.6)) { tint = found }
+        let found = await CoverLooks.shared.look(of: item)
+        withAnimation(.easeInOut(duration: 0.6)) { look = found }
     }
 
     @ViewBuilder
     private var background: some View {
-        if isLuminanceReduced {
-            Color.black
-        } else if let tint {
-            tint.gradient
-        } else if let item = player.currentItem {
-            WatchTheme.placeholderGradient(seed: item.albumTitle + item.artist)
+        if let item = player.currentItem {
+            ArtworkBackdrop(data: item.artworkData, seed: item.albumTitle + item.artist, look: look)
         } else {
             Color.black
         }
@@ -194,5 +146,80 @@ private struct NowPlayingScreen: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
         }
+    }
+}
+
+/// The song over its artist, drifting when it is longer than the glass is wide.
+struct SongTitle: View {
+
+    @Environment(\.isLuminanceReduced) private var isDimmed
+
+    let title: String
+    let artist: String
+    let metrics: NowPlayingMetrics
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MarqueeText(text: title, font: metrics.titleFont, isAnimated: !isDimmed)
+            MarqueeText(text: artist, font: metrics.artistFont, isAnimated: !isDimmed)
+                .foregroundStyle(.white.opacity(isDimmed ? 0.6 : 0.78))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The scrubber of the music on this watch. It alone follows the playhead, so nothing else on the screen is drawn again
+/// four times a second.
+private struct PlaybackScrubber: View {
+
+    @Environment(WatchAudioPlayer.self) private var player
+    @Environment(\.isLuminanceReduced) private var isDimmed
+
+    let metrics: NowPlayingMetrics
+
+    @State private var scrubFraction: Double?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            NowPlayingProgressBar(
+                progress: player.progress,
+                duration: player.duration,
+                isDimmed: isDimmed,
+                height: metrics.progressHeight,
+                scrubFraction: $scrubFraction,
+                onSeek: seek
+            )
+            if metrics.showsTimes {
+                PlaybackTimes(shown: scrubFraction.map { $0 * player.duration } ?? player.currentTime, duration: player.duration)
+            }
+        }
+        .playbackOrder()
+    }
+
+    private func seek(to fraction: Double) {
+        player.seek(to: fraction * player.duration)
+        WKInterfaceDevice.current().play(.click)
+    }
+}
+
+/// How far the song is and how much of it is left.
+struct PlaybackTimes: View {
+
+    @Environment(\.isLuminanceReduced) private var isDimmed
+
+    let shown: TimeInterval
+    let duration: TimeInterval
+
+    var body: some View {
+        HStack {
+            Text(TimeFormat.string(shown))
+            Spacer()
+            Text("-" + TimeFormat.string(max(0, duration - shown)))
+        }
+        .font(.caption2.monospacedDigit())
+        .foregroundStyle(.white.opacity(0.7))
+        .opacity(isDimmed ? 0 : 1)
+        .accessibilityHidden(true)
     }
 }

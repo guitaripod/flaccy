@@ -50,6 +50,11 @@ final class WatchDiscoverStore {
         WatchSyncReceiver.shared.tellPhone(unheard)
     }
 
+    #if targetEnvironment(simulator)
+    /// Shows an invented week for this launch and keeps none of it.
+    func pose(_ wrist: Discover.Wrist) { wrists = Discover.Wrists(wrist) }
+    #endif
+
     private func keep(_ next: Discover.Wrists) {
         guard next != wrists else { return }
         wrists = next

@@ -17,6 +17,8 @@ struct WatchDebutSummaryView: View {
     /// haptic, the artwork and the sentence land as one event rather than three.
     private static let settleDelay: Duration = .milliseconds(180)
 
+    private static let coverSide = (WatchScreen.width * 0.25).rounded()
+
     let trackCount: Int
     let albums: [MediaAlbum]
     let onDismiss: () -> Void
@@ -26,7 +28,7 @@ struct WatchDebutSummaryView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 10) {
+            VStack(spacing: 6) {
                 covers
                 Text(LibraryDebutCopy.watchCardTitle)
                     .font(.title3.weight(.semibold))
@@ -35,13 +37,17 @@ struct WatchDebutSummaryView: View {
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                Button(LibraryDebutCopy.primaryAction, action: dismiss)
+                Button(action: dismiss) {
+                    Text(LibraryDebutCopy.primaryAction)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.black.opacity(0.85))
+                }
                     .buttonStyle(.borderedProminent)
                     .tint(WatchTheme.accent)
                     .padding(.top, 2)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
+            .padding(.bottom, 8)
         }
         .accessibilityElement(children: .contain)
         .task { await celebrate() }
@@ -50,8 +56,7 @@ struct WatchDebutSummaryView: View {
     private var covers: some View {
         HStack(spacing: 4) {
             ForEach(albums.prefix(3)) { album in
-                ArtworkView(data: album.artworkData, seed: album.id, cornerRadius: 7)
-                    .frame(width: 42, height: 42)
+                ArtworkView(data: album.artworkData, seed: album.id, cornerRadius: 8, side: Self.coverSide)
                     .scaleEffect(hasSettled ? 1 : 0.86)
                     .opacity(hasSettled ? 1 : 0)
             }

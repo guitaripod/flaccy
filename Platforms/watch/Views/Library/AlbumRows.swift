@@ -11,10 +11,9 @@ struct AlbumRow: View {
     let album: MediaAlbum
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             if !typeSize.isAccessibilitySize {
-                ArtworkView(data: album.artworkData, seed: album.id, cornerRadius: 8)
-                    .frame(width: 44, height: 44)
+                ArtworkView(data: album.artworkData, seed: album.id, cornerRadius: 8, side: WatchScreen.rowCover)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(album.title)
@@ -24,6 +23,7 @@ struct AlbumRow: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                    .minimumScaleFactor(0.8)
             }
             Spacer(minLength: 0)
         }
@@ -39,9 +39,8 @@ struct AlbumRow: View {
     }
 }
 
-/// An album row that opens on tap and offers removal from the wrist three ways:
-/// a swipe, a long press, and a VoiceOver action — a carousel list hides the
-/// swipe from anyone who cannot make the gesture.
+/// An album row that opens on tap and offers removal from the wrist by a
+/// swipe or a VoiceOver action; its page has a button for it too.
 struct AlbumListRow: View {
 
     @Environment(\.requestAlbumRemoval) private var requestRemoval

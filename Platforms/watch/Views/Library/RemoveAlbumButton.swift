@@ -15,7 +15,8 @@ struct RemoveAlbumButton: View {
             requestRemoval(album)
         } label: {
             Label("Remove from Watch", systemImage: "trash")
-                .frame(maxWidth: .infinity)
+                .font(.footnote.weight(.semibold))
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .tint(.red)
         .id("end")
