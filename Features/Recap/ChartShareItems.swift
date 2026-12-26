@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 /// A chart card handed to the share sheet as the PNG it was drawn as, under a readable file name, with the card itself
 /// as the sheet's preview, so Messages, Mail, AirDrop and Files all get the lossless picture rather than a recompressed
 /// copy.
-final class ChartCardActivityItem: NSObject, UIActivityItemSource {
+nonisolated final class ChartCardActivityItem: NSObject, UIActivityItemSource {
 
     private let fileURL: URL
     private let preview: UIImage
@@ -19,7 +19,7 @@ final class ChartCardActivityItem: NSObject, UIActivityItemSource {
     }
 
     /// Writes `png` to a fresh file under the share folder, or nothing when the disk refuses it.
-    static func write(_ png: Data, named name: String) -> URL? {
+    @MainActor static func write(_ png: Data, named name: String) -> URL? {
         let folder = DiskCaches.sharedFiles.url
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let url = folder.appendingPathComponent(name)
@@ -57,7 +57,7 @@ final class ChartCardActivityItem: NSObject, UIActivityItemSource {
 
 /// The chart's flaccy.link page beside the card, offered only where a link can travel with a picture: a message, a
 /// mail or a post. Saving to Photos, assigning to a contact or printing gets the card alone.
-final class ChartLinkActivityItem: NSObject, UIActivityItemSource {
+nonisolated final class ChartLinkActivityItem: NSObject, UIActivityItemSource {
 
     private let url: URL
 
