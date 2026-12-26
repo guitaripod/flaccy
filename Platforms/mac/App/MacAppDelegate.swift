@@ -290,7 +290,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         MacToast.show(message, style: .error, in: mainWindowController?.window)
     }
 
-    /// Opens the letter a friend's pass is, the Add Flaccy Server or Add Server sheet filled in from a `flaccy://server` link, a flaccy.link page on
+    /// Opens the letter a friend's pass or gift is, the Add Flaccy Server or Add Server sheet filled in from a `flaccy://server` link, a flaccy.link page on
     /// its song or album, or the page itself when the lookup cannot answer, and lands a widget click on what the
     /// widget showed. A link that comes ahead of the library waits for it.
     func application(_ application: NSApplication, open urls: [URL]) {
@@ -301,7 +301,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     private func open(links: [URL]) {
         for url in links {
             if MidgarPassDoor.open(url, from: mainWindowController?.contentViewController) {
-                MidgarLog.info("Opened a friend's pass", category: .ui)
+                MidgarLog.info("Opened a friend's pass or gift", category: .ui)
                 continue
             }
             #if !LEGACY_MAC_HANDOFF

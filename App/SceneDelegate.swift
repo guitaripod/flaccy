@@ -222,11 +222,11 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     /// A widget tap lands on what the widget showed, `flaccy://discover` on Discover, and a flaccy.link page on its song
-    /// or album inside the app, and a friend's pass opens as the letter it is; every other link keeps its own route.
+    /// or album inside the app, and a friend's pass or gift opens as the letter it is; every other link keeps its own route.
     private func route(_ url: URL) {
         sidebar?.leave()
         if MidgarPassDoor.open(url) {
-            MidgarLog.info("Opened a friend's pass", category: .ui)
+            MidgarLog.info("Opened a friend's pass or gift", category: .ui)
         } else if let widgetRoute = WidgetRoute(url: url) {
             guard let tabs = tabController else { return }
             Task { await WidgetRouteOpener.open(widgetRoute, tabs: tabs, player: playerContainer) }
