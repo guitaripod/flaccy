@@ -62,10 +62,12 @@ extension NowPlayingViewController {
         NSLayoutConstraint.activate([
             artworkGroup.leadingAnchor.constraint(equalTo: centerContainer.leadingAnchor),
             artworkGroup.bottomAnchor.constraint(lessThanOrEqualTo: centerContainer.bottomAnchor),
-            compactHeader.topAnchor.constraint(equalTo: centerContainer.topAnchor),
             compactHeader.leadingAnchor.constraint(equalTo: centerContainer.leadingAnchor),
-            compactHeader.trailingAnchor.constraint(equalTo: centerContainer.trailingAnchor),
         ])
+        compactHeaderTop = compactHeader.topAnchor.constraint(equalTo: centerContainer.topAnchor)
+        compactHeaderTop.isActive = true
+        compactHeaderTrailing = compactHeader.trailingAnchor.constraint(equalTo: centerContainer.trailingAnchor)
+        compactHeaderTrailing.isActive = true
         artworkGroupTop = artworkGroup.topAnchor.constraint(equalTo: centerContainer.topAnchor)
         artworkGroupTop.isActive = true
         artworkGroupTrailing = artworkGroup.trailingAnchor.constraint(equalTo: centerContainer.trailingAnchor)
@@ -114,23 +116,27 @@ extension NowPlayingViewController {
         compactChevron.tintColor = .white.withAlphaComponent(0.45)
         compactChevron.keepOwnWidth()
 
-        let row = UIStackView(arrangedSubviews: [compactArtworkView, textStack, compactChevron])
+        let row = compactRow
+        row.addArrangedSubview(compactArtworkView)
+        row.addArrangedSubview(textStack)
         row.spacing = 12
         row.alignment = .center
         row.isUserInteractionEnabled = false
         row.translatesAutoresizingMaskIntoConstraints = false
         compactHeader.addSubview(row)
+        compactChevron.translatesAutoresizingMaskIntoConstraints = false
+        compactHeader.addSubview(compactChevron)
         setupCompactPlayButton()
 
-        let rowTrailing = row.trailingAnchor.constraint(equalTo: compactHeader.trailingAnchor)
-        compactRowTrailing = rowTrailing
         NSLayoutConstraint.activate([
             compactArtworkView.widthAnchor.constraint(equalToConstant: 44),
             compactArtworkView.heightAnchor.constraint(equalToConstant: 44),
             compactHeader.heightAnchor.constraint(greaterThanOrEqualToConstant: 52),
             row.topAnchor.constraint(equalTo: compactHeader.topAnchor, constant: 4),
             row.leadingAnchor.constraint(equalTo: compactHeader.leadingAnchor),
-            rowTrailing,
+            row.trailingAnchor.constraint(equalTo: compactHeader.trailingAnchor, constant: -40),
+            compactChevron.trailingAnchor.constraint(equalTo: compactHeader.trailingAnchor),
+            compactChevron.centerYAnchor.constraint(equalTo: compactArtworkView.centerYAnchor),
             row.bottomAnchor.constraint(equalTo: compactHeader.bottomAnchor, constant: -4),
             compactPlayButton.trailingAnchor.constraint(equalTo: compactHeader.trailingAnchor, constant: 4),
             compactPlayButton.centerYAnchor.constraint(equalTo: compactArtworkView.centerYAnchor),
@@ -139,14 +145,14 @@ extension NowPlayingViewController {
         ])
     }
 
-    /// Play and pause at the end of the compact header, shown only while Behind the Song has the player to itself
-    /// and the controls have stepped aside for it.
+    /// Play and pause at the end of the compact header, shown only while the controls are out of the way: aside for
+    /// Behind the Song, or gone from under lyrics nobody is touching.
     private func setupCompactPlayButton() {
         compactPlayButton.setImage(UIImage(systemName: "play.fill", withConfiguration: Self.compactPlayIconConfig), for: .normal)
         compactPlayButton.tintColor = .white
         compactPlayButton.accessibilityLabel = String(localized: "Play")
         compactPlayButton.accessibilityIdentifier = "nowplaying.compactHeader.playPause"
-        compactPlayButton.isHidden = true
+        compactPlayButton.alpha = 0
         compactPlayButton.translatesAutoresizingMaskIntoConstraints = false
         compactPlayButton.addAction(UIAction { [weak self] _ in
             UIImpactFeedbackGenerator(style: .light).impactOccurred()

@@ -10,14 +10,22 @@ final class QueueViewController: UIViewController, SonglinkShareable {
     }
 
     private let tableView = UITableView(frame: .zero, style: .grouped)
-    private let edgeFadeMask = CAGradientLayer()
+    private let edgeMask = PageEdgeMask()
     private let impactLight = UIImpactFeedbackGenerator(style: .light)
-    private let reorderFeedback = UISelectionFeedbackGenerator()
+    private lazy var carrier = QueueRowCarrier(tableView: tableView, section: Section.upNext.rawValue, stage: view)
     private let sectionCrossingFeedback = UISelectionFeedbackGenerator()
-    private weak var upNextSummaryLabel: UILabel?
+    private lazy var upNextHeader = makeUpNextHeader()
     private var upNextDuration: TimeInterval = 0
     private var keyboardFocus: ListKeyboardFocus?
-    private var hasPerformedInitialScroll = false
+    private var shownHistory = 0
+    private var footRest: CGFloat = 0
+    private var footShowing: CGFloat = 0
+    private var isShown = true
+    private var isStale = false
+    private var needsPlacing = true
+    private var isAtRest = true
+    private var placedSize = CGSize.zero
+    weak var host: PlayerPageHost?
     private var lastTopSection: Section?
 
     var onPushRequest: ((UIViewController) -> Void)?
@@ -26,17 +34,25 @@ final class QueueViewController: UIViewController, SonglinkShareable {
     /// shows the song playing now.
     var listsUpNextOnly = false
 
+    /// Leaves the song playing now out of the list, for the player's own page, which stands under that song's cover or
+    /// its compact header. The page then rests on what comes next, with everything played before it a scroll up.
+    var leavesOutNowPlaying = false
+
     override func viewDidLoad() {
         super.viewDidLoad()
         overrideUserInterfaceStyle = .dark
         view.backgroundColor = .clear
 
         setupTableView()
+        carrier.onDrop = { from, to in
+            let first = AudioPlayer.shared.currentIndex + 1
+            AudioPlayer.shared.moveInQueue(from: first + from, to: first + to)
+        }
         keyboardFocus = ListKeyboardFocus(
             tableView: tableView, cornerRadius: 14,
             skipping: { $0.section == Section.nowPlaying.rawValue }
         )
-        setupEdgeFade()
+        view.mask = edgeMask
         reload()
 
         NotificationCenter.default.addObserver(self, selector: #selector(reload), name: AudioPlayer.queueDidChange, object: nil)
@@ -44,14 +60,18 @@ final class QueueViewController: UIViewController, SonglinkShareable {
         NotificationCenter.default.addObserver(self, selector: #selector(playbackStateDidChange), name: AudioPlayer.playbackStateDidChange, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(updateUpNextSummary), name: AudioPlayer.playbackProgressDidChange, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(reload), name: LovedTracksService.didChange, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(shuffleRepeatDidChange), name: AudioPlayer.shuffleRepeatDidChange, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(reload), name: Library.tracksRevised, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(reload), name: RemoteAvailability.didChange, object: nil)
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        layoutEdgeFade()
-        performInitialScrollIfNeeded()
+        edgeMask.fit(view.bounds.size, covered: footShowing)
+        fitFoot()
+        guard needsPlacing || (isAtRest && placedSize != view.bounds.size), view.bounds.height > 0 else { return }
+        needsPlacing = false
+        placeAtRest()
     }
 
     override var keyCommands: [UIKeyCommand]? {
@@ -71,15 +91,18 @@ final class QueueViewController: UIViewController, SonglinkShareable {
         tableView.dropDelegate = self
         tableView.dataSource = self
         tableView.register(QueueTrackCell.self, forCellReuseIdentifier: QueueTrackCell.reuseID)
-        tableView.rowHeight = UITableView.automaticDimension
-        tableView.estimatedRowHeight = 64
+        fitRowHeight()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+            self.fitRowHeight()
+            self.reload()
+        }
         tableView.backgroundColor = .clear
         tableView.separatorStyle = .none
+        if leavesOutNowPlaying { tableView.accessibilityIdentifier = "nowplaying.queue" }
         tableView.showsVerticalScrollIndicator = false
         tableView.contentInset.bottom = 12
+        if leavesOutNowPlaying { tableView.contentInsetAdjustmentBehavior = .never }
         tableView.translatesAutoresizingMaskIntoConstraints = false
-        tableView.allowsSelectionDuringEditing = true
-        tableView.setEditing(true, animated: false)
         view.addSubview(tableView)
 
         NSLayoutConstraint.activate([
@@ -90,32 +113,17 @@ final class QueueViewController: UIViewController, SonglinkShareable {
         ])
     }
 
-    /// Masks the view so rows dissolve into short transparent gradients at the
-    /// top and bottom edges instead of clipping hard against them.
-    private func setupEdgeFade() {
-        edgeFadeMask.colors = [
-            UIColor.clear.cgColor,
-            UIColor.black.cgColor,
-            UIColor.black.cgColor,
-            UIColor.clear.cgColor,
-        ]
-        view.layer.mask = edgeFadeMask
-    }
-
-    private func layoutEdgeFade() {
-        let height = view.bounds.height
-        guard height > 0 else { return }
-        let fade: CGFloat = 24
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        edgeFadeMask.frame = view.bounds
-        edgeFadeMask.locations = [
-            0,
-            NSNumber(value: Double(fade / height)),
-            NSNumber(value: Double(1 - fade / height)),
-            1,
-        ]
-        CATransaction.commit()
+    /// Gives every row one height, so a queue of thousands knows where its songs stand without measuring them. Only an
+    /// accessibility text size, whose titles may take two lines, measures each row.
+    private func fitRowHeight() {
+        guard !traitCollection.preferredContentSizeCategory.isAccessibilityCategory else {
+            tableView.rowHeight = UITableView.automaticDimension
+            tableView.estimatedRowHeight = 96
+            return
+        }
+        let height = QueueTrackCell.height(compatibleWith: traitCollection)
+        tableView.rowHeight = height
+        tableView.estimatedRowHeight = height
     }
 
     private var historyTracks: ArraySlice<Track> {
@@ -130,47 +138,111 @@ final class QueueViewController: UIViewController, SonglinkShareable {
         IndexPath(row: 0, section: Section.nowPlaying.rawValue)
     }
 
-    private func performInitialScrollIfNeeded() {
-        guard !hasPerformedInitialScroll, view.bounds.height > 0 else { return }
-        hasPerformedInitialScroll = true
-        guard !listsUpNextOnly, AudioPlayer.shared.currentTrack != nil, !historyTracks.isEmpty else { return }
-        tableView.scrollToRow(at: nowPlayingIndexPath, at: .top, animated: false)
+    /// Where the list stands when nobody has scrolled it: on what comes next in the player's own page, and on the song
+    /// playing now elsewhere, with everything played before it above.
+    private var restingOffset: CGFloat {
+        let top = -tableView.adjustedContentInset.top
+        guard !listsUpNextOnly, AudioPlayer.shared.currentTrack != nil, !historyTracks.isEmpty else { return top }
+        let wanted = leavesOutNowPlaying
+            ? tableView.rect(forSection: Section.upNext.rawValue).minY
+            : tableView.rectForRow(at: nowPlayingIndexPath).minY
+        let end = tableView.contentSize.height + tableView.adjustedContentInset.bottom - tableView.bounds.height
+        return min(max(wanted + top, top), max(end, top))
     }
 
-    private func isNowPlayingRowVisible() -> Bool {
-        tableView.indexPathsForVisibleRows?.contains(nowPlayingIndexPath) ?? false
+    private func placeAtRest() {
+        tableView.layoutIfNeeded()
+        fitFoot()
+        tableView.contentOffset.y = restingOffset
+        placedSize = view.bounds.size
+        isAtRest = true
     }
 
+    /// Keeps the room under the last song that lets what comes next rest at the top of the page, clear of the controls.
+    private func fitFoot() {
+        guard leavesOutNowPlaying, tableView.bounds.height > 0 else { return }
+        let upNext = tableView.contentSize.height - tableView.rect(forSection: Section.upNext.rawValue).minY
+        let foot = PlayerPageMotion.queueFoot(page: tableView.bounds.height, upNext: upNext, covered: max(footRest, footShowing) + 12)
+        if abs(tableView.contentInset.bottom - foot) > 0.5 { tableView.contentInset.bottom = foot }
+    }
+
+    /// Reads the queue again. A list at rest stays at rest and lets its songs slide a place as the song changes; one
+    /// the person has scrolled keeps showing them the songs they were looking at.
     @objc private func reload() {
+        guard isShown else {
+            isStale = true
+            return
+        }
+        refill()
+    }
+
+    /// Lists a queue that changed while the page slept, ahead of the move that brings the page into sight.
+    func catchUpWithQueue() {
+        guard isViewLoaded, !isShown, isStale || shownHistory != historyTracks.count else { return }
+        refill()
+        upNextHeader.refreshModes()
+        view.layoutIfNeeded()
+        placeAtRest()
+        tableView.layoutIfNeeded()
+    }
+
+    private func refill() {
+        isStale = false
+        carrier.letGo()
+        let history = listsUpNextOnly ? 0 : historyTracks.count
+        let moved = history - shownHistory
+        let songs = tableView.rowHeight > 0 ? tableView.rowHeight : tableView.estimatedRowHeight
+        shownHistory = history
         upNextDuration = upNextTracks.reduce(0) { $0 + $1.duration }
         tableView.reloadData()
         updateUpNextSummary()
         updateEmptyState()
+        guard !needsPlacing, moved != 0, tableView.bounds.height > 0 else { return }
+        guard isAtRest, !tableView.isDragging else {
+            tableView.layoutIfNeeded()
+            fitFoot()
+            tableView.contentOffset.y = max(tableView.contentOffset.y + CGFloat(moved) * songs, -tableView.adjustedContentInset.top)
+            return
+        }
+        placeAtRest()
+        if abs(moved) == 1 { slideSongs(by: CGFloat(moved) * songs) }
+    }
+
+    /// Lets the songs in sight glide from the place they had before the song changed.
+    private func slideSongs(by distance: CGFloat) {
+        guard view.window != nil, !UIAccessibility.isReduceMotionEnabled else { return }
+        tableView.layoutIfNeeded()
+        let cells = tableView.visibleCells.filter { tableView.indexPath(for: $0)?.section == Section.upNext.rawValue }
+        for cell in cells { cell.contentView.transform = CGAffineTransform(translationX: 0, y: distance) }
+        UIView.animate(springDuration: 0.45, bounce: 0.12, initialSpringVelocity: 0, delay: 0, options: [.allowUserInteraction]) {
+            for cell in cells { cell.contentView.transform = .identity }
+        }
     }
 
     @objc private func trackDidChange() {
         keyboardFocus?.clear()
-        let followsCurrentTrack = !tableView.isDragging && !tableView.isDecelerating && isNowPlayingRowVisible()
         reload()
-        guard !listsUpNextOnly, followsCurrentTrack, AudioPlayer.shared.currentTrack != nil else { return }
-        tableView.scrollToRow(at: nowPlayingIndexPath, at: .top, animated: true)
+    }
+
+    @objc private func shuffleRepeatDidChange() {
+        guard isShown else { return }
+        upNextHeader.refreshModes()
     }
 
     @objc private func playbackStateDidChange() {
-        guard AudioPlayer.shared.currentTrack != nil,
+        guard !leavesOutNowPlaying, AudioPlayer.shared.currentTrack != nil,
               let cell = tableView.cellForRow(at: nowPlayingIndexPath) as? QueueTrackCell else { return }
         cell.setPlaying(AudioPlayer.shared.isPlaying)
     }
 
     @objc private func updateUpNextSummary() {
-        guard let label = upNextSummaryLabel, label.window != nil else { return }
-        let text = upNextSummaryText()
-        if label.text != text { label.text = text }
+        guard isShown else { return }
+        upNextHeader.setSummary(upNextSummaryText())
     }
 
     private func upNextSummaryText() -> String? {
         let upNext = upNextTracks
-        guard !upNext.isEmpty else { return nil }
+        guard !upNext.isEmpty else { return leavesOutNowPlaying ? String(localized: "Nothing after this song") : nil }
         let player = AudioPlayer.shared
         let currentRemaining = max(0, player.duration - player.currentTime)
         return [
@@ -223,55 +295,10 @@ final class QueueViewController: UIViewController, SonglinkShareable {
         return label
     }
 
-    private func makeUpNextHeader() -> UIView {
-        let titleLabel = makeSectionHeaderLabel(String(localized: "Up Next"))
-        titleLabel.setContentHuggingPriority(.required, for: .horizontal)
-        titleLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
-
-        let summaryLabel = UILabel()
-        summaryLabel.font = .scaled(.caption1, size: 12, weight: .medium)
-        summaryLabel.adjustsFontForContentSizeCategory = true
-        summaryLabel.textColor = .white.withAlphaComponent(0.35)
-        summaryLabel.adjustsFontSizeToFitWidth = true
-        summaryLabel.minimumScaleFactor = 0.8
-        summaryLabel.text = upNextSummaryText()
-        upNextSummaryLabel = summaryLabel
-
-        var clearConfig = UIButton.Configuration.plain()
-        clearConfig.title = String(localized: "Clear")
-        clearConfig.setWords(.caption1, size: 12, weight: .semibold)
-        clearConfig.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 0)
-        let clearButton = UIButton(configuration: clearConfig)
-        clearButton.tintColor = .white.withAlphaComponent(0.55)
-        clearButton.accessibilityLabel = String(localized: "Clear up next")
-        clearButton.showsMenuAsPrimaryAction = true
-        clearButton.menu = UIMenu(children: [
-            UIDeferredMenuElement.uncached { completion in
-                let count = AudioPlayer.shared.queue.count - AudioPlayer.shared.currentIndex - 1
-                let title = String(localized: "Remove \(count) Tracks")
-                completion([
-                    UIAction(title: title, image: UIImage(systemName: "trash"), attributes: .destructive) { _ in
-                        AudioPlayer.shared.clearUpNext()
-                    }
-                ])
-            }
-        ])
-        clearButton.setContentHuggingPriority(.required, for: .horizontal)
-        clearButton.setContentCompressionResistancePriority(.required, for: .horizontal)
-
-        let stack = UIStackView(arrangedSubviews: [titleLabel, summaryLabel, clearButton])
-        stack.spacing = 8
-        stack.alignment = .lastBaseline
-        stack.translatesAutoresizingMaskIntoConstraints = false
-
-        let container = UIView()
-        container.addSubview(stack)
-        NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 24),
-            stack.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -24),
-            stack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -2),
-        ])
-        return container
+    private func makeUpNextHeader() -> QueueUpNextHeader {
+        let header = QueueUpNextHeader(isRoomy: leavesOutNowPlaying)
+        header.setSummary(upNextSummaryText())
+        return header
     }
 
     private func makePlainHeader(_ title: String) -> UIView {
@@ -280,8 +307,8 @@ final class QueueViewController: UIViewController, SonglinkShareable {
         let container = UIView()
         container.addSubview(label)
         NSLayoutConstraint.activate([
-            label.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 24),
-            label.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor, constant: -24),
+            label.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 28),
+            label.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor, constant: -28),
             label.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -6),
         ])
         return container
@@ -291,20 +318,14 @@ final class QueueViewController: UIViewController, SonglinkShareable {
 extension QueueViewController: UITableViewDropDelegate {
 
     func tableView(_ tableView: UITableView, canHandle session: UIDropSession) -> Bool {
-        tableView.hasActiveDrag || TrackDrag.carriesTracks(session)
+        TrackDrag.carriesTracks(session)
     }
 
-    /// A song dragged by its grabber is the table's own reorder: proposing a
-    /// move hands it back to `moveRowAt`, where any other proposal would
-    /// cancel it on an iPad, which routes the grabber through drag and drop.
     func tableView(
         _ tableView: UITableView,
         dropSessionDidUpdate session: UIDropSession,
         withDestinationIndexPath destinationIndexPath: IndexPath?
     ) -> UITableViewDropProposal {
-        if tableView.hasActiveDrag {
-            return UITableViewDropProposal(operation: .move, intent: .insertAtDestinationIndexPath)
-        }
         guard TrackDrag.carriesTracks(session) else { return UITableViewDropProposal(operation: .cancel) }
         return UITableViewDropProposal(operation: .copy, intent: .insertAtDestinationIndexPath)
     }
@@ -313,7 +334,6 @@ extension QueueViewController: UITableViewDropDelegate {
     /// first waiting song when dropped on what is playing or already played,
     /// at the end when dropped below the list.
     func tableView(_ tableView: UITableView, performDropWith coordinator: UITableViewDropCoordinator) {
-        guard !tableView.hasActiveDrag else { return }
         let tracks = TrackDrag.tracks(in: coordinator.session)
         guard !tracks.isEmpty else { return }
         let position: Int
@@ -338,19 +358,21 @@ extension QueueViewController: UITableViewDataSource {
         guard let section = Section(rawValue: section) else { return 0 }
         switch section {
         case .history: return listsUpNextOnly ? 0 : historyTracks.count
-        case .nowPlaying: return !listsUpNextOnly && AudioPlayer.shared.currentTrack != nil ? 1 : 0
+        case .nowPlaying: return !listsUpNextOnly && !leavesOutNowPlaying && AudioPlayer.shared.currentTrack != nil ? 1 : 0
         case .upNext: return upNextTracks.count
         }
     }
 
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         guard let section = Section(rawValue: section), let title = headerTitle(for: section) else { return nil }
-        return section == .upNext ? makeUpNextHeader() : makePlainHeader(title)
+        guard section == .upNext else { return makePlainHeader(title) }
+        upNextHeader.canClear = !upNextTracks.isEmpty
+        return upNextHeader
     }
 
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
         guard let section = Section(rawValue: section), headerTitle(for: section) != nil else { return .leastNonzeroMagnitude }
-        return section == .upNext ? 40 : 34
+        return section == .upNext ? upNextHeader.height(compatibleWith: traitCollection) : 34
     }
 
     func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {
@@ -360,8 +382,11 @@ extension QueueViewController: UITableViewDataSource {
     private func headerTitle(for section: Section) -> String? {
         switch section {
         case .history: return listsUpNextOnly || historyTracks.isEmpty ? nil : String(localized: "History")
-        case .nowPlaying: return !listsUpNextOnly && AudioPlayer.shared.currentTrack != nil ? String(localized: "Now Playing") : nil
-        case .upNext: return upNextTracks.isEmpty ? nil : String(localized: "Up Next")
+        case .nowPlaying:
+            return !listsUpNextOnly && !leavesOutNowPlaying && AudioPlayer.shared.currentTrack != nil ? String(localized: "Now Playing") : nil
+        case .upNext:
+            let stays = leavesOutNowPlaying && AudioPlayer.shared.currentTrack != nil
+            return upNextTracks.isEmpty && !stays ? nil : String(localized: "Up Next")
         }
     }
 
@@ -375,12 +400,25 @@ extension QueueViewController: UITableViewDataSource {
             cell.configure(with: track, style: .nowPlaying(isPlaying: AudioPlayer.shared.isPlaying))
         case .upNext:
             cell.configure(with: track, style: .upcoming)
+            cell.onGrip = { [weak self] press, cell in self?.carrier.handle(press, in: cell) }
+            cell.isHidden = carrier.isCarrying(indexPath)
+            cell.accessibilityCustomActions = moveActions(for: indexPath.row)
         }
         return cell
     }
 
-    func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool {
-        track(at: indexPath) != nil
+    /// What the grip does, for someone who cannot drag it.
+    private func moveActions(for row: Int) -> [UIAccessibilityCustomAction] {
+        let count = upNextTracks.count
+        func action(_ name: String, to target: Int) -> UIAccessibilityCustomAction? {
+            guard (0..<count).contains(target) else { return nil }
+            return UIAccessibilityCustomAction(name: name) { _ in
+                let first = AudioPlayer.shared.currentIndex + 1
+                AudioPlayer.shared.moveInQueue(from: first + row, to: first + target)
+                return true
+            }
+        }
+        return [action(String(localized: "Move Up"), to: row - 1), action(String(localized: "Move Down"), to: row + 1)].compactMap { $0 }
     }
 
     func track(at indexPath: IndexPath) -> Track? {
@@ -394,32 +432,9 @@ extension QueueViewController: UITableViewDataSource {
             return AudioPlayer.shared.currentTrack
         case .upNext:
             let upNext = upNextTracks
-            let index = upNext.startIndex + indexPath.row
+            let index = upNext.startIndex + carrier.source(of: indexPath.row)
             return index < upNext.endIndex ? upNext[index] : nil
         }
-    }
-
-    func tableView(_ tableView: UITableView, canMoveRowAt indexPath: IndexPath) -> Bool {
-        Section(rawValue: indexPath.section) == .upNext
-    }
-
-    func tableView(_ tableView: UITableView, moveRowAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) {
-        guard sourceIndexPath.section == Section.upNext.rawValue,
-              destinationIndexPath.section == Section.upNext.rawValue else { return }
-
-        reorderFeedback.selectionChanged()
-        let player = AudioPlayer.shared
-        let sourceQueueIndex = player.currentIndex + 1 + sourceIndexPath.row
-        let destQueueIndex = player.currentIndex + 1 + destinationIndexPath.row
-
-        AudioPlayer.shared.moveInQueue(from: sourceQueueIndex, to: destQueueIndex)
-    }
-
-    func tableView(_ tableView: UITableView, targetIndexPathForMoveFromRowAt sourceIndexPath: IndexPath, toProposedIndexPath proposedDestinationIndexPath: IndexPath) -> IndexPath {
-        if proposedDestinationIndexPath.section != Section.upNext.rawValue {
-            return IndexPath(row: 0, section: Section.upNext.rawValue)
-        }
-        return proposedDestinationIndexPath
     }
 }
 
@@ -457,6 +472,13 @@ extension QueueViewController: UITableViewDelegate {
                 let queueIndex = AudioPlayer.shared.currentIndex + 1 + indexPath.row
                 AudioPlayer.shared.removeFromQueue(at: queueIndex)
             }
+            let sooner = indexPath.row == 0 ? [] : [
+                UIAction(title: String(localized: "Play Next"), image: UIImage(systemName: "text.line.first.and.arrowtriangle.forward")) { _ in
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    let first = AudioPlayer.shared.currentIndex + 1
+                    AudioPlayer.shared.moveInQueue(from: first + indexPath.row, to: first)
+                },
+            ]
             return TrackContextMenu.build(
                 for: track,
                 in: self,
@@ -465,7 +487,7 @@ extension QueueViewController: UITableViewDelegate {
                 },
                 context: TrackContextMenu.Context(
                     includeQueueActions: false,
-                    extraSections: [UIMenu(options: .displayInline, children: [remove])]
+                    extraSections: [UIMenu(options: .displayInline, children: sooner + [remove])]
                 )
             )
         }
@@ -510,7 +532,9 @@ extension QueueViewController: UITableViewDelegate {
     /// Ticks a subtle selection haptic whenever user-driven scrolling carries a
     /// different section (History / Now Playing / Up Next) past the top edge.
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        host?.pageDidScroll(scrollView)
         guard scrollView.isTracking || scrollView.isDecelerating else { return }
+        isAtRest = abs(scrollView.contentOffset.y - restingOffset) < 24
         guard let section = topVisibleSection() else { return }
         if let last = lastTopSection, last != section {
             sectionCrossingFeedback.selectionChanged()
@@ -519,18 +543,53 @@ extension QueueViewController: UITableViewDelegate {
         lastTopSection = section
     }
 
+    func scrollViewWillEndDragging(
+        _ scrollView: UIScrollView, withVelocity velocity: CGPoint, targetContentOffset: UnsafeMutablePointer<CGPoint>
+    ) {
+        host?.pageWillEndDragging(scrollView, target: &targetContentOffset.pointee)
+    }
+
+    func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+        host?.pageDidEndDragging(scrollView)
+    }
+
     private func topVisibleSection() -> Section? {
         let probe = CGPoint(x: tableView.bounds.midX, y: tableView.contentOffset.y + tableView.adjustedContentInset.top + 24)
         guard let indexPath = tableView.indexPathForRow(at: probe) else { return nil }
         return Section(rawValue: indexPath.section)
     }
+}
 
-    func tableView(_ tableView: UITableView, editingStyleForRowAt indexPath: IndexPath) -> UITableViewCell.EditingStyle {
-        .none
+extension QueueViewController: PlayerPage {
+
+    var pageScrolls: [UIScrollView] { [tableView] }
+
+    /// A page out of sight reads nothing; one that comes back reads what it missed and rests on what comes next.
+    func setShown(_ shown: Bool) {
+        guard shown != isShown else { return }
+        isShown = shown
+        guard isViewLoaded, shown else { return }
+        if isStale || shownHistory != historyTracks.count { refill() }
+        updateUpNextSummary()
+        upNextHeader.refreshModes()
+        if view.bounds.height > 0 { placeAtRest() }
     }
 
-    func tableView(_ tableView: UITableView, shouldIndentWhileEditingRowAt indexPath: IndexPath) -> Bool {
-        false
+    func setFoot(rest: CGFloat, showing: CGFloat) {
+        let moves = rest != footRest
+        footRest = rest
+        footShowing = showing
+        carrier.coveredFoot = showing
+        guard isViewLoaded else { return }
+        edgeMask.fit(view.bounds.size, covered: showing)
+        if moves { view.setNeedsLayout() }
+    }
+
+    /// Whether `point` lies above the songs themselves, over the line that names what comes next, where a sideways
+    /// drag has no row to swipe.
+    func isAboveSongs(_ point: CGPoint) -> Bool {
+        let header = tableView.rectForHeader(inSection: Section.upNext.rawValue)
+        return header.contains(tableView.convert(point, from: view))
     }
 }
 
@@ -654,6 +713,10 @@ final class QueueTrackCell: UITableViewCell {
     private let durationLabel = UILabel()
     private let playingBars = PlayingBarsView()
     private let lovedIndicator = UIImageView()
+    private let grip = UIImageView()
+    private var rowTrailing: NSLayoutConstraint?
+    /// Called as a finger takes the grip, carries the row and lets it go.
+    var onGrip: ((UILongPressGestureRecognizer, UITableViewCell) -> Void)?
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -707,13 +770,16 @@ final class QueueTrackCell: UITableViewCell {
         textStack.axis = .vertical
         textStack.spacing = 2
 
+        setupGrip()
         let mainStack = UIStackView(arrangedSubviews: [
-            artworkView, playingBars, textStack, lovedIndicator, durationLabel,
+            artworkView, playingBars, textStack, lovedIndicator, durationLabel, grip,
         ])
         mainStack.spacing = 10
         mainStack.alignment = .center
         mainStack.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(mainStack)
+        let rowTrailing = mainStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -28)
+        self.rowTrailing = rowTrailing
 
         NSLayoutConstraint.activate([
             artworkView.widthAnchor.constraint(equalToConstant: 44),
@@ -726,8 +792,8 @@ final class QueueTrackCell: UITableViewCell {
             highlightView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 2),
             highlightView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -2),
 
-            mainStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 24),
-            mainStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -24),
+            mainStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 28),
+            rowTrailing,
             mainStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 10),
             mainStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -10),
         ])
@@ -735,6 +801,41 @@ final class QueueTrackCell: UITableViewCell {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    /// The grip answers at once, wide enough for a thumb, and keeps the list from scrolling under it.
+    private func setupGrip() {
+        grip.image = UIImage(
+            systemName: "line.3.horizontal", withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .medium)
+        )
+        grip.tintColor = .white.withAlphaComponent(0.35)
+        grip.contentMode = .center
+        grip.isUserInteractionEnabled = true
+        grip.isHidden = true
+        let press = UILongPressGestureRecognizer(target: self, action: #selector(gripPressed(_:)))
+        press.minimumPressDuration = 0.06
+        press.allowableMovement = .greatestFiniteMagnitude
+        grip.addGestureRecognizer(press)
+        NSLayoutConstraint.activate([
+            grip.widthAnchor.constraint(equalToConstant: 44),
+            grip.heightAnchor.constraint(equalToConstant: 44),
+        ])
+    }
+
+    @objc private func gripPressed(_ press: UILongPressGestureRecognizer) {
+        onGrip?(press, self)
+    }
+
+    private func showGrip(_ shows: Bool) {
+        grip.isHidden = !shows
+        rowTrailing?.constant = shows ? -14 : -28
+    }
+
+    /// How tall a row stands with one line of title and one of artist at the reader's text size.
+    static func height(compatibleWith traits: UITraitCollection) -> CGFloat {
+        let title = UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits).lineHeight
+        let artist = UIFont.preferredFont(forTextStyle: .caption1, compatibleWith: traits).lineHeight
+        return max((title + artist).rounded(.up) + 2, 44) + 20
+    }
 
     private lazy var cover = CoverFeed { [weak self] image in self?.showCover(image) }
 
@@ -752,8 +853,11 @@ final class QueueTrackCell: UITableViewCell {
 
         let total = Int(track.duration)
         durationLabel.text = String(format: "%d:%02d", total / 60, total % 60)
+        durationLabel.isHidden = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
 
         var stateValue: String?
+        showGrip(false)
+        accessibilityCustomActions = nil
         switch style {
         case .history:
             contentView.highlightsUnderPointer(cornerRadius: 14)
@@ -772,6 +876,7 @@ final class QueueTrackCell: UITableViewCell {
             stateValue = isPlaying ? String(localized: "Now playing") : String(localized: "Paused")
             accessibilityHint = nil
         case .upcoming:
+            showGrip(true)
             contentView.highlightsUnderPointer(cornerRadius: 14)
             highlightView.isHidden = true
             playingBars.isHidden = true
@@ -807,5 +912,8 @@ final class QueueTrackCell: UITableViewCell {
         playingBars.isHidden = true
         playingBars.setPlaying(false)
         contentView.alpha = 1
+        contentView.transform = .identity
+        isHidden = false
+        onGrip = nil
     }
 }

@@ -75,7 +75,7 @@ final class NowPlayingBehindTheSong: NSObject {
         }
         if !hasSong {
             hasSong = true
-            host?.prewarmNotesSoon()
+            host?.prewarmPagesSoon()
         }
         if snapshot.cards != shownCards {
             shownCards = snapshot.cards
@@ -156,7 +156,7 @@ final class NowPlayingBehindTheSong: NSObject {
         guard !UserDefaults.standard.bool(forKey: Self.nudgedKey), hasSong else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
             guard let self, let host = self.host, host.view.window != nil, host.view.isUserInteractionEnabled,
-                  host.morphBackdropActive, self.hasSong, host.centerState == .artwork, host.notesFollowFinger,
+                  host.morphBackdropActive, self.hasSong, host.centerState == .artwork, host.pagesFollowFinger,
                   !UserDefaults.standard.bool(forKey: Self.nudgedKey) else { return }
             UserDefaults.standard.set(true, forKey: Self.nudgedKey)
             MidgarLog.info("Behind the Song nudge shown", category: .ui)

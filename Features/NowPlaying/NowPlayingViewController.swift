@@ -83,9 +83,33 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     let notesPan = UIPanGestureRecognizer()
     var notesMove: NotesMove?
     var notesPullStart: CGFloat = 0
-    var stateContentBottom: NSLayoutConstraint?
-    var stateContentFloor: NSLayoutConstraint?
-    var compactRowTrailing: NSLayoutConstraint?
+    let pagePan = UIPanGestureRecognizer()
+    var pagePanDirection = CGVector.zero
+    var pageMove: SwipeMove?
+    var pageMoveEnds: (start: CenterState, goal: CenterState)?
+    var pagePullStart: CGFloat = 0
+    weak var pullingScroll: UIScrollView?
+    var lyricsPage: LyricsViewController?
+    var queuePage: QueueViewController?
+    var prewarmRound = 0
+    let coverFlight = CoverFlightView()
+    let headerPan = UIPanGestureRecognizer()
+    var headerPastCommit = false
+    let controlsPan = UIPanGestureRecognizer()
+    var controlsMove: SwipeMove?
+    var controlsMoveGoesDown = false
+    var controlsLevel = PlayerPageMotion.Level.full
+    var controlsRest: DispatchWorkItem?
+    var fittedControls = CGRect.zero
+    let controlsHandle = UIControl()
+    let controlsChevron = UIImageView()
+    let lyricsToggle = UIButton(type: .system)
+    let queueToggle = UIButton(type: .system)
+    lazy var lyricsToggleCapsule = GlassCapsule(hosting: lyricsToggle)
+    lazy var queueToggleCapsule = GlassCapsule(hosting: queueToggle)
+    let wakeArea = UIControl()
+    let touchWatcher = TouchWatcher()
+    let compactRow = UIStackView()
     let compactChevron = UIImageView()
     let compactPlayButton = UIButton(type: .system)
     var bottomControls = UIStackView()
@@ -98,6 +122,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     var landscapeControlsSide: AdaptiveLayout.Side = .trailing
     var appliedLandscapeSplit: AdaptiveLayout.LandscapeSplit?
     var landscapeControlsWidth: NSLayoutConstraint?
+    var landscapeCentreShare: NSLayoutConstraint?
     var appliedArtworkShare: CGFloat = 0
     var modeConstraints: [NSLayoutConstraint] = []
     var laptopFoldTopConstraint: NSLayoutConstraint?
@@ -125,6 +150,8 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     let centerContainer = CenterContainerView()
     let artworkGroup = UIStackView()
     let compactHeader = UIControl()
+    var compactHeaderTop: NSLayoutConstraint!
+    var compactHeaderTrailing: NSLayoutConstraint!
     let compactArtworkView = CoverImageView()
     let compactTitleLabel = UILabel()
     let compactArtistLabel = UILabel()
@@ -209,6 +236,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
         setupUI()
         setupGrabberIfEmbedded()
         setupBehindTheSong()
+        setupPages()
         setupAccessibilityOrder()
         bindViewModel()
         applyState(viewModel.currentState)
@@ -299,8 +327,10 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         updateLayoutModeIfNeeded()
+        placeSkips(for: layoutMode)
         reportArtworkRoom()
         applyMediaClearance()
+        refitControlsLevel()
         placeBadgeStrip()
         applyCoverRoom()
         backdropView.frame = view.bounds
@@ -365,9 +395,9 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
         bottomStack.setCustomSpacing(28, after: transportStack)
         bottomStack.setCustomSpacing(34, after: volumeRow)
         bottomStack.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(bottomStack)
 
         setupCenterContainer(infoStack: infoStack)
+        view.addSubview(bottomStack)
         setupScrubBubble()
 
         bottomControls = bottomStack
@@ -502,7 +532,10 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
                 artistAvatarButton, artistButton, albumLabel, playingFromLabel,
             ]
         case .lyrics, .queue, .notes:
-            centerElements = [compactHeader, stateChildController?.view].compactMap { $0 }
+            let page = [stateChildController?.view].compactMap { $0 }
+            centerElements = pagesNameTheSong
+                ? [compactHeader] + page
+                : page + [titleMarquee, versionRow, qualityBadge, loveButton, moreButton, artistAvatarButton, artistButton, albumLabel, playingFromLabel]
         }
         let trailing: [Any] = isMorphEmbedded ? [grabberControl] : []
         if controlsStepAside {
@@ -510,8 +543,14 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
             return
         }
         var elements: [Any] = centerElements
+        if pageHasColumn { elements.append(controlsHandle) }
+        elements += [scrubber, currentTimeLabel, remainingTimeLabel]
+        if pageHasColumn, controlsLevel != .full {
+            elements += [lyricsToggle, previousButton, playPauseButton, nextButton, queueToggle]
+            view.accessibilityElements = elements + trailing
+            return
+        }
         elements += [
-            scrubber, currentTimeLabel, remainingTimeLabel,
             skipBackButton, previousButton, playPauseButton, nextButton, skipForwardButton,
             volume, equalizerButton,
         ]

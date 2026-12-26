@@ -106,6 +106,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         ColumnExercise.runIfRequested(tabs: tabs, player: playerContainer)
         TabGroupExercise.runIfRequested(tabs: tabs)
         NowPlayingBottomRowExercise.runIfRequested(player: playerContainer)
+        PlayerPagesExercise.runIfRequested(player: playerContainer)
         LibraryHeaderShot.runIfRequested(tabs: tabs)
         WatchRemoteExercise.runIfRequested()
         EqualizerExercise.runIfRequested()

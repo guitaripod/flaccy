@@ -31,18 +31,28 @@ nonisolated final class LyricWipeLayoutTests: XCTestCase {
                 let height = label.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
                 label.frame = CGRect(x: 0, y: 0, width: width, height: ceil(height))
                 let painted = LyricWipeLayout(
-                    text: line, words: [LyricsWord(start: 0, end: 1, text: line)], font: font, size: label.bounds.size, bright: .white, dim: .white
+                    text: line, words: [LyricsWord(start: 0, end: 1, text: line)], font: font, size: label.bounds.size, color: .white
                 )
 
                 XCTAssertEqual(painted.rows.last?.maxY ?? 0, label.bounds.height, accuracy: 0.01)
                 XCTAssertEqual(painted.rows.first?.height ?? 0, font.lineHeight, accuracy: 0.5, "\(line) at \(Int(width)) points")
                 let shown = Self.rows(in: label.bounds.size, count: painted.rows.count) { label.layer.render(in: $0) }
-                let sung = Self.rows(in: label.bounds.size, count: painted.rows.count) { painted.draw(edge: .everything, in: $0) }
+                let sung = Self.rows(in: label.bounds.size, count: painted.rows.count) { _ in painted.rows.indices.forEach(painted.draw(row:)) }
 
                 let strayed = zip(shown.joined(), sung.joined()).map { abs($0 - $1) }.max() ?? 0
                 XCTAssertLessThanOrEqual(strayed, 2, "\(line) at \(Int(width)) points: \(shown) but sung \(sung)")
             }
         }
+    }
+
+    /// The mask runs over the letters and what hangs past them, and the soft edge stays with the letter being sung.
+    @MainActor func testTheSoftEdgeStandsWhereTheSingingIs() {
+        let line = LyricWipeLayout(
+            text: "Hold on", words: [], font: .systemFont(ofSize: 24, weight: .bold), size: CGSize(width: 176, height: 29), color: .white)
+        XCTAssertEqual(line.softEdge(at: 88).lowerBound, (83 + 12) / 200, accuracy: 0.0001)
+        XCTAssertEqual(line.softEdge(at: 88).upperBound, (93 + 12) / 200, accuracy: 0.0001)
+        XCTAssertEqual(line.softEdge(at: 0), 0...(5 + 12) / 200)
+        XCTAssertEqual(line.softEdge(at: 176).upperBound, 1)
     }
 
     /// Where the ink of each of `count` equally high rows begins and ends. The two are drawn by different means, so an edge

@@ -35,16 +35,23 @@ nonisolated struct LyricsEdgeFade: Equatable {
         return share * share * (3 - 2 * share)
     }
 
-    /// The page as a picture whose opacity is the strength of the words at each place.
-    func mask() -> CGImage? {
+    /// How far down the page the buttons and the top's own fade reach; below it only the foot fades.
+    var topStrip: CGFloat {
+        max(Self.edge, buttons.map { $0.maxY + Self.below } ?? 0)
+    }
+
+    /// The page as a picture whose opacity is the strength of the words at each place, or only its first `strip` points
+    /// from the top, for a page that fades its foot itself.
+    func mask(strip: CGFloat? = nil) -> CGImage? {
         guard size.width > 1, size.height > 1 else { return nil }
-        let columns = Int((size.width / Self.step).rounded(.up)), rows = Int((size.height / Self.step).rounded(.up))
+        let height = strip ?? size.height
+        let columns = Int((size.width / Self.step).rounded(.up)), rows = Int((height / Self.step).rounded(.up))
         var pixels = [UInt8](repeating: 0, count: columns * rows * 4)
         for row in 0..<rows {
             for column in 0..<columns {
                 let place = CGPoint(
                     x: (CGFloat(column) + 0.5) / CGFloat(columns) * size.width,
-                    y: (CGFloat(row) + 0.5) / CGFloat(rows) * size.height
+                    y: (CGFloat(row) + 0.5) / CGFloat(rows) * height
                 )
                 pixels[(row * columns + column) * 4 + 3] = UInt8((strength(at: place) * 255).rounded())
             }
@@ -55,23 +62,5 @@ nonisolated struct LyricsEdgeFade: Equatable {
             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
             provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent
         )
-    }
-}
-
-/// The layer that masks a page of lyrics, drawn again only when the page or the buttons over it have another size.
-final class LyricsEdgeFadeMask {
-
-    let layer = CALayer()
-    private var shown: LyricsEdgeFade?
-
-    func fit(_ size: CGSize, around buttons: CGRect) {
-        let fade = LyricsEdgeFade(size: size, buttons: buttons.width > 0 && buttons.height > 0 ? buttons : nil)
-        guard fade != shown, let mask = fade.mask() else { return }
-        shown = fade
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        layer.frame = CGRect(origin: .zero, size: size)
-        layer.contents = mask
-        CATransaction.commit()
     }
 }

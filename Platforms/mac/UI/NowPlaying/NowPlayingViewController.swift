@@ -68,19 +68,30 @@ final class NowPlayingViewController: NSViewController {
 
     let lyricsColumn = NSView()
     let queueColumn = NSView()
-    let lyricsPanel = LyricsPanelViewController()
-    let queuePanel = QueuePanelViewController()
+    let lyricsPanel = LyricsPanelViewController(onStage: true)
+    let queuePanel = QueuePanelViewController(onStage: true)
     let notesColumn = NSView()
     let notesPanel = BehindTheSongPanelViewController()
     var lyricsShown = NowPlayingLayout.lyricsShown
     var queueShown = NowPlayingLayout.queueShown
     var notesShown = NowPlayingLayout.notesShown
     var swapSides = NowPlayingLayout.swapSides
-    var body: NSStackView!
     var swapCapsule: TransportButton!
-    var lyricsWidthConstraint: NSLayoutConstraint?
-    var queueWidthConstraint: NSLayoutConstraint?
-    var notesWidthConstraint: NSLayoutConstraint?
+
+    var stage: PlayerColumnsView!
+    var headerView: NSView!
+    var dockView: NSView!
+    var coverContent: NSView!
+    var coverLines: [NSView] = []
+    var titleRow: NSStackView?
+    var albumRow: NSStackView?
+    var prewarm: DispatchWorkItem?
+    var volumeLevelFade: DispatchWorkItem?
+
+    var chromeRests = false
+    var chromeRest: DispatchWorkItem?
+    var eventMonitor: Any?
+    var swipe: StageSwipe?
 
     var stateCancellable: AnyCancellable?
     var progressCancellable: AnyCancellable?
@@ -102,6 +113,7 @@ final class NowPlayingViewController: NSViewController {
         scrim.frame = scrimViewRef?.bounds ?? .zero
         artworkPlaceholder.frame = artworkContainer.bounds
         CATransaction.commit()
+        placeBadge()
     }
 
     override func viewDidLoad() {
@@ -155,6 +167,8 @@ final class NowPlayingViewController: NSViewController {
         equalizerChanged()
         playOnChanged()
         prefetchLyrics()
+        lyricsPanel.onWordsChange = { [weak self] in self?.wordsChanged() }
+        followPointer()
     }
 
     @objc func trackChangedForCount() { queueChanged() }
@@ -171,12 +185,18 @@ final class NowPlayingViewController: NSViewController {
         NSApp.activate()
         view.window?.makeFirstResponder(view)
         backdrop.setPaused(false)
+        listenForEvents()
+        prewarmPanelsSoon()
+        restChromeSoon()
     }
 
     override func viewWillDisappear() {
         super.viewWillDisappear()
         equalizerPopover?.close()
         playOnPopover?.close()
+        stopListeningForEvents()
+        chromeRest?.cancel()
+        prewarm?.cancel()
         backdrop.setPaused(true)
     }
 
@@ -190,6 +210,7 @@ final class NowPlayingViewController: NSViewController {
     }
 
     func apply(_ state: NowPlayingViewModel.State) {
+        defer { state.isPlaying ? restChromeSoon() : wakeChrome() }
         let trackKey = "\(state.title)\u{0}\(state.artist)\u{0}\(state.albumTitle)"
         let trackChanged = trackKey != currentTrackKey
         if trackChanged {
@@ -211,6 +232,7 @@ final class NowPlayingViewController: NSViewController {
         let badge = player.currentTrack?.qualityBadge
         badgeLabel.stringValue = badge ?? ""
         badgeContainer.isHidden = badge == nil
+        placeBadge()
         versionRow.configure(with: player.currentTrack)
         loveButton.isEnabled = player.currentTrack != nil
         coverOverlay.isHidden = player.currentTrack == nil

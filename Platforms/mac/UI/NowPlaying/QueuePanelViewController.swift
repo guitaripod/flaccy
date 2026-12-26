@@ -3,10 +3,10 @@ import Combine
 import MidgarCore
 import UniformTypeIdentifiers
 
-/// The queue panel used both as the window inspector and inside the immersive
-/// Now Playing view: History (dimmed, click jumps back), the highlighted
-/// Now Playing card with animated bars, and a drag-reorderable Up Next group
-/// with a clear button and time-remaining summary.
+/// The queue panel used both as the window inspector and on the stage of the full-window player: History (dimmed, click
+/// jumps back), the highlighted Now Playing card with animated bars, and a drag-reorderable Up Next group with a clear
+/// button and time-remaining summary. The player leaves out the song it shows beside the panel, sets the rows larger
+/// and runs them on under its controls.
 final class QueuePanelViewController: NSViewController {
 
     private enum Row {
@@ -26,10 +26,28 @@ final class QueuePanelViewController: NSViewController {
     private var downloads: AnyCancellable?
     private let scrollView = NSScrollView()
     private let emptyLabel = NSTextField(wrappingLabelWithString: String(localized: "Nothing queued — play an album to fill Up Next."))
+    private let onStage: Bool
+    /// The room over the heading at rest, where the panel's top fades.
+    private static let headingRoom: CGFloat = 14
+    private let edgeMask = PlayerEdgeMask()
+    private var footRest: CGFloat = 0
+    private var footShowing: CGFloat = 0
     private static let dragType = NSPasteboard.PasteboardType("com.midgarcorp.flaccy.mac.queue-row")
 
+    init(onStage: Bool = false) {
+        self.onStage = onStage
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
     override func loadView() {
-        view = NSView()
+        view = FlippedView()
+        if onStage {
+            view.wantsLayer = true
+            view.layer?.mask = edgeMask.layer
+        }
 
         tableView.style = .plain
         tableView.headerView = nil
@@ -55,7 +73,7 @@ final class QueuePanelViewController: NSViewController {
         tableView.addTableColumn(column)
 
         scrollView.documentView = tableView
-        scrollView.hasVerticalScroller = true
+        scrollView.hasVerticalScroller = !onStage
         scrollView.drawsBackground = false
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(scrollView)
@@ -73,7 +91,7 @@ final class QueuePanelViewController: NSViewController {
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             emptyLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            emptyLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            emptyLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -footRest / 2),
             emptyLabel.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, constant: -40),
         ])
     }
@@ -102,13 +120,30 @@ final class QueuePanelViewController: NSViewController {
         isActive = active
         if active {
             // Revealing the panel is itself a reason to show what's playing.
-            needsReload = false
-            reload()
+            if needsReload || rows.isEmpty { reload() } else { pinNowPlayingToTop() }
         }
+    }
+
+    /// Lists a queue that changed while the panel was closed, before anybody asks to see it.
+    func catchUp() {
+        guard !isActive, needsReload || rows.isEmpty else { return }
+        isActive = true
+        reload()
+        isActive = false
+    }
+
+    /// `rest` is how much of the panel's foot the player's controls cover where they usually stand, which leaves room
+    /// to scroll the last song clear of them; `showing` is how much they cover now, which only fades the rows.
+    func setFoot(rest: CGFloat, showing: CGFloat, animated: Bool) {
+        footRest = rest
+        footShowing = showing
+        guard isViewLoaded, onStage else { return }
+        edgeMask.fit(view.bounds.size, covered: showing, animated: animated)
     }
 
     override func viewDidLayout() {
         super.viewDidLayout()
+        if onStage { edgeMask.fit(view.bounds.size, covered: footShowing) }
         if pinPending {
             pinNowPlayingToTop()
         }
@@ -136,9 +171,10 @@ final class QueuePanelViewController: NSViewController {
             needsReload = true
             return
         }
+        needsReload = false
         let offset = scrollView.contentView.bounds.origin.y
         let selected = queueIndex(ofRow: tableView.selectedRow)
-        rows = Self.buildRows(queue: player.queue, currentIndex: player.currentIndex)
+        rows = Self.buildRows(queue: player.queue, currentIndex: player.currentIndex, leavesOutCurrent: onStage)
         emptyLabel.isHidden = !player.queue.isEmpty
         tableView.reloadData()
         select(queueIndex: selected)
@@ -161,7 +197,7 @@ final class QueuePanelViewController: NSViewController {
         )
     }
 
-    private static func buildRows(queue: [Track], currentIndex: Int) -> [Row] {
+    private static func buildRows(queue: [Track], currentIndex: Int, leavesOutCurrent: Bool) -> [Row] {
         guard !queue.isEmpty else { return [] }
         var rows: [Row] = []
         if currentIndex > 0 {
@@ -170,12 +206,14 @@ final class QueuePanelViewController: NSViewController {
                 rows.append(.track(index: index, group: .history))
             }
         }
-        if currentIndex < queue.count {
+        if currentIndex < queue.count, !leavesOutCurrent {
             rows.append(.header(String(localized: "Now Playing")))
             rows.append(.track(index: currentIndex, group: .current))
         }
-        if currentIndex + 1 < queue.count {
+        if currentIndex + 1 < queue.count || leavesOutCurrent {
             rows.append(.upNextHeader)
+        }
+        if currentIndex + 1 < queue.count {
             for index in (currentIndex + 1)..<queue.count {
                 rows.append(.track(index: index, group: .upNext))
             }
@@ -203,17 +241,21 @@ final class QueuePanelViewController: NSViewController {
             pinPending = true
             return
         }
-        let top = tableView.rect(ofRow: anchor).minY
+        let top = tableView.rect(ofRow: anchor).minY - (onStage ? Self.headingRoom : 0)
         let below = tableView.rect(ofRow: rows.count - 1).maxY - top
-        scrollView.contentInsets.bottom = max(0, viewport - below)
+        scrollView.contentInsets.bottom = max(footRest, viewport - below)
         tableView.layoutSubtreeIfNeeded()
+        scrollView.contentInsets.top = onStage ? Self.headingRoom : 0
         clip.scroll(to: NSPoint(x: clip.bounds.origin.x, y: top))
         scrollView.reflectScrolledClipView(clip)
         pinPending = false
     }
 
-    /// The "Now Playing" heading, falling back to the track row itself.
+    /// The "Now Playing" heading, falling back to the track row itself, or what comes next where the song is left out.
     private func nowPlayingHeadingRow() -> Int? {
+        if onStage {
+            return rows.firstIndex { if case .upNextHeader = $0 { true } else { false } }
+        }
         guard let currentRow = rows.firstIndex(where: {
             if case .track(_, .current) = $0 { return true } else { return false }
         }) else { return nil }
@@ -235,7 +277,7 @@ final class QueuePanelViewController: NSViewController {
 
     private func upNextSummary() -> String {
         let upcoming = player.upNext
-        guard !upcoming.isEmpty else { return "" }
+        guard !upcoming.isEmpty else { return onStage ? String(localized: "Nothing after this song") : "" }
         let seconds = upcoming.reduce(0.0) { $0 + $1.duration }
         let time = LengthCopy.length(minutes: max(1, Int(seconds / 60)))
         return String(localized: "\(upcoming.count) tracks · \(time)").dotsKept
@@ -292,28 +334,28 @@ extension QueuePanelViewController: NSTableViewDataSource, NSTableViewDelegate {
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
         switch rows[row] {
         case .header: 30
-        case .upNextHeader: 46
+        case .upNextHeader: onStage ? 54 : 46
         case .track(_, .current): 60
-        case .track: 52
+        case .track: onStage ? 60 : 52
         }
     }
 
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         switch rows[row] {
         case .header(let title):
-            let cell = tableView.reusableView(id: "header") { QueueHeaderCellView() }
+            let cell = tableView.reusableView(id: "header") { QueueHeaderCellView(large: onStage) }
             cell.configure(title: title, summary: nil, showsClear: false, target: nil, action: nil)
             return cell
         case .upNextHeader:
-            let cell = tableView.reusableView(id: "header") { QueueHeaderCellView() }
+            let cell = tableView.reusableView(id: "header") { QueueHeaderCellView(large: onStage) }
             cell.configure(
-                title: String(localized: "Up Next"), summary: upNextSummary(), showsClear: true,
+                title: String(localized: "Up Next"), summary: upNextSummary(), showsClear: !player.upNext.isEmpty,
                 target: self, action: #selector(clearUpNext)
             )
             return cell
         case .track(let index, let group):
             guard index < player.queue.count else { return nil }
-            let cell = tableView.reusableView(id: "track") { QueueTrackCellView() }
+            let cell = tableView.reusableView(id: "track") { QueueTrackCellView(large: onStage) }
             cell.configure(track: player.queue[index], group: group)
             if group == .current { cell.setPlaying(player.isPlaying) }
             return cell
@@ -460,12 +502,12 @@ final class QueueHeaderCellView: NSView {
     private let titleLabel = NSTextField(labelWithString: "")
     private let summaryLabel = NSTextField(labelWithString: "")
     private let clearButton = NSButton(title: String(localized: "Clear"), target: nil, action: nil)
+    private let isLarge: Bool
 
-    init() {
+    init(large: Bool = false) {
+        isLarge = large
         super.init(frame: .zero)
-        titleLabel.font = .systemFont(ofSize: 12, weight: .bold)
-        titleLabel.textColor = .secondaryLabelColor
-        summaryLabel.font = .systemFont(ofSize: 10)
+                summaryLabel.font = .systemFont(ofSize: large ? 11.5 : 10)
         summaryLabel.textColor = .secondaryLabelColor
         clearButton.bezelStyle = .accessoryBarAction
         clearButton.controlSize = .small
@@ -494,7 +536,10 @@ final class QueueHeaderCellView: NSView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     func configure(title: String, summary: String?, showsClear: Bool, target: AnyObject?, action: Selector?) {
-        titleLabel.stringValue = title.localizedUppercase
+        let leads = isLarge && summary != nil
+        titleLabel.stringValue = leads ? title : title.localizedUppercase
+        titleLabel.font = .systemFont(ofSize: leads ? 19 : 12, weight: .bold)
+        titleLabel.textColor = leads ? .labelColor : .secondaryLabelColor
         summaryLabel.stringValue = summary ?? ""
         summaryLabel.isHidden = (summary ?? "").isEmpty
         clearButton.isHidden = !showsClear
@@ -518,7 +563,10 @@ final class QueueTrackCellView: NSView {
     private var artworkTrack: Track?
     private var artworkObserver: ArtworkChangeObserver?
 
-    init() {
+    private let titleSize: CGFloat
+
+    init(large: Bool = false) {
+        titleSize = large ? 14 : 12
         super.init(frame: .zero)
         wantsLayer = true
         artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
@@ -538,13 +586,13 @@ final class QueueTrackCellView: NSView {
         artworkContainer.addSubview(artworkView)
         artworkContainer.translatesAutoresizingMaskIntoConstraints = false
 
-        titleLabel.font = .systemFont(ofSize: 12, weight: .medium)
+        titleLabel.font = .systemFont(ofSize: titleSize, weight: .medium)
         titleLabel.lineBreakMode = .byTruncatingTail
         titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         titleRow.orientation = .horizontal
         titleRow.alignment = .centerY
         titleRow.spacing = 6
-        subtitleLabel.font = .systemFont(ofSize: 10)
+        subtitleLabel.font = .systemFont(ofSize: large ? 11.5 : 10)
         subtitleLabel.textColor = .secondaryLabelColor
         subtitleLabel.lineBreakMode = .byTruncatingTail
 
@@ -572,8 +620,8 @@ final class QueueTrackCellView: NSView {
             row.leadingAnchor.constraint(equalTo: card.leadingAnchor),
             row.trailingAnchor.constraint(equalTo: card.trailingAnchor),
             row.bottomAnchor.constraint(equalTo: card.bottomAnchor),
-            artworkContainer.widthAnchor.constraint(equalToConstant: 36),
-            artworkContainer.heightAnchor.constraint(equalToConstant: 36),
+            artworkContainer.widthAnchor.constraint(equalToConstant: large ? 44 : 36),
+            artworkContainer.heightAnchor.constraint(equalToConstant: large ? 44 : 36),
             artworkView.topAnchor.constraint(equalTo: artworkContainer.topAnchor),
             artworkView.leadingAnchor.constraint(equalTo: artworkContainer.leadingAnchor),
             artworkView.trailingAnchor.constraint(equalTo: artworkContainer.trailingAnchor),
@@ -607,7 +655,7 @@ final class QueueTrackCellView: NSView {
             ? NSColor.flaccyLabel.withAlphaComponent(0.1).cgColor
             : NSColor.clear.cgColor
         bars.isHidden = !isCurrent
-        titleLabel.font = .systemFont(ofSize: 12, weight: isCurrent ? .semibold : .medium)
+        titleLabel.font = .systemFont(ofSize: titleSize, weight: isCurrent ? .semibold : .medium)
         bars.tint = MacColors.lossless
 
         let key = "\(track.albumTitle)\u{0}\(track.artist)"

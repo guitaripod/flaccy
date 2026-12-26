@@ -45,11 +45,12 @@ final class LyricCell: UITableViewCell {
         fatalError()
     }
 
-    func configure(line: LyricsLine, isCurrent: Bool) {
+    /// `size` is what a sung line takes on this page before the reader's own text size; a backing line takes less.
+    func configure(line: LyricsLine, isCurrent: Bool, size: CGFloat = 24) {
         isBacking = line.background
         lyricLabel.font = isBacking
-            ? .scaled(.title3, size: 20, weight: .semibold)
-            : .scaled(.title2, size: 24, weight: .bold)
+            ? .scaled(.title3, size: (size * 5 / 6).rounded(), weight: .semibold)
+            : .scaled(.title2, size: size, weight: .bold)
         lyricLabel.text = line.text
         wipeView.configure(text: line.text, words: line.words, font: lyricLabel.font)
         showProgress(nil)

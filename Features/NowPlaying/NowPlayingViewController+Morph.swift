@@ -40,11 +40,15 @@ extension NowPlayingViewController {
             catchUpWithPlayback()
             behindTheSong.playerOpened()
             behindTheSong.nudgeOnce()
-            prewarmNotesSoon()
+            wakePagesInSight()
+            prewarmPagesSoon()
+            restControlsSoon()
             guard !scrubber.isScrubbing else { return }
             backdropView.setPaused(false)
         } else {
-            settleNotesMoveAtOnce()
+            settleMovesAtOnce()
+            wakePagesInSight()
+            cancelControlsRest()
             behindTheSong.playerClosed()
             backdropView.setPaused(true)
             closeBackdropPicker()
@@ -108,10 +112,11 @@ extension NowPlayingViewController {
     /// Whether a downward drag at the given point should collapse the player
     /// rather than be consumed by an interactive control or a mid-scroll list.
     /// Always refused mid-scrub so a drifting scrub finger can never hand the
-    /// touch to the collapse gesture, and over Behind the Song, where a pull
-    /// from the top brings the cover back instead.
+    /// touch to the collapse gesture, and over lyrics, the queue or Behind the
+    /// Song, where a pull from the top brings the cover back instead.
     func morphCollapseAllowed(at point: CGPoint) -> Bool {
-        guard !scrubber.isScrubbing, notesMove == nil, !notesTakePull(at: point) else { return false }
+        guard !scrubber.isScrubbing, notesMove == nil, pageMove == nil, controlsMove == nil,
+              !pagesTakePull(at: point), !controlsTakePull(at: point) else { return false }
         guard let hit = view.hitTest(point, with: nil) else { return true }
         var node: UIView? = hit
         while let current = node, current !== view {

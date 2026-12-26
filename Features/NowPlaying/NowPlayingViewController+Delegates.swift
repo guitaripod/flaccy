@@ -13,6 +13,8 @@ extension NowPlayingViewController: UIGestureRecognizerDelegate {
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         guard let pan = gestureRecognizer as? UIPanGestureRecognizer else { return true }
         if pan === notesPan { return notesPanShouldBegin(pan) }
+        if pan === pagePan { return pagePanShouldBegin(pan) }
+        if pan === controlsPan { return controlsPanShouldBegin(pan) }
         let translation = pan.translation(in: view)
         let drag = hypot(translation.x, translation.y) > 2 ? translation : pan.velocity(in: view)
         return abs(drag.x) > abs(drag.y)
@@ -25,6 +27,22 @@ extension NowPlayingViewController: UIGestureRecognizerDelegate {
         shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
     ) -> Bool {
         gestureRecognizer === notesPan && other.name == Self.coverTiltName
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        gestureRecognizer !== controlsPan || controlsPanMayReceive(touch)
+    }
+
+    /// The queue's rows open their own swipes only once the drag turned out not to turn the page. Its scrolling never
+    /// waits.
+    func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldBeRequiredToFailBy other: UIGestureRecognizer
+    ) -> Bool {
+        guard gestureRecognizer === pagePan, other is UIPanGestureRecognizer, let list = other.view as? UIScrollView else {
+            return false
+        }
+        return other !== list.panGestureRecognizer
     }
 }
 

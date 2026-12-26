@@ -62,8 +62,8 @@ extension NowPlayingViewController {
             target: self, action: #selector(togglePlayPause)
         )
         playPauseButton.isProminent = true
-        playPauseButton.widthAnchor.constraint(equalToConstant: 72).isActive = true
-        playPauseButton.heightAnchor.constraint(equalToConstant: 72).isActive = true
+        playPauseButton.widthAnchor.constraint(equalToConstant: 56).isActive = true
+        playPauseButton.heightAnchor.constraint(equalToConstant: 56).isActive = true
         nextButton = TransportButton(
             symbolName: "forward.fill", pointSize: 20, accessibilityLabel: String(localized: "Next"),
             target: self, action: #selector(nextTrack)
@@ -88,6 +88,7 @@ extension NowPlayingViewController {
     @objc func volumeChanged() {
         player.volume = Float(volumeSlider.doubleValue)
         refreshVolume()
+        showVolumeLevel()
     }
 
     @objc func volumeDidChangeExternally() {
@@ -103,6 +104,15 @@ extension NowPlayingViewController {
             volumeBeforeMute = nil
         }
         refreshVolume()
+    }
+
+    /// Reads the level out beside the slider while it changes, and leaves the room empty again soon after.
+    private func showVolumeLevel() {
+        volumeLevelFade?.cancel()
+        volumeLabel.animator().alphaValue = 1
+        let fade = DispatchWorkItem { [weak self] in self?.volumeLabel.animator().alphaValue = 0 }
+        volumeLevelFade = fade
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2, execute: fade)
     }
 
     @objc func equalizerChanged() {
@@ -122,7 +132,9 @@ extension NowPlayingViewController {
     func refreshVolume() {
         let volume = player.volume
         volumeSlider.doubleValue = Double(volume)
-        volumeLabel.stringValue = Double(volume).formatted(.percent.precision(.fractionLength(0)))
+        let level = Double(volume).formatted(.percent.precision(.fractionLength(0)))
+        volumeLabel.stringValue = level
+        volumeSlider.toolTip = String(localized: "Volume") + " · " + level
         let symbol: String
         if volume == 0 {
             symbol = "speaker.slash.fill"

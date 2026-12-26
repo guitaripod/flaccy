@@ -769,7 +769,6 @@ targets:
           - NowPlaying/AccessoryMorphProbe.swift
           - NowPlaying/BehindTheSongCards.swift
           - NowPlaying/BehindTheSongDetailCards.swift
-          - NowPlaying/BehindTheSongSwipe.swift
           - NowPlaying/BehindTheSongView.swift
           - NowPlaying/NowPlayingBehindTheSong.swift
           - NowPlaying/NowPlayingViewController+BehindTheSong.swift
@@ -782,6 +781,9 @@ targets:
           - NowPlaying/NowPlayingViewController+Backdrop.swift
           - NowPlaying/NowPlayingViewController+Appearance.swift
           - NowPlaying/NowPlayingViewController+CenterState.swift
+          - NowPlaying/NowPlayingViewController+ControlsLevel.swift
+          - NowPlaying/NowPlayingViewController+HeaderSwipe.swift
+          - NowPlaying/NowPlayingViewController+Pages.swift
           - NowPlaying/NowPlayingViewController+Controls.swift
           - NowPlaying/NowPlayingViewController+Delegates.swift
           - NowPlaying/NowPlayingViewController+Layout.swift
@@ -795,6 +797,12 @@ targets:
           - NowPlaying/PlayerActionRowEditor.swift
           - NowPlaying/NowPlayingBottomRowExercise.swift
           - NowPlaying/PlayerContainerViewController.swift
+          - NowPlaying/PlayerPage.swift
+          - NowPlaying/PlayerPageMotion.swift
+          - NowPlaying/PlayerPagesExercise.swift
+          - NowPlaying/QueueRowCarrier.swift
+          - NowPlaying/QueueUpNextHeader.swift
+          - NowPlaying/SwipeMove.swift
           - NowPlaying/QueueViewController.swift
           - NowPlaying/ScrubberView.swift
           - PlayerBackdrop/BackdropSearchSession.swift

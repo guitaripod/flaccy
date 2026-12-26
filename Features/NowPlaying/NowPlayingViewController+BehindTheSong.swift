@@ -46,19 +46,6 @@ extension NowPlayingViewController {
         artworkContainer.accessibilityCustomActions = [open]
     }
 
-    /// Whether the notes take the single column for themselves: the cover's place and the controls' below it, with
-    /// play and pause kept in the compact header. Beside the cover, or where the window rearranges itself for them,
-    /// they take the cover's place alone and the controls stay.
-    var notesTakeColumn: Bool {
-        layoutMode == .portrait && !(isPaneMode && AdaptiveLayout.centerStateSpreadsPane(style: paneStyle))
-    }
-
-    /// Whether the move between the cover and the notes follows the finger: wherever the notes take the column,
-    /// unless Reduce Motion asks for a crossfade. Elsewhere a swipe opens them the way the menu does.
-    var notesFollowFinger: Bool {
-        notesTakeColumn && !UIAccessibility.isReduceMotionEnabled
-    }
-
     /// How far the cover lifts and the notes rise between them, in points: about half the cover, so a short swipe
     /// carries it.
     var notesRise: CGFloat {
@@ -71,7 +58,7 @@ extension NowPlayingViewController {
     /// A swipe on the cover may open the notes when it heads upward more than sideways, the notes have a song, and
     /// nothing else has the cover's drag: the scrubber, a rearranging action row, a move already under way.
     func notesPanShouldBegin(_ pan: UIPanGestureRecognizer) -> Bool {
-        guard centerState == .artwork, notesMove == nil, behindTheSong.hasSong, !scrubber.isScrubbing,
+        guard centerState == .artwork, notesMove == nil, pageMove == nil, behindTheSong.hasSong, !scrubber.isScrubbing,
               actionRowEditor?.isEditing != true else { return false }
         let translation = pan.translation(in: view)
         let drag = hypot(translation.x, translation.y) > 2 ? translation : pan.velocity(in: view)
@@ -81,7 +68,7 @@ extension NowPlayingViewController {
     @objc func handleNotesPan(_ pan: UIPanGestureRecognizer) {
         switch pan.state {
         case .began:
-            guard notesFollowFinger else {
+            guard pagesFollowFinger else {
                 pan.isEnabled = false
                 pan.isEnabled = true
                 setCenterState(.notes)
@@ -101,26 +88,6 @@ extension NowPlayingViewController {
         }
     }
 
-    /// Lays the notes out under the cover a moment from now, hidden, so the first frame of a swipe has nothing to
-    /// build: putting them in place and laying out their cards took 46 to 61 ms on an iPhone Air, three frames the
-    /// cover stood still under the finger.
-    func prewarmNotesSoon() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in self?.prewarmNotes() }
-    }
-
-    private func prewarmNotes() {
-        guard notesTakeColumn, centerState == .artwork, notesMove == nil, behindTheSong.hasSong,
-              stateChildController == nil, view.window != nil else { return }
-        let started = CACurrentMediaTime()
-        stateContentContainer.alpha = 0
-        stateContentContainer.isUserInteractionEnabled = false
-        stateContentContainer.accessibilityElementsHidden = true
-        embedStateChild(behindTheSong.controller)
-        setNotesFloor(true)
-        view.layoutIfNeeded()
-        MidgarLog.debug("Behind the Song laid out under the cover in \(Int((CACurrentMediaTime() - started) * 1_000)) ms", category: .ui)
-    }
-
     /// Ends a tilt the resting finger started, so the cover lies flat as it lifts.
     private func releaseCoverTilt() {
         for tilt in artworkContainer.gestureRecognizers ?? [] where tilt.name == Self.coverTiltName {
@@ -138,13 +105,9 @@ extension NowPlayingViewController {
         for layer in [artworkGroup.layer, compactHeader.layer, stateContentContainer.layer, bottomControls.layer] {
             layer.removeAllAnimations()
         }
-        if behindTheSong.controller.parent == nil, let child = makeStateChild(for: .notes) {
-            removeStateChild()
-            embedStateChild(child)
-        } else if toNotes {
-            behindTheSong.prepareToShow()
-        }
-        setNotesFloor(true)
+        embedPage(behindTheSong.controller)
+        showOnly([behindTheSong.controller])
+        if toNotes { behindTheSong.prepareToShow() }
         applyControlsStepAside(true)
         artworkGroup.isUserInteractionEnabled = true
         compactHeader.isUserInteractionEnabled = false
@@ -234,8 +197,9 @@ extension NowPlayingViewController {
         let shrink = 1 - 0.04 * CGFloat(look.settled)
         artworkGroup.alpha = CGFloat(look.cover)
         artworkGroup.transform = CGAffineTransform(translationX: 0, y: -lift).scaledBy(x: shrink, y: shrink)
-        bottomControls.alpha = CGFloat(look.controls)
+        bottomControls.layer.opacity = Float(look.controls)
         bottomControls.transform = CGAffineTransform(translationX: 0, y: Self.controlsStepAsideDrop * CGFloat(1 - look.controls))
+        laptopQueueHost.alpha = CGFloat(look.controls)
         compactHeader.alpha = CGFloat(look.header)
         stateContentContainer.alpha = CGFloat(look.notes)
         stateContentContainer.transform = CGAffineTransform(translationX: 0, y: distance - lift)
@@ -254,6 +218,8 @@ extension NowPlayingViewController {
         if !onNotes {
             artworkGroup.transform = .identity
             stateContentContainer.transform = .identity
+            laptopQueueHost.alpha = 1
+            showOnly([])
         }
         let target: CenterState = onNotes ? .notes : .artwork
         guard target != centerState else { return }
@@ -278,13 +244,6 @@ extension NowPlayingViewController {
         settleNotes(move, onNotes: onNotes)
     }
 
-    /// Whether a downward drag at `point` belongs to the notes rather than the player's collapse: over the notes,
-    /// where a pull from their top brings the cover back.
-    func notesTakePull(at point: CGPoint) -> Bool {
-        guard centerState == .notes, notesFollowFinger else { return false }
-        return stateContentContainer.bounds.contains(stateContentContainer.convert(point, from: view))
-    }
-
     /// Follows the notes' own scroll: a drag that pulls them down past their first line becomes a move back to the
     /// cover, with the notes held at their top while the finger carries them down. Only a drag under way may start
     /// one: a finger that lands on the notes while they bounce at their top reads as dragging before any drag begins,
@@ -301,7 +260,7 @@ extension NowPlayingViewController {
             followNotes(rise: notes.panGestureRecognizer.translation(in: view).y - notesPullStart)
             return
         }
-        guard notesMove == nil, centerState == .notes, notesFollowFinger, dragging,
+        guard notesMove == nil, centerState == .notes, pagesFollowFinger, dragging,
               notes.contentOffset.y < notes.topOffset - 0.5 else { return }
         let pulled = notes.topOffset - notes.contentOffset.y
         notesPullStart = notes.panGestureRecognizer.translation(in: view).y - pulled
@@ -325,7 +284,7 @@ extension NowPlayingViewController {
 
     /// Lifts the cover a little and lets it drop back, once, so the person sees it moves upward.
     func nudgeCover() {
-        guard centerState == .artwork, notesMove == nil, notesFollowFinger else { return }
+        guard centerState == .artwork, notesMove == nil, pagesFollowFinger else { return }
         UIView.animate(springDuration: 0.32, bounce: 0, initialSpringVelocity: 0, delay: 0, options: [.allowUserInteraction]) {
             self.artworkGroup.transform = CGAffineTransform(translationX: 0, y: -26)
         } completion: { [weak self] _ in

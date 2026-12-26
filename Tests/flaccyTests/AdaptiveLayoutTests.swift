@@ -379,4 +379,18 @@ nonisolated final class AdaptiveLayoutTests: XCTestCase {
             + AdaptiveLayout.playerColumnWidth(forWidth: narrowestColumnWindow) / 2
         XCTAssertLessThanOrEqual(transportFromRightEdge, 300)
     }
+
+    @MainActor func testALineOfControlsStepsBesideTheStatusCluster() {
+        let line = CGRect(x: 0, y: 0, width: 420, height: 60)
+        let trailing = AdaptiveLayout.roomBeside([CGRect(x: 286, y: 0, width: 134, height: 58)], in: line)
+        XCTAssertEqual(trailing.left, 0)
+        XCTAssertGreaterThan(trailing.right, 134)
+        let leading = AdaptiveLayout.roomBeside([CGRect(x: 0, y: 0, width: 134, height: 58)], in: line)
+        XCTAssertGreaterThan(leading.left, 134)
+        XCTAssertEqual(leading.right, 0)
+        for elsewhere in [CGRect(x: 286, y: 80, width: 134, height: 58), CGRect(x: 150, y: 0, width: 134, height: 58)] {
+            let room = AdaptiveLayout.roomBeside([elsewhere], in: line)
+            XCTAssertEqual(room.left + room.right, 0)
+        }
+    }
 }

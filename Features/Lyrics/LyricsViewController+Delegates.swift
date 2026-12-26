@@ -17,7 +17,7 @@ extension LyricsViewController: UITableViewDataSource {
             return cell
         }
         let cell = tableView.dequeueReusableCell(withIdentifier: LyricCell.reuseID, for: indexPath) as! LyricCell
-        cell.configure(line: line, isCurrent: lit)
+        cell.configure(line: line, isCurrent: lit, size: textSize)
         if lit { cell.showProgress(line.progress(at: lastLyricTime)) }
         return cell
     }
@@ -67,7 +67,18 @@ extension LyricsViewController: UITableViewDelegate {
         cancelScroll()
     }
 
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        host?.pageDidScroll(scrollView)
+    }
+
+    func scrollViewWillEndDragging(
+        _ scrollView: UIScrollView, withVelocity velocity: CGPoint, targetContentOffset: UnsafeMutablePointer<CGPoint>
+    ) {
+        host?.pageWillEndDragging(scrollView, target: &targetContentOffset.pointee)
+    }
+
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+        host?.pageDidEndDragging(scrollView)
         if !decelerate {
             scheduleScrollResume()
         }
@@ -80,9 +91,19 @@ extension LyricsViewController: UITableViewDelegate {
     func scheduleScrollResume() {
         scrollResumeWorkItem?.cancel()
         let workItem = DispatchWorkItem { [weak self] in
-            self?.isUserScrolling = false
+            self?.returnToSong()
         }
         scrollResumeWorkItem = workItem
         DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: workItem)
     }
+
+    /// Glides back to the line being sung once the reader has stopped looking around.
+    private func returnToSong() {
+        isUserScrolling = false
+        guard currentLineIndex >= 0, isShown else { return }
+        aimScroll(atRow: currentLineIndex)
+    }
 }
+
+/// A page of untimed words scrolls for itself and tells the player of it the way the timed lines do.
+extension LyricsViewController: UITextViewDelegate {}

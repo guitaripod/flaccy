@@ -84,6 +84,11 @@ enum DebugDrive {
         if CommandLine.arguments.contains("--exercise-home") {
             DebugHomeDrive.exercise()
         }
+        if CommandLine.arguments.contains("--exercise-player-panels") {
+            Task {
+                await exercisePlayerPanels(window: window)
+            }
+        }
         if CommandLine.arguments.contains("--exercise-stack") {
             Task {
                 await exerciseStack(window: window)
@@ -109,6 +114,7 @@ enum DebugDrive {
         case onboarding
         case legacyMove
         case nowPlaying
+        case player(String)
         case playlistDetail(String)
         case nowPlayingLyrics
         case lyricShare
@@ -145,6 +151,7 @@ enum DebugDrive {
         if CommandLine.arguments.contains("--shot-lyric-share") { return .lyricShare }
         if let line = value(after: "--shot-lyric-meaning") { return .lyricMeaning(line: Int(line)) }
         if CommandLine.arguments.contains(makePlaylistFlag) { return .makePlaylist(request: makePlaylistRequest) }
+        if let state = value(after: "--shot-player") { return .player(state) }
         if CommandLine.arguments.contains("--shot-nowplaying-lyrics") { return .nowPlayingLyrics }
         if CommandLine.arguments.contains("--shot-nowplaying") { return .nowPlaying }
         if CommandLine.arguments.contains("--shot-behind-the-song") { return .behindTheSong(scene: value(after: "--shot-behind-the-song")) }
@@ -328,6 +335,8 @@ enum DebugDrive {
                 return
             }
             name = "flaccy-shot-nowplaying"
+        case .player(let state):
+            name = await drivePlayer(state, window: window)
         case .nowPlayingLyrics:
             // The panels persist now, so a shot has to state its own starting point.
             NowPlayingLayout.lyricsShown = false

@@ -127,6 +127,7 @@ extension NowPlayingViewController {
             fileURL: track?.title == state.title ? track?.fileURL : nil,
             duration: track?.duration ?? 0
         )
+        if hasAppliedInitialState { prewarmPagesSoon() }
     }
 
     /// Resolves the artist photo off-main and applies it to the ambient
@@ -170,6 +171,7 @@ extension NowPlayingViewController {
     func setArtwork(_ image: UIImage?) {
         lastAppliedArtwork = image
         applyCompactArtwork(image)
+        if pageMove != nil { coverFlight.wear(compactArtworkView) }
         if isInteractiveTrackTransitionActive {
             deferredArtwork = .some(image)
             return
@@ -230,6 +232,7 @@ extension NowPlayingViewController {
         compactPlayButton.setImage(UIImage(systemName: iconName, withConfiguration: Self.compactPlayIconConfig), for: .normal)
         compactPlayButton.accessibilityLabel = playPauseButton.accessibilityLabel
         animateBreathe(isPlaying: isPlaying)
+        isPlaying ? restControlsSoon() : wakeControls()
         backdropView.setHoldsStill(!isPlaying)
     }
 

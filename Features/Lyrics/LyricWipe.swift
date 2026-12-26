@@ -34,9 +34,8 @@ enum LyricWipeFill: Equatable {
 /// really are, with the means to paint it in two colours. It takes the place of
 /// a label while its line is sung, so it breaks at the same words and sets its
 /// rows where the label sets them, or the line would jump as its turn comes.
-/// Mirrors the Linux client's `LyricLine` widget: the same glyphs are drawn
-/// twice through clips, sung in one colour and unsung in the other, with a short
-/// soft edge where they meet. Rows before the edge are sung, rows after it are not.
+/// Rows before the fill edge are sung, rows after it are not, and the row it is in goes from one to the other over a short
+/// soft edge.
 final class LyricWipeLayout {
 
     /// How far the view that paints a line reaches past the label it stands in for, on every side. A label shows the mark
@@ -47,8 +46,6 @@ final class LyricWipeLayout {
     /// The edge snaps to half a point, so a fill that moved less than that is not
     /// repainted.
     private static let edgeResolution: CGFloat = 2
-    /// How many steps the soft edge is drawn in.
-    private static let edgeSlices = 4
 
     /// The size of the label it stands in for.
     let size: CGSize
@@ -59,8 +56,7 @@ final class LyricWipeLayout {
     private var lines: [Line] = []
     private let baseline: CGFloat
     private let wordRanges: [NSRange]
-    private let bright: Stack
-    private let dim: Stack
+    private let ink: Stack
 
     /// A row as TextKit laid it out.
     private struct Line {
@@ -89,8 +85,7 @@ final class LyricWipeLayout {
     }
 
     init(
-        text: String, words: [LyricsWord], font: LyricWipeFont, size: CGSize,
-        bright: LyricWipeColor, dim: LyricWipeColor
+        text: String, words: [LyricsWord], font: LyricWipeFont, size: CGSize, color: LyricWipeColor
     ) {
         self.size = size
         baseline = Self.baseline(of: font)
@@ -101,13 +96,12 @@ final class LyricWipeLayout {
             defer { offset += length }
             return NSRange(location: offset, length: length)
         }
-        let paragraph = NSParagraphStyle.endingLinesLikeALabel()
-        func attributed(_ color: LyricWipeColor) -> NSAttributedString {
-            NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: color, .paragraphStyle: paragraph])
-        }
-        self.bright = Stack(text: attributed(bright), width: size.width)
-        self.dim = Stack(text: attributed(dim), width: size.width)
-        lines = Self.lines(of: self.bright)
+        ink = Stack(
+            text: NSAttributedString(string: text, attributes: [
+                .font: font, .foregroundColor: color, .paragraphStyle: NSParagraphStyle.endingLinesLikeALabel(),
+            ]),
+            width: size.width)
+        lines = Self.lines(of: ink)
         let height = size.height / CGFloat(max(lines.count, 1))
         rows = lines.indices.map { CGRect(x: 0, y: CGFloat($0) * height, width: size.width, height: height) }
     }
@@ -147,11 +141,11 @@ final class LyricWipeLayout {
         case .singing(let word, let fraction):
             guard wordRanges.indices.contains(word), !rows.isEmpty else { return .everything }
             let range = wordRanges[word]
-            let glyphs = bright.manager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+            let glyphs = ink.manager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
             var first: CGRect?
-            bright.manager.enumerateEnclosingRects(
+            ink.manager.enumerateEnclosingRects(
                 forGlyphRange: glyphs, withinSelectedGlyphRange: NSRange(location: NSNotFound, length: 0),
-                in: bright.container
+                in: ink.container
             ) { rect, stop in
                 first = rect
                 stop.pointee = true
@@ -179,52 +173,21 @@ final class LyricWipeLayout {
         }
     }
 
-    /// Paints the line into the current graphics context, whose origin is the
-    /// line's top-left corner with y growing downward.
-    func draw(edge: LyricWipeEdge, in context: CGContext) {
-        for (row, fill) in fills(for: edge).enumerated() {
-            switch fill {
-            case .sung:
-                paint(bright, row: row, from: 0, to: size.width, in: context)
-            case .unsung:
-                paint(dim, row: row, from: 0, to: size.width, in: context)
-            case .edge(let x):
-                paintEdge(row: row, at: x, in: context)
-            }
-        }
+    /// Paints the letters of one row into the current graphics context, whose origin is the line's top-left corner with y
+    /// growing downward.
+    func draw(row: Int) {
+        guard rows.indices.contains(row) else { return }
+        ink.manager.drawGlyphs(forGlyphRange: lines[row].glyphs, at: CGPoint(x: 0, y: rows[row].minY + baseline - lines[row].baseline))
     }
 
-    private func paintEdge(row: Int, at x: CGFloat, in context: CGContext) {
-        let half = Self.edgeSoftness / 2
-        let low = min(max(x - half, 0), size.width)
-        let high = min(max(x + half, 0), size.width)
-        if isRightToLeft {
-            paint(dim, row: row, from: 0, to: high, in: context)
-            paint(bright, row: row, from: high, to: size.width, in: context)
-        } else {
-            paint(dim, row: row, from: low, to: size.width, in: context)
-            paint(bright, row: row, from: 0, to: low, in: context)
-        }
-        let slice = (high - low) / CGFloat(Self.edgeSlices)
-        for index in 0..<Self.edgeSlices {
-            let share = (CGFloat(index) + 0.5) / CGFloat(Self.edgeSlices)
-            let start = low + slice * CGFloat(index)
-            paint(bright, row: row, from: start, to: start + slice, alpha: isRightToLeft ? share : 1 - share, in: context)
-        }
-    }
-
-    /// Draws the letters of one row that stand between two points of its width. Nothing bounds their height, since a mark
-    /// over a Thai vowel rises above the row; the letters at either end may hang over it as far as they do in a label.
-    private func paint(_ stack: Stack, row: Int, from low: CGFloat, to high: CGFloat, alpha: CGFloat = 1, in context: CGContext) {
-        guard high > low else { return }
-        let rect = rows[row]
-        let start = low <= 0 ? -rect.height : low
-        let end = high >= size.width ? size.width + rect.height : high
-        context.saveGState()
-        context.clip(to: CGRect(x: start, y: rect.minY - rect.height, width: end - start, height: rect.height * 3))
-        context.setAlpha(alpha)
-        stack.manager.drawGlyphs(forGlyphRange: lines[row].glyphs, at: CGPoint(x: 0, y: rect.minY + baseline - lines[row].baseline))
-        context.restoreGState()
+    /// Where the soft edge begins and ends across a row painted `bleed` past the line on either side, as shares of that
+    /// width. An edge at an end of the line takes in what hangs over it.
+    func softEdge(at x: CGFloat) -> ClosedRange<CGFloat> {
+        let width = size.width + 2 * Self.bleed
+        let low = x - Self.edgeSoftness / 2, high = x + Self.edgeSoftness / 2
+        let from = low <= 0 ? 0 : min(low, size.width) + Self.bleed
+        let to = high >= size.width ? width : max(high, 0) + Self.bleed
+        return from / width...max(to, from) / width
     }
 
     /// Whether the line's first letter belongs to a right-to-left script.
@@ -238,5 +201,79 @@ final class LyricWipeLayout {
             }
         }
         return false
+    }
+}
+
+/// Shows a laid-out line with its fill. The letters of each row are painted once, and as they are sung only the mask over
+/// one row moves, so a frame of singing paints nothing and never waits for a picture the display still shows.
+@MainActor
+final class LyricWipePicture {
+
+    /// How bright what is still to be sung stands beside what has been.
+    static let unsung: CGFloat = 0.4
+
+    let layer = CALayer()
+    private let layout: LyricWipeLayout
+    private let rows: [CALayer]
+    private let edge = CAGradientLayer()
+    private let unsung: CGFloat
+
+    /// `layer` spans the line itself and lets its rows reach past it.
+    init(_ layout: LyricWipeLayout, scale: CGFloat, unsung: CGFloat = LyricWipePicture.unsung) {
+        self.layout = layout
+        self.unsung = unsung
+        rows = layout.rows.enumerated().map { index, rect in
+            let row = CALayer()
+            row.frame = rect.insetBy(dx: -LyricWipeLayout.bleed, dy: -LyricWipeLayout.bleed)
+            row.contentsScale = scale
+            row.contents = Self.picture(of: index, in: layout, frame: row.frame, scale: scale)
+            return row
+        }
+        layer.frame = CGRect(origin: .zero, size: layout.size)
+        let sung = CGColor(gray: 0, alpha: 1), waiting = CGColor(gray: 0, alpha: unsung)
+        edge.colors = layout.isRightToLeft ? [waiting, waiting, sung, sung] : [sung, sung, waiting, waiting]
+        edge.startPoint = CGPoint(x: 0, y: 0.5)
+        edge.endPoint = CGPoint(x: 1, y: 0.5)
+        for row in rows { layer.addSublayer(row) }
+    }
+
+    func show(_ place: LyricWipeEdge) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for (row, fill) in zip(rows, layout.fills(for: place)) {
+            if case .edge(let x) = fill {
+                let soft = layout.softEdge(at: x)
+                edge.frame = row.bounds
+                edge.locations = [0, soft.lowerBound, soft.upperBound, 1].map { NSNumber(value: Double($0)) }
+                if row.mask !== edge { row.mask = edge }
+                row.opacity = 1
+            } else {
+                if row.mask != nil { row.mask = nil }
+                row.opacity = fill == .sung ? 1 : Float(unsung)
+            }
+        }
+        CATransaction.commit()
+    }
+
+    private static func picture(of row: Int, in layout: LyricWipeLayout, frame: CGRect, scale: CGFloat) -> CGImage? {
+        guard let context = CGContext(
+            data: nil, width: Int((frame.width * scale).rounded(.up)), height: Int((frame.height * scale).rounded(.up)),
+            bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return nil }
+        context.translateBy(x: 0, y: CGFloat(context.height))
+        context.scaleBy(x: scale, y: -scale)
+        context.translateBy(x: -frame.minX, y: -frame.minY)
+        #if canImport(UIKit)
+        UIGraphicsPushContext(context)
+        layout.draw(row: row)
+        UIGraphicsPopContext()
+        #else
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
+        layout.draw(row: row)
+        NSGraphicsContext.restoreGraphicsState()
+        #endif
+        return context.makeImage()
     }
 }

@@ -16,21 +16,27 @@ final class LyricsPanelViewController: NSViewController {
     /// Where the active line sits in the viewport — slightly above center, the
     /// way every good lyrics view frames the line you are about to sing.
     private static let activeLineAnchor: CGFloat = 0.42
-    /// Angular frequency of the critically damped follow spring, in rad/s.
-    private static let scrollResponse: CGFloat = 15
-    /// Frame deltas are clamped before integrating so a stalled frame can't blow
-    /// the spring up.
-    private static let maxFrameDelta: CFTimeInterval = 1.0 / 30
-    /// 60 Hz, the rate the lyric emphasis and the follow spring are integrated at.
+    /// 60 Hz, the rate at which the clock is asked for the line and the word being sung.
     private static let frameInterval: TimeInterval = 1.0 / 60
 
     private let player: AudioPlaying = AudioPlayer.shared
 
     /// What fades at the panel's edges: the lines, timed or not, but none of the buttons over them.
     private let words = FlippedView()
-    private let edgeFade = LyricsEdgeFadeMask()
+    private let edgeFade = PlayerEdgeMask()
+    private var fittedFade: LyricsEdgeFade?
+    private var fadeStrip = PlayerEdgeMask.topFade
+    /// In the full-window player the words have a column of their own to grow with, and run on under its controls.
+    private let onStage: Bool
+    private(set) var textSize: CGFloat = 17
+    private var footRest: CGFloat = 0
+    private var footShowing: CGFloat = 0
+    /// Called when the panel shows other words, or a note in their place.
+    var onWordsChange: (() -> Void)?
     private let scrollView = NSScrollView()
     private let linesStack = NSStackView()
+    private var plainFoot: NSLayoutConstraint?
+    private var stateCentre: NSLayoutConstraint?
     private let documentView = FlippedView()
     private let plainTextView = NSTextField(wrappingLabelWithString: "")
     private let stateTitle = NSTextField(labelWithString: "")
@@ -66,10 +72,23 @@ final class LyricsPanelViewController: NSViewController {
     private var isProgrammaticScroll = false
     private var isActive = true
     private var ticker: Timer?
-    private var lastFrameTime: CFTimeInterval = 0
     private var needsLineRefresh = false
-    private var scrollTarget: CGFloat?
-    private var scrollVelocity: CGFloat = 0
+
+    init(onStage: Bool = false) {
+        self.onStage = onStage
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    /// Whether timed words are on show, which is when the player's controls may leave them the window.
+    var showsTimedLines: Bool { document.hasSynced }
+
+    /// How far down the panel the sung line stands, in the room the controls leave free where they usually are.
+    var anchorLine: CGFloat { max(scrollView.contentView.bounds.height - footRest, 0) * Self.activeLineAnchor }
+
+    private var sideInset: CGFloat { onStage ? 6 : 20 }
 
     override func loadView() {
         view = NSView()
@@ -77,7 +96,7 @@ final class LyricsPanelViewController: NSViewController {
         linesStack.orientation = .vertical
         linesStack.alignment = .leading
         linesStack.spacing = 14
-        linesStack.edgeInsets = NSEdgeInsets(top: 24, left: 20, bottom: 200, right: 20)
+        linesStack.edgeInsets = NSEdgeInsets(top: 24, left: sideInset, bottom: 200, right: sideInset)
         linesStack.translatesAutoresizingMaskIntoConstraints = false
 
         plainTextView.isSelectable = true
@@ -86,20 +105,22 @@ final class LyricsPanelViewController: NSViewController {
 
         documentView.addSubview(linesStack)
         documentView.addSubview(plainTextView)
+        let plainFoot = plainTextView.bottomAnchor.constraint(lessThanOrEqualTo: documentView.bottomAnchor, constant: -24 - footRest)
+        self.plainFoot = plainFoot
         NSLayoutConstraint.activate([
             linesStack.topAnchor.constraint(equalTo: documentView.topAnchor),
             linesStack.leadingAnchor.constraint(equalTo: documentView.leadingAnchor),
             linesStack.trailingAnchor.constraint(equalTo: documentView.trailingAnchor),
             linesStack.bottomAnchor.constraint(lessThanOrEqualTo: documentView.bottomAnchor),
             plainTextView.topAnchor.constraint(equalTo: documentView.topAnchor, constant: 44),
-            plainTextView.leadingAnchor.constraint(equalTo: documentView.leadingAnchor, constant: 20),
-            plainTextView.trailingAnchor.constraint(equalTo: documentView.trailingAnchor, constant: -20),
-            plainTextView.bottomAnchor.constraint(lessThanOrEqualTo: documentView.bottomAnchor, constant: -24),
+            plainTextView.leadingAnchor.constraint(equalTo: documentView.leadingAnchor, constant: sideInset),
+            plainTextView.trailingAnchor.constraint(equalTo: documentView.trailingAnchor, constant: -sideInset),
+            plainFoot,
         ])
 
         documentView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.documentView = documentView
-        scrollView.hasVerticalScroller = true
+        scrollView.hasVerticalScroller = !onStage
         scrollView.drawsBackground = false
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         words.wantsLayer = true
@@ -183,6 +204,8 @@ final class LyricsPanelViewController: NSViewController {
         stateStack.alignment = .centerX
         stateStack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stateStack)
+        let stateCentre = stateStack.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -footRest / 2)
+        self.stateCentre = stateCentre
 
         NSLayoutConstraint.activate([
             words.topAnchor.constraint(equalTo: view.topAnchor),
@@ -197,7 +220,7 @@ final class LyricsPanelViewController: NSViewController {
             documentView.leadingAnchor.constraint(equalTo: scrollView.contentView.leadingAnchor),
             documentView.widthAnchor.constraint(equalTo: scrollView.contentView.widthAnchor),
             stateStack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            stateStack.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            stateCentre,
             stateStack.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, constant: -48),
             timingControls.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
             timingControls.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
@@ -222,6 +245,8 @@ final class LyricsPanelViewController: NSViewController {
             self, selector: #selector(userScrolled),
             name: NSScrollView.didLiveScrollNotification, object: scrollView
         )
+        documentView.postsFrameChangedNotifications = true
+        center.addObserver(self, selector: #selector(linesLaidOut), name: NSView.frameDidChangeNotification, object: documentView)
         loadForCurrentTrack()
     }
 
@@ -236,20 +261,85 @@ final class LyricsPanelViewController: NSViewController {
         stopDisplayLink()
     }
 
+    override func viewWillLayout() {
+        super.viewWillLayout()
+        fitTextSize()
+    }
+
     /// End padding scales with the viewport so the first and last lines can
     /// reach the anchor instead of being pinned to an edge.
     override func viewDidLayout() {
         super.viewDidLayout()
-        edgeFade.fit(words.bounds.size, around: words.convert(timingControls.bounds, from: timingControls))
+        fitEdgeFade(animated: false)
         let viewport = scrollView.contentView.bounds.height
         guard viewport > 1 else { return }
-        linesStack.edgeInsets = NSEdgeInsets(
-            top: max(24, viewport * Self.activeLineAnchor),
-            left: 20,
-            bottom: max(24, viewport * (1 - Self.activeLineAnchor)),
-            right: 20
-        )
+        let insets = NSEdgeInsets(top: max(24, anchorLine), left: sideInset, bottom: max(24, viewport - anchorLine), right: sideInset)
+        guard insets.top != linesStack.edgeInsets.top || insets.bottom != linesStack.edgeInsets.bottom || insets.left != linesStack.edgeInsets.left
+        else { return }
+        linesStack.edgeInsets = insets
+        view.needsLayout = true
+        placeCurrentLineSoon()
     }
+
+    /// Lines that have just been set have no places until now, so the scroll that lit the first of them went nowhere.
+    @objc private func linesLaidOut() {
+        placeCurrentLineSoon()
+    }
+
+    /// Puts the sung line back where it belongs once a panel of another size has set its lines again.
+    private func placeCurrentLineSoon() {
+        DispatchQueue.main.async { [weak self] in self?.placeCurrentLine() }
+    }
+
+    private func placeCurrentLine() {
+        guard let target = currentLineOffset, Date().timeIntervalSince(lastUserScroll) > 3 else { return }
+        stopGlide()
+        scrollTo(target)
+    }
+
+    /// `rest` is how much of the panel's foot the player's controls cover where they usually stand, which places the
+    /// words; `showing` is how much they cover now, which only fades them.
+    func setFoot(rest: CGFloat, showing: CGFloat, animated: Bool) {
+        footShowing = showing
+        if rest != footRest {
+            footRest = rest
+            plainFoot?.constant = -24 - rest
+            stateCentre?.constant = -rest / 2
+            if isViewLoaded { view.needsLayout = true }
+        }
+        guard isViewLoaded else { return }
+        fitEdgeFade(animated: animated)
+        let share: CGFloat = rest > 0 && showing <= 0 ? 0 : 1
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = animated ? PlayerMotion.chrome : 0
+            timingControls.animator().alphaValue = share
+        }
+    }
+
+    private func fitEdgeFade(animated: Bool) {
+        let corner = words.convert(timingControls.bounds, from: timingControls)
+        let fade = LyricsEdgeFade(size: words.bounds.size, buttons: corner.width > 0 && corner.height > 0 ? corner : nil)
+        if fade != fittedFade {
+            fittedFade = fade
+            fadeStrip = fade.topStrip
+            edgeFade.setTop(fade.mask(strip: fadeStrip))
+        }
+        edgeFade.fit(words.bounds.size, strip: fadeStrip, covered: footShowing, animated: animated)
+    }
+
+    /// Sings larger in a wider column of the player, and as ever in the window's inspector.
+    private func fitTextSize() {
+        guard onStage else { return }
+        let size = PlayerStage.lyricSize(columnWidth: view.bounds.width)
+        guard size != textSize, view.bounds.width > 1 else { return }
+        textSize = size
+        linesStack.spacing = lineSpacing
+        for line in lineViews { line.setTextSize(size) }
+        plainTextView.attributedStringValue = Self.untimedWords(plainTextView.stringValue, size: plainSize)
+    }
+
+    private var lineSpacing: CGFloat { onStage ? (textSize * 0.72).rounded() : 14 }
+    private var plainSize: CGFloat { onStage ? min(max((textSize * 0.62).rounded(), 15), 24) : 15 }
 
     isolated deinit {
         NotificationCenter.default.removeObserver(self)
@@ -286,23 +376,14 @@ final class LyricsPanelViewController: NSViewController {
         cancelScroll()
     }
 
-    /// Re-evaluates the active line and advances the follow spring every frame
-    /// rather than on the player's quarter-second tick — a line change is only
-    /// ever a frame late, and the scroll is a glide instead of a series of hops.
+    /// Asks the clock for the active line every frame rather than on the player's quarter-second tick, so a line change
+    /// is only ever a frame late.
     @objc private func step() {
-        let now = CACurrentMediaTime()
-        let previous = lastFrameTime
-        lastFrameTime = now
-        let delta = previous == 0 ? Self.maxFrameDelta : min(max(now - previous, 0), Self.maxFrameDelta)
-
         if player.isPlaying || needsLineRefresh {
             needsLineRefresh = false
             updateLitLines(at: player.currentTime + Self.lyricLead)
         }
-        advanceScroll(by: CGFloat(delta))
-        if !player.isPlaying, scrollTarget == nil {
-            stopDisplayLink()
-        }
+        if !player.isPlaying { stopDisplayLink() }
     }
 
     /// Lights the lines the clock is on and moves the fill inside them. The
@@ -315,9 +396,10 @@ final class LyricsPanelViewController: NSViewController {
         let lit = document.highlighted(at: time)
         if primary != currentLineIndex || lit != litLines {
             let moved = primary != currentLineIndex
+            let before = litLines
             currentLineIndex = primary
             litLines = lit
-            applyLineStyles(animated: true)
+            applyLineStyles(animated: true, from: before)
             if moved { followCurrentLine() }
         }
         for index in lit where index < lineViews.count {
@@ -335,11 +417,10 @@ final class LyricsPanelViewController: NSViewController {
         syncDisplayLink()
     }
 
-    /// The link runs only while there is something to animate: a hidden or
-    /// paused panel with a settled scroll costs nothing.
+    /// The link runs only while there is something to light: a hidden or paused panel costs nothing.
     private func syncDisplayLink() {
         let wanted = isActive && document.hasSynced && view.window != nil
-            && (player.isPlaying || scrollTarget != nil || needsLineRefresh)
+            && (player.isPlaying || needsLineRefresh)
         if wanted {
             startDisplayLink()
         } else {
@@ -354,7 +435,6 @@ final class LyricsPanelViewController: NSViewController {
     /// and live resize too.
     private func startDisplayLink() {
         guard ticker == nil else { return }
-        lastFrameTime = 0
         let timer = Timer(timeInterval: Self.frameInterval, target: self, selector: #selector(step), userInfo: nil, repeats: true)
         timer.tolerance = Self.frameInterval / 4
         RunLoop.main.add(timer, forMode: .common)
@@ -429,12 +509,13 @@ final class LyricsPanelViewController: NSViewController {
             timingButton.isHidden = false
             showTimingNote(for: found.document)
             buildLineViews()
+            onWordsChange?()
             progressChanged()
             return
         }
         if let plain = found.document.plain, !plain.isEmpty {
             hideState()
-            plainTextView.attributedStringValue = Self.untimedWords(plain)
+            plainTextView.attributedStringValue = Self.untimedWords(plain, size: plainSize)
             plainTextView.isHidden = false
             shareableLyrics = found
             shareButton.isHidden = false
@@ -457,8 +538,10 @@ final class LyricsPanelViewController: NSViewController {
 
     private func buildLineViews() {
         clearLines()
+        linesStack.spacing = lineSpacing
         for (index, line) in document.lines.enumerated() {
             let lineView: LyricRowView = line.isInterlude ? InterludeLineView() : LyricLineView(line: line)
+            if onStage { lineView.setTextSize(textSize) }
             lineView.onClick = { [weak self] in
                 guard let self, index < self.document.lines.count else { return }
                 let start = self.document.lines[index].start + (self.lyrics?.offsetSeconds ?? 0)
@@ -469,7 +552,7 @@ final class LyricsPanelViewController: NSViewController {
             }
             lineView.contextMenuProvider = { [weak self] in self?.lineMenu(forLine: index) }
             linesStack.addArrangedSubview(lineView)
-            lineView.widthAnchor.constraint(equalTo: linesStack.widthAnchor, constant: -40).isActive = true
+            lineView.widthAnchor.constraint(equalTo: linesStack.widthAnchor, constant: -2 * sideInset).isActive = true
             lineViews.append(lineView)
         }
         applyLineStyles(animated: false)
@@ -561,13 +644,15 @@ final class LyricsPanelViewController: NSViewController {
         lineViews = []
     }
 
-    private func applyLineStyles(animated: Bool) {
+    /// Restyles the lines whose turn came or went, and every line of a song that has just been laid out.
+    private func applyLineStyles(animated: Bool, from before: [Int]? = nil) {
+        let changed = before.map { Set($0).symmetricDifference(litLines) } ?? Set(lineViews.indices)
         let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         let apply = {
-            for (index, lineView) in self.lineViews.enumerated() {
+            for index in changed where index < self.lineViews.count {
                 let lit = self.litLines.contains(index)
-                lineView.setCurrent(lit, reduceMotion: reduceMotion)
-                if !lit { lineView.clearProgress() }
+                self.lineViews[index].setCurrent(lit, reduceMotion: reduceMotion)
+                if !lit { self.lineViews[index].clearProgress() }
             }
         }
         guard animated, !reduceMotion else {
@@ -582,49 +667,37 @@ final class LyricsPanelViewController: NSViewController {
         }
     }
 
-    /// Aims the follow spring at the active line. The target comes from the
-    /// line's real geometry, so wrapped lines don't drift it out of step, and
-    /// retargeting mid-flight keeps the current velocity — consecutive lines
-    /// read as one continuous glide rather than a restart each time.
-    private func followCurrentLine() {
-        guard currentLineIndex >= 0, currentLineIndex < lineViews.count else { return }
-        guard Date().timeIntervalSince(lastUserScroll) > 3 else { return }
+    /// Where the list scrolls to for the active line to stand at its place. It comes from the line's real geometry, so
+    /// wrapped lines don't drift it out of step.
+    private var currentLineOffset: CGFloat? {
+        guard currentLineIndex >= 0, currentLineIndex < lineViews.count else { return nil }
         let line = lineViews[currentLineIndex]
-        let frame = line.convert(line.bounds, to: documentView)
-        let viewport = scrollView.contentView.bounds.height
-        guard viewport > 1 else { return }
-        let target = frame.midY - viewport * Self.activeLineAnchor
-        scrollTarget = min(max(target, 0), maxScrollOffset)
-        if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
-            settleScroll(at: scrollTarget ?? 0)
-        } else {
-            syncDisplayLink()
-        }
+        guard scrollView.contentView.bounds.height > 1 else { return nil }
+        return min(max(line.convert(line.bounds, to: documentView).midY - anchorLine, 0), maxScrollOffset)
     }
 
-    /// One frame of a critically damped spring toward the aimed-at offset.
-    private func advanceScroll(by delta: CGFloat) {
-        guard let target = scrollTarget else { return }
-        let value = scrollView.contentView.bounds.origin.y
-        let distance = target - value
-        if abs(distance) < 0.5, abs(scrollVelocity) < 4 {
-            settleScroll(at: target)
-            return
-        }
-        let response = Self.scrollResponse
-        scrollVelocity += (response * response * distance - 2 * response * scrollVelocity) * delta
-        scrollTo(value + scrollVelocity * delta)
+    /// Glides the active line to its place. The list stands there at once and the window server draws the way, at the
+    /// display's own rate and whatever the main thread is doing; a line that follows before the last has settled adds
+    /// its own way to what is left of it, so a run of lines reads as one glide.
+    private func followCurrentLine() {
+        guard Date().timeIntervalSince(lastUserScroll) > 3, let target = currentLineOffset else { return }
+        let way = scrollView.contentView.bounds.origin.y - target
+        guard abs(way) > 0.5 else { return }
+        scrollTo(target)
+        guard !PlayerMotion.isReduced, let layer = scrollView.contentView.layer else { return }
+        PlayerMotion.settle(layer, "bounds.origin.y", from: way, to: 0)
     }
 
-    private func settleScroll(at offset: CGFloat) {
-        scrollTo(offset)
-        scrollTarget = nil
-        scrollVelocity = 0
-    }
-
+    /// Stops the glide where it is on screen, for a hand that takes the list over.
     private func cancelScroll() {
-        scrollTarget = nil
-        scrollVelocity = 0
+        guard let layer = scrollView.contentView.layer, layer.animationKeys()?.isEmpty == false else { return }
+        let shown = layer.presentation()?.bounds.origin.y
+        stopGlide()
+        if let shown { scrollTo(min(max(shown, 0), maxScrollOffset)) }
+    }
+
+    private func stopGlide() {
+        scrollView.contentView.layer?.removeAllAnimations()
     }
 
     private func scrollTo(_ offset: CGFloat) {
@@ -639,19 +712,19 @@ final class LyricsPanelViewController: NSViewController {
     }
 
     /// Words nobody timed, with every line set apart from the wrapped rest of the one before.
-    private static func untimedWords(_ words: String) -> NSAttributedString {
+    private static func untimedWords(_ words: String, size: CGFloat) -> NSAttributedString {
         let paragraph = NSParagraphStyle.endingLinesLikeALabel()
         paragraph.lineSpacing = 3
         paragraph.paragraphSpacing = 11
         return NSAttributedString(string: words, attributes: [
-            .font: NSFont.systemFont(ofSize: 15, weight: .medium),
+            .font: NSFont.systemFont(ofSize: size, weight: .medium),
             .foregroundColor: NSColor.labelColor,
             .paragraphStyle: paragraph,
         ])
     }
 
     private func scrollToTop() {
-        cancelScroll()
+        stopGlide()
         scrollTo(0)
     }
 
@@ -752,8 +825,9 @@ final class LyricsPanelViewController: NSViewController {
         document = LyricsDocument()
         lyrics = nil
         litLines = []
-        cancelScroll()
+        stopGlide()
         stopDisplayLink()
+        onWordsChange?()
         plainTextView.isHidden = true
         stateTitle.stringValue = words?.title ?? ""
         stateTitle.isHidden = words == nil
@@ -768,6 +842,7 @@ final class LyricsPanelViewController: NSViewController {
     }
 
     private func hideState() {
+        defer { view.needsLayout = true }
         retryButton.isHidden = true
         stateTitle.isHidden = true
         stateLabel.isHidden = true

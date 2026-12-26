@@ -23,46 +23,33 @@ extension NowPlayingViewController {
         root.onAppearanceChange = { [weak self] in self?.applyBackdropTone() }
 
         let center = buildCenterColumn()
-        buildColumn(lyricsColumn, hosting: lyricsPanel, title: String(localized: "Lyrics"))
-        buildColumn(queueColumn, hosting: queuePanel, title: String(localized: "Up Next"))
+        buildOpenColumn(lyricsColumn, hosting: lyricsPanel)
+        buildOpenColumn(queueColumn, hosting: queuePanel)
         buildColumn(notesColumn, hosting: notesPanel, title: BehindTheSongCopy.sectionTitle)
         lyricsColumn.isHidden = !lyricsShown
         queueColumn.isHidden = !queueShown
         notesColumn.isHidden = !notesShown
 
-        let body = NSStackView(views: [lyricsColumn, center, notesColumn, queueColumn])
-        self.body = body
-        body.orientation = .horizontal
-        body.distribution = .fill
-        body.spacing = 16
-        body.alignment = .centerY
-        body.translatesAutoresizingMaskIntoConstraints = false
-        root.addSubview(body)
-        center.setContentHuggingPriority(.init(1), for: .horizontal)
-        body.setHuggingPriority(.init(1), for: .vertical)
-        body.setContentHuggingPriority(.init(1), for: .vertical)
-        body.setContentCompressionResistancePriority(.init(1), for: .vertical)
-        lyricsWidthConstraint = lyricsColumn.widthAnchor.constraint(equalTo: center.widthAnchor)
-        queueWidthConstraint = queueColumn.widthAnchor.constraint(equalTo: center.widthAnchor)
-        notesWidthConstraint = notesColumn.widthAnchor.constraint(equalTo: center.widthAnchor)
-        lyricsWidthConstraint?.isActive = lyricsShown
-        queueWidthConstraint?.isActive = queueShown
-        notesWidthConstraint?.isActive = notesShown
-        applyColumnOrder()
-        for column in [lyricsColumn, center, notesColumn, queueColumn] {
-            NSLayoutConstraint.activate([
-                column.topAnchor.constraint(equalTo: body.topAnchor),
-                column.bottomAnchor.constraint(equalTo: body.bottomAnchor),
-            ])
-        }
+        stage = PlayerColumnsView(parts: .init(lyrics: lyricsColumn, cover: center, notes: notesColumn, queue: queueColumn))
+        stage.wantsLayer = true
+        stage.translatesAutoresizingMaskIntoConstraints = false
+        syncStage()
+        root.addSubview(stage)
 
         let header = buildHeader()
         header.translatesAutoresizingMaskIntoConstraints = false
+        header.wantsLayer = true
         root.addSubview(header)
+        headerView = header
 
         let dock = buildTransportDock()
         dock.translatesAutoresizingMaskIntoConstraints = false
+        dock.wantsLayer = true
         root.addSubview(dock)
+        dockView = dock
+        stage.footRoom = Self.dockHeight + Self.dockFoot + Self.dockGap
+        lyricsPanel.setFoot(rest: stage.footRoom, showing: stage.footRoom, animated: false)
+        queuePanel.setFoot(rest: stage.footRoom, showing: stage.footRoom, animated: false)
 
         NSLayoutConstraint.activate([
             backdrop.topAnchor.constraint(equalTo: root.topAnchor),
@@ -79,13 +66,13 @@ extension NowPlayingViewController {
             header.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -24),
             header.heightAnchor.constraint(equalToConstant: 36),
 
-            body.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 14),
-            body.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 32),
-            body.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -32),
-            body.bottomAnchor.constraint(equalTo: dock.topAnchor, constant: -18),
+            stage.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 12),
+            stage.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 32),
+            stage.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -32),
+            stage.bottomAnchor.constraint(equalTo: root.bottomAnchor),
 
             dock.centerXAnchor.constraint(equalTo: root.centerXAnchor),
-            dock.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -20),
+            dock.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -Self.dockFoot),
             dock.widthAnchor.constraint(lessThanOrEqualTo: root.widthAnchor, constant: -64),
             dock.widthAnchor.constraint(lessThanOrEqualToConstant: 920),
             dock.widthAnchor.constraint(equalTo: root.widthAnchor, constant: -64).with(priority: .defaultHigh),
@@ -161,34 +148,26 @@ extension NowPlayingViewController {
         transportRow.setCustomSpacing(28, after: forwardFifteenButton)
         transportRow.keepPlaybackOrder()
 
-        let transportContainer = centeredRow(transportRow)
-        let volumeContainer = centeredRow(buildVolumeRow())
-
-        let stack = NSStackView(views: [timeline, transportContainer, volumeContainer])
-        stack.orientation = .vertical
-        stack.alignment = .centerX
-        stack.spacing = 12
-        stack.setHuggingPriority(.defaultLow, for: .horizontal)
-        let stackHeight = stack.fittingSize.height
-        let padding = NSEdgeInsets(top: 18, left: 28, bottom: 18, right: 28)
-
+        let volumeRow = buildVolumeRow()
         let pad = NSView()
-        pad.translatesAutoresizingMaskIntoConstraints = false
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        pad.addSubview(stack)
+        for part in [timeline, transportRow, volumeRow] {
+            part.translatesAutoresizingMaskIntoConstraints = false
+            pad.addSubview(part)
+        }
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: pad.topAnchor, constant: padding.top),
-            stack.leadingAnchor.constraint(equalTo: pad.leadingAnchor, constant: padding.left),
-            stack.trailingAnchor.constraint(equalTo: pad.trailingAnchor, constant: -padding.right),
-            stack.bottomAnchor.constraint(equalTo: pad.bottomAnchor, constant: -padding.bottom),
-            timeline.widthAnchor.constraint(equalTo: stack.widthAnchor),
-            transportContainer.widthAnchor.constraint(equalTo: stack.widthAnchor),
-            volumeContainer.widthAnchor.constraint(equalTo: stack.widthAnchor),
+            timeline.topAnchor.constraint(equalTo: pad.topAnchor, constant: 12),
+            timeline.leadingAnchor.constraint(equalTo: pad.leadingAnchor, constant: 22),
+            timeline.trailingAnchor.constraint(equalTo: pad.trailingAnchor, constant: -22),
             scrubber.widthAnchor.constraint(greaterThanOrEqualToConstant: 280),
             scrubber.heightAnchor.constraint(equalToConstant: 26),
+            transportRow.centerXAnchor.constraint(equalTo: pad.centerXAnchor),
+            transportRow.bottomAnchor.constraint(equalTo: pad.bottomAnchor, constant: -8),
+            volumeRow.centerYAnchor.constraint(equalTo: transportRow.centerYAnchor),
+            volumeRow.trailingAnchor.constraint(equalTo: pad.trailingAnchor, constant: -26),
+            volumeRow.leadingAnchor.constraint(greaterThanOrEqualTo: transportRow.trailingAnchor, constant: 12),
         ])
 
-        let glass = MacLiquidGlass.surface(hosting: pad, cornerRadius: 26)
+        let glass = MacLiquidGlass.surface(hosting: pad, cornerRadius: 28)
         glass.translatesAutoresizingMaskIntoConstraints = false
 
         let dock = NSView()
@@ -199,24 +178,16 @@ extension NowPlayingViewController {
             glass.leadingAnchor.constraint(equalTo: dock.leadingAnchor),
             glass.trailingAnchor.constraint(equalTo: dock.trailingAnchor),
             glass.bottomAnchor.constraint(equalTo: dock.bottomAnchor),
-            dock.heightAnchor.constraint(equalToConstant: stackHeight + padding.top + padding.bottom),
+            dock.heightAnchor.constraint(equalToConstant: Self.dockHeight),
         ])
         return dock
     }
 
-    func centeredRow(_ content: NSView) -> NSView {
-        let container = NSView()
-        content.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(content)
-        NSLayoutConstraint.activate([
-            content.topAnchor.constraint(equalTo: container.topAnchor),
-            content.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-            content.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-            content.leadingAnchor.constraint(greaterThanOrEqualTo: container.leadingAnchor),
-            content.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor),
-        ])
-        return container
-    }
+    /// The controls stand in two rows: the timeline over the transport, with the volume at the transport's end.
+    static let dockHeight: CGFloat = 108
+    /// The room under the controls, and between them and what stands over them.
+    static let dockFoot: CGFloat = 18
+    static let dockGap: CGFloat = 14
 
     func buildVolumeRow() -> NSView {
         volumeButton = TransportButton(
@@ -228,7 +199,7 @@ extension NowPlayingViewController {
 
         volumeSlider.minValue = 0
         volumeSlider.maxValue = 1
-        volumeSlider.controlSize = .large
+        volumeSlider.controlSize = .regular
         volumeSlider.trackFillColor = .labelColor
         volumeSlider.isContinuous = true
         volumeSlider.target = self
@@ -236,7 +207,7 @@ extension NowPlayingViewController {
         volumeSlider.toolTip = String(localized: "Volume")
         volumeSlider.setAccessibilityLabel(String(localized: "Volume"))
         volumeSlider.translatesAutoresizingMaskIntoConstraints = false
-        volumeSlider.widthAnchor.constraint(equalToConstant: 190).isActive = true
+        volumeSlider.widthAnchor.constraint(equalToConstant: 118).isActive = true
         volumeSlider.heightAnchor.constraint(equalToConstant: 30).isActive = true
 
         volumeLabel.font = .monospacedDigitSystemFont(ofSize: 10.5, weight: .medium)
@@ -244,11 +215,12 @@ extension NowPlayingViewController {
         volumeLabel.alignment = .trailing
         volumeLabel.setContentHuggingPriority(.required, for: .horizontal)
         volumeLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
-        volumeLabel.widthAnchor.constraint(equalToConstant: 40).isActive = true
+        volumeLabel.widthAnchor.constraint(equalToConstant: 36).isActive = true
 
-        let row = NSStackView(views: [volumeButton, volumeSlider, volumeLabel])
+        volumeLabel.alphaValue = 0
+        let row = NSStackView(views: [volumeLabel, volumeButton, volumeSlider])
         row.orientation = .horizontal
-        row.spacing = 8
+        row.spacing = 4
         row.alignment = .centerY
         refreshVolume()
         return row

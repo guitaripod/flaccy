@@ -60,25 +60,18 @@ extension NowPlayingViewController {
         laptopFoldBottomConstraint = nil
         artworkGroupTrailing.isActive = true
         artworkGroupTop.isActive = mode != .landscape
+        placeCompactHeader()
         placeInfoBlock(inControls: mode == .landscape)
         placeSecondaryControls(withArtwork: isFocusMode(mode))
-        infoBlock.isHidden = mode == .landscape && centerState != .artwork
+        infoBlock.isHidden = mode == .landscape && pagesNameTheSong && centerState != .artwork
+        placeSkips(for: mode)
         portraitMediaTop = nil
-        stateContentBottom = nil
-        stateContentFloor = nil
-        var spare: [NSLayoutConstraint] = []
         switch mode {
         case .portrait:
             let mediaTop = centerContainer.topAnchor.constraint(equalTo: safe.topAnchor, constant: Self.portraitMediaInset)
             portraitMediaTop = mediaTop
             let coverCap = artworkContainer.heightAnchor.constraint(lessThanOrEqualToConstant: view.bounds.height)
             portraitCoverCap = coverCap
-            let contentBottom = stateContentContainer.bottomAnchor.constraint(equalTo: centerContainer.bottomAnchor)
-            let contentFloor = stateContentContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-            stateContentBottom = contentBottom
-            stateContentFloor = contentFloor
-            let reachesFloor = notesTakeColumn && (centerState == .notes || stateChildController === behindTheSong.controller)
-            spare = [reachesFloor ? contentBottom : contentFloor]
             constraints = [
                 mediaTop,
                 coverCap,
@@ -99,7 +92,9 @@ extension NowPlayingViewController {
                 stateContentContainer.leadingAnchor.constraint(equalTo: portraitColumn.leadingAnchor, constant: -columnMargin),
                 stateContentContainer.trailingAnchor.constraint(equalTo: portraitColumn.trailingAnchor, constant: columnMargin),
                 stateContentContainer.topAnchor.constraint(equalTo: compactHeader.bottomAnchor, constant: 10),
-                reachesFloor ? contentFloor : contentBottom,
+                stateContentContainer.bottomAnchor.constraint(
+                    equalTo: pagesTakeColumn ? view.bottomAnchor : centerContainer.bottomAnchor
+                ),
             ] + columnQueueStrip()
         case .landscape:
             let controlsFillRegion = bottomControls.widthAnchor.constraint(equalTo: landscapeControlsRegion.widthAnchor)
@@ -121,7 +116,9 @@ extension NowPlayingViewController {
                 artworkGroup.topAnchor.constraint(greaterThanOrEqualTo: centerContainer.topAnchor),
                 stateContentContainer.leadingAnchor.constraint(equalTo: centerContainer.leadingAnchor),
                 stateContentContainer.trailingAnchor.constraint(equalTo: centerContainer.trailingAnchor),
-                stateContentContainer.topAnchor.constraint(equalTo: compactHeader.bottomAnchor, constant: 10),
+                pagesNameTheSong
+                    ? stateContentContainer.topAnchor.constraint(equalTo: compactHeader.bottomAnchor, constant: 10)
+                    : stateContentContainer.topAnchor.constraint(equalTo: centerContainer.topAnchor),
                 stateContentContainer.bottomAnchor.constraint(equalTo: centerContainer.bottomAnchor),
             ]
         case .laptop:
@@ -186,40 +183,29 @@ extension NowPlayingViewController {
         }
         applyControlFit(for: mode)
         NSLayoutConstraint.activate(constraints)
-        modeConstraints = constraints + spare
+        modeConstraints = constraints
         refreshCenterVisibility()
-    }
-
-    /// Lets the middle of the single column reach the foot of the screen while Behind the Song has the player to
-    /// itself, and ends it over the controls again for everything else.
-    func setNotesFloor(_ reaches: Bool) {
-        guard let floor = stateContentFloor, let bottom = stateContentBottom, floor.isActive != reaches else { return }
-        if reaches {
-            bottom.isActive = false
-            floor.isActive = true
-        } else {
-            floor.isActive = false
-            bottom.isActive = true
-        }
-        view.layoutIfNeeded()
+        if hasAppliedInitialState { setupAccessibilityOrder() }
     }
 
     /// Whether the controls have stepped aside for Behind the Song, which then has the whole player under the compact
     /// header, with play and pause kept in the header.
     var controlsStepAside: Bool {
-        centerState == .notes && notesTakeColumn
+        centerState == .notes && pagesTakeColumn
     }
 
-    /// Shows the controls, or hides them for Behind the Song, along with the header's own play and pause, without
+    /// Shows every control, or hides them for Behind the Song, along with the header's own play and pause, without
     /// animating.
     func applyControlsStepAside(_ aside: Bool) {
-        bottomControls.alpha = aside ? 0 : 1
-        bottomControls.transform = aside ? CGAffineTransform(translationX: 0, y: Self.controlsStepAsideDrop) : .identity
+        drawControls(at: 0, handle: 0)
+        wakeArea.isHidden = true
         bottomControls.isUserInteractionEnabled = !aside
         bottomControls.accessibilityElementsHidden = aside
-        compactPlayButton.isHidden = !aside
-        compactChevron.isHidden = aside
-        compactRowTrailing?.constant = aside ? -44 : 0
+        guard aside else { return }
+        bottomControls.layer.opacity = 0
+        bottomControls.transform = CGAffineTransform(translationX: 0, y: Self.controlsStepAsideDrop)
+        compactPlayButton.alpha = 1
+        compactChevron.alpha = 0
     }
 
     /// How far the controls sink as they step aside for Behind the Song.
@@ -279,14 +265,13 @@ extension NowPlayingViewController {
         let split = AdaptiveLayout.landscapeSplit(size: view.bounds.size)
         appliedLandscapeSplit = split
         landscapeControlsWidth = nil
+        landscapeCentreShare = nil
         let width: [NSLayoutConstraint]
         switch split {
         case .proportional:
-            width = [
-                centerContainer.widthAnchor.constraint(
-                    equalTo: safe.widthAnchor, multiplier: centerState == .artwork ? 0.36 : 0.5
-                ),
-            ]
+            let share = landscapeShare(in: safe)
+            landscapeCentreShare = share
+            width = [share]
         case .sideColumn(let controlsWidth):
             let preferredWidth = landscapeControlsRegion.widthAnchor.constraint(equalToConstant: controlsWidth)
             preferredWidth.priority = .defaultHigh
@@ -308,6 +293,48 @@ extension NowPlayingViewController {
             landscapeControlsRegion.trailingAnchor.constraint(equalTo: centerContainer.leadingAnchor, constant: -28),
             landscapeControlsRegion.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: 28),
         ]
+    }
+
+    private func landscapeShare(in safe: UILayoutGuide) -> NSLayoutConstraint {
+        centerContainer.widthAnchor.constraint(equalTo: safe.widthAnchor, multiplier: centerState == .artwork ? 0.36 : Self.landscapePageShare)
+    }
+
+    /// Takes both 15-second skips away where a page leaves the controls no room for five buttons, as on the iPhone Duo's cover
+    /// screen on its side: squeezed, the row dropped the one back and pressed the one forward against Next. The scrubber
+    /// over them still goes anywhere in the song.
+    func placeSkips(for mode: AdaptiveLayout.PlayerLayout) {
+        let sideMargins: CGFloat = 28 * 3
+        let besidePage = view.safeAreaLayoutGuide.layoutFrame.width * (1 - Self.landscapePageShare) - sideMargins
+        let hides = mode == .landscape && centerState != .artwork && pagesNameTheSong && besidePage < Self.fullTransportWidth
+        for skip in [skipBackButton, skipForwardButton] where skip.isHidden != hides { skip.isHidden = hides }
+    }
+
+    /// The narrowest the five transport buttons stand apart in.
+    private static let fullTransportWidth: CGFloat = 270
+    private static let landscapePageShare: CGFloat = 0.5
+
+    /// On a phone on its side a page takes more of the width than the cover does and the title leaves the controls for the
+    /// header, both with the crossfade. Nothing moves on an iPad.
+    func followCentreInLandscape() {
+        guard let share = landscapeCentreShare else { return }
+        let next = landscapeShare(in: view.safeAreaLayoutGuide)
+        share.isActive = false
+        next.isActive = true
+        modeConstraints = modeConstraints.filter { $0 !== share } + [next]
+        landscapeCentreShare = next
+        let hideInfoBlock = { [self] in
+            let hides = centerState != .artwork
+            if infoBlock.isHidden != hides { infoBlock.isHidden = hides }
+            placeSkips(for: layoutMode)
+        }
+        guard hasAppliedInitialState, pagesAreAwake, !UIAccessibility.isReduceMotionEnabled else {
+            hideInfoBlock()
+            return
+        }
+        UIViewPropertyAnimator(duration: Self.crossfade, dampingRatio: 0.84) { [self] in
+            hideInfoBlock()
+            view.layoutIfNeeded()
+        }.startAnimation()
     }
 
     /// Gives the cover of the single column the room the title block and the
@@ -471,21 +498,29 @@ extension NowPlayingViewController {
 
     var isFocusLayout: Bool { isFocusMode(layoutMode) }
 
+    /// Whether a page stands under a header with the song in it. An iPad on its side has room for the title with the
+    /// controls whatever is beside them, so there the page has the whole height.
+    var pagesNameTheSong: Bool {
+        guard layoutMode == .landscape, case .sideColumn = AdaptiveLayout.landscapeSplit(size: view.bounds.size) else { return true }
+        return false
+    }
+
     /// Re-applies which center pieces show for the current state and pose
     /// without animating: in focus the artwork stays on the left whatever the
     /// state, and lyrics or the queue fill the right half.
     func refreshCenterVisibility() {
-        settleNotesMoveAtOnce()
-        applyControlsStepAside(controlsStepAside)
+        settleMovesAtOnce()
+        applyControlsPose()
+        laptopQueueHost.alpha = 1
         let showsArtwork = centerState == .artwork
         let keepsArtwork = showsArtwork || isFocusLayout
         artworkGroup.alpha = keepsArtwork ? 1 : 0
         artworkGroup.transform = .identity
-        compactHeader.alpha = keepsArtwork ? 0 : 1
+        compactHeader.alpha = keepsArtwork || !pagesNameTheSong ? 0 : 1
         stateContentContainer.alpha = showsArtwork ? 0 : 1
         stateContentContainer.transform = .identity
         artworkGroup.isUserInteractionEnabled = keepsArtwork
-        compactHeader.isUserInteractionEnabled = !keepsArtwork
+        compactHeader.isUserInteractionEnabled = !keepsArtwork && pagesNameTheSong
         stateContentContainer.isUserInteractionEnabled = !showsArtwork
         stateContentContainer.accessibilityElementsHidden = showsArtwork
     }
@@ -544,6 +579,16 @@ extension NowPlayingViewController {
             : (compact ? .init(740) : .init(999))
         applyControlSpacing(compact: compact)
     }
+
+    /// In the iPad's column the header stands in line with the column's own two buttons and ends before them, or its play
+    /// button lies under theirs.
+    private func placeCompactHeader() {
+        compactHeaderTop.constant = isColumnPane ? -Self.portraitMediaInset : 0
+        compactHeaderTrailing.constant = isColumnPane ? columnMargin - Self.columnButtonsRoom : 0
+    }
+
+    /// How much of the column's top corner its own buttons take, with a gap before them.
+    private static let columnButtonsRoom: CGFloat = 12 + 2 * 36 + 8 + 10
 
     var columnMargin: CGFloat {
         isColumnPane ? 20 : 28

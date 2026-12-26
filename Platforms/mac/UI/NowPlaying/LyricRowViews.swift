@@ -13,6 +13,7 @@ protocol LyricRowView: NSView {
     func setCurrent(_ current: Bool, reduceMotion: Bool)
     func show(_ line: LyricsLine, time: TimeInterval)
     func clearProgress()
+    func setTextSize(_ size: CGFloat)
 }
 
 extension LyricRowView {
@@ -35,6 +36,7 @@ extension LyricRowView {
 private final class LyricWipeView: NSView {
 
     private var layoutCache: LyricWipeLayout?
+    private var picture: LyricWipePicture?
     private var edge: LyricWipeEdge = .nothing
     private var text = ""
     private var words: [LyricsWord] = []
@@ -44,6 +46,7 @@ private final class LyricWipeView: NSView {
 
     override init(frame: NSRect) {
         super.init(frame: frame)
+        wantsLayer = true
         isHidden = true
     }
 
@@ -55,7 +58,7 @@ private final class LyricWipeView: NSView {
         self.text = text
         self.words = words
         self.font = font
-        layoutCache = nil
+        forget()
         edge = .nothing
     }
 
@@ -70,22 +73,35 @@ private final class LyricWipeView: NSView {
         if isHidden || next != edge {
             edge = next
             isHidden = false
-            needsDisplay = true
+            picture?.show(edge)
         }
     }
 
     override func layout() {
         super.layout()
-        if let layoutCache, !layoutCache.fits(line.size) {
-            self.layoutCache = nil
-            needsDisplay = true
-        }
+        guard let layoutCache, !layoutCache.fits(line.size) else { return }
+        repaint()
     }
 
-    override func draw(_ dirtyRect: NSRect) {
-        guard let context = NSGraphicsContext.current?.cgContext, let layout = currentLayout() else { return }
-        context.translateBy(x: line.minX, y: line.minY)
-        layout.draw(edge: edge, in: context)
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        repaint()
+    }
+
+    override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        repaint()
+    }
+
+    private func repaint() {
+        forget()
+        if !isHidden, currentLayout() != nil { picture?.show(edge) }
+    }
+
+    private func forget() {
+        picture?.layer.removeFromSuperlayer()
+        picture = nil
+        layoutCache = nil
     }
 
     /// The label's text in this view.
@@ -93,15 +109,22 @@ private final class LyricWipeView: NSView {
         bounds.insetBy(dx: LyricWipeLayout.bleed, dy: LyricWipeLayout.bleed)
     }
 
+    /// The label's own colour lets a little of the backdrop through, so what is still to be sung takes more of it than on
+    /// the iPhone to stand as bright.
+    private static let unsung: CGFloat = 0.47
+
     private func currentLayout() -> LyricWipeLayout? {
         if let layoutCache { return layoutCache }
         guard bounds.width > LyricWipeLayout.bleed * 2 + 1 else { return nil }
-        let built = LyricWipeLayout(
-            text: text, words: words, font: font, size: line.size,
-            bright: .labelColor, dim: NSColor.labelColor.withAlphaComponent(0.4)
-        )
-        layoutCache = built
-        return built
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            let built = LyricWipeLayout(text: text, words: words, font: font, size: line.size, color: .labelColor)
+            let picture = LyricWipePicture(built, scale: window?.backingScaleFactor ?? 2, unsung: Self.unsung)
+            picture.layer.frame = line
+            layer?.addSublayer(picture.layer)
+            layoutCache = built
+            self.picture = picture
+        }
+        return layoutCache
     }
 }
 
@@ -112,20 +135,22 @@ final class LyricLineView: NSView, LyricRowView {
     var onClick: (() -> Void)?
     var contextMenuProvider: (() -> NSMenu?)?
 
+    private let line: LyricsLine
     private let label = NSTextField(wrappingLabelWithString: "")
     private let wipeView = LyricWipeView()
+    private var scale: CGFloat = 1
 
     init(line: LyricsLine) {
+        self.line = line
         super.init(frame: .zero)
         wantsLayer = true
         label.stringValue = line.text
-        label.font = .systemFont(ofSize: line.background ? 15 : 17, weight: line.background ? .semibold : .bold)
         label.textColor = .labelColor
         label.isSelectable = false
         label.translatesAutoresizingMaskIntoConstraints = false
         addSubview(label)
         addSubview(wipeView)
-        wipeView.configure(text: line.text, words: line.words, font: label.font ?? .systemFont(ofSize: 17))
+        setTextSize(17)
         NSLayoutConstraint.activate([
             label.topAnchor.constraint(equalTo: topAnchor),
             label.leadingAnchor.constraint(equalTo: leadingAnchor),
@@ -141,22 +166,47 @@ final class LyricLineView: NSView, LyricRowView {
 
     override func layout() {
         super.layout()
-        let textRect = label.cell?.titleRect(forBounds: label.bounds) ?? label.bounds
+        let textRect = (label.cell?.titleRect(forBounds: label.bounds) ?? label.bounds).insetBy(dx: Self.cellPadding, dy: 0)
         wipeView.frame = CGRect(
             x: label.frame.minX + textRect.minX, y: label.frame.minY,
             width: textRect.width, height: label.frame.height
         ).insetBy(dx: -LyricWipeLayout.bleed, dy: -LyricWipeLayout.bleed)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        pose()
+        CATransaction.commit()
     }
 
     func setCurrent(_ current: Bool, reduceMotion: Bool) {
         alphaValue = current ? 1 : 0.35
         speak(current: current)
+        let next: CGFloat = current || reduceMotion ? 1 : Self.restScale
+        guard next != scale else { return }
+        scale = next
+        pose()
+    }
+
+    /// How far in from its bounds a text field sets its words.
+    private static let cellPadding: CGFloat = 2
+    private static let restScale: CGFloat = 0.86
+
+    /// Draws the line at its scale from the middle of its leading edge, wherever AppKit has the layer's anchor.
+    private func pose() {
         guard let layer else { return }
-        let fromTheRight = userInterfaceLayoutDirection == .rightToLeft
-        layer.anchorPoint = CGPoint(x: fromTheRight ? 1 : 0, y: 0.5)
-        layer.position = CGPoint(x: fromTheRight ? frame.maxX : frame.minX, y: frame.midY)
-        let scale: CGFloat = current || reduceMotion ? 1 : 0.86
-        layer.setAffineTransform(CGAffineTransform(scaleX: scale, y: scale))
+        let anchor = layer.anchorPoint
+        let held = CGPoint(x: userInterfaceLayoutDirection == .rightToLeft ? bounds.width : 0, y: bounds.height / 2)
+        let offset = CGPoint(x: held.x - anchor.x * bounds.width, y: held.y - anchor.y * bounds.height)
+        layer.setAffineTransform(
+            CGAffineTransform(translationX: offset.x * (1 - scale), y: offset.y * (1 - scale)).scaledBy(x: scale, y: scale)
+        )
+    }
+
+    func setTextSize(_ size: CGFloat) {
+        let font = NSFont.systemFont(ofSize: line.background ? (size * 0.88).rounded() : size, weight: line.background ? .semibold : .bold)
+        guard label.font != font else { return }
+        label.font = font
+        wipeView.configure(text: line.text, words: line.words, font: font)
+        needsLayout = true
     }
 
     func show(_ line: LyricsLine, time: TimeInterval) {
@@ -202,6 +252,7 @@ final class InterludeLineView: NSView, LyricRowView {
         return beat
     }
     private static let unlitAlpha: CGFloat = 0.25
+    private var beatSizes: [NSLayoutConstraint] = []
 
     init() {
         super.init(frame: .zero)
@@ -216,10 +267,8 @@ final class InterludeLineView: NSView, LyricRowView {
             stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6),
             stack.leadingAnchor.constraint(equalTo: leadingAnchor),
         ])
-        for beat in beats {
-            beat.widthAnchor.constraint(equalToConstant: 8).isActive = true
-            beat.heightAnchor.constraint(equalToConstant: 8).isActive = true
-        }
+        beatSizes = beats.flatMap { [$0.widthAnchor.constraint(equalToConstant: 8), $0.heightAnchor.constraint(equalToConstant: 8)] }
+        NSLayoutConstraint.activate(beatSizes)
         let click = NSClickGestureRecognizer(target: self, action: #selector(clicked))
         addGestureRecognizer(click)
         speakAsLine(String(localized: "Instrumental"))
@@ -246,6 +295,12 @@ final class InterludeLineView: NSView, LyricRowView {
                 }
             }
         }
+    }
+
+    func setTextSize(_ size: CGFloat) {
+        let side = (size * 0.46).rounded()
+        for constraint in beatSizes { constraint.constant = side }
+        for beat in beats { beat.layer?.themedCornerRadius = side / 2 }
     }
 
     func clearProgress() {

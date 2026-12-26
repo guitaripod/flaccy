@@ -381,6 +381,21 @@ enum AdaptiveLayout {
         return MediaClearance(rise: safeTop, leading: leading, trailing: trailing)
     }
 
+    /// The room a line of controls filling `bounds` keeps from each side so it stays clear of the occlusions it shares its
+    /// height with. Nothing for one that covers the middle, which no side step clears.
+    static func roomBeside(_ occlusions: [CGRect], in bounds: CGRect) -> (left: CGFloat, right: CGFloat) {
+        var left: CGFloat = 0
+        var right: CGFloat = 0
+        for region in occlusions where region.intersects(bounds) {
+            if region.minX > bounds.midX {
+                right = max(right, bounds.maxX - region.minX + mediaClearanceGap)
+            } else if region.maxX < bounds.midX {
+                left = max(left, region.maxX - bounds.minX + mediaClearanceGap)
+            }
+        }
+        return (left, right)
+    }
+
     enum PlayerLayout: Equatable {
         case portrait
         case landscape

@@ -25,7 +25,9 @@ final class LyricsViewController: UIViewController {
 
     /// What fades at the page's edges: the lines, timed or not, but none of the buttons over them.
     private let words = UIView()
-    private let edgeFade = LyricsEdgeFadeMask()
+    private let edgeMask = PageEdgeMask()
+    private var fittedFade: LyricsEdgeFade?
+    private var maskStrip = PageEdgeMask.topFade
     var tableView: UITableView!
     private let untimedWords = UntimedLyricsView()
     var statusLabel: UILabel!
@@ -43,6 +45,14 @@ final class LyricsViewController: UIViewController {
     var lyricsLoad: LyricsLoad?
     var isUserScrolling = false
     var scrollResumeWorkItem: DispatchWorkItem?
+    weak var host: PlayerPageHost?
+    /// Called when words arrive, or leave for another song's.
+    var onWordsChange: (() -> Void)?
+    private(set) var isShown = true
+    private(set) var textSize: CGFloat = 24
+    private var footRest: CGFloat = 0
+    private var footShowing: CGFloat = 0
+    private var statusCenter: NSLayoutConstraint?
     let lineSelectionFeedback = UIImpactFeedbackGenerator(style: .light)
     var displayLink: CADisplayLink?
     var lastFrameTime: CFTimeInterval = 0
@@ -72,7 +82,7 @@ final class LyricsViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        FlaccyLifestream.opened(.lyrics)
+        if host == nil { FlaccyLifestream.opened(.lyrics) }
         NotificationCenter.default.addObserver(
             self, selector: #selector(modelRegionDidChange), name: FlaccyModelRegion.didChangeNotification, object: nil
         )
@@ -85,6 +95,8 @@ final class LyricsViewController: UIViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        stopDisplayLink()
+        guard host == nil else { return }
         if let observer = progressObserver {
             NotificationCenter.default.removeObserver(observer)
             progressObserver = nil
@@ -93,21 +105,70 @@ final class LyricsViewController: UIViewController {
             NotificationCenter.default.removeObserver(observer)
             trackObserver = nil
         }
-        stopDisplayLink()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        syncDisplayLink()
     }
 
     /// End padding scales with the viewport so the first and last lines can
     /// reach the anchor instead of being pinned to an edge.
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        edgeFade.fit(words.bounds.size, around: words.convert(timingControls.bounds, from: timingControls))
+        fitEdgeMask()
+        fitTextSize()
         guard !document.lines.isEmpty, view.bounds.height > 1 else { return }
-        tableView.contentInset = UIEdgeInsets(
-            top: view.bounds.height * Self.activeLineAnchor,
-            left: 0,
-            bottom: view.bounds.height * (1 - Self.activeLineAnchor),
-            right: 0
-        )
+        let inset = UIEdgeInsets(top: anchorLine, left: 0, bottom: view.bounds.height - anchorLine, right: 0)
+        guard tableView.contentInset != inset else { return }
+        tableView.contentInset = inset
+        settleOnCurrentLine()
+    }
+
+    /// Where the sung line stands: a share of the page the controls leave free where they usually are, so it keeps its
+    /// place while they come and go.
+    private var anchorLine: CGFloat {
+        max(view.bounds.height - footRest, 0) * Self.activeLineAnchor
+    }
+
+    /// Draws the top of the page's mask again only when the page or the buttons over it have another size, and lays
+    /// its foot where the controls begin.
+    private func fitEdgeMask() {
+        let fade = LyricsEdgeFade(size: words.bounds.size, buttons: coveredCorner)
+        if fade != fittedFade {
+            fittedFade = fade
+            maskStrip = fade.topStrip
+            edgeMask.setTop(fade.mask(strip: maskStrip).map { UIImage(cgImage: $0) })
+        }
+        edgeMask.fit(words.bounds.size, strip: maskStrip, covered: footShowing)
+    }
+
+    /// The corner of the page the lines must not be read through: its buttons, and the iPhone Duo's clock and battery above
+    /// them where the page rises that far.
+    private var coveredCorner: CGRect? {
+        let buttons = words.convert(timingControls.bounds, from: timingControls)
+        let status = words.activeOcclusionFrames.filter { $0.minY < words.bounds.midY && $0.intersects(words.bounds) }
+        let covered = ([buttons] + status).filter { $0.width > 0 && $0.height > 0 }
+        return covered.first.map { covered.dropFirst().reduce($0) { $0.union($1) } }
+    }
+
+    /// Sings larger on a wider page.
+    private func fitTextSize() {
+        let size = PlayerPageMotion.lyricSize(pageWidth: view.bounds.width)
+        guard size != textSize else { return }
+        textSize = size
+        tableView.reloadData()
+        settleOnCurrentLine()
+    }
+
+    /// Puts the line being sung in its place at once, for a page that comes into sight or takes another shape.
+    private func settleOnCurrentLine() {
+        guard document.hasSynced, !isUserScrolling, view.bounds.height > 1 else { return }
+        updateLitLines(at: AudioPlayer.shared.currentTime + Self.lyricLead)
+        guard currentLineIndex >= 0 else { return }
+        aimScroll(atRow: currentLineIndex)
+        if let scrollTarget { tableView.contentOffset.y = scrollTarget }
+        cancelScroll()
     }
 
     @objc private func modelRegionDidChange() {
@@ -120,7 +181,10 @@ final class LyricsViewController: UIViewController {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.handleTrackChange() }
+            MainActor.assumeIsolated {
+                guard let self, self.isShown else { return }
+                self.handleTrackChange()
+            }
         }
     }
 
@@ -150,6 +214,7 @@ final class LyricsViewController: UIViewController {
         tableView.reloadData()
         untimedWords.isHidden = true
         statusLabel.isHidden = true
+        onWordsChange?()
     }
 
     func setupContent() {
@@ -160,7 +225,6 @@ final class LyricsViewController: UIViewController {
 
         NSLayoutConstraint.activate([
             spinner.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            spinner.centerYAnchor.constraint(equalTo: view.centerYAnchor),
         ])
 
         statusLabel = UILabel()
@@ -172,21 +236,26 @@ final class LyricsViewController: UIViewController {
         statusLabel.isHidden = true
         statusLabel.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(statusLabel)
+        let statusCenter = statusLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor)
+        self.statusCenter = statusCenter
 
         NSLayoutConstraint.activate([
             statusLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            statusLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            statusCenter,
             statusLabel.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 40),
             statusLabel.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -40),
         ])
 
-        words.layer.mask = edgeFade.layer
+        spinner.centerYAnchor.constraint(equalTo: statusLabel.centerYAnchor).isActive = true
+
+        words.mask = edgeMask
         words.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(words)
 
         tableView = UITableView(frame: .zero, style: .plain)
         tableView.backgroundColor = .clear
         tableView.separatorStyle = .none
+        tableView.accessibilityIdentifier = "nowplaying.lyrics"
         tableView.showsVerticalScrollIndicator = false
         tableView.delegate = self
         tableView.dataSource = self
@@ -200,7 +269,7 @@ final class LyricsViewController: UIViewController {
             words.topAnchor.constraint(equalTo: view.topAnchor),
             words.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             words.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            words.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            words.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             tableView.topAnchor.constraint(equalTo: words.topAnchor),
             tableView.leadingAnchor.constraint(equalTo: words.leadingAnchor),
             tableView.trailingAnchor.constraint(equalTo: words.trailingAnchor),
@@ -208,6 +277,7 @@ final class LyricsViewController: UIViewController {
         ])
 
         untimedWords.isHidden = true
+        untimedWords.delegate = self
         untimedWords.translatesAutoresizingMaskIntoConstraints = false
         words.addSubview(untimedWords)
 
@@ -247,6 +317,7 @@ final class LyricsViewController: UIViewController {
     /// is followed, when lrclib comes back, by the lyrics themselves, which
     /// replace the message and the button.
     func show(_ outcome: LyricsOutcome) {
+        defer { onWordsChange?() }
         let found: Lyrics
         switch outcome {
         case .found(let result):
@@ -437,7 +508,7 @@ final class LyricsViewController: UIViewController {
     /// The link runs only while there is something to animate, so a paused or
     /// backgrounded lyrics view costs nothing.
     func syncDisplayLink() {
-        let wanted = document.hasSynced && view.window != nil
+        let wanted = document.hasSynced && isShown && view.window != nil
             && (AudioPlayer.shared.isPlaying || scrollTarget != nil || needsLineRefresh)
         if wanted { startDisplayLink() } else { stopDisplayLink() }
     }
@@ -493,13 +564,12 @@ final class LyricsViewController: UIViewController {
     func aimScroll(atRow row: Int) {
         guard row < document.lines.count, tableView.bounds.height > 1 else { return }
         let rect = tableView.rectForRow(at: IndexPath(row: row, section: 0))
-        let anchor = tableView.bounds.height * Self.activeLineAnchor
         let lowest = -tableView.adjustedContentInset.top
         let highest = max(
             lowest,
             tableView.contentSize.height + tableView.adjustedContentInset.bottom - tableView.bounds.height
         )
-        scrollTarget = min(max(rect.midY - anchor, lowest), highest)
+        scrollTarget = min(max(rect.midY - anchorLine, lowest), highest)
         syncDisplayLink()
     }
 
@@ -538,5 +608,61 @@ final class LyricsViewController: UIViewController {
             cell.setCurrent(lit, animated: animated)
             if !lit { cell.setLitBeats(0) }
         }
+    }
+}
+
+extension LyricsViewController: PlayerPage {
+
+    var pageScrolls: [UIScrollView] { [tableView, untimedWords] }
+
+    /// Whether words are on the page at all, timed or not, rather than a word about why there are none.
+    var hasWords: Bool { !tableView.isHidden || !untimedWords.isHidden }
+
+    /// Whether the page keeps up with the song by itself.
+    var showsTimedLines: Bool { document.hasSynced && !tableView.isHidden }
+
+    func setShown(_ shown: Bool) {
+        guard shown != isShown else { return }
+        isShown = shown
+        guard isViewLoaded else { return }
+        guard shown else {
+            stopDisplayLink()
+            cancelScroll()
+            scrollResumeWorkItem?.cancel()
+            isUserScrolling = false
+            return
+        }
+        catchUpWithSong()
+        settleOnCurrentLine()
+        needsLineRefresh = true
+        syncDisplayLink()
+    }
+
+    /// Turns to the song playing now, for a page that slept through the change.
+    func catchUpWithSong() {
+        guard isViewLoaded else { return }
+        handleTrackChange()
+    }
+
+    func setFoot(rest: CGFloat, showing: CGFloat) {
+        footShowing = showing
+        guard isViewLoaded else {
+            footRest = rest
+            return
+        }
+        if rest != footRest {
+            footRest = rest
+            statusCenter?.constant = -rest / 2
+            untimedWords.textContainerInset.bottom = 48 + rest
+            view.setNeedsLayout()
+        }
+        edgeMask.fit(words.bounds.size, strip: maskStrip, covered: showing)
+        showCornerButtons(rest > 0 ? PlayerPageMotion.ramp(showing / rest, from: 0.3, to: 1) : 1)
+    }
+
+    /// The buttons in the corner leave and come back with the controls, and the words take their place.
+    private func showCornerButtons(_ share: CGFloat) {
+        timingControls.alpha = share
+        edgeMask.openCorner(1 - share)
     }
 }

@@ -7,11 +7,12 @@ import UIKit
 /// is current, and is hidden otherwise.
 final class LyricWipeView: UIView {
 
-    var layout: LyricWipeLayout?
-    var edge: LyricWipeEdge = .nothing
-    var text = ""
-    var words: [LyricsWord] = []
-    var font = UIFont.systemFont(ofSize: 24, weight: .bold)
+    private var layout: LyricWipeLayout?
+    private var picture: LyricWipePicture?
+    private var edge: LyricWipeEdge = .nothing
+    private var text = ""
+    private var words: [LyricsWord] = []
+    private var font = UIFont.systemFont(ofSize: 24, weight: .bold)
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -30,7 +31,7 @@ final class LyricWipeView: UIView {
         self.text = text
         self.words = words
         self.font = font
-        layout = nil
+        forget()
         edge = .nothing
     }
 
@@ -45,22 +46,15 @@ final class LyricWipeView: UIView {
         if isHidden || next != edge {
             edge = next
             isHidden = false
-            setNeedsDisplay()
+            picture?.show(edge)
         }
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        if let layout, !layout.fits(line.size) {
-            self.layout = nil
-            setNeedsDisplay()
-        }
-    }
-
-    override func draw(_ rect: CGRect) {
-        guard let context = UIGraphicsGetCurrentContext(), let layout = currentLayout() else { return }
-        context.translateBy(x: line.minX, y: line.minY)
-        layout.draw(edge: edge, in: context)
+        guard let layout, !layout.fits(line.size) else { return }
+        forget()
+        if !isHidden, currentLayout() != nil { picture?.show(edge) }
     }
 
     /// The label's frame in this view.
@@ -68,14 +62,21 @@ final class LyricWipeView: UIView {
         bounds.insetBy(dx: LyricWipeLayout.bleed, dy: LyricWipeLayout.bleed)
     }
 
-    func currentLayout() -> LyricWipeLayout? {
+    private func forget() {
+        picture?.layer.removeFromSuperlayer()
+        picture = nil
+        layout = nil
+    }
+
+    private func currentLayout() -> LyricWipeLayout? {
         if let layout { return layout }
         guard bounds.width > LyricWipeLayout.bleed * 2 + 1 else { return nil }
-        let built = LyricWipeLayout(
-            text: text, words: words, font: font, size: line.size,
-            bright: .white, dim: .white.withAlphaComponent(0.4)
-        )
+        let built = LyricWipeLayout(text: text, words: words, font: font, size: line.size, color: .white)
+        let picture = LyricWipePicture(built, scale: max(traitCollection.displayScale, 1))
+        picture.layer.frame = line
+        layer.addSublayer(picture.layer)
         layout = built
+        self.picture = picture
         return built
     }
 }

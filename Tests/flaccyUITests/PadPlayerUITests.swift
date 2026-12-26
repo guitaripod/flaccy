@@ -12,7 +12,7 @@ final class PadPlayerUITests: XCTestCase {
     /// window, and every control on that page still answers touches.
     @MainActor func testFocusedLyricsPageAnswersTouches() throws {
         let app = try launchPad(route: "lyrics")
-        let pause = app.buttons["Pause"]
+        let pause = app.buttons["Pause"].firstMatch
         XCTAssertTrue(pause.waitForExistence(timeout: 25), "The focused player's transport never appeared")
         pause.tap()
         XCTAssertTrue(
@@ -42,7 +42,17 @@ final class PadPlayerUITests: XCTestCase {
     /// queue page where songs dragged in from the library also land.
     @MainActor func testUpNextReordersByItsGrabber() throws {
         let app = try launchPad(route: "queue")
-        try assertGrabberDragMovesFirstRow(in: app)
+        let queue = app.tables["nowplaying.queue"]
+        XCTAssertTrue(queue.waitForExistence(timeout: 25), "Up Next never appeared")
+        sleep(3)
+        let rows = songs(in: queue)
+        XCTAssertGreaterThan(rows.count, 3)
+        let names = rows.map(\.label)
+        let grip = rows[0].coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: -38, dy: 0))
+        let twoRows = CGVector(dx: 0, dy: rows[0].frame.height * 2)
+        grip.press(forDuration: 0.2, thenDragTo: grip.withOffset(twoRows), withVelocity: 200, thenHoldForDuration: 0.4)
+        sleep(1)
+        XCTAssertEqual(Array(songs(in: queue).map(\.label).prefix(3)), [names[1], names[2], names[0]])
     }
 
     /// A playlist's songs move by their grabbers in Select, although the
@@ -53,6 +63,10 @@ final class PadPlayerUITests: XCTestCase {
         XCTAssertTrue(select.waitForExistence(timeout: 25), "The playlist's Select button never appeared")
         select.tap()
         try assertGrabberDragMovesFirstRow(in: app)
+    }
+
+    @MainActor private func songs(in queue: XCUIElement) -> [XCUIElement] {
+        queue.cells.allElementsBoundByIndex.filter { $0.isHittable && $0.frame.width > 100 }
     }
 
     @MainActor private func assertGrabberDragMovesFirstRow(in app: XCUIApplication) throws {
