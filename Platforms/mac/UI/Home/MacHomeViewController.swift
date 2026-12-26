@@ -1,6 +1,8 @@
 import AppKit
 import Combine
 import MidgarCore
+import MidgarOffers
+import MidgarOffersUI
 import FlaccyCore
 import FlaccyEngine
 
@@ -130,6 +132,34 @@ final class MacHomeViewController: NSViewController {
             context.timingFunction = CAMediaTimingFunction(name: .easeOut)
             page.forEach { $0.animator().alphaValue = 1 }
         }
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        MidgarOfferRibbon.attach(to: self) { [weak self] in
+            self?.welcomesRibbon ?? false
+        } openPlans: { _ in
+            (NSApp.delegate as? MacAppDelegate)?.presentPaywall(placement: .ribbon)
+        }
+    }
+
+    /// Never over the first launch's showpiece or a card of Home's own that already names the plan and its price, nor before
+    /// the free days have started.
+    private var welcomesRibbon: Bool {
+        guard MidgarOffers.isRehearsing || !Self.isStaged else { return false }
+        return PurchaseManager.shared.welcomesOffers && hasRevealed && MacLibrarySurfaceModel.shared.state.value.surface != .debut
+            && (feed?.promo?.placement ?? .pageEnd) == .pageEnd
+    }
+
+    /// A launch that drives itself for a picture or an exercise.
+    private static var isStaged: Bool {
+        #if DEBUG
+        CommandLine.arguments.contains { argument in
+            ["--shot", "--exercise", "--seed", "--capture", "--memory"].contains { argument.hasPrefix($0) }
+        }
+        #else
+        false
+        #endif
     }
 
     override func viewWillAppear() {

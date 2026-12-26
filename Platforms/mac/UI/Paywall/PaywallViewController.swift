@@ -1,6 +1,7 @@
 import AppKit
 import MidgarCommerce
 import MidgarCore
+import MidgarOffersUI
 import MidgarStage
 import FlaccyCore
 import StoreKit
@@ -41,6 +42,9 @@ final class PaywallViewController: NSViewController {
     private let purchaseButton = NSButton(title: String(localized: "Get Lifetime"), target: nil, action: nil)
     private let purchaseSubline = NSTextField(labelWithString: "")
     private let cheaperPlanLabel = NSTextField(wrappingLabelWithString: "")
+    /// Where the paywall was opened from, as the funnel counts it.
+    var placement: MidgarSignal.Placement = .paywall
+
     private let restoreButton = NSButton(title: String(localized: "Restore Purchases"), target: nil, action: nil)
     private let spinner = NSProgressIndicator()
 
@@ -125,12 +129,13 @@ final class PaywallViewController: NSViewController {
             self.cheaperPlanLabel.isHidden = plan != .yearly || self.cheaperPlanLabel.stringValue.isEmpty
         }
         Task { [weak self] in
+            guard let placement = self?.placement else { return }
             let manager = PurchaseManager.shared
             async let proof = manager.loadProof()
             await manager.loadOffersIfNeeded()
             await manager.loadLapsedOfferIfNeeded()
             self?.updateOffers()
-            manager.notePaywallShown()
+            manager.notePaywallShown(placement: placement)
             self?.proofCard.render(await proof, state: manager.state)
         }
         MidgarLog.info("Paywall presented (state \(PurchaseManager.shared.state))", category: .purchases)
@@ -433,9 +438,12 @@ final class PaywallViewController: NSViewController {
         let manager = PurchaseManager.shared
         var welcomeBackEnds: Date?
         if case .available(let endsAt) = manager.lapsedOfferState { welcomeBackEnds = endsAt }
-        planPicker.configure(offers: manager.offersToPresent, welcomeBackEnds: welcomeBackEnds)
-        updateYearlyFootnote(manager.yearlyOffer)
+        let offers = manager.offersToPresent
+        planPicker.configure(offers: offers, welcomeBackEnds: welcomeBackEnds)
+        restoreButton.title = PaywallCopy.restoreTitle(for: offers)
+        updateYearlyFootnote(manager.yearlyOfferToPresent)
         updatePurchaseButton()
+        manager.notePlansShown()
     }
 
     private func updateYearlyFootnote(_ yearly: PurchaseOffer?) {
@@ -607,7 +615,8 @@ final class PaywallViewController: NSViewController {
 /// Two selectable plan rows, lifetime first and preselected, mirroring the iOS
 /// `PlanPickerView`: a radio glyph, the plan's name, badge and caption, and the
 /// store's localized price. The lifetime row becomes the welcome-back card
-/// whenever the offer it is handed says so.
+/// whenever the offer it is handed says so, and a plan that a campaign sells for
+/// less opens selected, until the person picks for themselves.
 final class MacPlanPickerView: NSView {
 
     private(set) var selectedPlan: PurchasePlan = .lifetime
@@ -618,6 +627,7 @@ final class MacPlanPickerView: NSView {
     }
 
     private var offers: [PurchaseOffer] = []
+    private var hasChosen = false
     private var cards: [PurchasePlan: MacPlanCard] = [:]
 
     var selectedOffer: PurchaseOffer? {
@@ -650,13 +660,14 @@ final class MacPlanPickerView: NSView {
 
     func configure(offers: [PurchaseOffer], welcomeBackEnds: Date?) {
         self.offers = offers
+        if !hasChosen, let offered = offers.first(where: { $0.campaign != nil }) { selectedPlan = offered.plan }
         let lifetime = offers.first { $0.plan == .lifetime }
         let yearly = offers.first { $0.plan == .yearly }
         cards[.lifetime]?.render(
             offer: lifetime,
             caption: PaywallCopy.lifetimeCaption(lifetime: lifetime, yearly: yearly, welcomeBackEnds: welcomeBackEnds)
         )
-        cards[.yearly]?.render(offer: yearly, caption: PaywallCopy.yearlyCaption)
+        cards[.yearly]?.render(offer: yearly, caption: PaywallCopy.yearlyCaption(for: yearly))
         for (plan, card) in cards {
             card.isSelectedPlan = plan == selectedPlan
         }
@@ -665,12 +676,15 @@ final class MacPlanPickerView: NSView {
     /// Selects a plan for the person, as the paywall's suggestion after a cancel, even while the purchase that was
     /// just cancelled still holds the controls.
     func choose(_ plan: PurchasePlan) {
+        hasChosen = true
         guard plan != selectedPlan, offers.contains(where: { $0.plan == plan }) else { return }
         apply(plan)
     }
 
     private func select(_ plan: PurchasePlan) {
-        guard isEnabled, plan != selectedPlan else { return }
+        guard isEnabled else { return }
+        hasChosen = true
+        guard plan != selectedPlan else { return }
         apply(plan)
     }
 
@@ -693,6 +707,7 @@ private final class MacPlanCard: NSControl {
     private let titleLabel = NSTextField(wrappingLabelWithString: "")
     private let captionLabel = NSTextField(wrappingLabelWithString: "")
     private let priceLabel = NSTextField(labelWithString: "")
+    private let regularPriceLabel = NSTextField(labelWithString: "")
     private let badge = MacPlanBadge(fill: accent)
 
     var isSelectedPlan = false {
@@ -731,10 +746,17 @@ private final class MacPlanCard: NSControl {
         priceLabel.font = .systemFont(ofSize: 13, weight: .bold)
         priceLabel.textColor = MacColors.primaryLabel
         priceLabel.alignment = .trailing
-        priceLabel.setContentHuggingPriority(.required, for: .horizontal)
-        priceLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        regularPriceLabel.isHidden = true
+        for label in [regularPriceLabel, priceLabel] {
+            label.setContentHuggingPriority(.required, for: .horizontal)
+            label.setContentCompressionResistancePriority(.required, for: .horizontal)
+        }
+        let prices = NSStackView(views: [regularPriceLabel, priceLabel])
+        prices.orientation = .vertical
+        prices.alignment = .trailing
+        prices.spacing = 1
 
-        let row = NSStackView(views: [radio, text, NSView(), priceLabel])
+        let row = NSStackView(views: [radio, text, NSView(), prices])
         row.orientation = .horizontal
         row.alignment = .centerY
         row.spacing = 10
@@ -767,14 +789,21 @@ private final class MacPlanCard: NSControl {
         captionLabel.stringValue = caption
         switch plan {
         case .yearly:
-            badge.isHidden = true
+            badge.text = PaywallCopy.yearlyBadge(for: offer)
             priceLabel.stringValue = offer.map { String(localized: "\($0.displayPrice)/yr") } ?? "—"
         case .lifetime:
             titleLabel.stringValue = PaywallCopy.lifetimeTitle(for: offer)
             badge.text = PaywallCopy.lifetimeBadge(for: offer)
             priceLabel.stringValue = offer?.displayPrice ?? "—"
         }
-        setAccessibilityLabel("\(titleLabel.stringValue), \(priceLabel.stringValue), \(captionLabel.stringValue)")
+        let struck = PaywallCopy.struckPrice(for: offer)
+        regularPriceLabel.isHidden = struck == nil
+        regularPriceLabel.attributedStringValue = NSAttributedString(string: struck ?? "", attributes: [
+            .font: NSFont.systemFont(ofSize: 11, weight: .medium), .foregroundColor: MacColors.secondaryLabel,
+            .strikethroughStyle: NSUnderlineStyle.single.rawValue,
+        ])
+        let spoken = [titleLabel.stringValue, badge.text, priceLabel.stringValue, offer?.campaign?.spokenRegularPrice, captionLabel.stringValue]
+        setAccessibilityLabel(spoken.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
     }
 
     private func applySelection() {

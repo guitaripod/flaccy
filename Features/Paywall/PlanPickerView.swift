@@ -1,16 +1,19 @@
 import FlaccyCore
+import MidgarOffersUI
 import UIKit
 
 /// Two selectable plan cards — lifetime first and preselected, yearly second —
 /// with a radio affordance, the store's localized price, and a caption that
 /// says what each one buys. Lifetime leads because it is the product; yearly
-/// stays listed for the person who wants the lower commitment.
+/// stays listed for the person who wants the lower commitment. A plan that a
+/// campaign sells for less opens selected, until the person picks for themselves.
 final class PlanPickerView: UIView {
 
     private(set) var selectedPlan: PurchasePlan = .lifetime
     var onSelectionChange: ((PurchasePlan) -> Void)?
 
     private var offers: [PurchaseOffer] = []
+    private var hasChosen = false
     private let stack = UIStackView()
     private var cards: [PurchasePlan: PlanCardControl] = [:]
 
@@ -43,13 +46,14 @@ final class PlanPickerView: UIView {
 
     func configure(offers: [PurchaseOffer], welcomeBackEnds: Date?) {
         self.offers = offers
+        if !hasChosen, let offered = offers.first(where: { $0.campaign != nil }) { selectedPlan = offered.plan }
         let lifetime = offers.first { $0.plan == .lifetime }
         let yearly = offers.first { $0.plan == .yearly }
         cards[.lifetime]?.configure(
             offer: lifetime,
             caption: PaywallCopy.lifetimeCaption(lifetime: lifetime, yearly: yearly, welcomeBackEnds: welcomeBackEnds)
         )
-        cards[.yearly]?.configure(offer: yearly, caption: PaywallCopy.yearlyCaption)
+        cards[.yearly]?.configure(offer: yearly, caption: PaywallCopy.yearlyCaption(for: yearly))
         for (plan, card) in cards {
             card.isSelectedPlan = plan == selectedPlan
         }
@@ -62,6 +66,7 @@ final class PlanPickerView: UIView {
     }
 
     private func select(_ plan: PurchasePlan) {
+        hasChosen = true
         guard plan != selectedPlan else { return }
         selectedPlan = plan
         for (candidate, card) in cards {
@@ -82,6 +87,9 @@ private final class PlanCardControl: UIControl {
     private let nameRow = WrappingRow(spacing: 8, lineSpacing: 4)
     private let captionLabel = WholeWordLabel()
     private let priceLabel = UILabel()
+    private let regularPriceLabel = UILabel()
+    private let prices = UIStackView()
+    private var spokenRegularPrice: String?
     private let words = UIStackView()
     private let row = UIStackView()
 
@@ -129,8 +137,18 @@ private final class PlanCardControl: UIControl {
         priceLabel.font = .scaled(.headline, size: 16, weight: .bold)
         priceLabel.adjustsFontForContentSizeCategory = true
         priceLabel.textColor = .white
-        priceLabel.setContentHuggingPriority(.required, for: .horizontal)
-        priceLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        regularPriceLabel.font = .scaled(.footnote, size: 13, weight: .medium)
+        regularPriceLabel.adjustsFontForContentSizeCategory = true
+        regularPriceLabel.textColor = UIColor.white.withAlphaComponent(0.6)
+        regularPriceLabel.isHidden = true
+        for label in [regularPriceLabel, priceLabel] {
+            label.setContentHuggingPriority(.required, for: .horizontal)
+            label.setContentCompressionResistancePriority(.required, for: .horizontal)
+            prices.addArrangedSubview(label)
+        }
+        prices.axis = .vertical
+        prices.alignment = .trailing
+        prices.setContentHuggingPriority(.required, for: .horizontal)
 
         for view in [radio, words] { row.addArrangedSubview(view) }
         row.axis = .horizontal
@@ -158,9 +176,11 @@ private final class PlanCardControl: UIControl {
     /// beside it the two would share a line that holds neither.
     private func placePrice() {
         if traitCollection.preferredContentSizeCategory.isAccessibilityCategory {
-            words.takeIn(priceLabel, at: 1)
+            prices.alignment = .leading
+            words.takeIn(prices, at: 1)
         } else {
-            row.takeIn(priceLabel)
+            prices.alignment = .trailing
+            row.takeIn(prices)
         }
         nameRow.setNeedsLayout()
     }
@@ -178,7 +198,12 @@ private final class PlanCardControl: UIControl {
             priceLabel.text = "—"
         }
         nameLabel.text = plan == .yearly ? String(localized: "Yearly") : PaywallCopy.lifetimeTitle(for: offer)
-        badge.text = plan == .yearly ? nil : PaywallCopy.lifetimeBadge(for: offer)?.localizedUppercase
+        badge.text = (plan == .yearly ? PaywallCopy.yearlyBadge(for: offer) : PaywallCopy.lifetimeBadge(for: offer))?.localizedUppercase
+        regularPriceLabel.attributedText = PaywallCopy.struckPrice(for: offer).map {
+            NSAttributedString(string: $0, attributes: [.strikethroughStyle: NSUnderlineStyle.single.rawValue])
+        }
+        regularPriceLabel.isHidden = regularPriceLabel.attributedText == nil
+        spokenRegularPrice = offer?.campaign?.spokenRegularPrice
         nameRow.show(badge.text == nil ? [nameLabel] : [nameLabel, badge])
         refreshAccessibility()
     }
@@ -203,7 +228,7 @@ private final class PlanCardControl: UIControl {
     }
 
     private func refreshAccessibility() {
-        accessibilityLabel = [nameLabel.text, badge.text, priceLabel.text, captionLabel.text]
+        accessibilityLabel = [nameLabel.text, badge.text, priceLabel.text, spokenRegularPrice, captionLabel.text]
             .compactMap { $0 }
             .filter { !$0.isEmpty }
             .joined(separator: ", ")

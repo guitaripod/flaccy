@@ -28,7 +28,7 @@ final class PaywallPricingTests: XCTestCase {
 
     func testOnlyTheFullLifetimePriceEarnsIt() {
         XCTAssertFalse(offersYearly(cancelledLifetime: false))
-        XCTAssertFalse(offersYearly(isWelcomeBack: true))
+        XCTAssertFalse(offersYearly(isDiscounted: true))
     }
 
     func testYearlyMustCostLess() {
@@ -44,14 +44,14 @@ final class PaywallPricingTests: XCTestCase {
 
     private func offersYearly(
         cancelledLifetime: Bool = true,
-        isWelcomeBack: Bool = false,
+        isDiscounted: Bool = false,
         yearlyPrice: Decimal? = 14.99,
         alreadyOffered: Bool = false,
         ownsPro: Bool = false
     ) -> Bool {
         PaywallPricing.offersYearlyAfterCancel(
             cancelledLifetime: cancelledLifetime,
-            isWelcomeBack: isWelcomeBack,
+            isDiscounted: isDiscounted,
             cancelledPrice: 34.99,
             yearlyPrice: yearlyPrice,
             alreadyOffered: alreadyOffered,

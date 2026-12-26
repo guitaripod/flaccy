@@ -29,7 +29,7 @@ struct PurchaseStoreKitTests {
     private static let configurationURL = Bundle(for: LedgerStub.self).url(forResource: "Flaccy", withExtension: "storekit")
         ?? URL(fileURLWithPath: "Flaccy.storekit")
 
-    func makeHarness(configuration: URL = Self.configurationURL) async throws -> Harness {
+    func makeHarness(configuration: URL = Self.configurationURL, campaign: PlanCampaign? = nil) async throws -> Harness {
         let session = try SKTestSession(contentsOf: configuration)
         session.resetToDefaultState()
         session.clearTransactions()
@@ -44,7 +44,7 @@ struct PurchaseStoreKitTests {
             identity: StubIdentity(),
             http: LedgerStub.client()
         )
-        return Harness(store: store, manager: PurchaseManager(store: store), session: session)
+        return Harness(store: store, manager: PurchaseManager(store: store, campaign: campaign), session: session)
     }
 
     /// Thrown before any test buys anything, on a device whose StoreKit does not follow the test session.
@@ -139,6 +139,23 @@ struct PurchaseStoreKitTests {
         #expect(offers.map(\.plan) == [.yearly, .lifetime])
         #expect(harness.manager.lapsedLifetimeOffer == nil)
         #expect(!harness.manager.lapsedOfferExists)
+        await harness.store.stop()
+    }
+
+    @Test func aWelcomeBackPriceSwitchedOffIsForNobodyUntilItIsOnAgain() async throws {
+        var isOff = true
+        let campaign = PlanCampaign(current: { nil }, isOff: { $0 == PlanCampaign.welcomeBack && isOff }, product: { _ in nil })
+        let harness = try await makeHarness(campaign: campaign)
+        await harness.manager.campaignsChanged()
+        await harness.manager.loadOffersIfNeeded()
+
+        #expect(harness.manager.lapsedLifetimeOffer == nil)
+        #expect(!harness.manager.lapsedOfferExists)
+
+        isOff = false
+        await harness.manager.campaignsChanged()
+        #expect(harness.manager.lapsedLifetimeOffer != nil)
+        #expect(harness.manager.lapsedOfferExists)
         await harness.store.stop()
     }
 

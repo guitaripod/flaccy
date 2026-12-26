@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarOffersUI
 import UIKit
 
 /// One plan on the paywall. Pressing it buys it, so the card says all there is to know: what it is called, what it costs, and
@@ -9,6 +10,7 @@ final class TVPlanCard: UIButton {
     private let badge = UILabel.tv(font: TVFont.small, alignment: .center)
     private let badgeGround = UIView()
     private let price = UILabel.tv(font: TVFont.title)
+    private let regularPrice = UILabel.tv(font: TVFont.caption, color: TVColor.secondInk)
     private let caption = UILabel.tv(font: TVFont.caption, color: TVColor.secondInk, lines: 0)
     private let spinner = UIActivityIndicatorView(style: .medium)
     private let ground = UIView()
@@ -29,11 +31,14 @@ final class TVPlanCard: UIButton {
         badge.pin(to: badgeGround, insets: .init(top: 4, leading: 14, bottom: 4, trailing: 14))
         badgeGround.setContentHuggingPriority(.required, for: .horizontal)
         badgeGround.setContentCompressionResistancePriority(.required, for: .horizontal)
-        price.setContentHuggingPriority(.required, for: .horizontal)
-        price.setContentCompressionResistancePriority(.required, for: .horizontal)
+        for label in [regularPrice, price] {
+            label.setContentHuggingPriority(.required, for: .horizontal)
+            label.setContentCompressionResistancePriority(.required, for: .horizontal)
+        }
+        regularPrice.isHidden = true
         let spacer = UIView()
         spacer.setContentHuggingPriority(.init(1), for: .horizontal)
-        let top = UIStackView.tv(.horizontal, spacing: gap, alignment: .center, [nameLabel, badgeGround, spacer, spinner, price])
+        let top = UIStackView.tv(.horizontal, spacing: gap, alignment: .center, [nameLabel, badgeGround, spacer, spinner, regularPrice, price])
         let column = UIStackView.tv(.vertical, spacing: 8, [top, caption])
         addSubview(ground)
         addSubview(column)
@@ -61,24 +66,29 @@ final class TVPlanCard: UIButton {
         fitBadge()
     }
 
-    /// The name and the price are always whole. The badge says once more what the caption says, so it stays away where the three do
-    /// not fit on one line.
+    /// The name and the prices are always whole. The badge says once more what the caption or the prices say, so it stays away where
+    /// they do not all fit on one line.
     private func fitBadge() {
         let spinnerRoom = isBusy ? spinner.intrinsicContentSize.width + gap : 0
         let badgeWidth = badge.intrinsicContentSize.width + 28
-        let line = nameLabel.intrinsicContentSize.width + badgeWidth + price.intrinsicContentSize.width + spinnerRoom + gap * 3
+        let regularRoom = regularPrice.isHidden ? 0 : regularPrice.intrinsicContentSize.width + gap
+        let line = nameLabel.intrinsicContentSize.width + badgeWidth + price.intrinsicContentSize.width + spinnerRoom + regularRoom + gap * 3
         let hides = badge.text == nil || line > bounds.width - sides * 2
         if badgeGround.isHidden != hides { badgeGround.isHidden = hides }
     }
 
-    func show(name: String, badge text: String?, price amount: String, caption words: String, hint: String, leads: Bool) {
+    func show(name: String, badge text: String?, price amount: String, offer: PurchaseOffer, caption words: String, hint: String, leads: Bool) {
         self.leads = leads
         nameLabel.text = name
         badge.text = text
         price.text = amount
+        regularPrice.attributedText = PaywallCopy.struckPrice(for: offer).map {
+            NSAttributedString(string: $0, attributes: [.strikethroughStyle: NSUnderlineStyle.single.rawValue])
+        }
+        regularPrice.isHidden = regularPrice.attributedText == nil
         caption.text = words
         setNeedsLayout()
-        accessibilityLabel = [name, amount, words].joined(separator: ". ")
+        accessibilityLabel = [name, amount, offer.campaign?.spokenRegularPrice, words].compactMap { $0 }.joined(separator: ". ")
         accessibilityHint = hint
         paint()
     }
@@ -90,6 +100,7 @@ final class TVPlanCard: UIButton {
         nameLabel.textColor = focused ? TVColor.focusedInk : TVColor.ink
         price.textColor = nameLabel.textColor
         caption.textColor = focused ? TVColor.focusedSecondInk : TVColor.secondInk
+        regularPrice.textColor = caption.textColor
         badgeGround.backgroundColor = focused ? TVColor.focusedInk : TVColor.accent
         badge.textColor = focused ? .white : TVColor.focusedInk
         spinner.color = nameLabel.textColor

@@ -508,8 +508,8 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     /// request made while the showpiece is up waits for the surface to leave
     /// `.debut` and presents then — never stacks on itself, and waits for any
     /// other sheet to end rather than dropping the request, so a notification
-    /// tap, the pill and a gated play all behave alike.
-    func presentPaywall() {
+    /// tap, the pill, the ribbon and a gated play all behave alike.
+    func presentPaywall(placement: MidgarSignal.Placement = .paywall) {
         guard let windowController = mainWindowController,
               let host = windowController.contentViewController,
               let window = windowController.window
@@ -517,18 +517,20 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         windowController.showWindow(nil)
         NSApp.activate()
         guard MacLibrarySurfaceModel.shared.state.value.surface != .debut else {
-            deferPaywallUntilDebutEnds()
+            deferPaywallUntilDebutEnds(placement)
             return
         }
         guard host.presentedViewControllers?.contains(where: { $0 is PaywallViewController }) != true else { return }
         guard window.sheets.isEmpty else {
-            deferPaywallUntilSheetEnds(on: window)
+            deferPaywallUntilSheetEnds(on: window, placement)
             return
         }
-        host.presentAsSheet(PaywallViewController())
+        let paywall = PaywallViewController()
+        paywall.placement = placement
+        host.presentAsSheet(paywall)
     }
 
-    private func deferPaywallUntilSheetEnds(on window: NSWindow) {
+    private func deferPaywallUntilSheetEnds(on window: NSWindow, _ placement: MidgarSignal.Placement) {
         guard deferredPaywallSheetObserver == nil else { return }
         MidgarLog.info("Paywall deferred until the current sheet ends", category: .purchases)
         deferredPaywallSheetObserver = NotificationCenter.default.addObserver(
@@ -540,12 +542,12 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
                     NotificationCenter.default.removeObserver(observer)
                     self.deferredPaywallSheetObserver = nil
                 }
-                self.presentPaywall()
+                self.presentPaywall(placement: placement)
             }
         }
     }
 
-    private func deferPaywallUntilDebutEnds() {
+    private func deferPaywallUntilDebutEnds(_ placement: MidgarSignal.Placement) {
         guard deferredPaywall == nil else { return }
         MidgarLog.info("Paywall deferred until the Debut ends", category: .purchases)
         deferredPaywall = MacLibrarySurfaceModel.shared.state
@@ -555,7 +557,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.deferredPaywall = nil
-                self?.presentPaywall()
+                self?.presentPaywall(placement: placement)
             }
     }
 

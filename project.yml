@@ -87,6 +87,10 @@ targets:
         product: MidgarPortal
       - package: MidgarKit
         product: MidgarStage
+      - package: MidgarKit
+        product: MidgarOffers
+      - package: MidgarKit
+        product: MidgarOffersUI
       - target: flaccyWatch Watch App
         embed: true
       - target: flaccyWidgets
@@ -333,6 +337,7 @@ targets:
           - Paywall/PaywallCover.swift
           - Paywall/PaywallHeroStage.swift
           - Paywall/PosedPrices.swift
+          - Paywall/PlanCampaign.swift
           - Paywall/PurchaseFailure.swift
           - Paywall/PurchaseManager.swift
           - Paywall/TrialReminderScheduler.swift
@@ -457,6 +462,10 @@ targets:
         product: MidgarPortal
       - package: MidgarKit
         product: MidgarStage
+      - package: MidgarKit
+        product: MidgarOffers
+      - package: MidgarKit
+        product: MidgarOffersUI
     entitlements:
       path: Platforms/tv/flaccyTV.entitlements
       properties:
@@ -495,6 +504,7 @@ targets:
       platform: tvOS
     sources:
       - path: Tests/flaccyTVTests
+      - path: Tests/flaccyTests/PlanCampaignTests.swift
       - path: Tests/flaccyTests/PurchaseStoreKitTests.swift
       - path: Tests/flaccyUITests/Flaccy.storekit
         buildPhase: resources
@@ -921,6 +931,10 @@ targets:
         product: MidgarPortal
       - package: MidgarKit
         product: MidgarStage
+      - package: MidgarKit
+        product: MidgarOffers
+      - package: MidgarKit
+        product: MidgarOffersUI
     entitlements:
       path: Platforms/mac/flaccyMac.entitlements
       properties:
@@ -983,6 +997,10 @@ targets:
         product: MidgarPortal
       - package: MidgarKit
         product: MidgarStage
+      - package: MidgarKit
+        product: MidgarOffers
+      - package: MidgarKit
+        product: MidgarOffersUI
     settings:
       groups:
         - MidgarMacApp

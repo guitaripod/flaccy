@@ -3,6 +3,7 @@ import FlaccyEngine
 import GRDB
 import MidgarBoardUI
 import MidgarCore
+import MidgarOffersUI
 import MidgarStage
 import MidgarUI
 import UIKit
@@ -264,7 +265,8 @@ final class FlaccySidebar: NSObject {
 extension FlaccySidebar: MidgarSidebarDelegate {
 
     func sidebarContent(_ sidebar: MidgarSidebar) -> MidgarSidebarContent {
-        FlaccySidebarOutline.content(facts)
+        let content = FlaccySidebarOutline.content(facts)
+        return PurchaseManager.shared.welcomesOffers ? content.wearingOffer() : content
     }
 
     func sidebarStandingItem(_ sidebar: MidgarSidebar) -> String? {

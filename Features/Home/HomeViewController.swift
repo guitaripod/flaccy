@@ -1,6 +1,8 @@
 import Combine
 import FlaccyCore
 import MidgarCore
+import MidgarOffers
+import MidgarOffersUI
 import UIKit
 
 /// The iPhone's launch screen: what to play next, laid out from the library
@@ -58,6 +60,7 @@ final class HomeViewController: UIViewController {
         setupDataSource()
         setupBanners()
         bindSources()
+        bringOffers()
         viewModel.reload()
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: HomeViewController, _) in
             DispatchQueue.main.async { self.reapply() }
@@ -255,6 +258,24 @@ final class HomeViewController: UIViewController {
         statusHeight = statusBanner.heightAnchor.constraint(equalToConstant: LibraryStatusBanner.expandedHeight)
         statusHeight.isActive = true
         runwayRequested = PurchaseManager.shared.runwayBannerIsDue
+    }
+
+    /// Lets a campaign's ribbon land at the top of Home once nothing else has the word there.
+    private func bringOffers() {
+        MidgarOfferRibbon.attach(to: self) { [weak self] in
+            self?.welcomesRibbon ?? false
+        } openPlans: { [weak self] _ in
+            guard let self else { return }
+            PaywallViewController.presentSheet(from: self, placement: .ribbon)
+        }
+    }
+
+    /// Never over the first launch's showpiece, a banner or a card of Home's own that already names the plan and its price,
+    /// nor before the free days have started.
+    private var welcomesRibbon: Bool {
+        guard MidgarOffers.isRehearsing || !FlaccySidebar.isStaged else { return false }
+        return PurchaseManager.shared.welcomesOffers && viewModel.hasLoaded && !library.debutOwnsScreen
+            && !showsRunwayBanner && !showsStatusBanner && (model.feed.promo?.placement ?? .pageEnd) == .pageEnd
     }
 
     private func bindSources() {

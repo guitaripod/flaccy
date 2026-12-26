@@ -101,7 +101,7 @@ enum HomePromoContent: Equatable {
         if isExpired {
             var welcomeBackEnds: Date?
             if case .available(let endsAt) = manager.lapsedOfferState { welcomeBackEnds = endsAt }
-            caption = PaywallCopy.lifetimeCaption(lifetime: offer, yearly: manager.yearlyOffer, welcomeBackEnds: welcomeBackEnds)
+            caption = PaywallCopy.lifetimeCaption(lifetime: offer, yearly: manager.yearlyOfferToPresent, welcomeBackEnds: welcomeBackEnds)
         }
         let state: EntitlementState = isExpired ? .expired : manager.state
         return HomePlanCardContent(

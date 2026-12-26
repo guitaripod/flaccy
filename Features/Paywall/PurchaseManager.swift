@@ -1,6 +1,8 @@
 import Foundation
 import MidgarCommerce
 import MidgarCore
+import MidgarOffers
+import MidgarOffersUI
 import Security
 #if os(macOS)
 import AppKit
@@ -34,12 +36,17 @@ nonisolated enum EntitlementState: Equatable, Hashable {
 /// One buyable plan as the paywall renders it: the App Store product with its
 /// localized price. A welcome-back offer is the lifetime plan sold as its own
 /// product, and carries the regular price only when that comparison is honest —
-/// same currency, and actually lower.
+/// same currency, and actually lower. A campaign's offer is any plan sold as a
+/// product of the campaign's own (`PlanCampaign`).
 struct PurchaseOffer: Equatable {
     let plan: PurchasePlan
     let storeProduct: StoreProduct
     var isWelcomeBack = false
     var regularPrice: String? = nil
+    var campaign: MidgarPlanOffer? = nil
+
+    /// Whether the plan costs less than it regularly does.
+    var isDiscounted: Bool { isWelcomeBack || campaign != nil }
 
     var displayPrice: String { storeProduct.displayPrice }
 
@@ -47,6 +54,7 @@ struct PurchaseOffer: Equatable {
         lhs.plan == rhs.plan
             && lhs.isWelcomeBack == rhs.isWelcomeBack
             && lhs.storeProduct.id == rhs.storeProduct.id
+            && lhs.campaign == rhs.campaign
     }
 }
 
@@ -101,6 +109,7 @@ final class PurchaseManager {
     private var runwayPromptShownCached = false
 
     private var storeEventsTask: Task<Void, Never>?
+    private var campaignTask: Task<Void, Never>?
 
     private static let welcomeProductSeenKey = "flaccy.lapsedOfferingSeen"
     private static let cheaperPlanOfferedKey = "flaccy.paywall.cheaperPlanOffered"
@@ -135,9 +144,11 @@ final class PurchaseManager {
     /// Whether the App Store last returned the welcome-back product cheaper than
     /// Lifetime, remembered across launches so an offline consent or foreground
     /// still schedules the welcome-back reminder, and forgotten once a fetch
-    /// finds it no cheaper.
+    /// finds it no cheaper. A welcome-back price that is switched off exists for
+    /// nobody, so no reminder promises it either.
     var lapsedOfferExists: Bool {
-        welcomeProductSeenThisSession || UserDefaults.standard.bool(forKey: Self.welcomeProductSeenKey)
+        guard !campaign.welcomeBackIsOff else { return false }
+        return welcomeProductSeenThisSession || UserDefaults.standard.bool(forKey: Self.welcomeProductSeenKey)
     }
 
     /// The welcome-back lifetime plan, built at read time so "Usually <regular>"
@@ -146,7 +157,7 @@ final class PurchaseManager {
     /// costs less than Lifetime, so a welcome-back product held at the regular
     /// price is never presented as a welcome-back price.
     var lapsedLifetimeOffer: PurchaseOffer? {
-        guard let welcomeProduct,
+        guard !campaign.welcomeBackIsOff, let welcomeProduct,
               let regularPrice = Self.regularPrice(against: lifetimeOffer?.storeProduct, welcome: welcomeProduct)
         else { return nil }
         return PurchaseOffer(
@@ -159,11 +170,16 @@ final class PurchaseManager {
 
     /// The purchase engine, absent in a test host or a screenshot seed.
     private let store: MidgarStore?
+    private let campaign: PlanCampaign
     private let dates: any TrialDateStoring
     private let now: () -> Date
 
-    init(store: MidgarStore?, dates: any TrialDateStoring = KeychainTrialDates(), now: @escaping () -> Date = { Date() }) {
+    init(
+        store: MidgarStore?, campaign: PlanCampaign? = nil, dates: any TrialDateStoring = KeychainTrialDates(),
+        now: @escaping () -> Date = { Date() }
+    ) {
         self.store = store
+        self.campaign = campaign ?? PlanCampaign(store: store)
         self.dates = dates
         self.now = now
     }
@@ -196,16 +212,35 @@ final class PurchaseManager {
         return TrialRunway.lapsedOffer(start: trialStart, now: now())
     }
 
+    /// Lifetime at the lowest price this person may have it for. The
+    /// welcome-back price wins a tie with a campaign, since it was there first.
     var lifetimeOfferToPresent: PurchaseOffer? {
         guard !state.isPurchased else { return nil }
-        if case .available = lapsedOfferState, let welcomeBack = lapsedLifetimeOffer {
-            return welcomeBack
-        }
-        return lifetimeOffer
+        var welcomeBack: PurchaseOffer?
+        if case .available = lapsedOfferState { welcomeBack = lapsedLifetimeOffer }
+        return [welcomeBack, campaignOffer(for: .lifetime), lifetimeOffer]
+            .compactMap { $0 }
+            .min { $0.storeProduct.price < $1.storeProduct.price }
+    }
+
+    var yearlyOfferToPresent: PurchaseOffer? {
+        campaignOffer(for: .yearly) ?? yearlyOffer
     }
 
     var offersToPresent: [PurchaseOffer] {
-        [lifetimeOfferToPresent, yearlyOffer].compactMap { $0 }
+        [lifetimeOfferToPresent, yearlyOfferToPresent].compactMap { $0 }
+    }
+
+    private func campaignOffer(for plan: PurchasePlan) -> PurchaseOffer? {
+        guard let offer = campaign.offer, offer.plan == plan, !state.isPurchased else { return nil }
+        return offer
+    }
+
+    /// Whether an offer may speak first, at the top of Home and on the sidebar's
+    /// stage. Free days that wait for the person's own music come before
+    /// anything there is to buy.
+    var welcomesOffers: Bool {
+        hasLoadedEntitlements && !state.isPurchased && PaywallCopy.waitingLine(for: state) == nil
     }
 
     /// Yearly, offered once to someone who just backed out of full-price Lifetime at Apple's sheet
@@ -214,13 +249,13 @@ final class PurchaseManager {
         let alreadyOffered = cheaperPlanOfferedThisSession || UserDefaults.standard.bool(forKey: Self.cheaperPlanOfferedKey)
         let offers = PaywallPricing.offersYearlyAfterCancel(
             cancelledLifetime: offer.plan == .lifetime,
-            isWelcomeBack: offer.isWelcomeBack,
+            isDiscounted: offer.isDiscounted,
             cancelledPrice: offer.storeProduct.price,
-            yearlyPrice: yearlyOffer?.storeProduct.price,
+            yearlyPrice: yearlyOfferToPresent?.storeProduct.price,
             alreadyOffered: alreadyOffered,
             ownsPro: state.isPurchased
         )
-        return offers ? yearlyOffer : nil
+        return offers ? yearlyOfferToPresent : nil
     }
 
     /// Records that Yearly was offered after a cancel, so it never is again on this install. A `--trial-day` run
@@ -266,6 +301,7 @@ final class PurchaseManager {
         setState(trialState())
         FunnelSignals.shared.observeLibrary()
         listenForStoreEvents()
+        followCampaigns()
         Task {
             await refresh()
             await TrialReminderScheduler.shared.refresh()
@@ -419,6 +455,13 @@ final class PurchaseManager {
     func notePaywallShown(placement: MidgarSignal.Placement = .paywall) {
         guard !trialClockIsOverridden else { return }
         MidgarPaywallMoments.noteShown(placement: placement)
+    }
+
+    /// Called by each paywall whenever it draws its plans, so a campaign is
+    /// counted as seen where its price really was.
+    func notePlansShown() {
+        guard !trialClockIsOverridden else { return }
+        PlanCampaign.noteShown(offersToPresent)
     }
 
     /// Re-derives the trial day from the stored start, for a process that has
@@ -711,6 +754,24 @@ final class PurchaseManager {
                 self.apply(await store.entitlements)
             }
         }
+    }
+
+    /// A campaign that starts or stops changes what the plans cost at once,
+    /// wherever a price is on screen, and what the reminders may promise.
+    private func followCampaigns() {
+        guard campaignTask == nil else { return }
+        campaignTask = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: MidgarOffers.didChange).map({ _ in () }) {
+                await self?.campaignsChanged()
+            }
+        }
+        Task { await campaignsChanged() }
+    }
+
+    func campaignsChanged() async {
+        guard await campaign.refresh() else { return }
+        NotificationCenter.default.post(name: Self.stateDidChange, object: nil)
+        await TrialReminderScheduler.shared.refresh()
     }
 
     private func apply(_ entitlements: [MidgarEntitlement]) {

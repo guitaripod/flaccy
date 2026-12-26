@@ -2,6 +2,7 @@ import Foundation
 import MidgarBoardUI
 import MidgarCommerce
 import MidgarCore
+import MidgarOffers
 import MidgarPortal
 import MidgarUI
 
@@ -73,6 +74,7 @@ nonisolated final class FlaccyMidgar: Sendable {
         MidgarCrashReplyBanner.install()
         MidgarBugBoard.install(client: account, name: "Flaccy") { [store] in await store?.purchaseSummary }
         MidgarSignals.configure(configuration: MidgarHTTPConfiguration(appID: Self.appID))
+        if let store { MidgarOffers.configure(slug: Self.appID, shop: store) }
         FlaccyModelRegion.startRelay()
         Task { await FlaccyModelRegion.refresh() }
         let identity = identity

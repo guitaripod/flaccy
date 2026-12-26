@@ -1,6 +1,7 @@
 import FlaccyCore
 import Foundation
 import MidgarCommerce
+import MidgarOffersUI
 
 /// Every sentence the paywall, the Settings entitlement row, the day-6 runway
 /// and the reminder consent alert put on screen, written once for both Apple
@@ -61,16 +62,34 @@ enum PaywallCopy {
     }
 
     /// The welcome-back title already carries the offer, so its card drops the
-    /// badge rather than wrapping the product name around one.
+    /// badge rather than wrapping the product name around one. A campaign's
+    /// says what is saved.
     static func lifetimeBadge(for offer: PurchaseOffer?) -> String? {
-        offer?.isWelcomeBack == true ? nil : String(localized: "PAY ONCE")
+        if let campaign = offer?.campaign { return campaign.savedBadge()?.localizedUppercase }
+        return offer?.isWelcomeBack == true ? nil : String(localized: "PAY ONCE")
+    }
+
+    static func yearlyBadge(for offer: PurchaseOffer?) -> String? {
+        offer?.campaign?.savedBadge()?.localizedUppercase
+    }
+
+    /// What the plan costs without the campaign that lowers its price, to be
+    /// drawn struck through beside it.
+    static func struckPrice(for offer: PurchaseOffer?) -> String? {
+        offer?.campaign?.regularDisplay
+    }
+
+    /// Restore's own words, and while a campaign lowers a price the question
+    /// whether the person has it already, so nobody pays twice.
+    static func restoreTitle(for offers: [PurchaseOffer]) -> String {
+        offers.contains { $0.campaign != nil } ? MidgarPlanOffer.alreadyHaveIt : String(localized: "Restore Purchases")
     }
 
     /// The welcome-back window names its end date and, only when honest, the
     /// usual price; otherwise Lifetime is priced against Yearly when both are
     /// quoted in the same currency. A family-shareable product says so last.
     static func lifetimeCaption(lifetime: PurchaseOffer?, yearly: PurchaseOffer?, welcomeBackEnds: Date?) -> String {
-        var lines: [String] = []
+        var lines = [lifetime?.campaign?.detail].compactMap { $0 }
         if let lifetime, lifetime.isWelcomeBack, let welcomeBackEnds {
             lines.append(String(localized: "Welcome-back price, available until \(welcomeBackEnds.formatted(.dateTime.day().month(.wide)))."))
             if let regular = lifetime.regularPrice {
@@ -102,8 +121,8 @@ enum PaywallCopy {
         return PaywallPricing.yearsOfYearly(lifetime: lifetime.storeProduct.price, yearly: yearly.storeProduct.price)
     }
 
-    static var yearlyCaption: String {
-        String(localized: "Renews yearly. Cancel anytime.")
+    static func yearlyCaption(for offer: PurchaseOffer?) -> String {
+        [offer?.campaign?.detail, String(localized: "Renews yearly. Cancel anytime.")].compactMap { $0 }.joined(separator: "\n")
     }
 
     static func yearlyFootnote(yearly: PurchaseOffer) -> String {

@@ -1,5 +1,6 @@
 import Foundation
 import MidgarCommerce
+@testable import MidgarOffersUI
 import StoreKit
 import StoreKitTest
 import Testing
@@ -53,6 +54,38 @@ extension PurchaseStoreKitTests {
             #expect(await store.eventually { harness.manager.state == .purchased(plan) })
             #expect(await store.eventually { window.rootViewController?.presentedViewController == nil })
             await close(window, harness)
+        }
+
+        /// The welcome-back product stands in for the campaign's own, since the store file sells nothing else.
+        @Test func aCampaignsPriceStandsBesideTheRegularOneAndIsWhatIsBought() async throws {
+            let offer = MidgarPlanOffer(
+                productID: FlaccyProducts.welcomeLifetime, insteadOf: FlaccyProducts.lifetime, price: 20, regular: 35, regularDisplay: "$35",
+                detail: "Until January 6"
+            )
+            let campaign = PlanCampaign(current: { offer }, isOff: { _ in false }, product: { id in
+                StoreProduct(id: id, displayName: "", description: "", displayPrice: "$20", price: 20, currencyCode: "USD")
+            })
+            let harness = try await store.makeHarness(campaign: campaign)
+            let (page, window) = try await openPaywall(selling: harness)
+            await harness.manager.campaignsChanged()
+            let card = try #require(page.view.all(TVPlanCard.self).first)
+            #expect(await store.eventually { card.accessibilityLabel?.contains(offer.spokenRegularPrice) == true })
+            #expect(page.view.all(UIButton.self).contains { $0.configuration?.title == MidgarPlanOffer.alreadyHaveIt })
+            try await photograph(window, "tv-paywall-campaign")
+            try press("Lifetime", on: page)
+            #expect(await store.eventually { harness.manager.state == .purchased(.lifetime) })
+            #expect(await Transaction.latest(for: FlaccyProducts.welcomeLifetime) != nil)
+            await close(window, harness)
+        }
+
+        /// A picture of the page in the folder `MIDGAR_SNAPSHOT_DIR` names, for whoever wants to look.
+        private func photograph(_ window: UIWindow, _ name: String) async throws {
+            guard let folder = ProcessInfo.processInfo.environment["MIDGAR_SNAPSHOT_DIR"] else { return }
+            try await Task.sleep(for: .seconds(1.5))
+            let picture = UIGraphicsImageRenderer(bounds: window.bounds).pngData { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            try picture.write(to: URL(fileURLWithPath: folder).appendingPathComponent("\(name).png"))
         }
 
         @Test func aPurchaseThatWaitsForApprovalSaysSoAndUnlocksWhenItComes() async throws {

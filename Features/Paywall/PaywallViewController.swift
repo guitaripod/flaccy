@@ -584,9 +584,12 @@ final class PaywallViewController: UIViewController {
         let manager = PurchaseManager.shared
         var welcomeBackEnds: Date?
         if case .available(let endsAt) = manager.lapsedOfferState { welcomeBackEnds = endsAt }
-        planPicker.configure(offers: manager.offersToPresent, welcomeBackEnds: welcomeBackEnds)
-        updateYearlyFootnote(manager.yearlyOffer)
+        let offers = manager.offersToPresent
+        planPicker.configure(offers: offers, welcomeBackEnds: welcomeBackEnds)
+        restoreButton.configuration?.title = PaywallCopy.restoreTitle(for: offers)
+        updateYearlyFootnote(manager.yearlyOfferToPresent)
         updatePurchaseButtonTitle()
+        manager.notePlansShown()
     }
 
     private func updateYearlyFootnote(_ yearly: PurchaseOffer?) {

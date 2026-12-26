@@ -10,6 +10,7 @@ final class TVPaywallViewController: UIViewController {
 
     private static let heroWidth: CGFloat = 800
     private static let gap: CGFloat = 80
+    private static let legalSpacing: CGFloat = 24
 
     private let manager: PurchaseManager
     private let backdrop = TVBackdropView()
@@ -33,7 +34,8 @@ final class TVPaywallViewController: UIViewController {
     private let trouble = TVStatusView()
     private lazy var plans = UIStackView.tv(.vertical, spacing: 24, [lifetime, yearly])
     private lazy var sale = UIStackView.tv(.vertical, spacing: 14, [kicker, headline, state, plans, trouble, cheaper, footnote])
-    private lazy var legal = makeLegal()
+    private lazy var links = UIStackView.tv(.horizontal, spacing: Self.legalSpacing, alignment: .center, [terms, privacy])
+    private lazy var legal = UIStackView.tv(.vertical, spacing: 14, alignment: .leading, [links])
     private var fittedHeight: CGFloat?
     private var offers: [PurchaseOffer] = []
     private var isLoading = true
@@ -77,7 +79,8 @@ final class TVPaywallViewController: UIViewController {
     override var preferredFocusEnvironments: [any UIFocusEnvironment] {
         if !trouble.isHidden { return [trouble] }
         if offers.isEmpty { return [restore] }
-        return [lifetime.isHidden || leadsToYearly ? yearly : lifetime]
+        let lowersYearly = offers.contains { $0.plan == .yearly && $0.campaign != nil }
+        return [lifetime.isHidden || leadsToYearly || lowersYearly ? yearly : lifetime]
     }
 
     private func build() {
@@ -142,15 +145,15 @@ final class TVPaywallViewController: UIViewController {
     }
 
     /// Restore, the terms and the privacy policy: one line where they fit under the plans with the spinner of Restore, and the two
-    /// links on a second line in the languages with longer words.
-    private func makeLegal() -> UIStackView {
+    /// links on a second line in the languages with longer words, or while Restore asks whether the person has it already.
+    private func arrangeLegal() {
+        restore.set(PaywallCopy.restoreTitle(for: offers), symbol: nil)
         let spinner: CGFloat = 56
         let room = TVMetrics.room - Self.heroWidth - Self.gap - spinner
-        let spacing: CGFloat = 24
-        let width = [restore, terms, privacy].reduce(spacing * 2) { $0 + $1.intrinsicContentSize.width }
-        guard width > room else { return .tv(.horizontal, spacing: spacing, alignment: .center, [restore, terms, privacy]) }
-        let links = UIStackView.tv(.horizontal, spacing: spacing, alignment: .center, [terms, privacy])
-        return .tv(.vertical, spacing: 14, alignment: .leading, [restore, links])
+        let width = [restore, terms, privacy].reduce(Self.legalSpacing * 2) { $0 + $1.intrinsicContentSize.width }
+        let row = width > room ? legal : links
+        guard restore.superview !== row else { return }
+        row.insertArrangedSubview(restore, at: 0)
     }
 
     private static func row(_ feature: PaywallFeature) -> UIView {
@@ -181,6 +184,8 @@ final class TVPaywallViewController: UIViewController {
     private func render() {
         offers = manager.offersToPresent
         state.text = PaywallCopy.statusLine(for: manager.state)
+        arrangeLegal()
+        manager.notePlansShown()
         let hasOffers = !offers.isEmpty
         plans.isHidden = !hasOffers
         trouble.isHidden = hasOffers || manager.state.isPurchased
@@ -194,15 +199,16 @@ final class TVPaywallViewController: UIViewController {
             var ends: Date?
             if case .available(let endsAt) = manager.lapsedOfferState { ends = endsAt }
             lifetime.show(
-                name: PaywallCopy.lifetimeTitle(for: life), badge: PaywallCopy.lifetimeBadge(for: life), price: life.displayPrice,
+                name: PaywallCopy.lifetimeTitle(for: life), badge: PaywallCopy.lifetimeBadge(for: life), price: life.displayPrice, offer: life,
                 caption: PaywallCopy.lifetimeCaption(lifetime: life, yearly: year, welcomeBackEnds: ends),
                 hint: PaywallCopy.purchaseHint(plan: .lifetime), leads: true
             )
         }
         if let year {
             yearly.show(
-                name: String(localized: "Yearly"), badge: nil, price: String(localized: "\(year.displayPrice)/yr"),
-                caption: PaywallCopy.yearlyCaption, hint: PaywallCopy.purchaseHint(plan: .yearly), leads: false
+                name: String(localized: "Yearly"), badge: PaywallCopy.yearlyBadge(for: year),
+                price: String(localized: "\(year.displayPrice)/yr"), offer: year,
+                caption: PaywallCopy.yearlyCaption(for: year), hint: PaywallCopy.purchaseHint(plan: .yearly), leads: false
             )
             footnote.text = PaywallCopy.yearlyFootnote(yearly: year)
         } else {
