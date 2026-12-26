@@ -1,3 +1,5 @@
+import MidgarOffers
+import MidgarPortal
 import MidgarStage
 import UIKit
 
@@ -38,6 +40,7 @@ final class SettingsPlanViewController: UIViewController {
     private let tracksColumn = StatColumn()
     private let playsColumn = StatColumn()
     private let seePlansButton = UIButton(configuration: .filled())
+    private let passesButton = UIButton(configuration: .filled())
     private let restoreButton = UIButton(configuration: .plain())
     private let manageButton = UIButton(configuration: .plain())
     private lazy var stageHeight = stageSpace.heightAnchor.constraint(equalToConstant: Self.stageHeight(in: view.bounds.size))
@@ -64,6 +67,7 @@ final class SettingsPlanViewController: UIViewController {
         buildContent()
         backdrop.apply(ArtworkPaletteExtractor.fallbackPalette(seed: Self.paletteSeed), animated: false)
         facts.map(apply)
+        NotificationCenter.default.addObserver(self, selector: #selector(passesDidChange), name: MidgarPasses.didChange, object: nil)
         Task { [weak self] in await self?.hangCovers() }
     }
 
@@ -210,7 +214,7 @@ final class SettingsPlanViewController: UIViewController {
         configureButtons()
 
         let arranged: [UIView] = [
-            stageSpace, frontAlbum, captionLabel, titleLabel, bodyLabel, statsStrip, seePlansButton, restoreButton, manageButton,
+            stageSpace, frontAlbum, captionLabel, titleLabel, bodyLabel, statsStrip, seePlansButton, passesButton, restoreButton, manageButton,
         ]
         arranged.forEach(contentStack.addArrangedSubview)
         contentStack.setCustomSpacing(4, after: stageSpace)
@@ -220,6 +224,7 @@ final class SettingsPlanViewController: UIViewController {
         contentStack.setCustomSpacing(26, after: bodyLabel)
         contentStack.setCustomSpacing(26, after: statsStrip)
         contentStack.setCustomSpacing(8, after: seePlansButton)
+        contentStack.setCustomSpacing(8, after: passesButton)
         contentStack.setCustomSpacing(0, after: restoreButton)
 
         let readable = contentStack.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor)
@@ -299,6 +304,20 @@ final class SettingsPlanViewController: UIViewController {
             onSeePlans?()
         }, for: .touchUpInside)
 
+        var passes = UIButton.Configuration.filled()
+        passes.cornerStyle = .capsule
+        passes.baseBackgroundColor = UIColor.white.withAlphaComponent(0.16)
+        passes.baseForegroundColor = .white
+        passes.contentInsets = plans.contentInsets
+        passes.titleAlignment = .center
+        passesButton.configuration = passes
+        passesButton.accessibilityIdentifier = "settings.plan.passes"
+        passesButton.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            impact.impactOccurred()
+            MidgarPassDoor.present(from: self)
+        }, for: .touchUpInside)
+
         configureQuiet(restoreButton, title: HomeCopy.restorePurchases, identifier: "settings.restorePurchases") { [weak self] in
             self?.onRestore?()
         }
@@ -338,6 +357,16 @@ final class SettingsPlanViewController: UIViewController {
         seePlansButton.isHidden = facts.state.isPurchased
         restoreButton.isHidden = facts.state.isPurchased
         manageButton.isHidden = facts.state != .purchased(.yearly)
+        passesDidChange()
+    }
+
+    /// The way to an owner's passes, which this page has on the iPad too, where the sidebar is the system's.
+    @objc private func passesDidChange() {
+        passesButton.isHidden = facts?.state.isPurchased != true || !MidgarPassDoor.isOpen
+        let row = MidgarPassDoor.row
+        passesButton.configuration?.title = row.title
+        passesButton.configuration?.subtitle = row.detail
+        passesButton.configuration?.setWords(.headline, size: 17, weight: .bold, maxSize: 26)
     }
 
     /// The plan's name over the headline, the headline, and the line under it for `facts`.

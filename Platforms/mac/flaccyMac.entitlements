@@ -6,6 +6,7 @@
 	<array>
 		<string>applinks:flaccy.midgarcorp.cc</string>
 		<string>applinks:flaccy.link</string>
+		<string>applinks:midgarcorp.cc</string>
 	</array>
 	<key>com.apple.security.app-sandbox</key>
 	<true/>

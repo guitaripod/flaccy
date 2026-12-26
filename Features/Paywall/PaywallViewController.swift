@@ -1,6 +1,7 @@
 import FlaccyCore
 import MidgarCommerce
 import MidgarCore
+import MidgarPortal
 import MidgarStage
 import SafariServices
 import StoreKit
@@ -50,6 +51,8 @@ final class PaywallViewController: UIViewController {
     private let notificationFeedback = UINotificationFeedbackGenerator()
 
     private var hasCelebrated = false
+    /// Whether this sheet sold the app a moment ago, rather than found it owned or restored it.
+    private var hasBought = false
     private var barStack = UIStackView()
     private var barPlacementConstraints: [NSLayoutConstraint] = []
     private var isBarBeside: Bool?
@@ -640,6 +643,7 @@ final class PaywallViewController: UIViewController {
             do {
                 switch try await PurchaseManager.shared.purchase(offer, confirmIn: view.window?.windowScene) {
                 case .purchased:
+                    hasBought = true
                     finishAfterPurchase()
                 case .pending:
                     presentInfoAlert(
@@ -737,15 +741,20 @@ final class PaywallViewController: UIViewController {
         }
     }
 
-    /// A lifetime unlock gets the moment it deserves: a thank-you toast over whatever presented the paywall.
+    /// A lifetime unlock gets the moment it deserves: a thank-you toast over whatever presented the paywall. A purchase
+    /// that came with passes shows them next.
     private func closeAfterPurchase() {
         let isLifetime = PurchaseManager.shared.state == .purchased(.lifetime)
         let host = presentingViewController?.view
         let onPurchase = onPurchase
+        let hasBought = hasBought
         dismiss(animated: true) {
             onPurchase?()
-            guard isLifetime, let host else { return }
-            ToastView.show(String(localized: "You own Flaccy. Thank you."), in: host, style: .success)
+            if isLifetime, let host {
+                ToastView.show(String(localized: "You own Flaccy. Thank you."), in: host, style: .success)
+            }
+            guard hasBought else { return }
+            Task { await MidgarPassDoor.presentAfterPurchase() }
         }
     }
 

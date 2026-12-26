@@ -104,6 +104,7 @@ targets:
         com.apple.developer.associated-domains:
           - applinks:flaccy.midgarcorp.cc
           - applinks:flaccy.link
+          - applinks:midgarcorp.cc
         keychain-access-groups: *midgarKeychainGroups
     scheme:
       testTargets:
@@ -941,6 +942,7 @@ targets:
         com.apple.developer.associated-domains:
           - applinks:flaccy.midgarcorp.cc
           - applinks:flaccy.link
+          - applinks:midgarcorp.cc
         com.apple.security.app-sandbox: true
         com.apple.security.network.client: true
         com.apple.security.network.server: true

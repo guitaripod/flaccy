@@ -2,6 +2,8 @@ import FlaccyCore
 import UIKit
 import MidgarBoardUI
 import MidgarCore
+import MidgarOffers
+import MidgarPortal
 import MidgarUI
 
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
@@ -126,6 +128,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         SearchMenuExercise.runIfRequested(tabs: tabs)
         LibrarySearchExercise.runIfRequested(tabs: tabs)
         EqualizerShots.runIfRequested(in: window)
+        MidgarPassDoor.rehearse()
         ThemeExercise.runIfRequested()
         openDebugFilesIfRequested()
         #endif
@@ -219,10 +222,12 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     /// A widget tap lands on what the widget showed, `flaccy://discover` on Discover, and a flaccy.link page on its song
-    /// or album inside the app; every other link keeps its own route.
+    /// or album inside the app, and a friend's pass opens as the letter it is; every other link keeps its own route.
     private func route(_ url: URL) {
         sidebar?.leave()
-        if let widgetRoute = WidgetRoute(url: url) {
+        if MidgarPassDoor.open(url) {
+            MidgarLog.info("Opened a friend's pass", category: .ui)
+        } else if let widgetRoute = WidgetRoute(url: url) {
             guard let tabs = tabController else { return }
             Task { await WidgetRouteOpener.open(widgetRoute, tabs: tabs, player: playerContainer) }
         } else if DiscoverLink.matches(url) {
@@ -408,6 +413,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         ServerSyncLifecycle.shared.becameActive()
         RemoteLaunch.becameActive()
         WatchSyncService.shared.resumeIfNeeded()
+        MidgarPassDoor.presentInvitation()
         Task { await FlaccyModelRegion.refresh() }
         Task {
             await RecapNotificationScheduler.shared.refreshSchedule()
