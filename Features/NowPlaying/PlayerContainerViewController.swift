@@ -366,6 +366,20 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         }
     }
 
+    /// Opens the player with the sheet that changes its background over it, for a capture. `FLACCY_BACKDROP_SEARCH` types
+    /// words of its own and `FLACCY_BACKDROP_PICK` picks what they find.
+    func expandShowingBackdropPicker(_ environment: [String: String]) {
+        expand()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            self?.npc.presentBackdropPicker()
+            #if DEBUG
+            (self?.npc.presentedViewController as? PlayerBackdropViewController)?.debugSearch(
+                environment["FLACCY_BACKDROP_SEARCH"], pick: environment["FLACCY_BACKDROP_PICK"].flatMap(Int.init)
+            )
+            #endif
+        }
+    }
+
     /// Opens the player and slides Behind the Song over it once the player has settled, resting on `card` when one
     /// is named, for a capture.
     func expandShowingBehindTheSong(card: BehindTheSongCard? = nil) {

@@ -47,6 +47,7 @@ extension NowPlayingViewController {
             settleNotesMoveAtOnce()
             behindTheSong.playerClosed()
             backdropView.setPaused(true)
+            closeBackdropPicker()
         }
     }
 

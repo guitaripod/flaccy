@@ -13,7 +13,8 @@ import UIKit
 /// `albums`, `songs`, `artists`, `album:<title>`, `artist:<name>` (the first one when no name is given; `artist-lacking:<name>`
 /// stands at the records of theirs the library does not have), `home:today`, `search:<query>` (`search-discover:<query>` asks Discover), `recap`, `settings`,
 /// `equalizer`, `paywall`, `player` and `queue` (the full player over whatever is queued, playing nothing),
-/// `now-playing:<album title>`, which plays that album and opens the full player, or one of `DiscoverRoutes`.
+/// `now-playing:<album title>`, which plays that album and opens the full player, `now-playing-background`, the sheet that
+/// changes what is behind it, or one of `DiscoverRoutes`.
 ///
 /// `--show-screen` skips the walk and goes straight to that screen, which is how a screen is put up for a capture
 /// on a real device, where the demo routes do not exist: `FLACCY_ARGS=--show-screen FLACCY_WALK_END=equalizer`.
@@ -181,6 +182,8 @@ enum LibraryWalkExercise {
             AudioPlayer.shared.play(album.tracks, startingAt: 0)
             await pause(0.8)
             player.expand()
+        case "now-playing-background":
+            player.expandShowingBackdropPicker(ProcessInfo.processInfo.environment)
         case let screen where DiscoverRoutes.isRoute(screen):
             await DiscoverRoutes.show(screen, value, in: tabs)
         default:

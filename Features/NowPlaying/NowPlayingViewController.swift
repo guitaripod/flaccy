@@ -2,6 +2,7 @@ import AVFoundation
 import MidgarCore
 import AVKit
 import Combine
+import FlaccyCore
 import UIKit
 
 final class NowPlayingViewController: UIViewController, SonglinkShareable {
@@ -145,6 +146,11 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
 
     var artistImageTask: Task<Void, Never>?
     var currentArtistKey: String?
+    var artistPhoto: UIImage?
+    var isArtistPhotoCurrent = false
+    var backdropTask: Task<Void, Never>?
+    var backdropSubject: BackdropSubject?
+    var backdropScene: PlayerBackdropStore.Scene?
 
     var isSeeking = false
     var chaseTime: TimeInterval = 0
@@ -255,6 +261,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
         NotificationCenter.default.addObserver(
             self, selector: #selector(playOnDidChange), name: PlayOnService.didChange, object: nil
         )
+        followBackdropChoices()
     }
 
     /// iPadOS tells an app nothing when its window only moves, so the side the

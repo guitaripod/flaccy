@@ -537,6 +537,10 @@ extension DatabaseManager {
             try ServerSyncSchema.createCovers(db)
         }
 
+        migrator.registerMigration("v45") { db in
+            try PlayerBackdropTable.create(db)
+        }
+
         return migrator
     }
 }

@@ -29,7 +29,8 @@ nonisolated struct WikipediaClient: Sendable {
         session = URLSession(configuration: config)
     }
 
-    private static var userAgent: String {
+    /// What Flaccy calls itself to services that ask every client for a name and a page.
+    static var userAgent: String {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
         return "flaccy/\(version) (https://github.com/guitaripod/flaccy)"
     }

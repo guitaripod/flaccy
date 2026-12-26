@@ -387,7 +387,11 @@ extension NowPlayingViewController {
             self?.showBehindTheSong()
         }
         notes.accessibilityIdentifier = "nowplaying.menu.behindTheSong"
-        return menu.replacingChildren([UIMenu(options: .displayInline, children: [notes])] + menu.children)
+        let background = UIAction(title: PlayerBackdropCopy.menuTitle, image: UIImage(systemName: "photo.artframe")) { [weak self] _ in
+            self?.presentBackdropPicker()
+        }
+        background.accessibilityIdentifier = "nowplaying.menu.background"
+        return menu.replacingChildren([UIMenu(options: .displayInline, children: [notes, background])] + menu.children)
     }
 
     /// Shows the notes in the middle of the player, from the menu or a debug route.

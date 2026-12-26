@@ -1,3 +1,4 @@
+import FlaccyCore
 import MetalKit
 import MidgarCore
 import UIKit
@@ -20,7 +21,8 @@ final class NowPlayingBackdropView: UIView {
     private var pipelineState: MTLRenderPipelineState?
     private var fallbackGradient: CAGradientLayer?
     private let ambientImageView = UIImageView()
-    private var hasArtistImage = false
+    private var hasPicture = false
+    private var look = BackdropLook.automatic
     private let startTime = CACurrentMediaTime()
     private var fadeStartTime: CFTimeInterval?
     private var isOutOfSight = false
@@ -31,8 +33,6 @@ final class NowPlayingBackdropView: UIView {
     private var colorsTo: [SIMD4<Float>]
 
     private static let crossfadeDuration: CFTimeInterval = 1.0
-    private static let ambientPhotoAlpha: CGFloat = 0.55
-    private static let colorFieldOverPhotoAlpha: CGFloat = 0.72
     private static let kenBurnsKey = "kenBurns"
 
     override init(frame: CGRect) {
@@ -70,33 +70,48 @@ final class NowPlayingBackdropView: UIView {
         }
     }
 
-    /// Crossfades a heavily-dimmed artist photo in behind the color field and
-    /// drops the field's opacity so the palette flow plays over the photo;
-    /// passing nil restores the pure-shader look.
-    func setArtistImage(_ image: UIImage?, animated: Bool) {
-        let hadImage = hasArtistImage
-        hasArtistImage = image != nil
-
-        let applyImage = { self.ambientImageView.image = image }
-        if animated, image != nil, hadImage, !UIAccessibility.isReduceMotionEnabled {
-            UIView.transition(with: ambientImageView, duration: 0.6, options: [.transitionCrossDissolve], animations: applyImage)
-        } else {
-            applyImage()
-        }
-
-        let targetPhotoAlpha: CGFloat = image == nil ? 0 : Self.ambientPhotoAlpha
-        let targetFieldAlpha: CGFloat = image == nil ? 1 : Self.colorFieldOverPhotoAlpha
-        let applyAlphas = {
-            self.ambientImageView.alpha = targetPhotoAlpha
-            self.mtkView?.alpha = targetFieldAlpha
-            self.fallbackGradient?.opacity = Float(targetFieldAlpha)
+    /// Crossfades a picture in behind the color field, the artist's photo or one the person picked, and drops the field's
+    /// opacity as `look` says so the palette flow plays over it; passing nil restores the pure-shader look.
+    func setPicture(_ image: UIImage?, look: BackdropLook, animated: Bool) {
+        let hadPicture = hasPicture
+        hasPicture = image != nil
+        self.look = look
+        if let image, image !== ambientImageView.image {
+            let applyImage = { self.ambientImageView.image = image }
+            if animated, hadPicture, !UIAccessibility.isReduceMotionEnabled {
+                UIView.transition(with: ambientImageView, duration: 0.6, options: [.transitionCrossDissolve], animations: applyImage)
+            } else {
+                applyImage()
+            }
         }
         if animated {
-            UIView.animate(withDuration: 0.8, delay: 0, options: [.beginFromCurrentState, .curveEaseInOut], animations: applyAlphas)
+            UIView.animate(withDuration: 0.8, delay: 0, options: [.beginFromCurrentState, .curveEaseInOut], animations: applyLook) { [weak self] _ in
+                self?.dropHiddenPicture()
+            }
         } else {
-            applyAlphas()
+            applyLook()
+            dropHiddenPicture()
         }
         updateKenBurns()
+    }
+
+    /// Follows a finger on the strength slider, so nothing is animated.
+    func setLook(_ look: BackdropLook) {
+        guard hasPicture else { return }
+        self.look = look
+        applyLook()
+    }
+
+    private func applyLook() {
+        let colors = hasPicture ? look.colors : 1
+        ambientImageView.alpha = hasPicture ? look.picture : 0
+        mtkView?.alpha = colors
+        fallbackGradient?.opacity = Float(colors)
+    }
+
+    /// A picture that leaves stays until it has faded out.
+    private func dropHiddenPicture() {
+        if !hasPicture { ambientImageView.image = nil }
     }
 
     func setPaused(_ paused: Bool) {
@@ -159,7 +174,7 @@ final class NowPlayingBackdropView: UIView {
     /// Runs a ~40s autoreversing pan/zoom on the photo layer; pure Core
     /// Animation, restarted after pauses, skipped under Reduce Motion.
     private func updateKenBurns() {
-        guard hasArtistImage else {
+        guard hasPicture else {
             ambientImageView.layer.removeAnimation(forKey: Self.kenBurnsKey)
             ambientImageView.layer.transform = CATransform3DIdentity
             return

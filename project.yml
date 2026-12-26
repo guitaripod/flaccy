@@ -768,6 +768,7 @@ targets:
           - NowPlaying/NameLine.swift
           - NowPlaying/NowPlayingBackdropView.swift
           - NowPlaying/NowPlayingVersionRow.swift
+          - NowPlaying/NowPlayingViewController+Backdrop.swift
           - NowPlaying/NowPlayingViewController+Appearance.swift
           - NowPlaying/NowPlayingViewController+CenterState.swift
           - NowPlaying/NowPlayingViewController+Controls.swift
@@ -785,6 +786,11 @@ targets:
           - NowPlaying/PlayerContainerViewController.swift
           - NowPlaying/QueueViewController.swift
           - NowPlaying/ScrubberView.swift
+          - PlayerBackdrop/BackdropSearchSession.swift
+          - PlayerBackdrop/BackdropTileCell.swift
+          - PlayerBackdrop/PlayerBackdropCopy.swift
+          - PlayerBackdrop/PlayerBackdropStore.swift
+          - PlayerBackdrop/PlayerBackdropViewController.swift
           - PlayOn/NowPlayingViewController+PlayOn.swift
           - PlayOn/PlayOnDeviceRow.swift
           - PlayOn/PlayOnOfferView.swift

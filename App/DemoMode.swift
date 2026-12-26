@@ -627,6 +627,8 @@ enum DemoRouter {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                 player.beginActionRowEditing()
             }
+        case "now-playing-background":
+            player.expandShowingBackdropPicker(env)
         case "remove-local-music":
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                 var top: UIViewController = tabs

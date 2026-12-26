@@ -120,6 +120,7 @@ extension NowPlayingViewController {
         setArtwork(state.artwork)
         updateBackdropPalette(artwork: state.artwork, state: state)
         updateArtistImage(artist: state.artist)
+        refreshBackdropPicture(artist: state.artist, album: state.albumTitle)
         let track = AudioPlayer.shared.currentTrack
         LyricsService.shared.prefetch(
             track: state.title, artist: state.artist, album: state.albumTitle,
@@ -134,6 +135,7 @@ extension NowPlayingViewController {
         let key = artist.lowercased()
         guard key != currentArtistKey else { return }
         currentArtistKey = key
+        isArtistPhotoCurrent = false
         artistImageTask?.cancel()
 
         guard !artist.isEmpty else {
@@ -148,7 +150,9 @@ extension NowPlayingViewController {
     }
 
     func applyArtistImage(_ image: UIImage?) {
-        backdropView.setArtistImage(image, animated: hasAppliedInitialState)
+        artistPhoto = image
+        isArtistPhotoCurrent = true
+        showBackdropScene()
         let showAvatar = image != nil
         artistAvatarButton.setImage(image, for: .normal)
         guard artistAvatarButton.isHidden == showAvatar else { return }
