@@ -59,8 +59,8 @@ extension PurchaseStoreKitTests {
         /// The welcome-back product stands in for the campaign's own, since the store file sells nothing else.
         @Test func aCampaignsPriceStandsBesideTheRegularOneAndIsWhatIsBought() async throws {
             let offer = MidgarPlanOffer(
-                productID: FlaccyProducts.welcomeLifetime, insteadOf: FlaccyProducts.lifetime, price: 20, regular: 35, regularDisplay: "$35",
-                detail: "Until January 6"
+                productID: FlaccyProducts.welcomeLifetime, insteadOf: FlaccyProducts.lifetime, price: 20, priceDisplay: "$20",
+                regular: 35, regularDisplay: "$35", detail: "Until January 6"
             )
             let campaign = PlanCampaign(current: { offer }, isOff: { _ in false }, product: { id in
                 StoreProduct(id: id, displayName: "", description: "", displayPrice: "$20", price: 20, currencyCode: "USD")

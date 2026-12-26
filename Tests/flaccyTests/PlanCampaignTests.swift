@@ -45,7 +45,7 @@ import UIKit
         _ product: String = shelf, insteadOf plan: String = FlaccyProducts.lifetime, price: Decimal = 24, regular: Decimal = 40
     ) -> MidgarPlanOffer {
         MidgarPlanOffer(
-            productID: product, insteadOf: plan, price: price, regular: regular, regularDisplay: "$\(regular)", detail: "Until January 6"
+            productID: product, insteadOf: plan, price: price, priceDisplay: "$\(price)", regular: regular, regularDisplay: "$\(regular)", detail: "Until January 6"
         )
     }
 
