@@ -310,6 +310,7 @@ extension NowPlayingViewController {
             CATransaction.commit()
         case .ended, .cancelled, .failed:
             let spring = CASpringAnimation(keyPath: "transform")
+            spring.preferredFrameRateRange = MidgarFrameRate.motion.range()
             spring.fromValue = artworkView.layer.presentation()?.transform ?? artworkView.layer.transform
             spring.toValue = CATransform3DIdentity
             spring.damping = 14

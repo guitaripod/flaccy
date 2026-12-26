@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarCore
 import UIKit
 
 extension EqualizerViewController {
@@ -133,14 +134,15 @@ extension EqualizerViewController {
         let edge = Self.autoscrollEdge
         let width = presetsScroll.bounds.width
         if visibleX < edge {
-            autoscrollSpeed = -min((edge - visibleX) / edge, 1.5) * 12
+            autoscrollSpeed = -min((edge - visibleX) / edge, 1.5) * Self.autoscrollPointsPerSecond
         } else if visibleX > width - edge {
-            autoscrollSpeed = min((visibleX - (width - edge)) / edge, 1.5) * 12
+            autoscrollSpeed = min((visibleX - (width - edge)) / edge, 1.5) * Self.autoscrollPointsPerSecond
         } else {
             autoscrollSpeed = 0
         }
         if autoscrollSpeed != 0, autoscrollLink == nil {
-            let link = CADisplayLink(target: self, selector: #selector(autoscrollTick))
+            let link = CADisplayLink(target: self, selector: #selector(autoscrollTick(_:)))
+            link.preferredFrameRateRange = MidgarFrameRate.motion.range(on: view)
             link.add(to: .main, forMode: .common)
             autoscrollLink = link
         } else if autoscrollSpeed == 0 {
@@ -154,9 +156,9 @@ extension EqualizerViewController {
         autoscrollSpeed = 0
     }
 
-    @objc func autoscrollTick() {
+    @objc func autoscrollTick(_ link: CADisplayLink) {
         let maximum = max(presetsScroll.contentSize.width - presetsScroll.bounds.width, 0)
-        let offset = min(max(presetsScroll.contentOffset.x + autoscrollSpeed, 0), maximum)
+        let offset = min(max(presetsScroll.contentOffset.x + autoscrollSpeed * (link.targetTimestamp - link.timestamp), 0), maximum)
         guard offset != presetsScroll.contentOffset.x else { return }
         presetsScroll.contentOffset.x = offset
         trackHold(at: holdPoint)

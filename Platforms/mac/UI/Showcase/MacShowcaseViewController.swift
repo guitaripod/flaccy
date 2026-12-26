@@ -436,6 +436,7 @@ final class MacShowcaseVersionView: NSView {
         show.values = [0, 1, 1, 0]
         show.keyTimes = [0, 0.15, 0.85, 1]
         let pass = CAAnimationGroup()
+        pass.preferredFrameRateRange = MidgarFrameRate.motion.range()
         pass.animations = [travel, show]
         pass.duration = 0.65
         pass.beginTime = CACurrentMediaTime() + delay

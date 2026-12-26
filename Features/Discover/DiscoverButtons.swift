@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarCore
 import MidgarUI
 import UIKit
 
@@ -216,7 +217,7 @@ final class DiscoverPreviewButton: UIButton {
         }
         guard link == nil else { return }
         let link = CADisplayLink(target: self, selector: #selector(tick))
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: 10, maximum: 30, preferred: 15)
+        link.preferredFrameRateRange = MidgarFrameRate.meter.range(on: self)
         link.add(to: .main, forMode: .common)
         self.link = link
     }

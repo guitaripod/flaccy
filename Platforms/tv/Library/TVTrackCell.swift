@@ -1,5 +1,6 @@
 import FlaccyCore
 import FlaccyEngine
+import MidgarCore
 import UIKit
 
 /// A song in a list: its number or its cover, its name, whose it is when the page does not say so, and how long it lasts. The
@@ -149,6 +150,7 @@ final class TVPlayingBarsView: UIView {
             bar.transform = CATransform3DMakeScale(1, [0.45, 0.8, 0.6][index], 1)
             guard isMoving, window != nil, !UIAccessibility.isReduceMotionEnabled else { continue }
             let animation = CAKeyframeAnimation(keyPath: "transform.scale.y")
+            animation.preferredFrameRateRange = MidgarFrameRate.drift.range()
             animation.values = [[0.3, 1, 0.5, 0.8, 0.3], [0.9, 0.4, 1, 0.3, 0.9], [0.5, 0.8, 0.3, 1, 0.5]][index]
             animation.duration = [1.1, 0.9, 1.3][index]
             animation.repeatCount = .infinity

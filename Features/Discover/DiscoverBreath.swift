@@ -1,3 +1,4 @@
+import MidgarCore
 #if canImport(UIKit)
 import UIKit
 #else
@@ -16,6 +17,7 @@ enum DiscoverBreath {
         let start = (CACurrentMediaTime() / whole).rounded(.down) * whole - whole
         for (place, block) in blocks.enumerated() {
             let pulse = CABasicAnimation(keyPath: "opacity")
+            pulse.preferredFrameRateRange = MidgarFrameRate.ambient.range()
             (pulse.fromValue, pulse.toValue, pulse.duration) = (1, 0.45, duration)
             pulse.autoreverses = true
             pulse.repeatCount = .infinity

@@ -1,5 +1,6 @@
 import Accessibility
 import FlaccyCore
+import MidgarCore
 import UIKit
 
 @MainActor
@@ -110,7 +111,7 @@ final class EqualizerCurveView: UIView {
     private func startDisplayLink() {
         guard displayLink == nil else { return }
         let link = CADisplayLink(target: self, selector: #selector(tick))
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: 24, maximum: 45, preferred: 30)
+        link.preferredFrameRateRange = MidgarFrameRate.ambient.range(on: self)
         link.add(to: .main, forMode: .common)
         displayLink = link
     }

@@ -59,7 +59,10 @@ final class EqualizerViewController: UIViewController {
     var holdPoint = CGPoint.zero
     var holdIsCancelling = false
     var autoscrollLink: CADisplayLink?
+    /// Points a second, against the way the presets run when it is negative.
     var autoscrollSpeed: CGFloat = 0
+    /// How fast the presets slide by under a finger held at their edge.
+    static let autoscrollPointsPerSecond: CGFloat = 720
     var previewTimer: Task<Void, Never>?
     var hasAnnouncedAudition = false
 

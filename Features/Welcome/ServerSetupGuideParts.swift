@@ -1,3 +1,4 @@
+import MidgarCore
 import UIKit
 
 /// The picture at the top of the Flaccy Server guide: the computer and this device on one Wi-Fi, with dots
@@ -188,6 +189,7 @@ private final class WiFiRailView: UIView {
         for (index, dot) in dots.enumerated() {
             dot.position = mirrors ? trailing : leading
             let travel = CABasicAnimation(keyPath: "position")
+            travel.preferredFrameRateRange = MidgarFrameRate.drift.range()
             travel.fromValue = mirrors ? trailing : leading
             travel.toValue = mirrors ? leading : trailing
             travel.duration = 2.2
@@ -195,6 +197,7 @@ private final class WiFiRailView: UIView {
             travel.beginTime = CACurrentMediaTime() + Double(index) * 1.1
             travel.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             let fade = CAKeyframeAnimation(keyPath: "opacity")
+            fade.preferredFrameRateRange = MidgarFrameRate.ambient.range()
             fade.values = [0, 1, 1, 0]
             fade.keyTimes = [0, 0.15, 0.85, 1]
             fade.duration = travel.duration

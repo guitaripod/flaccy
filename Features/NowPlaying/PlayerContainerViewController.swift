@@ -861,13 +861,11 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         endMorphSession(at: target >= 0.5 ? .full : .dock)
     }
 
-    /// Runs `selector` on every refresh the display has. The range names that one rate, because ProMotion may settle
-    /// anywhere inside a wider one: 80 to 120 ran at 80.
+    /// Runs `selector` on every refresh the display has.
     private func startDisplayLink(_ selector: Selector) {
         stopDisplayLink()
         let link = CADisplayLink(target: self, selector: selector)
-        let refresh = Float((view.window?.screen ?? .main).maximumFramesPerSecond)
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: refresh, maximum: refresh, preferred: refresh)
+        link.preferredFrameRateRange = MidgarFrameRate.motion.range(on: view)
         link.add(to: .main, forMode: .common)
         displayLink = link
     }

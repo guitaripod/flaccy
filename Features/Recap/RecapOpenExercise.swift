@@ -114,6 +114,7 @@ final class FrameGapRecorder: NSObject {
 
     func start() {
         let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
+        link.preferredFrameRateRange = MidgarFrameRate.follow.range()
         link.add(to: .main, forMode: .common)
         self.link = link
     }

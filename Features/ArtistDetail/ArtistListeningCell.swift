@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarCore
 import UIKit
 
 /// "You & the artist": the person's own history with them, which no streaming service's artist page can show from a
@@ -201,6 +202,7 @@ final class ArtistYearChartView: UIView {
         rise = 0
         riseStart = CACurrentMediaTime()
         let link = CADisplayLink(target: self, selector: #selector(step))
+        link.preferredFrameRateRange = MidgarFrameRate.motion.range(on: self)
         link.add(to: .main, forMode: .common)
         displayLink = link
     }

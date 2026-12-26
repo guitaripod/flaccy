@@ -192,6 +192,7 @@ final class NowPlayingBackdropView: UIView {
         to = CATransform3DTranslate(to, bounds.width * 0.025, bounds.height * -0.02, 0)
 
         let animation = CABasicAnimation(keyPath: "transform")
+        animation.preferredFrameRateRange = MidgarFrameRate.drift.range()
         animation.fromValue = from
         animation.toValue = to
         animation.duration = 40
@@ -228,7 +229,7 @@ final class NowPlayingBackdropView: UIView {
 
         let metalView = MTKView(frame: bounds, device: device)
         metalView.delegate = self
-        metalView.preferredFramesPerSecond = 28
+        metalView.preferredFramesPerSecond = MidgarFrameRate.ambient.framesPerSecond()
         metalView.framebufferOnly = true
         metalView.isOpaque = true
         metalView.contentScaleFactor = 1.0

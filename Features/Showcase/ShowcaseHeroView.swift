@@ -1,3 +1,4 @@
+import MidgarCore
 import UIKit
 
 /// The top of the showcase: the app's icon over a soft glow, its name, the version in large numerals filled with the
@@ -208,6 +209,7 @@ final class ShowcaseVersionView: UIView {
         show.values = [0, 1, 1, 0]
         show.keyTimes = [0, 0.15, 0.85, 1]
         let pass = CAAnimationGroup()
+        pass.preferredFrameRateRange = MidgarFrameRate.motion.range()
         pass.animations = [travel, show]
         pass.duration = 0.65
         pass.beginTime = CACurrentMediaTime() + delay

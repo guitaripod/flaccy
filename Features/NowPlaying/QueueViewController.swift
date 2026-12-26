@@ -608,6 +608,7 @@ final class PlayingBarsView: UIView {
         for (index, bar) in barLayers.enumerated() {
             bar.removeAnimation(forKey: "bounce")
             let bounce = CABasicAnimation(keyPath: "transform.scale.y")
+            bounce.preferredFrameRateRange = MidgarFrameRate.drift.range()
             bounce.fromValue = 0.25
             bounce.toValue = peaks[index]
             bounce.duration = durations[index]

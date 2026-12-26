@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarCore
 import MidgarUI
 import UIKit
 
@@ -111,6 +112,7 @@ final class ArtworkTileCell: UICollectionViewCell {
         isAccessibilityElement = false
         guard !UIAccessibility.isReduceMotionEnabled else { return }
         let breath = CABasicAnimation(keyPath: "opacity")
+        breath.preferredFrameRateRange = MidgarFrameRate.ambient.range()
         breath.fromValue = 1
         breath.toValue = 0.45
         breath.duration = 0.8

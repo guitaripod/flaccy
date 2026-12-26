@@ -1,4 +1,5 @@
 import AppKit
+import MidgarCore
 
 /// Three bouncing equalizer bars marking the playing row. Bars animate only
 /// while playback runs and Reduce Motion is off; otherwise they freeze at a
@@ -76,6 +77,7 @@ final class PlayingBarsView: NSView {
         for (index, bar) in barLayers.enumerated() {
             bar.removeAllAnimations()
             let animation = CABasicAnimation(keyPath: "bounds.size.height")
+            animation.preferredFrameRateRange = MidgarFrameRate.drift.range()
             animation.fromValue = 3 + CGFloat(index)
             animation.toValue = bounds.height - CGFloat(index) * 2
             animation.duration = 0.5 + Double(index) * 0.13

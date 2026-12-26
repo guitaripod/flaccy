@@ -1,3 +1,4 @@
+import MidgarCore
 import UIKit
 
 /// The player's action row. It lays the capsules out itself, in one equal row
@@ -401,6 +402,7 @@ final class PlayerActionRowEditor: NSObject, UIGestureRecognizerDelegate {
             guard let capsule = capsules[action] else { continue }
             let angle = PlayerActionRowEditor.maxAngle * Float(index.isMultiple(of: 2) ? 1 : -1)
             let jiggle = CABasicAnimation(keyPath: "transform.rotation.z")
+            jiggle.preferredFrameRateRange = MidgarFrameRate.drift.range()
             jiggle.fromValue = -angle
             jiggle.toValue = angle
             jiggle.duration = 0.18

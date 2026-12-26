@@ -1,3 +1,4 @@
+import MidgarCore
 import UIKit
 
 /// The branded loading screen shown over the app while the first launch loads the
@@ -65,6 +66,7 @@ final class LaunchLoadingController: UIViewController {
         didStartAnimating = true
         guard !UIAccessibility.isReduceMotionEnabled else { return }
         let breathe = CABasicAnimation(keyPath: "transform.scale")
+        breathe.preferredFrameRateRange = MidgarFrameRate.ambient.range()
         breathe.fromValue = 0.96
         breathe.toValue = 1.04
         breathe.duration = 1.3
@@ -84,6 +86,7 @@ final class LaunchLoadingController: UIViewController {
         opacity.fromValue = 0.9
         opacity.toValue = 0
         let group = CAAnimationGroup()
+        group.preferredFrameRateRange = MidgarFrameRate.ambient.range()
         group.animations = [scale, opacity]
         group.duration = 1.6
         group.repeatCount = .infinity

@@ -1,5 +1,6 @@
 import FlaccyCore
 import MidgarCommerce
+import MidgarCore
 import UIKit
 
 /// The iPhone sheet that turns lyrics into a clip: a live preview playing the
@@ -561,7 +562,7 @@ final class LyricShareViewController: UIViewController {
     private func startDisplayLink() {
         guard displayLink == nil else { return }
         let link = CADisplayLink(target: self, selector: #selector(step))
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: 24, maximum: 30, preferred: 30)
+        link.preferredFrameRateRange = MidgarFrameRate.ambient.range(on: view)
         link.isPaused = !preview.isPlaying
         link.add(to: .main, forMode: .common)
         displayLink = link

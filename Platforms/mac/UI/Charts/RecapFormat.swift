@@ -1,4 +1,5 @@
 import AppKit
+import MidgarCore
 
 /// Shared number formatting for the mac Recap surfaces: grouped counts and a
 /// compact thousands/millions label. Mirrors the iOS RecapFormat exactly.
@@ -134,6 +135,7 @@ final class ShimmerBlock: NSView {
         }
         guard gradient.animation(forKey: "shimmer") == nil else { return }
         let animation = CABasicAnimation(keyPath: "locations")
+        animation.preferredFrameRateRange = MidgarFrameRate.drift.range()
         animation.fromValue = [-0.6, -0.35, -0.1]
         animation.toValue = [1.1, 1.35, 1.6]
         animation.duration = 1.35

@@ -265,6 +265,7 @@ final class NowPlayingViewController: NSViewController {
         layer.position = CGPoint(x: artworkContainer.frame.midX, y: artworkContainer.frame.midY)
         if paused {
             let settle = CABasicAnimation(keyPath: "transform.scale")
+            settle.preferredFrameRateRange = MidgarFrameRate.motion.range()
             settle.fromValue = 1.0
             settle.toValue = 0.94
             settle.duration = reduceMotion ? 0 : 0.4
@@ -275,6 +276,7 @@ final class NowPlayingViewController: NSViewController {
             } else {
                 layer.add(settle, forKey: "settle")
                 let breathe = CABasicAnimation(keyPath: "transform.scale")
+                breathe.preferredFrameRateRange = MidgarFrameRate.ambient.range()
                 breathe.fromValue = 0.94
                 breathe.toValue = 0.965
                 breathe.duration = 2.4

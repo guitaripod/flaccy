@@ -36,7 +36,6 @@ final class BackdropView: NSView {
 
     private static let crossfadeDuration: CFTimeInterval = 1.0
     private static let drawableScale: CGFloat = 0.5
-    private static let activeFramesPerSecond = 28
     private static let idleFramesPerSecond = 6
     private static let lightPageLift = 0.72
 
@@ -135,7 +134,7 @@ final class BackdropView: NSView {
     private func updateFrameRate() {
         mtkView?.preferredFramesPerSecond = fadeStartTime == nil
             ? Self.idleFramesPerSecond
-            : Self.activeFramesPerSecond
+            : MidgarFrameRate.ambient.framesPerSecond(on: self)
     }
 
     private func updateDrawableSize() {

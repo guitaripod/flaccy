@@ -53,6 +53,7 @@ final class DiscoverShelfMaker: NSObject {
         waiting = kinds
         guard link == nil, !kinds.isEmpty || !steps.isEmpty else { return }
         let link = CADisplayLink(target: self, selector: #selector(step))
+        link.preferredFrameRateRange = MidgarFrameRate.follow.range()
         link.add(to: .main, forMode: .common)
         self.link = link
     }

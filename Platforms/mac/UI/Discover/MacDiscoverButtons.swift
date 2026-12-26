@@ -1,5 +1,6 @@
 import AppKit
 import FlaccyCore
+import MidgarCore
 
 /// A capsule on a dark page: filled white for the one thing to do first, quiet for what comes after it.
 final class MacDiscoverCapsuleButton: MacDiscoverTile {
@@ -151,7 +152,7 @@ final class MacDiscoverPreviewButton: MacDiscoverTile {
         }
         guard link == nil else { return }
         let link = displayLink(target: self, selector: #selector(tick))
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: 10, maximum: 30, preferred: 15)
+        link.preferredFrameRateRange = MidgarFrameRate.meter.range(on: self)
         link.add(to: .main, forMode: .common)
         self.link = link
     }

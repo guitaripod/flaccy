@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarCore
 import UIKit
 
 extension UIFont {
@@ -77,6 +78,7 @@ private final class ProgressRingView: UIView {
             let from = (progressLayer.presentation() ?? progressLayer).strokeEnd
             progressLayer.strokeEnd = clamped
             let animation = CABasicAnimation(keyPath: "strokeEnd")
+            animation.preferredFrameRateRange = MidgarFrameRate.motion.range()
             animation.fromValue = from
             animation.toValue = clamped
             animation.duration = 0.3

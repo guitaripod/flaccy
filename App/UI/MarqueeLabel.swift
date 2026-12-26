@@ -1,3 +1,4 @@
+import MidgarCore
 import UIKit
 
 final class MarqueeLabel: UIView {
@@ -115,6 +116,7 @@ final class MarqueeLabel: UIView {
         isScrolling = true
         let distance = primaryLabel.intrinsicContentSize.width + Self.gap
         let animation = CABasicAnimation(keyPath: "transform.translation.x")
+        animation.preferredFrameRateRange = MidgarFrameRate.drift.range()
         animation.fromValue = 0
         animation.toValue = -distance
         animation.duration = CFTimeInterval(distance / Self.pointsPerSecond) + 1.5

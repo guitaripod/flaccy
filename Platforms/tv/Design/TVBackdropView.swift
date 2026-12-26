@@ -1,3 +1,4 @@
+import MidgarCore
 import UIKit
 
 /// The light behind every TV screen: two soft pools in the colours of a cover, over a ground that is nearly black, moving so
@@ -83,6 +84,7 @@ final class TVBackdropView: UIView {
         let colors = [tone.withAlphaComponent(share).cgColor, tone.withAlphaComponent(share * 0.35).cgColor, tone.withAlphaComponent(0).cgColor]
         if animated {
             let change = CABasicAnimation(keyPath: "colors")
+            change.preferredFrameRateRange = MidgarFrameRate.motion.range()
             change.fromValue = pool.presentation()?.colors ?? pool.colors
             change.toValue = colors
             change.duration = 1.2
@@ -109,6 +111,7 @@ final class TVBackdropView: UIView {
     private func drift(_ pool: CALayer, by offset: CGSize) {
         guard pool.animation(forKey: "drift") == nil else { return }
         let move = CABasicAnimation(keyPath: "transform.translation")
+        move.preferredFrameRateRange = MidgarFrameRate.drift.range()
         move.fromValue = CGSize.zero
         move.toValue = offset
         move.duration = Self.drift

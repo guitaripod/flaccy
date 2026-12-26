@@ -1,3 +1,4 @@
+import MidgarCore
 import UIKit
 
 /// The live artwork grid at the heart of the Debut: one tile per album slot,
@@ -370,6 +371,7 @@ private final class MosaicTileView: UIImageView {
             return
         }
         let pulse = CABasicAnimation(keyPath: "opacity")
+        pulse.preferredFrameRateRange = MidgarFrameRate.ambient.range()
         pulse.fromValue = 0.06
         pulse.toValue = 0.10
         pulse.duration = 1.8

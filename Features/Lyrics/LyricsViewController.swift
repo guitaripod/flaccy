@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarCore
 import UIKit
 
 final class LyricsViewController: UIViewController {
@@ -445,6 +446,7 @@ final class LyricsViewController: UIViewController {
         guard displayLink == nil else { return }
         lastFrameTime = 0
         let link = CADisplayLink(target: self, selector: #selector(step(_:)))
+        link.preferredFrameRateRange = MidgarFrameRate.motion.range(on: view)
         link.add(to: .main, forMode: .common)
         displayLink = link
     }

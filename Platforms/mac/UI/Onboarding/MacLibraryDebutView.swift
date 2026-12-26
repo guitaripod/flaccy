@@ -1,6 +1,7 @@
 import AppKit
 import Combine
 import FlaccyCore
+import MidgarCore
 
 /// The first act of the Debut, rendered inside the onboarding panel's own glass
 /// rather than over the window. The Mac never takes the window over: the
@@ -412,6 +413,7 @@ private final class MacMosaicTileView: NSImageView {
 /// The Debut's one spring, expressed once. Response 0.42 and damping 0.72 are
 /// the iPhone's constants; `CASpringAnimation` wants stiffness and damping
 /// instead, which is what these two conversions are for.
+@MainActor
 enum MacSpring {
 
     static let response: Double = 0.42
@@ -431,6 +433,7 @@ enum MacSpring {
 
     static func fade(from: Float, to: Float) -> CABasicAnimation {
         let animation = CABasicAnimation(keyPath: "opacity")
+        animation.preferredFrameRateRange = MidgarFrameRate.motion.range()
         animation.fromValue = from
         animation.toValue = to
         animation.duration = 0.28

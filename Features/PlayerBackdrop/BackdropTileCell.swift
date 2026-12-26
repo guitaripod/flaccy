@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarCore
 import MidgarUI
 import UIKit
 
@@ -164,6 +165,7 @@ final class BackdropTileCell: UICollectionViewCell {
         contentView.layer.removeAnimation(forKey: Self.breath)
         guard breathes, !UIAccessibility.isReduceMotionEnabled else { return }
         let breath = CABasicAnimation(keyPath: "opacity")
+        breath.preferredFrameRateRange = MidgarFrameRate.ambient.range()
         breath.fromValue = 1
         breath.toValue = 0.45
         breath.duration = 0.8

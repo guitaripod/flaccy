@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarCore
 import UIKit
 
 /// Three vertical bars that bounce while the track is playing and freeze at
@@ -69,6 +70,7 @@ final class NowPlayingBarsView: UIView {
         for (index, bar) in barLayers.enumerated() {
             guard bar.animation(forKey: "bounce") == nil else { continue }
             let animation = CABasicAnimation(keyPath: "transform.scale.y")
+            animation.preferredFrameRateRange = MidgarFrameRate.drift.range()
             animation.fromValue = restScales[index]
             animation.toValue = 1.0
             animation.duration = 0.36 + Double(index) * 0.08

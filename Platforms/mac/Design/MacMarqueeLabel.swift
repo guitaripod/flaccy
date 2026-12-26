@@ -1,4 +1,5 @@
 import AppKit
+import MidgarCore
 
 /// Single-line label that scrolls its overflowing text while the pointer
 /// hovers it — the Music.app convention — and shows its start otherwise.
@@ -155,6 +156,7 @@ final class MacMarqueeLabel: NSView {
         isScrolling = true
         let distance = wholeTextSize.width + Self.gap
         let animation = CABasicAnimation(keyPath: "transform.translation.x")
+        animation.preferredFrameRateRange = MidgarFrameRate.drift.range()
         animation.fromValue = 0
         animation.toValue = -distance
         animation.duration = CFTimeInterval(distance / Self.pointsPerSecond) + 1.5

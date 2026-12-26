@@ -1,3 +1,4 @@
+import MidgarCore
 import UIKit
 
 /// The shape of Home while its first frame is built: the hero, the leading
@@ -145,6 +146,7 @@ final class HomeLaunchPlaceholderView: UIView {
         let now = CACurrentMediaTime()
         for (index, block) in blocks.enumerated() {
             let pulse = CABasicAnimation(keyPath: "opacity")
+            pulse.preferredFrameRateRange = MidgarFrameRate.ambient.range()
             pulse.fromValue = 1
             pulse.toValue = 0.45
             pulse.duration = 0.8

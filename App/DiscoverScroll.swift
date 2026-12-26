@@ -148,7 +148,9 @@ enum DiscoverScrollExercise {
         }
 
         func start() {
-            CADisplayLink(target: self, selector: #selector(tick)).add(to: .main, forMode: .common)
+            let link = CADisplayLink(target: self, selector: #selector(tick))
+            link.preferredFrameRateRange = MidgarFrameRate.follow.range()
+            link.add(to: .main, forMode: .common)
         }
 
         @objc private func tick(_ link: CADisplayLink) {

@@ -27,6 +27,7 @@ final class AccessoryMorphProbe {
         self.parts = parts
         guard link == nil else { return }
         let link = CADisplayLink(target: self, selector: #selector(tick))
+        link.preferredFrameRateRange = MidgarFrameRate.follow.range()
         link.add(to: .main, forMode: .common)
         self.link = link
         if Self.mode == "drill", let host = parts.first?.view { drill(host, step: 0) }

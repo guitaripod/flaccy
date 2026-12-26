@@ -34,6 +34,7 @@ final class ShimmerBlock: UIView {
     func startAnimating() {
         guard !UIAccessibility.isReduceMotionEnabled else { return }
         let sweep = CABasicAnimation(keyPath: "locations")
+        sweep.preferredFrameRateRange = MidgarFrameRate.drift.range()
         sweep.fromValue = [-1.0, -0.5, 0.0]
         sweep.toValue = [1.0, 1.5, 2.0]
         sweep.duration = 1.35

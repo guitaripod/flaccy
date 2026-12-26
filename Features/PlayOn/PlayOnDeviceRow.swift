@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarCore
 import UIKit
 
 /// One device in the Play On sheet: its kind in a tile that fills with the accent when it is the one the music is on, its name,
@@ -191,6 +192,7 @@ final class PlayOnLevelBars: UIView {
                 continue
             }
             let pulse = CABasicAnimation(keyPath: "transform.scale.y")
+            pulse.preferredFrameRateRange = MidgarFrameRate.drift.range()
             pulse.fromValue = 0.3
             pulse.toValue = 1
             pulse.duration = [0.42, 0.55, 0.36][index]

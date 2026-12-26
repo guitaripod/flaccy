@@ -1,4 +1,5 @@
 import AppKit
+import MidgarCore
 
 /// One picture on a shelf: a rounded thumbnail with a line on what it is and a paler one beneath, a ring when it is the one
 /// in use and a lift under the pointer. Without a picture it is a blank place that breathes until one arrives.
@@ -121,6 +122,7 @@ final class ArtworkShelfTile: NSView {
     private func breathe() {
         guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
         let breath = CABasicAnimation(keyPath: "opacity")
+        breath.preferredFrameRateRange = MidgarFrameRate.ambient.range()
         breath.fromValue = 1
         breath.toValue = 0.45
         breath.duration = 0.8

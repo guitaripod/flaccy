@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarCore
 import UIKit
 
 /// A volume bar worked like a real fader: it swells under the finger, follows it from wherever it came down, says the level
@@ -268,8 +269,7 @@ final class VolumeBar: UIControl {
         guard window != nil else { return settleAtOnce() }
         guard displayLink == nil else { return }
         let link = CADisplayLink(target: self, selector: #selector(frameArrived))
-        let refresh = Float((window?.screen ?? .main).maximumFramesPerSecond)
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: refresh, maximum: refresh, preferred: refresh)
+        link.preferredFrameRateRange = MidgarFrameRate.motion.range(on: self)
         link.add(to: .main, forMode: .common)
         displayLink = link
         lastFrame = CACurrentMediaTime()

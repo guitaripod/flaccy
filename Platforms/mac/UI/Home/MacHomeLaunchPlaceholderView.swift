@@ -1,4 +1,5 @@
 import AppKit
+import MidgarCore
 
 /// The shape of the Mac's Home while its first frame is built: the hero's
 /// cover and words, the Jump Back In panel when the window is wide enough for
@@ -129,6 +130,7 @@ final class MacHomeLaunchPlaceholderView: NSView {
         let now = CACurrentMediaTime()
         for (index, block) in blocks.enumerated() {
             let pulse = CABasicAnimation(keyPath: "opacity")
+            pulse.preferredFrameRateRange = MidgarFrameRate.ambient.range()
             pulse.fromValue = 1
             pulse.toValue = 0.45
             pulse.duration = 0.8
