@@ -51,16 +51,18 @@ final class SidebarViewController: NSViewController {
             scrollView.topAnchor.constraint(equalTo: view.topAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: foot.topAnchor),
             foot.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             foot.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             foot.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
         ])
+        if StorePicture.isBeingTaken {
+            scrollView.bottomAnchor.constraint(equalTo: foot.topAnchor).isActive = true
+        }
     }
 
-    /// The way to report a bug, or nothing where the store's pictures are taken.
+    /// The way to report a bug with the list going on behind it, or nothing where the store's pictures are taken.
     private func makeFoot() -> NSView {
-        guard StorePicture.isBeingTaken else { return MidgarBugBoard.sidebarFoot() }
+        guard StorePicture.isBeingTaken else { return MidgarBugBoard.sidebarFoot(over: scrollView) }
         let nothing = NSView()
         nothing.heightAnchor.constraint(equalToConstant: 0).isActive = true
         return nothing
