@@ -64,7 +64,7 @@ final class MidgarEntryCell: UITableViewCell {
         separatorInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: .greatestFiniteMagnitude)
         isAccessibilityElement = false
         let entry = MidgarEntryView(config: FlaccyMidgar.shared.portalConfig)
-        let cards = UIStackView(arrangedSubviews: [entry, MidgarBugBoardEntryView()])
+        let cards = UIStackView(arrangedSubviews: [entry, MidgarFeedbackView(appStoreID: FlaccyMidgar.appStoreID)])
         cards.axis = .vertical
         cards.spacing = 12
         cards.translatesAutoresizingMaskIntoConstraints = false
