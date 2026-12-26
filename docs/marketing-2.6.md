@@ -9,6 +9,10 @@ Read on 2026-12-25 from Libra (`libra app flaccy`), report days through 2026-12-
 - midgarcorp.cc/flaccy has an Apple TV scene, an Apple TV question and Apple TV in the plans; the server page says how a TV joins. Both went live before the release (the page may be ahead of the store).
 - The Discover event moves with the release: `flaccy-event-at-release` waits for 2.6.0 now.
 
+## Sent again on 2026-12-26
+
+The iPhone and iPad build was taken back from review and sent again as 2.6.0 with the watch app redrawn for every case size, Change Background behind Now Playing and the library that opens without a stutter. The Apple Watch set is new in fifteen languages and framed for the first time, the iPhone set's watch slide shows the new screens, and What's New tells the three in 21 languages; where a language was full, the line about Flaccy Server on Windows and the one about Grokipedia made room. The Mac and Apple TV kept their places in review.
+
 ## Baseline, 28 report days through 2026-12-23
 
 | Platform | First-time downloads | Change | Purchases | Active last week |
