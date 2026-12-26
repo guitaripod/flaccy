@@ -1,5 +1,6 @@
 use crate::events::AppEvent;
 use crate::library::{format_time, Track};
+use crate::ui::lyrics_fade::LyricsFade;
 use crate::ui::{press, Ui};
 use adw::prelude::*;
 use flaccy_shared::dotted_line::dots_kept;
@@ -10,22 +11,31 @@ use gtk::glib;
 use gtk::pango;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+use std::time::Duration;
 
 /// Rendered queue window sizes — the queue can hold thousands of tracks, so
 /// only a bounded slice around the now-playing row becomes widgets (the rest
 /// is summarized), keeping every rebuild off the main-thread hot path.
 const HISTORY_LIMIT: usize = 20;
 const UP_NEXT_LIMIT: usize = 120;
+/// How many songs up next a list that opens at them is given at once, more than any window shows, and how many are added
+/// at a time after that, so that opening the list never costs a frame.
+const UP_NEXT_AT_ONCE: usize = 24;
+const UP_NEXT_AT_A_TIME: usize = 12;
+const NEXT_ROWS: Duration = Duration::from_millis(60);
 
 /// Queue side panel with History / Now Playing / Up Next sections: click a
 /// history row to jump back, drag-reorder Up Next, per-row remove, Clear Up
 /// Next, and a time-remaining summary. Live-updates from player events.
 /// Placement options so the sidebar and the in-view (Now Playing lens) share
-/// one implementation. The in-view instance drops its own "Queue" title (the
-/// ViewStack switcher labels it). Both start inactive and are activated by
+/// one implementation. The in-view instance leaves out the song that plays and
+/// opens at the one after it. Both start inactive and are activated by
 /// whoever reveals them, so a hidden panel never rebuilds its rows.
 pub struct QueueOptions {
-    pub show_title: bool,
+    pub title: &'static str,
+    /// Whether the song that plays has a row of its own. Now Playing shows it beside the list, larger than any row could.
+    pub shows_playing: bool,
+    pub artwork: i32,
     pub bottom_margin: i32,
     /// Whether the panel starts live. Each instance starts inactive so it
     /// doesn't rebuild ~140 rows on every track change while it is hidden — its
@@ -36,15 +46,19 @@ pub struct QueueOptions {
 impl QueueOptions {
     pub fn sidebar() -> Self {
         Self {
-            show_title: true,
+            title: "Queue",
+            shows_playing: true,
+            artwork: 36,
             bottom_margin: 12,
             initial_active: false,
         }
     }
     pub fn in_view() -> Self {
         Self {
-            show_title: false,
-            bottom_margin: 8,
+            title: "Up Next",
+            shows_playing: false,
+            artwork: 46,
+            bottom_margin: 12,
             initial_active: false,
         }
     }
@@ -56,6 +70,12 @@ pub struct QueuePanel {
     /// activating rebuilds and pins the now-playing row. Drive it from the
     /// reveal toggle for the in-view instance.
     pub set_active: Rc<dyn Fn(bool)>,
+    /// Fills the list while nobody looks at it, so that opening it only has to show it.
+    pub prepare: Rc<dyn Fn()>,
+    /// How far a dock reaches over the panel's foot while it shows, which the last row can be scrolled clear of.
+    pub set_foot: Rc<dyn Fn(i32)>,
+    /// How far it reaches right now, where no row shows through it.
+    pub set_covered: Rc<dyn Fn(f64)>,
 }
 
 pub fn build(ui: &Rc<Ui>, opts: QueueOptions) -> QueuePanel {
@@ -73,16 +93,15 @@ pub fn build(ui: &Rc<Ui>, opts: QueueOptions) -> QueuePanel {
         .margin_end(16)
         .build();
     let title = gtk::Label::builder()
-        .label("Queue")
+        .label(opts.title)
         .xalign(0.0)
         .hexpand(true)
         .build();
-    title.add_css_class("title-4");
-    if opts.show_title {
-        header.append(&title);
-    }
-    let clear = gtk::Button::with_label("Clear Up Next");
-    clear.set_hexpand(true);
+    title.add_css_class(if opts.shows_playing { "title-4" } else { "title-2" });
+    header.append(&title);
+    let clear = gtk::Button::with_label(if opts.shows_playing { "Clear Up Next" } else { "Clear" });
+    clear.set_tooltip_text(Some("Clear Up Next"));
+    clear.set_valign(gtk::Align::Center);
     clear.set_halign(gtk::Align::End);
     clear.add_css_class("flat");
     clear.add_css_class("caption");
@@ -114,7 +133,7 @@ pub fn build(ui: &Rc<Ui>, opts: QueueOptions) -> QueuePanel {
         .margin_end(10)
         .valign(gtk::Align::Start)
         .build();
-    list.add_css_class("boxed-list-separate");
+    list.add_css_class(if opts.shows_playing { "boxed-list-separate" } else { "queue-open-list" });
 
     let empty = adw::StatusPage::builder()
         .icon_name("flaccy-queue-symbolic")
@@ -130,11 +149,17 @@ pub fn build(ui: &Rc<Ui>, opts: QueueOptions) -> QueuePanel {
         .vexpand(true)
         .child(&list)
         .build();
-    stack.add_named(&scroll, Some("list"));
+    let fade = (!opts.shows_playing).then(|| LyricsFade::over(&scroll));
+    match &fade {
+        Some(fade) => stack.add_named(fade, Some("list")),
+        None => stack.add_named(&scroll, Some("list")),
+    };
     root.append(&stack);
 
     let indices: Rc<RefCell<Vec<usize>>> = Rc::new(RefCell::new(Vec::new()));
-    let pinner = Pinner::new(&scroll, &list);
+    let pinner = Pinner::new(&scroll, &list, if opts.shows_playing { 0.0 } else { PINNED_BELOW_THE_FADE });
+    let filling = Rc::new(Cell::new(0_u64));
+    let (shows_playing, artwork) = (opts.shows_playing, opts.artwork);
     {
         let pinner = Rc::clone(&pinner);
         let scroll_controller =
@@ -155,7 +180,10 @@ pub fn build(ui: &Rc<Ui>, opts: QueueOptions) -> QueuePanel {
         let indices = Rc::clone(&indices);
         let pinner = Rc::clone(&pinner);
         let ui = Rc::clone(ui);
+        let filling = Rc::clone(&filling);
         Rc::new(move |pin_now_playing: bool| {
+            let fill = filling.get().wrapping_add(1);
+            filling.set(fill);
             if pin_now_playing {
                 pinner.aim(Goal::PinNowPlaying);
             } else if !pinner.is_pinning() {
@@ -198,39 +226,61 @@ pub fn build(ui: &Rc<Ui>, opts: QueueOptions) -> QueuePanel {
                 list.append(&section_row("HISTORY"));
                 collected.push(usize::MAX);
             }
-            for (offset, track) in window.tracks.iter().enumerate() {
+            let at_once = if pin_now_playing {
+                (current - history_start + 1 + UP_NEXT_AT_ONCE).min(window.tracks.len())
+            } else {
+                window.tracks.len()
+            };
+            for (offset, track) in window.tracks[..at_once].iter().enumerate() {
                 let index = history_start + offset;
+                if index == current && !shows_playing {
+                    continue;
+                }
                 if index == current {
                     let heading = section_row("NOW PLAYING");
                     now_playing_anchor = Some(heading.clone());
                     list.append(&heading);
                     collected.push(usize::MAX);
-                } else if index == current + 1 {
+                } else if index == current + 1 && shows_playing {
                     list.append(&section_row("UP NEXT"));
                     collected.push(usize::MAX);
                 }
-                let row = queue_row(&ui, track, index, current);
+                let row = queue_row(&ui, track, index, current, artwork);
                 if index > current {
                     attach_reorder(&ui, &row, index);
                 }
                 list.append(&row);
-                if index == current {
+                if index == current || (index == current + 1 && !shows_playing) {
                     press::enter_at(&list, &row);
+                }
+                if index == current + 1 && !shows_playing {
+                    now_playing_anchor = Some(row.clone());
                 }
                 if entered.is_some_and(|entered| entered.min(queue_len - 1) == index) {
                     still_entered = Some(row);
                 }
                 collected.push(index);
             }
-            if up_next_end < queue_len {
-                list.append(&info_row(&format!(
-                    "{} more up next",
-                    queue_len - up_next_end
-                )));
+            if up_next_count == 0 && !shows_playing {
+                let nothing = info_row("Nothing up next");
+                now_playing_anchor = Some(nothing.clone());
+                list.append(&nothing);
                 collected.push(usize::MAX);
             }
             list.append(pinner.spacer());
             *indices.borrow_mut() = collected;
+            let more = (up_next_end < queue_len).then(|| queue_len - up_next_end);
+            let rest = Rest {
+                ui: Rc::clone(&ui),
+                list: list.clone(),
+                indices: Rc::clone(&indices),
+                filling: Rc::clone(&filling),
+                fill,
+                artwork,
+                current,
+                more,
+            };
+            rest.append_from(window.tracks, at_once, history_start);
             if let Some(row) = still_entered {
                 row.grab_focus();
             }
@@ -264,6 +314,7 @@ pub fn build(ui: &Rc<Ui>, opts: QueueOptions) -> QueuePanel {
     }
 
     let active = Rc::new(Cell::new(opts.initial_active));
+    let stale = Rc::new(Cell::new(!opts.initial_active));
     let pending: Rc<Cell<Option<bool>>> = Rc::new(Cell::new(None));
     let request_rebuild = {
         let rebuild = Rc::clone(&rebuild);
@@ -290,8 +341,12 @@ pub fn build(ui: &Rc<Ui>, opts: QueueOptions) -> QueuePanel {
     {
         let request_rebuild = Rc::clone(&request_rebuild);
         let active = Rc::clone(&active);
+        let stale = Rc::clone(&stale);
         ui.core.hub.subscribe_widget(&root, move |_, event| {
             if !active.get() {
+                if matches!(event, AppEvent::TrackChanged(_) | AppEvent::QueueChanged | AppEvent::LovedChanged { .. }) {
+                    stale.set(true);
+                }
                 return;
             }
             match event {
@@ -306,21 +361,102 @@ pub fn build(ui: &Rc<Ui>, opts: QueueOptions) -> QueuePanel {
         let rebuild = Rc::clone(&rebuild);
         let active = Rc::clone(&active);
         let pending = Rc::clone(&pending);
+        let stale = Rc::clone(&stale);
+        let pinner = Rc::clone(&pinner);
         Rc::new(move |now_active: bool| {
             active.set(now_active);
-            pending.set(None);
-            if now_active {
+            if pending.take().is_some() {
+                stale.set(true);
+            }
+            if !now_active {
+                return;
+            }
+            if stale.replace(false) {
+                rebuild(true);
+            } else {
+                pinner.aim(Goal::PinNowPlaying);
+                pinner.drive();
+            }
+        })
+    };
+    let prepare: Rc<dyn Fn()> = {
+        let active = Rc::clone(&active);
+        Rc::new(move || {
+            if !active.get() && stale.replace(false) {
                 rebuild(true);
             }
         })
     };
+    let bottom_margin = opts.bottom_margin;
+    let empty_page = empty.clone();
+    let set_foot: Rc<dyn Fn(i32)> = Rc::new(move |foot| {
+        list.set_margin_bottom(bottom_margin + foot);
+        empty_page.set_margin_bottom(foot);
+    });
+    let set_covered: Rc<dyn Fn(f64)> = Rc::new(move |foot| {
+        if let Some(fade) = &fade {
+            fade.set_covered(0.0, foot);
+        }
+    });
     QueuePanel {
         widget: root.upcast(),
         set_active,
+        prepare,
+        set_foot,
+        set_covered,
     }
 }
 
 /// "3 in history · 12 up next · 48 min left", without what there is none of.
+/// What a list that opens at the songs up next is still to be given of them.
+struct Rest {
+    ui: Rc<Ui>,
+    list: gtk::ListBox,
+    indices: Rc<RefCell<Vec<usize>>>,
+    /// Which filling of the list is the latest one: a later one ends this.
+    filling: Rc<Cell<u64>>,
+    fill: u64,
+    artwork: i32,
+    current: usize,
+    more: Option<usize>,
+}
+
+impl Rest {
+    /// Adds the songs from `from` on above the room at the list's foot, a few at a time, and then says how many more the
+    /// queue holds. `start` is the first song's place in the queue.
+    fn append_from(self, tracks: Vec<Track>, from: usize, start: usize) {
+        if from >= tracks.len() {
+            self.close();
+            return;
+        }
+        glib::timeout_add_local_once(NEXT_ROWS, move || {
+            if self.filling.get() != self.fill {
+                return;
+            }
+            let to = (from + UP_NEXT_AT_A_TIME).min(tracks.len());
+            for (offset, track) in tracks[from..to].iter().enumerate() {
+                let index = start + from + offset;
+                let row = queue_row(&self.ui, track, index, self.current, self.artwork);
+                attach_reorder(&self.ui, &row, index);
+                self.append(&row, index);
+            }
+            self.append_from(tracks, to, start);
+        });
+    }
+
+    fn close(&self) {
+        if let Some(more) = self.more {
+            self.append(&info_row(&format!("{more} more up next")), usize::MAX);
+        }
+    }
+
+    fn append(&self, row: &gtk::ListBoxRow, index: usize) {
+        let mut indices = self.indices.borrow_mut();
+        self.list.insert(row, indices.len() as i32);
+        indices.push(index);
+    }
+}
+
 fn summary_line(played: usize, up_next: usize, remaining_seconds: f64) -> String {
     let mut facts = Vec::new();
     if played > 0 {
@@ -355,13 +491,16 @@ fn marker(label: &gtk::Label) -> gtk::ListBoxRow {
     row
 }
 
+/// How far below the top of a list that fades out there the row it opens at stands, so that it is read in full.
+const PINNED_BELOW_THE_FADE: f64 = 14.0;
+
 /// Frames a scroll goal is allowed to converge over before giving up.
 const SETTLE_FRAMES: u8 = 90;
 /// Consecutive frames the viewport has to already be where it belongs before
 /// the driver believes it and stops.
 const AGREEING_FRAMES: u8 = 3;
 
-/// Keeps the NOW PLAYING heading at the top of the queue viewport, so what is
+/// Keeps the NOW PLAYING heading, or the first song up next where the song that plays has no row, at the top of the queue viewport, so what is
 /// playing reads first and the history sits just above it, one scroll away.
 ///
 /// One driver owns the queue's scroll position, because everything about this
@@ -393,6 +532,8 @@ struct Pinner {
     generation: Cell<u64>,
     frames: Cell<u8>,
     agreeing: Cell<u8>,
+    /// How far below the viewport's top the heading stands.
+    lead: f64,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -404,7 +545,7 @@ enum Goal {
 }
 
 impl Pinner {
-    fn new(scroll: &gtk::ScrolledWindow, list: &gtk::ListBox) -> Rc<Self> {
+    fn new(scroll: &gtk::ScrolledWindow, list: &gtk::ListBox, lead: f64) -> Rc<Self> {
         let spacer = press::room(&gtk::Box::new(gtk::Orientation::Vertical, 0));
         spacer.add_css_class("queue-tail-spacer");
         Rc::new(Self {
@@ -416,6 +557,7 @@ impl Pinner {
             generation: Cell::new(0),
             frames: Cell::new(0),
             agreeing: Cell::new(0),
+            lead,
         })
     }
 
@@ -477,7 +619,7 @@ impl Pinner {
         let target = match goal {
             Goal::HoldOffset(offset) => offset.min(ceiling),
             Goal::PinNowPlaying => match self.now_playing_offset(page) {
-                Some(offset) => offset.min(ceiling),
+                Some(offset) => (offset - self.lead).clamp(0.0, ceiling),
                 None => return false,
             },
         };
@@ -533,7 +675,7 @@ fn info_row(text: &str) -> gtk::ListBoxRow {
     marker(&label)
 }
 
-fn queue_row(ui: &Rc<Ui>, track: &Track, index: usize, current: usize) -> gtk::ListBoxRow {
+fn queue_row(ui: &Rc<Ui>, track: &Track, index: usize, current: usize, artwork_size: i32) -> gtk::ListBoxRow {
     let row_box = gtk::Box::builder()
         .orientation(gtk::Orientation::Horizontal)
         .spacing(10)
@@ -544,8 +686,8 @@ fn queue_row(ui: &Rc<Ui>, track: &Track, index: usize, current: usize) -> gtk::L
         .build();
 
     let artwork = gtk::Picture::builder()
-        .width_request(36)
-        .height_request(36)
+        .width_request(artwork_size)
+        .height_request(artwork_size)
         .content_fit(gtk::ContentFit::Cover)
         .build();
     artwork.set_overflow(gtk::Overflow::Hidden);
@@ -555,7 +697,7 @@ fn queue_row(ui: &Rc<Ui>, track: &Track, index: usize, current: usize) -> gtk::L
             .artwork
             .placeholder(&format!("{}|{}", track.album, track.artist)),
     ));
-    crate::ui::artwork::follow_picture(&ui.core, &artwork, &track.album, &track.artist, 36);
+    crate::ui::artwork::follow_picture(&ui.core, &artwork, &track.album, &track.artist, artwork_size as u32);
     row_box.append(&artwork);
 
     let text_box = gtk::Box::new(gtk::Orientation::Vertical, 1);

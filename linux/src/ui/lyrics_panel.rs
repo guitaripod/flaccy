@@ -2,7 +2,7 @@ use crate::events::AppEvent;
 use crate::library::Track;
 use crate::lyrics::{Lyrics, LyricsResult, Pace};
 use crate::ui::lyric_captions::CaptionStrip;
-use crate::ui::lyric_line::LyricLine;
+use crate::ui::lyric_line::{Look, LyricLine};
 use crate::ui::lyrics_fade::LyricsFade;
 use crate::ui::lyrics_plain::PlainPage;
 use crate::ui::screen::is_watched;
@@ -37,6 +37,8 @@ const LINE_ROW_OFFSET: i32 = 1;
 const SEEK_LEAD_IN: f64 = 0.15;
 /// The corner controls' distance from the top of the lines.
 const CORNER_MARGIN: i32 = 6;
+/// How much more room a line set twice as large gets above and below it.
+const LINE_ROOM: f64 = 5.0;
 /// One press of Earlier or Later, and the most the correction may reach.
 const OFFSET_STEP_MS: i64 = 100;
 const OFFSET_LIMIT_MS: i64 = 10_000;
@@ -66,6 +68,9 @@ pub struct LyricsOptions {
     pub show_header: bool,
     pub bottom_margin: i32,
     pub react_to_global_toggle: bool,
+    /// Whether the words are set as large as the column they stand in allows, over what the person chose, and pass softly
+    /// under whatever reaches over it.
+    pub on_stage: bool,
 }
 
 impl LyricsOptions {
@@ -74,6 +79,7 @@ impl LyricsOptions {
             show_header: true,
             bottom_margin: 120,
             react_to_global_toggle: true,
+            on_stage: false,
         }
     }
     pub fn in_view() -> Self {
@@ -81,6 +87,7 @@ impl LyricsOptions {
             show_header: false,
             bottom_margin: 8,
             react_to_global_toggle: false,
+            on_stage: true,
         }
     }
 }
@@ -94,9 +101,63 @@ pub struct LyricsPanel {
     pub set_presentation: Rc<dyn Fn(Presentation)>,
     /// How large captions are set and how far above the panel's foot.
     pub set_caption_layout: Rc<dyn Fn(f64, f64)>,
-    /// How far a header and a dock reach over the panel, so its corner
-    /// controls and the Jump to Current pill stay clear of them.
-    pub set_insets: Rc<dyn Fn(i32, i32)>,
+    /// How far a header and a dock reach over the panel while they show, so its corner
+    /// controls and the Jump to Current pill stay clear of them, and whether the line being
+    /// sung stands in the middle of what they leave rather than of the whole panel.
+    pub set_insets: Rc<dyn Fn(i32, i32, bool)>,
+    /// How far they reach right now, where no line shows through them.
+    pub set_covered: Rc<dyn Fn(f64, f64)>,
+    /// Takes the corner controls away while the chrome rests and gives their place to the words.
+    pub set_corner_rests: Rc<dyn Fn(bool)>,
+    /// Finds the words of the song that plays and lays them out while nobody looks, so that opening the panel only has to
+    /// show it.
+    pub prepare: Rc<dyn Fn()>,
+    pub words: Words,
+}
+
+/// Whether the panel holds lines that follow the song, which is when a listener may just be watching them, and whether one
+/// of its own menus is open.
+#[derive(Clone, Default)]
+pub struct Words {
+    timed: Rc<Cell<bool>>,
+    changed: Rc<RefCell<Option<Rc<dyn Fn()>>>>,
+    menus: Rc<RefCell<Vec<gtk::MenuButton>>>,
+}
+
+impl Words {
+    pub fn are_timed(&self) -> bool {
+        self.timed.get()
+    }
+
+    pub fn have_a_menu_open(&self) -> bool {
+        self.menus.borrow().iter().any(|menu| menu.is_active())
+    }
+
+    pub fn connect_changed(&self, f: impl Fn() + 'static) {
+        *self.changed.borrow_mut() = Some(Rc::new(f));
+    }
+
+    fn set_timed(&self, timed: bool) {
+        if self.timed.replace(timed) == timed {
+            return;
+        }
+        let changed = self.changed.borrow().clone();
+        if let Some(changed) = changed {
+            changed();
+        }
+    }
+}
+
+/// How large the words are set over the size the person chose, in a column `width` wide.
+fn stage_scale(width: i32) -> f64 {
+    let zoom = crate::ui::ui_scale::current();
+    let size = flaccy_shared::player_stage::lyric_size(f64::from(width) / zoom).round();
+    size / f64::from(crate::config::LYRICS_FONT_DEFAULT)
+}
+
+/// Where the line being sung stands on a page this high, `top` and `foot` of it covered.
+fn anchor_line(page: f64, (top, foot): (f64, f64)) -> f64 {
+    top + (page - top - foot).max(0.0) * ACTIVE_LINE_ANCHOR
 }
 
 /// How the panel shows synced lyrics.
@@ -178,15 +239,17 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
 
     let head_spacer = spacer_row();
     let tail_spacer = spacer_row();
-    {
+    let covered = Rc::new(Cell::new((0.0, 0.0)));
+    let make_room: Rc<dyn Fn(f64)> = {
         let head_spacer = head_spacer.clone();
         let tail_spacer = tail_spacer.clone();
-        crate::ui::resize::watch_height(&synced_scroll, move |height, _| {
-            let page = f64::from(height);
-            head_spacer.set_height_request(spacer_height(page * ACTIVE_LINE_ANCHOR));
-            tail_spacer.set_height_request(spacer_height(page * (1.0 - ACTIVE_LINE_ANCHOR)));
-        });
-    }
+        let covered = Rc::clone(&covered);
+        Rc::new(move |page: f64| {
+            let anchor = anchor_line(page, covered.get());
+            head_spacer.set_height_request(spacer_height(anchor));
+            tail_spacer.set_height_request(spacer_height(page - anchor));
+        })
+    };
 
     let resume = gtk::Button::builder()
         .child(
@@ -229,12 +292,14 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
         plain_note.button.upcast_ref(),
     ]);
     let plain_page = PlainPage::new(&plain_corner);
+    let synced_fade = LyricsFade::new(&synced_scroll, &synced_corner);
+    let plain_fade = LyricsFade::new(&plain_page.scroll, &plain_corner);
     let synced_overlay = gtk::Overlay::new();
-    synced_overlay.set_child(Some(&LyricsFade::new(&synced_scroll, &synced_corner)));
+    synced_overlay.set_child(Some(&synced_fade));
     synced_overlay.add_overlay(&resume_reveal);
     synced_overlay.add_overlay(&synced_corner);
     let plain_overlay = gtk::Overlay::new();
-    plain_overlay.set_child(Some(&LyricsFade::new(&plain_page.scroll, &plain_corner)));
+    plain_overlay.set_child(Some(&plain_fade));
     plain_overlay.add_overlay(&plain_corner);
 
     let captions = Rc::new(CaptionStrip::new());
@@ -281,11 +346,14 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
         })
     };
 
+    let words = Words::default();
+    *words.menus.borrow_mut() = vec![timing.button.clone(), synced_note.button.clone(), plain_note.button.clone()];
     let state: Rc<RefCell<PanelState>> = Rc::new(RefCell::new(PanelState::default()));
     let visible = Rc::new(Cell::new(false));
     let last_user_scroll: Rc<Cell<Option<Instant>>> = Rc::new(Cell::new(None));
-    let scroller = Rc::new(SmoothScroller::new(&synced_scroll));
+    let scroller = Rc::new(SmoothScroller::new(&synced_scroll, Rc::clone(&covered)));
     let refresh = Rc::new(Cell::new(false));
+    let scale = Rc::new(Cell::new(1.0));
     let follower = Rc::new(Follower {
         ui: Rc::clone(ui),
         list: list.clone(),
@@ -305,6 +373,44 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
         let follower = Rc::clone(&follower);
         Rc::new(move || follower.sync())
     };
+    let land_on_the_line: Rc<dyn Fn()> = {
+        let scroller = Rc::clone(&scroller);
+        let refresh = Rc::clone(&refresh);
+        let sync_driver = Rc::clone(&sync_driver);
+        let last_user_scroll = Rc::clone(&last_user_scroll);
+        Rc::new(move || {
+            let reading = last_user_scroll.get().is_some_and(|at| at.elapsed().as_secs_f64() < USER_SCROLL_GRACE);
+            if !reading {
+                scroller.land();
+                refresh.set(true);
+                sync_driver();
+            }
+        })
+    };
+    {
+        let make_room = Rc::clone(&make_room);
+        let land_on_the_line = Rc::clone(&land_on_the_line);
+        crate::ui::resize::watch_height(&synced_scroll, move |height, _| {
+            make_room(f64::from(height));
+            land_on_the_line();
+        });
+    }
+    if opts.on_stage {
+        let state = Rc::clone(&state);
+        let scale = Rc::clone(&scale);
+        let plain_page = Rc::clone(&plain_page);
+        let land_on_the_line = Rc::clone(&land_on_the_line);
+        crate::ui::resize::watch_width(&stack, move |width, _| {
+            let wanted = stage_scale(width);
+            if scale.replace(wanted) != wanted {
+                for row in &state.borrow().rows {
+                    row.set_scale(wanted);
+                }
+                plain_page.set_scale(wanted);
+            }
+            land_on_the_line();
+        });
+    }
 
     {
         let last_user_scroll = Rc::clone(&last_user_scroll);
@@ -505,7 +611,13 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
         let synced_meaning = synced_meaning.clone();
         let plain_meaning = plain_meaning.clone();
         let ui_for_share = Rc::clone(ui);
+        let words = words.clone();
+        let scale = Rc::clone(&scale);
         Rc::new(move |result: &LyricsResult| {
+            words.set_timed(matches!(
+                result,
+                LyricsResult::Found(lyrics) if lyrics.document.has_synced() && !lyrics.document.instrumental
+            ));
             refresh.set(true);
             while let Some(child) = list.first_child() {
                 list.remove(&child);
@@ -562,8 +674,10 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
                 list.append(&head_spacer);
                 let rows: Vec<LineRow> = document.lines.iter().map(LineRow::new).collect();
                 for row in &rows {
+                    row.set_scale(scale.get());
                     list.append(&row.row);
                 }
+                scroller.land();
                 list.append(&tail_spacer);
                 state.borrow_mut().rows = rows;
                 offset_label.set_label(&offset_text(lyrics.offset_ms));
@@ -592,9 +706,11 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
         let status = status.clone();
         let show_content = Rc::clone(&show_content);
         let retry = retry.clone();
+        let words = words.clone();
         Rc::new(move |track: &Track, pace: Pace| {
             let (generation, stop) = {
                 let mut state = state.borrow_mut();
+                state.found_for = None;
                 state.stop.store(true, Ordering::Relaxed);
                 state.stop = Arc::new(AtomicBool::new(false));
                 state.generation += 1;
@@ -604,6 +720,7 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
             subtitle.set_label(&format!("{} — {}", track.title, track.artist));
             show_status(&status, &searching_status());
             retry.set_visible(false);
+            words.set_timed(false);
             show_content(Content::Status);
 
             crate::lyrics::want(track);
@@ -625,7 +742,9 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
                         continue;
                     };
                     if let LyricsResult::Found(lyrics) = &result {
-                        state.borrow_mut().lyrics = lyrics.clone();
+                        let mut state = state.borrow_mut();
+                        state.lyrics = lyrics.clone();
+                        state.found_for = Some(track.rel_path.clone());
                     }
                     apply_lyrics(&result);
                 }
@@ -639,10 +758,13 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
         let show_content = Rc::clone(&show_content);
         let retry = retry.clone();
         let sync_driver = Rc::clone(&sync_driver);
+        let words = words.clone();
         move || {
+            words.set_timed(false);
             {
                 let mut state = state.borrow_mut();
                 state.stop.store(true, Ordering::Relaxed);
+                state.found_for = None;
                 state.generation += 1;
                 state.lyrics = Lyrics::default();
             }
@@ -673,8 +795,10 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
         let visible = Rc::clone(&visible);
         let state = Rc::clone(&state);
         let fetch_for = Rc::clone(&fetch_for);
-        let sync_driver = Rc::clone(&sync_driver);
         let ui = Rc::clone(ui);
+        let land_on_the_line = Rc::clone(&land_on_the_line);
+        let sync_driver = Rc::clone(&sync_driver);
+        let last_user_scroll = Rc::clone(&last_user_scroll);
         Rc::new(move |active: bool| {
             visible.set(active);
             if !active {
@@ -686,12 +810,28 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
                     .track
                     .clone()
                     .or_else(|| ui.core.player.current_track());
-                if let Some(track) = track {
+                last_user_scroll.set(None);
+                if let Some(track) = track.filter(|track| !state.borrow().has_words_of(track)) {
                     state.borrow_mut().track = Some(track.clone());
                     fetch_for(&track, Pace::Settled);
+                } else {
+                    land_on_the_line();
                 }
             }
             sync_driver();
+        })
+    };
+    let prepare: Rc<dyn Fn()> = {
+        let visible = Rc::clone(&visible);
+        let state = Rc::clone(&state);
+        let fetch_for = Rc::clone(&fetch_for);
+        let ui = Rc::clone(ui);
+        Rc::new(move || {
+            let playing = ui.core.player.current_track();
+            if let Some(track) = playing.filter(|track| !visible.get() && !state.borrow().has_words_of(track)) {
+                state.borrow_mut().track = Some(track.clone());
+                fetch_for(&track, Pace::Settled);
+            }
         })
     };
 
@@ -739,6 +879,7 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
     }
 
     let set_presentation: Rc<dyn Fn(Presentation)> = {
+        let scroller = Rc::clone(&scroller);
         let presentation = Rc::clone(&presentation);
         let content = Rc::clone(&content);
         let show_content = Rc::clone(&show_content);
@@ -751,6 +892,7 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
             }
             captions.reset();
             show_content(content.get());
+            scroller.land();
             refresh.set(true);
             sync_driver();
         })
@@ -759,11 +901,35 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
         let captions = Rc::clone(&captions);
         Rc::new(move |scale, margin| captions.set_layout(scale, margin))
     };
-    let set_insets: Rc<dyn Fn(i32, i32)> = Rc::new(move |top, bottom| {
-        synced_corner.set_margin_top(CORNER_MARGIN + top);
-        plain_corner.set_margin_top(CORNER_MARGIN + top);
-        plain_page.keep_clear_of_dock(bottom);
-        resume_reveal.set_margin_bottom(bottom);
+    let set_insets: Rc<dyn Fn(i32, i32, bool)> = {
+        let synced_corner = synced_corner.clone();
+        let plain_corner = plain_corner.clone();
+        let synced_scroll = synced_scroll.clone();
+        let status = status.clone();
+        Rc::new(move |top, bottom, centred: bool| {
+            synced_corner.set_margin_top(CORNER_MARGIN + top);
+            plain_corner.set_margin_top(CORNER_MARGIN + top);
+            plain_page.keep_clear_of_dock(bottom);
+            resume_reveal.set_margin_bottom(bottom);
+            status.set_margin_top(if centred { top } else { 0 });
+            status.set_margin_bottom(if centred { bottom } else { 0 });
+            let room = if centred { (f64::from(top), f64::from(bottom)) } else { (0.0, 0.0) };
+            if covered.replace(room) != room {
+                make_room(f64::from(synced_scroll.height()));
+                land_on_the_line();
+            }
+        })
+    };
+    let set_covered: Rc<dyn Fn(f64, f64)> = {
+        let fades = [synced_fade.clone(), plain_fade.clone()];
+        Rc::new(move |top, foot| fades.iter().for_each(|fade| fade.set_covered(top, foot)))
+    };
+    let set_corner_rests: Rc<dyn Fn(bool)> = Rc::new(move |rests| {
+        for (fade, corner) in [(&synced_fade, &synced_corner), (&plain_fade, &plain_corner)] {
+            fade.set_buttons_rest(rests);
+            corner.set_can_target(!rests);
+        }
+        list.set_cursor_from_name(Some(if rests { "none" } else { "pointer" }));
     });
 
     LyricsPanel {
@@ -772,6 +938,10 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
         set_presentation,
         set_caption_layout,
         set_insets,
+        set_covered,
+        set_corner_rests,
+        prepare,
+        words,
     }
 }
 
@@ -1109,8 +1279,24 @@ impl LineRow {
         let row = gtk::ListBoxRow::builder().child(&child).selectable(false).build();
         let said = if line.is_interlude() { "Instrumental" } else { line.text.as_str() };
         row.update_property(&[gtk::accessible::Property::Label(said)]);
-        row.set_cursor_from_name(Some("pointer"));
         Self { row, body }
+    }
+
+    /// Sets the line `scale` times as large as the stylesheet has it, with room around it to match.
+    fn set_scale(&self, scale: f64) {
+        match &self.body {
+            Body::Text(text) => {
+                text.set_look(Look { scale, ..Look::default() });
+                let room = ((scale - 1.0) * LINE_ROOM).round().max(0.0) as i32;
+                text.set_margin_top(room);
+                text.set_margin_bottom(room);
+            }
+            Body::Beats(beats) => {
+                let attributes = pango::AttrList::new();
+                attributes.insert(pango::AttrFloat::new_scale(scale));
+                beats.iter().for_each(|beat| beat.set_attributes(Some(&attributes)));
+            }
+        }
     }
 
     fn widget(&self) -> gtk::Widget {
@@ -1175,6 +1361,7 @@ fn spacer_row() -> gtk::ListBoxRow {
     let filler = gtk::Box::new(gtk::Orientation::Vertical, 0);
     filler.add_css_class("lyrics-spacer");
     let row = press::room(&filler);
+    row.set_cursor_from_name(Some("default"));
     row.set_height_request(96);
     row
 }
@@ -1294,6 +1481,7 @@ impl Follower {
         if playing || stale {
             filling = self.follow_clock();
         }
+        self.land();
         self.scroller.advance(delta);
         let busy = self.scroller.is_busy() || (filling && playing);
         if !busy {
@@ -1301,6 +1489,20 @@ impl Follower {
             if playing {
                 self.nap_until_next_change();
             }
+        }
+    }
+
+    /// Stands a page that was just opened, filled or resized at the line being sung.
+    fn land(&self) {
+        if self.presentation.get() == Presentation::Captions {
+            self.scroller.landing.set(false);
+            return;
+        }
+        let line = self.state.borrow().current_line;
+        match line.and_then(|line| line_row(&self.list, line)) {
+            Some(row) => self.scroller.land_at(&self.list, &row),
+            None if self.scroller.landing.get() => self.scroller.reset(),
+            None => {}
         }
     }
 
@@ -1416,6 +1618,14 @@ struct PanelState {
     current_line: Option<usize>,
     highlighted: Vec<usize>,
     rows: Vec<LineRow>,
+    /// The song the words shown were found for.
+    found_for: Option<String>,
+}
+
+impl PanelState {
+    fn has_words_of(&self, track: &Track) -> bool {
+        self.found_for.as_ref() == Some(&track.rel_path)
+    }
 }
 
 /// Runs a closure on the widget's frame clock — every frame the compositor
@@ -1464,24 +1674,47 @@ struct SmoothScroller {
     adjustment: gtk::Adjustment,
     target: Cell<Option<f64>>,
     velocity: Cell<f64>,
+    /// How far a header and a dock reach over the page.
+    covered: Rc<Cell<(f64, f64)>>,
+    /// The page has to stand at the line being sung, without a glide on the way: it was just opened, filled or resized.
+    landing: Cell<bool>,
 }
 
 impl SmoothScroller {
-    fn new(scroll: &gtk::ScrolledWindow) -> Self {
+    fn new(scroll: &gtk::ScrolledWindow, covered: Rc<Cell<(f64, f64)>>) -> Self {
         Self {
             adjustment: scroll.vadjustment(),
             target: Cell::new(None),
             velocity: Cell::new(0.0),
+            covered,
+            landing: Cell::new(false),
         }
     }
 
     fn is_busy(&self) -> bool {
-        self.target.get().is_some()
+        self.target.get().is_some() || self.landing.get()
+    }
+
+    fn land(&self) {
+        self.landing.set(true);
+    }
+
+    /// Stands the page at `row` where that is still owed and the row has its place.
+    fn land_at(&self, list: &gtk::ListBox, row: &gtk::ListBoxRow) {
+        if !self.landing.get() || row.height() <= 1 {
+            return;
+        }
+        self.aim_at(list, row);
+        if let Some(target) = self.target.get() {
+            self.cancel();
+            self.adjustment.set_value(target);
+        }
     }
 
     fn cancel(&self) {
         self.target.set(None);
         self.velocity.set(0.0);
+        self.landing.set(false);
     }
 
     fn reset(&self) {
@@ -1497,7 +1730,7 @@ impl SmoothScroller {
         if page <= 1.0 {
             return;
         }
-        let target = bounds.y() as f64 + bounds.height() as f64 / 2.0 - page * ACTIVE_LINE_ANCHOR;
+        let target = bounds.y() as f64 + bounds.height() as f64 / 2.0 - anchor_line(page, self.covered.get());
         let max = (self.adjustment.upper() - page).max(0.0);
         self.target.set(Some(target.clamp(0.0, max)));
     }
@@ -1524,7 +1757,7 @@ impl SmoothScroller {
 
 #[cfg(test)]
 mod tests {
-    use super::{next_delay, offset_text, LONGEST_NAP, NAP_SLACK, SHORTEST_NAP};
+    use super::{anchor_line, next_delay, offset_text, LONGEST_NAP, NAP_SLACK, SHORTEST_NAP};
     use flaccy_shared::lyrics::{parse_lrc, Document};
 
     fn song() -> Document {
@@ -1550,6 +1783,13 @@ mod tests {
             next_delay(&Document::default(), 5.0).as_secs_f64(),
             LONGEST_NAP
         );
+    }
+
+    #[test]
+    fn the_line_being_sung_stands_in_what_the_dock_leaves() {
+        assert_eq!(anchor_line(1000.0, (0.0, 0.0)), 420.0);
+        assert_eq!(anchor_line(1000.0, (50.0, 150.0)), 386.0);
+        assert_eq!(anchor_line(100.0, (60.0, 80.0)), 60.0);
     }
 
     #[test]

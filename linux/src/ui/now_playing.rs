@@ -5,13 +5,14 @@ use crate::ui::context;
 use crate::ui::controls::{
     apply_repeat, build_volume_control, set_love_appearance,
 };
-use crate::ui::lyrics_panel::{self, LyricsOptions, Presentation};
+use crate::ui::lyrics_panel::{self, LyricsOptions, LyricsPanel, Presentation, Words};
 use crate::ui::press::{gone_while_empty, link};
 use crate::ui::queue_panel::{self, QueueOptions};
 use crate::ui::seek_bar;
 use crate::ui::slider::SliderMetrics;
-use crate::ui::stage_layout::{Arrangement, LyricsStyle, Placement, Side, DEFAULT_ASPECT};
-use crate::ui::video_stage::{Layer, VideoStage};
+use crate::ui::stage_layout::{Arrangement, LyricsStyle, Placement, Rect, Side, DEFAULT_ASPECT};
+use crate::ui::stage_swipe::{self, Swiped};
+use crate::ui::video_stage::{Layer, Pulled, VideoStage};
 use crate::ui::video_view::{self, VideoView};
 use crate::ui::Ui;
 use adw::prelude::*;
@@ -47,6 +48,8 @@ const CHROME_LINGER: Duration = Duration::from_millis(2500);
 const CARD_HOLD: Duration = Duration::from_secs(6);
 /// The logical size the stage's cover is decoded at: its largest drawn size.
 const COVER_SIZE: u32 = 600;
+/// How long the page rests before its closed panels are filled.
+const PANELS_WARM_AFTER: Duration = Duration::from_millis(700);
 /// Below this width only one panel stays open beside the lyrics.
 const ONE_PANEL_WIDTH: i32 = 640;
 
@@ -224,6 +227,7 @@ pub fn present(ui: &Rc<Ui>) {
         &stage,
         &card,
         &video,
+        &lyrics,
     );
     chrome.install(&overlay);
 
@@ -238,8 +242,13 @@ pub fn present(ui: &Rc<Ui>) {
         comments_toggle: comments_toggle.clone(),
         set_presentation: Rc::clone(&lyrics.set_presentation),
         set_lyrics_insets: Rc::clone(&lyrics.set_insets),
+        set_lyrics_covered: Rc::clone(&lyrics.set_covered),
+        set_queue_foot: Rc::clone(&queue.set_foot),
+        set_queue_covered: Rc::clone(&queue.set_covered),
+        side_pages: [comments.widget.clone(), notes.widget.clone()],
         chrome,
     });
+    stage_swipe::install(&stage, swiped(ui, &layout));
     follow_the_stage(&layout, &video, &lyrics.set_caption_layout, &cover, &card);
 
     {
@@ -376,6 +385,27 @@ pub fn present(ui: &Rc<Ui>) {
         ])),
     );
     ui.shell.push(&page);
+    warm_the_panels(&stage, [Rc::clone(&lyrics.prepare), Rc::clone(&queue.prepare)]);
+    crate::ui::player_drill::schedule(
+        ui,
+        &overlay,
+        &[("lyrics", &lyrics_toggle), ("queue", &queue_toggle), ("notes", &notes_toggle)],
+    );
+}
+
+/// Fills the closed panels and lays them out once the page has come to rest, twice over because the frame after the first
+/// layout settles the styles of what is new in them.
+fn warm_the_panels(stage: &VideoStage, prepare: [Rc<dyn Fn()>; 2]) {
+    let stage = stage.downgrade();
+    glib::timeout_add_local_once(PANELS_WARM_AFTER, move || prepare.iter().for_each(|prepare| prepare()));
+    for pass in 2..=3 {
+        let stage = stage.clone();
+        glib::timeout_add_local_once(PANELS_WARM_AFTER * pass, move || {
+            if let Some(stage) = stage.upgrade().filter(|stage| stage.is_mapped()) {
+                stage.warm();
+            }
+        });
+    }
 }
 
 /// Writes whether a side panel is open into the config.
@@ -465,8 +495,41 @@ struct Layout {
     notes_toggle: gtk::ToggleButton,
     comments_toggle: gtk::ToggleButton,
     set_presentation: Rc<dyn Fn(Presentation)>,
-    set_lyrics_insets: Rc<dyn Fn(i32, i32)>,
+    set_lyrics_insets: Rc<dyn Fn(i32, i32, bool)>,
+    set_lyrics_covered: Rc<dyn Fn(f64, f64)>,
+    set_queue_foot: Rc<dyn Fn(i32)>,
+    set_queue_covered: Rc<dyn Fn(f64)>,
+    side_pages: [gtk::Widget; 2],
     chrome: Rc<StageChrome>,
+}
+
+/// What a swipe over the stage does: a panel pushed off it is closed by its own button, and the cover changes the song.
+fn swiped(ui: &Rc<Ui>, layout: &Rc<Layout>) -> Swiped {
+    let closing = Rc::downgrade(layout);
+    let (changing, playing) = (Rc::clone(ui), Rc::clone(ui));
+    Swiped {
+        close: Box::new(move |what| {
+            let Some(layout) = closing.upgrade() else { return };
+            let toggles: &[&gtk::ToggleButton] = match what {
+                Pulled::Lyrics => &[&layout.lyrics_toggle],
+                Pulled::Queue => &[&layout.queue_toggle, &layout.notes_toggle, &layout.comments_toggle],
+                Pulled::Song => &[],
+            };
+            if let Some(open) = toggles.iter().find(|toggle| toggle.is_active()) {
+                crate::logger::info("ui", &format!("now playing: {what:?} swiped off the stage"));
+                open.set_active(false);
+            }
+        }),
+        change_song: Box::new(move |forward| {
+            crate::logger::info("ui", if forward { "now playing: swiped to the next song" } else { "now playing: swiped back" });
+            if forward {
+                changing.core.next();
+            } else {
+                changing.core.previous();
+            }
+        }),
+        has_song: Box::new(move || playing.core.player.current_track().is_some()),
+    }
 }
 
 impl Layout {
@@ -486,6 +549,31 @@ impl Layout {
         }
         self.stage.set_lyrics(lyrics.then_some(style));
         self.stage.set_queue(queue || notes || comments);
+        self.chrome.follow_the_words(lyrics);
+    }
+
+    /// Keeps the panels beside a cover, which reach to the window's foot, readable around the header and the dock: what
+    /// they scroll to and their buttons stay clear of both, whether they show or rest, and what passes under them fades out
+    /// at the edge they have right now.
+    fn clear_the_chrome(&self, arrangement: &Arrangement) {
+        let height = self.stage.height() as f64;
+        let (top, bottom) = (self.toolbar.top_bar_height() as f64, self.toolbar.bottom_bar_height() as f64);
+        let (chrome_top, chrome_bottom) = self.stage.chrome_insets();
+        let reach = |rect: Rect, top: f64, bottom: f64| ((top - rect.y).max(0.0), (rect.bottom() - (height - bottom)).max(0.0));
+        if let Some((_, rect)) = arrangement.lyrics {
+            let (above, below) = if arrangement.framed { reach(rect, chrome_top, chrome_bottom) } else { reach(rect, top, bottom) };
+            (self.set_lyrics_insets)(above as i32, below as i32, arrangement.framed);
+            let (above, below) = if arrangement.framed { reach(rect, top, bottom) } else { (0.0, 0.0) };
+            (self.set_lyrics_covered)(above, below);
+        }
+        if let Some((rect, _)) = arrangement.queue {
+            let (_, foot) = if arrangement.framed { reach(rect, chrome_top, chrome_bottom) } else { (0.0, 0.0) };
+            (self.set_queue_foot)(foot as i32);
+            for page in &self.side_pages {
+                page.set_margin_bottom(foot as i32);
+            }
+            (self.set_queue_covered)(if arrangement.framed { reach(rect, top, bottom).1 } else { 0.0 });
+        }
     }
 
     /// Puts the lyrics on the left, or on the right with the side panel on
@@ -568,6 +656,9 @@ fn follow_the_stage(
             if layout.chrome.is_shown() {
                 layout.stage.set_chrome_insets(top, bottom);
             }
+            if let Some(arrangement) = layout.stage.arrangement().filter(|arrangement| arrangement.framed) {
+                layout.clear_the_chrome(&arrangement);
+            }
         })
     };
     insets();
@@ -596,12 +687,8 @@ fn follow_the_stage(
         if let Some(band) = arrangement.captions {
             set_caption_layout(band.scale, band.margin);
         }
-        if let Some((_, rect)) = arrangement.lyrics {
-            let top = layout.toolbar.top_bar_height() as f64 - rect.y;
-            let foot = layout.stage.height() as f64 - layout.toolbar.bottom_bar_height() as f64;
-            let bottom = rect.bottom() - foot;
-            (layout.set_lyrics_insets)(top.max(0.0) as i32, bottom.max(0.0) as i32);
-        }
+        layout.clear_the_chrome(arrangement);
+        set_class(&layout.side, "np-open", arrangement.framed);
         for widget in [picture.upcast_ref::<gtk::Widget>(), cover.upcast_ref()] {
             set_class(widget, "floating", arrangement.floating);
         }
@@ -762,10 +849,11 @@ fn title_card(ui: &Rc<Ui>) -> TitleCard {
     card
 }
 
-/// The header, the dock and the pointer over a playing video: shown while the
-/// pointer moves, a key is pressed, the video pauses or a menu is open, and
+/// The header, the dock and the pointer over a playing video, or beside the
+/// cover while its lyrics follow the song: shown while the
+/// pointer moves, a key is pressed, the music pauses or a menu is open, and
 /// out of the way once the pointer rests, the way a video player behaves.
-/// Over the cover they never hide.
+/// Over the cover alone they never hide.
 struct StageChrome {
     ui: Rc<Ui>,
     toolbar: adw::ToolbarView,
@@ -776,7 +864,12 @@ struct StageChrome {
     hovers: [gtk::EventControllerMotion; 3],
     tools: gtk::MenuButton,
     card: gtk::Revealer,
+    /// A video plays, and the page is the dark room for it.
     active: Cell<bool>,
+    /// The lyrics are open.
+    lyrics: Cell<bool>,
+    words: Words,
+    set_corner_rests: Rc<dyn Fn(bool)>,
     shown: Cell<bool>,
     holding_card: Cell<bool>,
     linger: RefCell<Option<glib::SourceId>>,
@@ -792,6 +885,7 @@ impl StageChrome {
         stage: &VideoStage,
         card: &TitleCard,
         video: &VideoView,
+        lyrics: &LyricsPanel,
     ) -> Rc<Self> {
         let hovers = held.map(|widget| {
             let hover = gtk::EventControllerMotion::new();
@@ -807,6 +901,9 @@ impl StageChrome {
             tools: video.tools.clone(),
             card: card.widget.clone(),
             active: Cell::new(false),
+            lyrics: Cell::new(false),
+            words: lyrics.words.clone(),
+            set_corner_rests: Rc::clone(&lyrics.set_corner_rests),
             shown: Cell::new(true),
             holding_card: Cell::new(false),
             linger: RefCell::new(None),
@@ -850,6 +947,14 @@ impl StageChrome {
                 }
             });
         }
+        {
+            let chrome = Rc::downgrade(self);
+            self.words.connect_changed(move || {
+                if let Some(chrome) = chrome.upgrade() {
+                    chrome.wake();
+                }
+            });
+        }
         let chrome = Rc::downgrade(self);
         self.ui.core.hub.subscribe_widget(root, move |_, event| {
             let Some(chrome) = chrome.upgrade() else { return };
@@ -880,12 +985,24 @@ impl StageChrome {
         self.wake();
     }
 
+    /// The lyrics were opened or closed.
+    fn follow_the_words(self: &Rc<Self>, open: bool) {
+        if self.lyrics.replace(open) != open {
+            self.wake();
+        }
+    }
+
+    /// Whether there is anything to watch that the chrome would step aside for.
+    fn has_something_to_watch(&self) -> bool {
+        self.active.get() || (self.lyrics.get() && self.words.are_timed())
+    }
+
     fn wake(self: &Rc<Self>) {
         self.reveal(true);
         if let Some(source) = self.linger.borrow_mut().take() {
             source.remove();
         }
-        if !self.active.get() {
+        if !self.has_something_to_watch() {
             return;
         }
         let chrome = Rc::downgrade(self);
@@ -904,22 +1021,27 @@ impl StageChrome {
     /// gets its rest timer if none is running. A buffering blip never brings
     /// the chrome back by itself.
     fn reconsider(self: &Rc<Self>) {
-        if !self.active.get() {
+        if !self.has_something_to_watch() {
             return;
         }
         let picture = self.ui.core.music_video.state().matched().is_some();
-        let stopped = !self.ui.core.player.is_playing() || !picture;
+        let stopped = !self.ui.core.player.is_playing() || (self.active.get() && !picture);
         let untimed = self.shown.get() && self.linger.borrow().is_none();
         if stopped || untimed {
             self.wake();
         }
     }
 
-    /// The chrome steps aside only over a video that is playing, with the
+    /// The chrome steps aside only for a video or lyrics that are playing, with the
     /// pointer off the bars and the side panel and no menu open.
     fn may_rest(&self) -> bool {
-        self.active.get()
-            && video_view::is_playing_video(&self.ui)
+        let plays = if self.active.get() {
+            video_view::is_playing_video(&self.ui)
+        } else {
+            self.has_something_to_watch() && self.ui.core.player.is_playing()
+        };
+        plays
+            && !self.words.have_a_menu_open()
             && !self.hovers.iter().any(|hover| hover.contains_pointer())
             && !self.tools.is_active()
     }
@@ -929,7 +1051,7 @@ impl StageChrome {
     }
 
     fn reveal(&self, shown: bool) {
-        let shown = shown || !self.active.get();
+        let shown = shown || !self.has_something_to_watch();
         if self.shown.replace(shown) != shown {
             self.toolbar.set_reveal_top_bars(shown);
             self.toolbar.set_reveal_bottom_bars(shown);
@@ -940,6 +1062,7 @@ impl StageChrome {
                     root.add_css_class("np-chrome-hidden");
                 }
             }
+            (self.set_corner_rests)(!shown);
             if shown {
                 self.stage.set_cursor(None);
             } else {

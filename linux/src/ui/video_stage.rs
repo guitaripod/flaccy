@@ -1,5 +1,5 @@
 use crate::ui::stage_layout::{
-    self, Anchor, Arrangement, LyricsStyle, Rect, Scrim, Side, StageInput,
+    self, Anchor, Arrangement, LyricsStyle, Placement, Rect, Scrim, Side, StageInput,
 };
 use adw::prelude::*;
 use gtk::gdk;
@@ -12,16 +12,43 @@ use std::rc::Rc;
 
 /// How long the picture takes to move when a column comes or goes, or the
 /// cover opens out into the video.
-const TRANSITION_MS: u32 = 320;
+const TRANSITION_MS: u32 = 340;
 /// How far the status pill sits below the top of the picture or the header.
 const STATUS_GAP: f64 = 14.0;
 /// The width a cover's title is measured at, so a long title reserves its
 /// second line however wide the cover ends up.
 const TITLE_MEASURE_WIDTH: f64 = 240.0;
-/// How far Up Next slides in from its edge as it appears.
-const SHEET_SLIDE: f64 = 40.0;
+/// How far a panel slides in from its edge as it appears, and out to it as it goes.
+const PANEL_SLIDE: f64 = 56.0;
+/// How much of a panel's own width it still travels once fingers have let go of it on its way out.
+const FLUNG_SHARE: f64 = 0.55;
+/// How far along its way out a pulled panel, or a pulled cover, has faded.
+const PANEL_FADES: f64 = 0.7;
+const SONG_FADES: f64 = 0.75;
 /// The shade under a column over the picture, darkest at its outer edge.
 const SCRIM_STOPS: [(f32, f32); 3] = [(0.0, 0.86), (0.55, 0.68), (1.0, 0.0)];
+
+/// What fingers have hold of: a panel on its way off the stage, or the cover and its title on their way to another song.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Pulled {
+    Lyrics,
+    Queue,
+    Song,
+}
+
+/// What is pulled and how far it lies from its place, positive to the right.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Pull {
+    what: Pulled,
+    by: f64,
+}
+
+/// Where a panel stands and how much of it is there, from nothing to all of it.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Standing {
+    rect: Option<Rect>,
+    presence: f64,
+}
 
 /// Told after a layout pass that changed where things go.
 type ArrangedListener = Rc<dyn Fn(&Arrangement)>;
@@ -63,6 +90,10 @@ mod imp {
         pub report_queued: Cell<bool>,
         pub on_arranged: RefCell<Option<ArrangedListener>>,
         pub scrim_alpha: Cell<f64>,
+        pub pull: Cell<Option<super::Pull>>,
+        /// The lyrics and the side panel as they are drawn, and as they were when the glide under way began.
+        pub panels: Cell<[super::Standing; 2]>,
+        pub panels_before: Cell<[super::Standing; 2]>,
     }
 
     #[glib::object_subclass]
@@ -241,6 +272,11 @@ impl VideoStage {
         self.queue_allocate();
     }
 
+    pub fn chrome_insets(&self) -> (f64, f64) {
+        let input = self.imp().input.get();
+        (input.chrome_top, input.chrome_bottom)
+    }
+
     pub fn set_zoom(&self, zoom: f64) {
         let mut input = self.imp().input.get();
         if input.zoom == zoom {
@@ -249,6 +285,81 @@ impl VideoStage {
         input.zoom = zoom;
         self.imp().input.set(input);
         self.queue_allocate();
+    }
+
+    /// Draws `what` as far from its place as the fingers that hold it have carried it, fading as it goes.
+    pub fn pull(&self, what: Pulled, by: f64) {
+        self.imp().pull.set(Some(Pull { what, by }));
+        self.queue_allocate();
+    }
+
+    /// Everything is back in its place.
+    pub fn let_go(&self) {
+        if self.imp().pull.take().is_some() {
+            self.queue_allocate();
+        }
+    }
+
+    /// How far `what` lies from its place.
+    pub fn pulled(&self, what: Pulled) -> f64 {
+        self.imp().pull.get().filter(|pull| pull.what == what).map_or(0.0, |pull| pull.by)
+    }
+
+    /// How far the cover travels on its way to another song.
+    pub fn song_travel(&self) -> f64 {
+        self.arrangement().map_or(200.0, |shown| (shown.video.width * 0.8).max(200.0))
+    }
+
+    /// Which way a panel leaves the stage: -1 to the left and 1 to the right.
+    pub fn way_out(&self, what: Pulled) -> f64 {
+        match (what, self.imp().input.get().lyrics_side) {
+            (Pulled::Lyrics, Side::Left) | (Pulled::Queue, Side::Right) => -1.0,
+            _ => 1.0,
+        }
+    }
+
+    /// What two fingers at this point of the stage would carry sideways. A panel answers for the room between it and its
+    /// edge of the stage too.
+    pub fn under(&self, x: f64, y: f64) -> Option<Pulled> {
+        let shown = self.arrangement()?;
+        let high = |rect: Rect| y >= rect.y && y < rect.bottom();
+        let panel = |what: Pulled, rect: Rect| {
+            high(rect) && if self.way_out(what) > 0.0 { x >= rect.x } else { x < rect.right() }
+        };
+        if shown.queue.is_some_and(|(rect, _)| panel(Pulled::Queue, rect)) {
+            return Some(Pulled::Queue);
+        }
+        let column = shown.lyrics.filter(|(placement, _)| *placement != Placement::Captions);
+        if column.is_some_and(|(_, rect)| panel(Pulled::Lyrics, rect)) {
+            return Some(Pulled::Lyrics);
+        }
+        let cover = shown.video;
+        (shown.framed && !shown.covered && high(cover) && x >= cover.x && x < cover.right()).then_some(Pulled::Song)
+    }
+
+    /// Lays the panels out where they would open, without showing them, so that the first time each does costs no frame.
+    pub fn warm(&self) {
+        let imp = self.imp();
+        let mut input = imp.input.get();
+        let (lyrics, queue) = (input.lyrics.is_none(), !input.queue);
+        input.width = self.width() as f64;
+        input.height = self.height() as f64;
+        input.title_height = self.title_height(input.zoom);
+        input.lyrics = input.lyrics.or((lyrics && input.framed).then_some(LyricsStyle::Auto));
+        input.queue |= queue;
+        let there = stage_layout::arrange(input);
+        for (layer, rect, wanted) in [
+            (Layer::Lyrics, there.lyrics.map(|(_, rect)| rect), lyrics),
+            (Layer::Queue, there.queue.map(|(rect, _)| rect), queue),
+        ] {
+            if let (Some(child), Some(rect), true) = (self.layer(layer), rect, wanted) {
+                child.set_child_visible(true);
+                child.measure(gtk::Orientation::Horizontal, -1);
+                child.measure(gtk::Orientation::Vertical, rect.width as i32);
+                child.size_allocate(&allocation(rect), -1);
+                child.set_child_visible(false);
+            }
+        }
     }
 
     /// Runs `f` after a layout pass whenever where things go changed in a way
@@ -287,12 +398,18 @@ impl VideoStage {
         self.queue_allocate();
     }
 
+    /// How long the glide from one arrangement to another takes.
+    pub fn transition() -> std::time::Duration {
+        std::time::Duration::from_millis(u64::from(TRANSITION_MS))
+    }
+
     fn start_transition(&self) {
         let imp = self.imp();
         if let Some(animation) = imp.animation.borrow_mut().take() {
             animation.skip();
         }
         imp.from.set(imp.shown.get());
+        imp.panels_before.set(imp.panels.get());
         imp.progress.set(0.0);
         let weak = self.downgrade();
         let target = adw::CallbackAnimationTarget::new(move |value| {
@@ -330,17 +447,25 @@ impl VideoStage {
         let visible = video.intersection(stage);
 
         self.place(Layer::Ambient, stage, 1.0 - no_video);
-        self.place(Layer::Poster, video, cover);
+        let song = self.pulled(Pulled::Song);
+        let song_shows = 1.0 - SONG_FADES * (song.abs() / self.song_travel()).min(1.0);
+        self.place(Layer::Poster, shifted(video, song), cover * song_shows);
         self.place(Layer::Video, video, 1.0 - no_video);
         self.place_status(visible, &input);
 
-        let lyrics_opacity = self.place_column(
-            Layer::Lyrics,
-            from.and_then(|from| from.lyrics),
-            target.lyrics,
+        let changed = |kind: fn(&Arrangement) -> Option<(bool, bool)>| {
+            from.is_some_and(|from| matches!((kind(&from), kind(&target)), (Some(was), Some(is)) if was != is))
+        };
+        let lyrics_opacity = self.place_panel(
+            Pulled::Lyrics,
+            target.lyrics.map(|(_, rect)| rect),
+            changed(|arrangement| {
+                arrangement
+                    .placement()
+                    .map(|placement| (placement == Placement::Captions, placement == Placement::Below))
+            }),
             t,
-            |(placement, rect)| (placement, rect),
-            0.0,
+            input.zoom,
         );
         let scrim = match (from.and_then(|from| from.scrim), target.scrim) {
             (_, Some(_)) => lyrics_opacity,
@@ -348,19 +473,22 @@ impl VideoStage {
             (None, None) => 0.0,
         };
         imp.scrim_alpha.set(scrim);
-        let queue_side = match input.lyrics_side {
-            Side::Left => 1.0,
-            Side::Right => -1.0,
-        };
-        self.place_column(
-            Layer::Queue,
-            from.and_then(|from| from.queue),
-            target.queue,
+        self.place_panel(
+            Pulled::Queue,
+            target.queue.map(|(rect, _)| rect),
+            changed(|arrangement| arrangement.queue.map(|(_, floating)| (floating, arrangement.covered))),
             t,
-            |(rect, floating)| (floating, rect),
-            SHEET_SLIDE * input.zoom * queue_side,
+            input.zoom,
         );
-        self.place_card(target.card);
+        let card = match (from.and_then(|from| from.card), target.card) {
+            (Some(was), Some(to)) if was.centered && to.centered => Some(Anchor {
+                x: was.x + (to.x - was.x) * t,
+                y: was.y + (to.y - was.y) * t,
+                ..to
+            }),
+            (_, to) => to,
+        };
+        self.place_card(card.map(|card| Anchor { x: card.x + song, ..card }), song_shows);
 
         let shown = Arrangement {
             video,
@@ -368,8 +496,15 @@ impl VideoStage {
             ..target
         };
         imp.shown.set(Some(shown));
-        if t >= 1.0 {
-            imp.from.set(None);
+        if t >= 1.0 && imp.from.take().is_some() {
+            let gone = imp.pull.get().is_some_and(|pull| match pull.what {
+                Pulled::Lyrics => target.lyrics.is_none(),
+                Pulled::Queue => target.queue.is_none(),
+                Pulled::Song => false,
+            });
+            if gone {
+                imp.pull.set(None);
+            }
         }
         self.report(target);
     }
@@ -432,40 +567,53 @@ impl VideoStage {
         natural as f64
     }
 
-    /// Places a column that may be appearing, staying or going: it keeps its
+    /// Places a panel that may be appearing, staying or going: it keeps its
     /// target size from the first frame, so its text is wrapped once rather
-    /// than on every frame of the glide, and fades (and slides by `slide`)
-    /// in or out. Returns the opacity it was given.
-    fn place_column<T: Copy, K: PartialEq>(
-        &self,
-        layer: Layer,
-        from: Option<T>,
-        to: Option<T>,
-        t: f64,
-        parts: impl Fn(T) -> (K, Rect),
-        slide: f64,
-    ) -> f64 {
+    /// than on every frame of the glide. It fades and slides in from its side
+    /// of the stage or out to it, on from however much of it was there and from
+    /// where fingers have pulled it, and one that `changed` what it is comes in
+    /// anew. Returns the opacity it was given.
+    fn place_panel(&self, what: Pulled, to: Option<Rect>, changed: bool, t: f64, zoom: f64) -> f64 {
+        let imp = self.imp();
+        let (index, layer) = match what {
+            Pulled::Lyrics => (0, Layer::Lyrics),
+            _ => (1, Layer::Queue),
+        };
         let Some(child) = self.layer(layer) else {
             return 0.0;
         };
-        let (rect, opacity) = match (from.map(&parts), to.map(&parts)) {
-            (Some((was, _)), Some((kind, rect))) if was == kind => (rect, 1.0),
-            (_, Some((_, rect))) => (shifted(rect, slide * (1.0 - t)), t),
-            (Some((_, rect)), None) if t < 1.0 => (shifted(rect, slide * t), 1.0 - t),
-            _ => {
-                child.set_child_visible(false);
-                return 0.0;
-            }
+        let before = if t < 1.0 { imp.panels_before.get()[index] } else { Standing::default() };
+        let was = before.rect.filter(|_| !(changed && to.is_some()));
+        let start = if was.is_some() { before.presence } else { 0.0 };
+        let presence = start + (f64::from(to.is_some()) - start) * t;
+        let way = self.way_out(what);
+        let rect = match (to, was) {
+            (Some(to), Some(was)) => Some(along_its_side(was, to, way, t)),
+            (Some(to), None) => Some(to),
+            (None, was) => was.filter(|_| presence > 0.0),
         };
+        let mut panels = imp.panels.get();
+        panels[index] = Standing { rect, presence };
+        imp.panels.set(panels);
+        let Some(rect) = rect else {
+            child.set_child_visible(false);
+            return 0.0;
+        };
+        let pulled = self.pulled(what);
+        let rest = match to {
+            None if pulled != 0.0 => way * rect.width * FLUNG_SHARE * t,
+            _ => way * PANEL_SLIDE * zoom * (1.0 - presence),
+        };
+        let opacity = presence * (1.0 - PANEL_FADES * (pulled * way / rect.width).clamp(0.0, 1.0));
         child.set_child_visible(true);
         child.set_opacity(opacity);
         child.measure(gtk::Orientation::Horizontal, -1);
         child.measure(gtk::Orientation::Vertical, rect.width as i32);
-        child.size_allocate(&allocation(rect), -1);
+        child.size_allocate(&allocation(shifted(rect, pulled + rest)), -1);
         opacity
     }
 
-    fn place_card(&self, anchor: Option<Anchor>) {
+    fn place_card(&self, anchor: Option<Anchor>, opacity: f64) {
         let Some(child) = self.layer(Layer::Card) else {
             return;
         };
@@ -474,6 +622,7 @@ impl VideoStage {
             return;
         };
         child.set_child_visible(true);
+        child.set_opacity(opacity);
         let limit = anchor.max_width.max(1.0) as i32;
         let (minimum, natural, _, _) = child.measure(gtk::Orientation::Horizontal, -1);
         let width = if anchor.centered {
@@ -510,6 +659,7 @@ impl VideoStage {
                 || reported.floating != target.floating
                 || reported.framed != target.framed
                 || captions_moved(&reported, &target)
+                || panels_moved(&reported, &target)
         });
         if !changed || imp.report_queued.replace(true) {
             return;
@@ -543,6 +693,25 @@ fn captions_moved(before: &Arrangement, after: &Arrangement) -> bool {
     }
 }
 
+/// A panel on its way from one place to another at its new size, its outer edge gliding there.
+fn along_its_side(was: Rect, to: Rect, way: f64, t: f64) -> Rect {
+    let left = if way > 0.0 {
+        was.right() + (to.right() - was.right()) * t - to.width
+    } else {
+        was.x + (to.x - was.x) * t
+    };
+    Rect { x: left, ..to }
+}
+
+/// Whether a panel stands somewhere else from top to foot, which is what the header and the dock reach over.
+fn panels_moved(before: &Arrangement, after: &Arrangement) -> bool {
+    let heights = |arrangement: &Arrangement| {
+        [arrangement.lyrics.map(|(_, rect)| rect), arrangement.queue.map(|(rect, _)| rect)]
+            .map(|rect| rect.map(|rect| (rect.y.round() as i32, rect.bottom().round() as i32)))
+    };
+    heights(before) != heights(after)
+}
+
 fn shifted(rect: Rect, by: f64) -> Rect {
     Rect {
         x: rect.x + by,
@@ -566,4 +735,17 @@ fn allocation(rect: Rect) -> gtk::Allocation {
         ((rect.right().round() - x) as i32).max(1),
         ((rect.bottom().round() - y) as i32).max(1),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_panel_that_stays_glides_by_its_outer_edge() {
+        let (was, to) = (Rect::new(700.0, 40.0, 300.0, 800.0), Rect::new(560.0, 40.0, 400.0, 800.0));
+        assert_eq!(along_its_side(was, to, 1.0, 0.0).right(), was.right());
+        assert_eq!(along_its_side(was, to, 1.0, 1.0), to);
+        assert_eq!(along_its_side(was, to, -1.0, 0.5).x, 630.0);
+    }
 }

@@ -16,6 +16,8 @@ pub struct PlainPage {
     buttons: gtk::Box,
     /// How far a dock reaches over the page's foot.
     dock: Cell<i32>,
+    size: gtk::TextTag,
+    scale: Cell<f64>,
 }
 
 impl PlainPage {
@@ -38,7 +40,9 @@ impl PlainPage {
             .child(&view)
             .vexpand(true)
             .build();
-        let page = Rc::new(Self { scroll, view, buttons: buttons.clone(), dock: Cell::new(0) });
+        let size = gtk::TextTag::new(None);
+        view.buffer().tag_table().add(&size);
+        let page = Rc::new(Self { scroll, view, buttons: buttons.clone(), dock: Cell::new(0), size, scale: Cell::new(1.0) });
         page.keep_clear();
         let weak = Rc::downgrade(&page);
         crate::ui::resize::watch_height(buttons, move |_, _| {
@@ -54,8 +58,22 @@ impl PlainPage {
         let buffer = self.view.buffer();
         buffer.set_text(words);
         crate::korean_lines::keep_words_whole_in(&buffer);
+        self.scale_words();
         buffer.place_cursor(&buffer.start_iter());
         self.scroll.vadjustment().set_value(0.0);
+    }
+
+    /// Sets the words `scale` times as large as the stylesheet has them, with room between the lines to match.
+    pub fn set_scale(&self, scale: f64) {
+        self.scale.set(scale);
+        self.view.set_pixels_below_lines((f64::from(BETWEEN_LINES) * scale).round() as i32);
+        self.scale_words();
+    }
+
+    fn scale_words(&self) {
+        let buffer = self.view.buffer();
+        self.size.set_scale(self.scale.get());
+        buffer.apply_tag(&self.size, &buffer.start_iter(), &buffer.end_iter());
     }
 
     /// Keeps clear of the buttons where they lie now and of a dock that reaches `dock` over the page's foot.

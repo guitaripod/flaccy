@@ -17,6 +17,9 @@ const STEP: f32 = 4.0;
 struct Fade {
     width: f32,
     height: f32,
+    /// How far something else reaches over the page's top and its foot, where no line shows.
+    top: f32,
+    foot: f32,
     buttons: Option<Corner>,
 }
 
@@ -49,7 +52,7 @@ impl Corner {
 
 impl Fade {
     fn strength(&self, x: f32, y: f32) -> f32 {
-        let ends = y.min(self.height - y) / EDGE;
+        let ends = (y - self.top).min(self.height - self.foot - y) / EDGE;
         eased(ends) * eased(self.buttons.map_or(1.0, |buttons| buttons.distance(x, y)))
     }
 
@@ -86,12 +89,14 @@ mod imp {
     use gtk::prelude::*;
     use gtk::subclass::prelude::*;
     use gtk::{gdk, glib, graphene, gsk};
-    use std::cell::{OnceCell, RefCell};
+    use std::cell::{Cell, OnceCell, RefCell};
 
     #[derive(Default)]
     pub struct LyricsFade {
         pub page: OnceCell<gtk::ScrolledWindow>,
         pub buttons: glib::WeakRef<gtk::Box>,
+        pub buttons_rest: Cell<bool>,
+        pub covered: Cell<(f32, f32)>,
         mask: RefCell<Option<(Fade, gdk::Texture)>>,
     }
 
@@ -99,10 +104,13 @@ mod imp {
         /// The mask of the page as it is now, drawn again only when the page or the buttons over it have another size.
         fn mask(&self) -> Option<gdk::Texture> {
             let page = self.obj();
-            let buttons = self.buttons.upgrade().filter(|buttons| buttons.is_mapped());
+            let buttons = self.buttons.upgrade().filter(|buttons| buttons.is_mapped() && !self.buttons_rest.get());
+            let (top, foot) = self.covered.get();
             let fade = Fade {
                 width: page.width() as f32,
                 height: page.height() as f32,
+                top,
+                foot,
                 buttons: buttons.and_then(|buttons| buttons.compute_bounds(&*page)).and_then(|bounds| Corner::around(&bounds)),
             };
             if let Some((_, mask)) = self.mask.borrow().as_ref().filter(|(drawn, _)| *drawn == fade) {
@@ -147,7 +155,7 @@ mod imp {
 }
 
 glib::wrapper! {
-    /// A page of lyrics whose lines come and go softly at its top and its foot, and never show through the buttons that lie
+    /// A page of lyrics, or a list that scrolls the way they do, whose lines come and go softly at its top and its foot, and never show through the buttons that lie
     /// over its corner.
     pub struct LyricsFade(ObjectSubclass<imp::LyricsFade>)
         @extends gtk::Widget,
@@ -155,10 +163,32 @@ glib::wrapper! {
 }
 
 impl LyricsFade {
-    pub fn new(page: &gtk::ScrolledWindow, buttons: &gtk::Box) -> Self {
+    /// A page with nothing over its corner.
+    pub fn over(page: &gtk::ScrolledWindow) -> Self {
         let fade: Self = glib::Object::new();
         page.set_parent(&fade);
         let _ = fade.imp().page.set(page.clone());
+        fade.set_vexpand(true);
+        fade
+    }
+
+    /// Says how far a header and a dock reach over the page right now.
+    pub fn set_covered(&self, top: f64, foot: f64) {
+        let covered = (top as f32, foot as f32);
+        if self.imp().covered.replace(covered) != covered {
+            self.queue_draw();
+        }
+    }
+
+    /// Whether the buttons are out of the way for now, so that the words show where they were.
+    pub fn set_buttons_rest(&self, rest: bool) {
+        if self.imp().buttons_rest.replace(rest) != rest {
+            self.queue_draw();
+        }
+    }
+
+    pub fn new(page: &gtk::ScrolledWindow, buttons: &gtk::Box) -> Self {
+        let fade = Self::over(page);
         fade.imp().buttons.set(Some(buttons));
         for watch in [crate::ui::resize::watch_width, crate::ui::resize::watch_height] {
             let fade = fade.downgrade();
@@ -179,7 +209,7 @@ mod tests {
     const CORNER: Corner = Corner { left: 230.0, top: 8.0, right: 359.0, bottom: 46.0 };
 
     fn page(buttons: Option<Corner>) -> Fade {
-        Fade { width: 375.0, height: 400.0, buttons }
+        Fade { width: 375.0, height: 400.0, top: 0.0, foot: 0.0, buttons }
     }
 
     #[test]
@@ -189,6 +219,13 @@ mod tests {
             let strengths = [0.0, 12.0, 24.0, 376.0, 400.0].map(|y| fade.strength(x, y));
             assert_eq!(strengths, [0.0, 0.5, 1.0, 1.0, 0.0]);
         }
+    }
+
+    #[test]
+    fn no_line_shows_under_a_header_or_a_dock() {
+        let fade = Fade { top: 40.0, foot: 100.0, ..page(None) };
+        let strengths = [20.0, 40.0, 52.0, 64.0, 276.0, 288.0, 300.0, 390.0].map(|y| fade.strength(20.0, y));
+        assert_eq!(strengths, [0.0, 0.0, 0.5, 1.0, 1.0, 0.5, 0.0, 0.0]);
     }
 
     #[test]
@@ -206,7 +243,7 @@ mod tests {
 
     #[test]
     fn a_page_lower_than_its_two_edges_never_shows_a_line_stronger_than_it_is() {
-        let fade = Fade { width: 300.0, height: 30.0, buttons: Some(CORNER) };
+        let fade = Fade { height: 30.0, ..page(Some(CORNER)) };
         assert!((0..=30).all(|y| (0.0..=1.0).contains(&fade.strength(20.0, y as f32))));
     }
 
@@ -223,7 +260,7 @@ mod tests {
 
     #[test]
     fn a_page_without_a_size_has_no_picture() {
-        assert!(Fade { width: 0.0, height: 0.0, buttons: None }.samples().is_none());
+        assert!(Fade { width: 0.0, height: 0.0, ..page(None) }.samples().is_none());
     }
 
     #[test]
