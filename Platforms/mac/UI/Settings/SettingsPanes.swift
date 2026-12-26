@@ -1,6 +1,7 @@
 import AppKit
 import MidgarBoardUI
 import MidgarCore
+import MidgarOffers
 import AuthenticationServices
 import Combine
 import FlaccyCore
@@ -42,6 +43,7 @@ final class GeneralSettingsPane: SettingsPane {
     let unlockButton = NSButton(title: String(localized: "Get Lifetime…"), target: nil, action: nil)
     let restoreButton = NSButton(title: String(localized: "Restore Purchases"), target: nil, action: nil)
     let manageButton = NSButton(title: String(localized: "Manage Subscription…"), target: nil, action: nil)
+    let passesButton = NSButton(title: "", target: nil, action: nil)
     let restoreSpinner = NSProgressIndicator()
     let remindersCheckbox = NSButton(checkboxWithTitle: String(localized: "Trial reminders"), target: nil, action: nil)
     let remindersExplanation = NSTextField(wrappingLabelWithString: "")
@@ -64,10 +66,13 @@ final class GeneralSettingsPane: SettingsPane {
         manageButton.bezelStyle = .rounded
         manageButton.target = self
         manageButton.action = #selector(manageTapped)
+        passesButton.bezelStyle = .rounded
+        passesButton.target = self
+        passesButton.action = #selector(passesTapped)
         restoreSpinner.style = .spinning
         restoreSpinner.controlSize = .small
         restoreSpinner.isDisplayedWhenStopped = false
-        addRow([unlockButton, restoreButton, manageButton, restoreSpinner], spacing: 10)
+        addRow([unlockButton, passesButton, restoreButton, manageButton, restoreSpinner], spacing: 10)
         remindersCheckbox.target = self
         remindersCheckbox.action = #selector(remindersToggled)
         formStack.addArrangedSubview(remindersCheckbox)
@@ -128,6 +133,9 @@ final class GeneralSettingsPane: SettingsPane {
         NotificationCenter.default.addObserver(
             self, selector: #selector(entitlementChanged), name: PurchaseManager.entitlementsDidLoad, object: nil
         )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(entitlementChanged), name: MidgarPasses.didChange, object: nil
+        )
         Task { [weak self] in
             await PurchaseManager.shared.loadOffersIfNeeded()
             await PurchaseManager.shared.loadLapsedOfferIfNeeded()
@@ -145,6 +153,10 @@ final class GeneralSettingsPane: SettingsPane {
         presentAsSheet(MacHomeCustomizeViewController())
     }
 
+    @objc func passesTapped() {
+        MidgarPassDoor.present(from: self)
+    }
+
     @objc func entitlementChanged() {
         refreshEntitlement()
     }
@@ -156,6 +168,8 @@ final class GeneralSettingsPane: SettingsPane {
         unlockButton.isHidden = state.isPurchased
         restoreButton.isHidden = state.isPurchased
         manageButton.isHidden = state != .purchased(.yearly)
+        passesButton.isHidden = !MidgarPassDoor.isOpen
+        passesButton.title = [MidgarPassDoor.row.title, MidgarPassDoor.row.detail].compactMap { $0 }.joined(separator: ": ")
         refreshRemindersRow(state: state)
     }
 

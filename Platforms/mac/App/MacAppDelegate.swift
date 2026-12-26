@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 import FlaccyCore
 import MidgarCore
+import MidgarPortal
 import MidgarStage
 import Combine
 import UniformTypeIdentifiers
@@ -102,6 +103,9 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         windowController.window?.addTitlebarAccessoryViewController(trialAccessory)
         windowController.window?.addTitlebarAccessoryViewController(syncAccessory)
         NSApp.activate()
+        #if DEBUG
+        MidgarPassDoor.rehearse()
+        #endif
 
         menuBarExtra.onOpenApp = { [weak self] in
             self?.mainWindowController?.showWindow(nil)
@@ -286,7 +290,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         MacToast.show(message, style: .error, in: mainWindowController?.window)
     }
 
-    /// Opens the Add Flaccy Server or Add Server sheet filled in from a `flaccy://server` link, a flaccy.link page on
+    /// Opens the letter a friend's pass is, the Add Flaccy Server or Add Server sheet filled in from a `flaccy://server` link, a flaccy.link page on
     /// its song or album, or the page itself when the lookup cannot answer, and lands a widget click on what the
     /// widget showed. A link that comes ahead of the library waits for it.
     func application(_ application: NSApplication, open urls: [URL]) {
@@ -296,6 +300,10 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
 
     private func open(links: [URL]) {
         for url in links {
+            if MidgarPassDoor.open(url, from: mainWindowController?.contentViewController) {
+                MidgarLog.info("Opened a friend's pass", category: .ui)
+                continue
+            }
             #if !LEGACY_MAC_HANDOFF
             if let route = WidgetRoute(url: url) {
                 Task { await MacWidgetRouteOpener.open(route, window: mainWindowController) }
@@ -419,6 +427,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
             await MacRecapNotificationScheduler.shared.refreshSchedule()
         }
         MacTrialRunwayPresenter.refresh(in: mainWindowController?.window)
+        MidgarPassDoor.presentInvitation(from: mainWindowController?.contentViewController)
     }
 
     @objc private func entitlementsDidLoad() {

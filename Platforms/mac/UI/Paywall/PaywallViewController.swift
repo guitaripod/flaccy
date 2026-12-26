@@ -2,6 +2,7 @@ import AppKit
 import MidgarCommerce
 import MidgarCore
 import MidgarOffersUI
+import MidgarPortal
 import MidgarStage
 import FlaccyCore
 import StoreKit
@@ -49,6 +50,8 @@ final class PaywallViewController: NSViewController {
     private let spinner = NSProgressIndicator()
 
     private var hasCelebrated = false
+    /// Whether a plan was bought on this sheet, and not restored or bought elsewhere.
+    private var hasBought = false
 
     private var isTransacting = false {
         didSet {
@@ -489,11 +492,14 @@ final class PaywallViewController: NSViewController {
         }
     }
 
-    /// The sheet goes away first, then the thank-you toast lands on the window underneath it.
+    /// The sheet goes away first, then the thank-you toast lands on the window underneath it, and a purchase that came with
+    /// passes shows them next.
     private func closeOwned() {
         let parent = view.window?.sheetParent
         let isLifetime = PurchaseManager.shared.state == .purchased(.lifetime)
+        let hasBought = hasBought
         closeTapped()
+        if hasBought { Task { await MidgarPassDoor.presentAfterPurchase(from: parent?.contentViewController) } }
         guard isLifetime, !hasCelebrated else { return }
         hasCelebrated = true
         MacToast.show(String(localized: "You own Flaccy. Thank you."), style: .success, in: parent)
@@ -508,6 +514,7 @@ final class PaywallViewController: NSViewController {
             do {
                 switch try await PurchaseManager.shared.purchase(offer, confirmIn: self.view.window) {
                 case .purchased:
+                    self.hasBought = true
                     self.finishOwned()
                 case .pending:
                     self.presentInfoAlert(
