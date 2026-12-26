@@ -5,7 +5,8 @@ import MidgarCore
 import UIKit
 
 /// Keeps the lock screen's remote in step with the device this iPhone or iPad controls: it appears once the person takes
-/// control, follows the song for as long as Flaccy hears of it, and goes the moment control ends.
+/// control, follows the song for as long as Flaccy hears of it, and goes the moment control ends. An Apple TV gets none, since
+/// iOS shows its own remote for one.
 @MainActor
 final class PlayOnActivityPublisher {
 
@@ -38,6 +39,7 @@ final class PlayOnActivityPublisher {
             if !service.controlsAnother { end() }
             return
         }
+        guard service.kind(of: target) != .tv else { return end() }
         guard service.isOnline else { return }
         guard let song = service.remoteCurrentTrack else { return end() }
         let shelf = WidgetShelfPublisher.shared.shelf.nowPlaying
