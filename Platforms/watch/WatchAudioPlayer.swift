@@ -121,6 +121,10 @@ final class WatchAudioPlayer: AudioPlaybackEngine {
     }
 
     func seek(to time: TimeInterval) {
+        guard player?.items().isEmpty == false else {
+            moveResumePosition(to: time)
+            return
+        }
         let target = CMTime(seconds: time, preferredTimescale: 600)
         player?.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
             Task { @MainActor in
@@ -129,6 +133,16 @@ final class WatchAudioPlayer: AudioPlaybackEngine {
                 if self?.isPlaying == false { self?.persistSession() }
             }
         }
+    }
+
+    /// With no song loaded yet, as after a relaunch or at the end of the queue, the playhead moves at once and the next
+    /// play starts there.
+    private func moveResumePosition(to time: TimeInterval) {
+        guard currentItem != nil else { return }
+        currentTime = max(0, time)
+        pendingResumePosition = currentTime
+        updateNowPlayingInfo()
+        persistSession()
     }
 
     func toggleShuffle() {
