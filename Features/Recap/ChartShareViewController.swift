@@ -1,5 +1,6 @@
 import MidgarCommerce
 import MidgarCore
+import MidgarPortal
 import Photos
 import UIKit
 
@@ -31,6 +32,8 @@ final class ChartShareViewController: UIViewController {
     private let linkSwitch = UISwitch()
     private lazy var kindScroll = SidewaysRow(kindRow)
     private let linkLabel = UILabel()
+    private let passSwitch = UISwitch()
+    private var passRow: UIView?
     private var shareButton: UIButton!
     private var storiesButton: UIButton!
     private var saveButton: UIButton!
@@ -253,10 +256,12 @@ final class ChartShareViewController: UIViewController {
         actions.spacing = 10
         actions.distribution = .fillEqually
 
-        [kindScroll, periodControl, shapeRow, linkRow, actions].forEach { controls.addArrangedSubview($0) }
+        passRow = makePassRow()
+        let rows = [kindScroll, periodControl, shapeRow, linkRow] + (passRow.map { [$0] } ?? [])
+        (rows + [actions]).forEach { controls.addArrangedSubview($0) }
         controls.axis = .vertical
         controls.spacing = 14
-        controls.setCustomSpacing(18, after: linkRow)
+        controls.setCustomSpacing(18, after: rows[rows.count - 1])
         controls.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(controls)
         NSLayoutConstraint.activate([
@@ -264,6 +269,36 @@ final class ChartShareViewController: UIViewController {
             periodControl.heightAnchor.constraint(greaterThanOrEqualToConstant: 34),
         ])
         refreshKindChips()
+    }
+
+    /// The switch that sends a pass along with the card, for an owner who has one to give. It is off every time.
+    private func makePassRow() -> UIView? {
+        guard let words = MidgarPassCompanion.words else { return nil }
+        let title = UILabel()
+        title.text = words.title
+        title.font = linkLabel.font
+        title.textColor = linkLabel.textColor
+        let detail = UILabel()
+        detail.text = words.detail
+        detail.font = .scaled(.footnote, size: 12, weight: .regular, maxSize: 17)
+        detail.textColor = UIColor.white.withAlphaComponent(0.6)
+        for label in [title, detail] {
+            label.adjustsFontForContentSizeCategory = true
+            label.numberOfLines = 0
+        }
+        passSwitch.onTintColor = linkSwitch.onTintColor
+        passSwitch.accessibilityLabel = words.title
+        passSwitch.accessibilityHint = words.detail
+        passSwitch.accessibilityIdentifier = "chartShare.pass"
+        passSwitch.addAction(UIAction { [weak self] _ in self?.selection.selectionChanged() }, for: .valueChanged)
+        passSwitch.setContentCompressionResistancePriority(.required, for: .vertical)
+        let text = UIStackView(arrangedSubviews: [title, detail])
+        text.axis = .vertical
+        text.spacing = 2
+        let row = UIStackView(arrangedSubviews: [text, passSwitch])
+        row.alignment = .center
+        row.spacing = 12
+        return row
     }
 
     private func makeChip(for option: ChartShareKind) -> UIButton {
@@ -532,12 +567,23 @@ final class ChartShareViewController: UIViewController {
         let card = ChartCardActivityItem(fileURL: fileURL, preview: image, title: ChartShareText.caption(kind: kind, data: data))
         let long = linkSwitch.isOn ? ChartShareText.link(kind: kind, data: data) : nil
         shareButton.isEnabled = false
+        let sendsPass = passSwitch.isOn
         Task { [weak self] in
             var link: URL?
             if let long { link = await ChartShortLinks.shared.url(for: long) }
-            guard let self else { return }
+            var pass: MidgarPassCompanion?
+            do {
+                if sendsPass { pass = try await MidgarPassCompanion.make() }
+            } catch {
+                self?.passFailed(error)
+                return
+            }
+            guard let self else {
+                await pass?.takeBack()
+                return
+            }
             shareButton.isEnabled = true
-            presentShareSheet(items: [card] + (link.map { [ChartLinkActivityItem(url: $0)] } ?? []))
+            presentShareSheet(items: [card] + (link.map { [ChartLinkActivityItem(url: $0)] } ?? []) + (pass.map { [$0.item] } ?? []), with: pass)
         }
     }
 
@@ -547,10 +593,22 @@ final class ChartShareViewController: UIViewController {
         Task { _ = await ChartShortLinks.shared.url(for: long) }
     }
 
-    private func presentShareSheet(items: [Any]) {
+    /// Says why there is no pass and leaves the card where it is, to be sent without one or tried again.
+    private func passFailed(_ error: any Error) {
+        shareButton.isEnabled = true
+        notification.notificationOccurred(.error)
+        ToastView.show(error.localizedDescription, in: view, style: .error)
+    }
+
+    /// Shows the share sheet. A pass that goes along comes back to its owner when nothing was sent, and is spent once
+    /// it was, so the switch is off again.
+    private func presentShareSheet(items: [Any], with pass: MidgarPassCompanion? = nil) {
         let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
         sheet.completionWithItemsHandler = { [weak self] activity, completed, _, _ in
+            if let pass, !completed { Task { await pass.takeBack() } }
             guard completed, let self else { return }
+            passSwitch.setOn(false, animated: true)
+            passRow?.isHidden = MidgarPassCompanion.words == nil
             notification.notificationOccurred(.success)
             MidgarLog.info("Chart card shared: \(kind.rawValue) \(period.rawValue) to \(activity?.rawValue ?? "unknown")", category: .ui)
             ReviewPrompt.note(.good(.advocacy), from: self)
