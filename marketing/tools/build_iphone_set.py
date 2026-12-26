@@ -59,7 +59,7 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--locales", default=",".join(LOCALES))
     parser.add_argument("--only", default="")
-    parser.add_argument("--watch-raw", default="", help="comma-separated: now-playing,library screens")
+    parser.add_argument("--watch-raw", default="", help="comma-separated: two watch screens, {locale} stands for the language")
     args = parser.parse_args()
 
     deck = load_copy()
@@ -80,7 +80,7 @@ def main():
                 c.compose_pair(slide, copy, locale, (dark, dark) if slide.get("both_dark") else (light, dark), target, index,
                                SLIDES, work)
             elif layout == "watch":
-                watch_raws = [x for x in args.watch_raw.split(",") if x]
+                watch_raws = [x.replace("{locale}", locale) for x in args.watch_raw.split(",") if x]
                 if len(watch_raws) != 2 or not all(os.path.exists(x) for x in watch_raws):
                     print("skip watch slide: need --watch-raw A.png,B.png", flush=True)
                     continue
