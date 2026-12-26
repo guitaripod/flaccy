@@ -1055,6 +1055,28 @@ targets:
           PROVISIONING_PROFILE_SPECIFIER: flaccy Watch AppStore 2026
           VALIDATE_PRODUCT: YES
 
+  flaccyWatchUITests:
+    type: bundle.ui-testing
+    platform: watchOS
+    sources:
+      - path: Tests/flaccyWatchUITests
+    dependencies:
+      - target: flaccyWatch Watch App
+    scheme:
+      testTargets:
+        - flaccyWatchUITests
+    settings:
+      groups:
+        - MidgarSwift
+        - MidgarSigning
+        - MidgarBuildHygiene
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.midgarcorp.flaccy.watchuitests
+        PRODUCT_NAME: flaccyWatchUITests
+        SWIFT_EMIT_LOC_STRINGS: NO
+        TARGETED_DEVICE_FAMILY: "4"
+
   flaccyWidgets:
     type: app-extension
     platform: iOS
