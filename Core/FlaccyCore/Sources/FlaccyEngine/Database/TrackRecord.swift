@@ -128,7 +128,7 @@ public struct TrackRecord: Codable, FetchableRecord, PersistableRecord, Identifi
     }
 }
 
-public struct LightTrackRecord: Codable, FetchableRecord, Identifiable, Sendable {
+public struct LightTrackRecord: Identifiable, Sendable, Equatable {
 
     public var id: Int64?
     public var fileURL: String
@@ -198,6 +198,48 @@ public struct LightTrackRecord: Codable, FetchableRecord, Identifiable, Sendable
         self.revisedAt = revisedAt
         self.taggedYear = tagged.map { $0.year ?? "" }
         self.taggedGenre = tagged.map { $0.genre ?? "" }
+    }
+}
+
+/// Read by place rather than by name. Every song of the library is read into one of these whenever the library changes, and
+/// looking twenty-two columns up by name for each took most of that time.
+extension LightTrackRecord: FetchableRecord {
+
+    /// What a query selects for a light row, in the order `init(row:)` takes it.
+    public static let columns: [Column] = [
+        Column("id"), Column("fileURL"), Column("title"), Column("artist"),
+        Column("albumTitle"), Column("albumArtist"), Column("trackNumber"), Column("discNumber"), Column("duration"),
+        Column("dateAdded"), Column("lastPlayed"), Column("playCount"),
+        Column("loved"), Column("codec"), Column("bitDepth"),
+        Column("sampleRate"), Column("channels"),
+        Column("fileModifiedMs"), Column("revision"), Column("revisedAt"),
+        Column("taggedYear"), Column("taggedGenre"),
+    ]
+
+    /// Takes a row of exactly `columns`.
+    public init(row: Row) throws {
+        id = row[0]
+        fileURL = row[1]
+        title = row[2]
+        artist = row[3]
+        albumTitle = row[4]
+        albumArtist = row[5]
+        trackNumber = row[6]
+        discNumber = row[7]
+        duration = row[8]
+        dateAdded = row[9]
+        lastPlayed = row[10]
+        playCount = row[11]
+        loved = row[12]
+        codec = row[13]
+        bitDepth = row[14]
+        sampleRate = row[15]
+        channels = row[16]
+        fileModifiedMs = row[17]
+        revision = row[18]
+        revisedAt = row[19]
+        taggedYear = row[20]
+        taggedGenre = row[21]
     }
 }
 

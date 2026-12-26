@@ -86,18 +86,8 @@ extension DatabaseManager {
     /// The two reads `fetchAlbumsWithTracksLightweight` groups: every song's light row, and every album's details by
     /// `title ␀ artist`.
     static func lightweightAlbumRows(_ db: Database) throws -> ([LightTrackRecord], [String: AlbumInfoRecord]) {
-        let columns: [Column] = [
-            Column("id"), Column("fileURL"), Column("title"), Column("artist"),
-            Column("albumTitle"), Column("albumArtist"), Column("trackNumber"), Column("discNumber"), Column("duration"),
-            Column("dateAdded"), Column("lastPlayed"), Column("playCount"),
-            Column("loved"), Column("codec"), Column("bitDepth"),
-            Column("sampleRate"), Column("channels"),
-            Column("fileModifiedMs"), Column("revision"), Column("revisedAt"),
-            Column("taggedYear"), Column("taggedGenre"),
-        ]
-
         let allTracks = try LightTrackRecord.fetchAll(db,
-            TrackRecord.select(columns)
+            TrackRecord.select(LightTrackRecord.columns)
                 .order(Column("albumTitle").collating(.localizedCaseInsensitiveCompare).asc,
                        Column("artist").collating(.localizedCaseInsensitiveCompare).asc,
                        Column("trackNumber").asc,

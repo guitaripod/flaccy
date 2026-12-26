@@ -80,6 +80,13 @@ extension DatabaseManager {
         return try rows.map { try TrackRecord(row: $0) }
     }
 
+    /// Every song's light row in no order, for a map that is looked up by path.
+    public func fetchAllTracksLightweight() throws -> [LightTrackRecord] {
+        try dbQueue.read { db in
+            try LightTrackRecord.fetchAll(db, TrackRecord.select(LightTrackRecord.columns))
+        }
+    }
+
     private static let trackColumnsWithoutArtworkOrVersion: [Column] = [
         Column("id"), Column("fileURL"), Column("title"), Column("artist"),
         Column("albumTitle"), Column("albumArtist"), Column("trackNumber"), Column("duration"),

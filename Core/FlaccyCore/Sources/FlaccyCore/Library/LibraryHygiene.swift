@@ -108,6 +108,12 @@ public enum LibraryHygiene {
     /// same markers `releaseTitle` drops: a bracketed or suffix "Disc 2",
     /// "CD 2", "Disk 2", "Disc 1 of 4", "Side B" or a joined "CD2".
     public static func discMarker(inAlbumTitle raw: String) -> DiscMarker? {
+        discMarkers(raw)
+    }
+
+    private static let discMarkers = SpellingAnswers(readingDiscMarker)
+
+    private static func readingDiscMarker(inAlbumTitle raw: String) -> DiscMarker? {
         let title = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { return nil }
         var candidates: [(index: String.Index, segment: String)] = []

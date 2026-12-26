@@ -147,6 +147,7 @@ extension LibraryViewModel {
         let canIndex = filter == .all && source == nil && searchQuery.isEmpty
         if CleanLibrarySetting.isEnabled {
             await SongVersions.shared.waitUntilBuilt()
+            await warmTrackMeta()
             guard isCurrentWarm(.songs, generation: generation, token: token) else { return }
         }
         let meta = trackMeta

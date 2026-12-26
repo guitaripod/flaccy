@@ -7,7 +7,11 @@ nonisolated extension Track {
     /// Where a stored path points: a song on a server becomes its `flaccy-remote` URL, any other
     /// path is resolved under the library folder.
     static func fileURL(forStoredPath path: String) -> URL {
-        if let song = RemoteTrackPath(path: path) { return song.assetURL }
+        fileURL(of: RemoteTrackPath(path: path), storedAt: path)
+    }
+
+    private static func fileURL(of song: RemoteTrackPath?, storedAt path: String) -> URL {
+        if let song { return song.assetURL }
         return LibraryPaths.root.appendingPathComponent(path, isDirectory: false)
     }
 
@@ -15,13 +19,14 @@ nonisolated extension Track {
     /// files a release one disc per album), else the disc the server reported.
     /// A file in the library folder keeps the reported value; its path already
     /// carries the disc.
-    private static func discNumber(storedPath: String, albumTitle: String, reported: Int?) -> Int? {
-        guard RemoteTrackPath(path: storedPath) != nil else { return reported }
+    private static func discNumber(of song: RemoteTrackPath?, albumTitle: String, reported: Int?) -> Int? {
+        guard song != nil else { return reported }
         return LibraryHygiene.discMarker(inAlbumTitle: albumTitle)?.number ?? reported
     }
 
     static func from(record: TrackRecord, artwork: PlatformImage?) -> Track {
-        let absoluteURL = fileURL(forStoredPath: record.fileURL)
+        let song = RemoteTrackPath(path: record.fileURL)
+        let absoluteURL = fileURL(of: song, storedAt: record.fileURL)
         return Track(
             fileURL: absoluteURL,
             title: record.title,
@@ -41,12 +46,13 @@ nonisolated extension Track {
             revision: record.revision,
             revisedAt: record.revisedAt,
             fileModifiedMs: record.fileModifiedMs,
-            discNumber: discNumber(storedPath: record.fileURL, albumTitle: record.albumTitle, reported: record.discNumber)
+            discNumber: discNumber(of: song, albumTitle: record.albumTitle, reported: record.discNumber)
         )
     }
 
     static func from(light record: LightTrackRecord, artwork: PlatformImage?) -> Track {
-        let absoluteURL = fileURL(forStoredPath: record.fileURL)
+        let song = RemoteTrackPath(path: record.fileURL)
+        let absoluteURL = fileURL(of: song, storedAt: record.fileURL)
         return Track(
             fileURL: absoluteURL,
             title: record.title,
@@ -66,7 +72,7 @@ nonisolated extension Track {
             revision: record.revision,
             revisedAt: record.revisedAt,
             fileModifiedMs: record.fileModifiedMs,
-            discNumber: discNumber(storedPath: record.fileURL, albumTitle: record.albumTitle, reported: record.discNumber)
+            discNumber: discNumber(of: song, albumTitle: record.albumTitle, reported: record.discNumber)
         )
     }
 }

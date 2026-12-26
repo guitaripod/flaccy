@@ -160,10 +160,12 @@ final class LibraryViewModel {
 
     var cachedScrobbleCounts: (period: ChartPeriod, counts: [String: Int])?
     var scrobbleCountsWarming = false
-    private var metaWarmTask: Task<[String: TrackMeta], Never>?
+    private var metaWarming: (generation: Int, task: Task<[String: TrackMeta], Never>)?
     var cachedFilterSignals: FilterSignals?
     var cachedFilterSignalsStamp: (day: Date, revision: Int)?
 
+    /// The shared track metadata, read from the database on the spot when nothing has warmed it. On the main actor await
+    /// `warmTrackMeta()` first: the read asks for every song, which on a library of thousands is a stall.
     var trackMeta: [String: TrackMeta] {
         let key = ObjectIdentifier(library)
         let (cached, generation) = Self.sharedMetaState(for: key)
@@ -182,19 +184,29 @@ final class LibraryViewModel {
             let key = ObjectIdentifier(library)
             let (cached, generation) = Self.sharedMetaState(for: key)
             guard cached == nil else { return }
-            let task: Task<[String: TrackMeta], Never>
-            if let pending = metaWarmTask {
-                task = pending
-            } else {
-                Self.noteMetaBuild()
-                task = Task.detached(priority: .userInitiated) { Self.buildTrackMeta() }
-                metaWarmTask = task
-            }
-            let map = await task.value
+            let map = await metaWarmTask(for: generation).value
             _ = Self.storeSharedMeta(map, for: key, generation: generation)
-            metaWarmTask = nil
+            if metaWarming?.generation == generation { metaWarming = nil }
             if Self.sharedMetaState(for: key).0 != nil { return }
         }
+    }
+
+    /// Whether the shared metadata is ready, so that reading it costs nothing.
+    var isTrackMetaWarm: Bool { warmedTrackMeta != nil }
+
+    /// The shared metadata if it is ready, and never a read of the database.
+    private var warmedTrackMeta: [String: TrackMeta]? {
+        Self.sharedMetaState(for: ObjectIdentifier(library)).0
+    }
+
+    /// The read already under way for this state of the library, or a new one. One that began before the library changed is
+    /// not taken over: it would file the songs as they were under the state they are in now.
+    private func metaWarmTask(for generation: Int) -> Task<[String: TrackMeta], Never> {
+        if let metaWarming, metaWarming.generation == generation { return metaWarming.task }
+        Self.noteMetaBuild()
+        let task = Task.detached(priority: .userInitiated) { Self.buildTrackMeta() }
+        metaWarming = (generation, task)
+        return task
     }
 
     private static func sharedMetaState(for key: ObjectIdentifier) -> ([String: TrackMeta]?, Int) {
@@ -226,11 +238,11 @@ final class LibraryViewModel {
 
     nonisolated static func buildTrackMeta() -> [String: TrackMeta] {
         var map = [String: TrackMeta]()
-        guard let records = try? DatabaseManager.shared.fetchAllTracks() else { return map }
+        guard let records = try? DatabaseManager.shared.fetchAllTracksLightweight() else { return map }
         map.reserveCapacity(records.count)
         for record in records {
             map[record.fileURL] = TrackMeta(
-                track: Track.from(record: record, artwork: nil),
+                track: Track.from(light: record, artwork: nil),
                 dateAdded: record.dateAdded,
                 lastPlayed: record.lastPlayed
             )
@@ -316,7 +328,9 @@ final class LibraryViewModel {
 
     /// The album's best representative track for a quality badge: lossless first,
     /// then highest bit-depth and sample-rate. Cached per album because cells
-    /// request it on every dequeue during a scroll.
+    /// request it on every dequeue during a scroll. A cell is no place to read the
+    /// database: until the metadata is warm it is shown what the album's own songs
+    /// say, which is all of it unless one was loaded without its format.
     func representativeTrack(for album: Album) -> Track? {
         let key = Self.representativeTrackKey(for: album)
         cacheLock.lock()
@@ -325,8 +339,9 @@ final class LibraryViewModel {
             return cached
         }
         cacheLock.unlock()
-        let best = Self.representativeTrack(in: album, meta: trackMeta)
-        if let best {
+        let meta = warmedTrackMeta
+        let best = Self.representativeTrack(in: album, meta: meta ?? [:])
+        if let best, meta != nil || album.tracks.allSatisfy({ $0.codec != nil }) {
             cacheLock.lock()
             cachedRepresentativeTracks[key] = best
             cacheLock.unlock()
@@ -618,8 +633,10 @@ final class LibraryViewModel {
         snapshotIntent = intent
         Task { @MainActor [weak self] in
             guard let self, epoch == self.snapshotEpoch else { return }
-            await self.warmTrackMeta()
-            await self.ensureWarm(self.currentSegment)
+            repeat {
+                await self.warmTrackMeta()
+                await self.ensureWarm(self.currentSegment)
+            } while epoch == self.snapshotEpoch && !self.isTrackMetaWarm
             guard epoch == self.snapshotEpoch else { return }
             self.snapshotPublisher.send(self.buildSnapshot())
         }
