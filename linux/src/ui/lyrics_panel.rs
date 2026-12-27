@@ -365,6 +365,8 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
         scroller: Rc::clone(&scroller),
         refresh: Rc::clone(&refresh),
         driver: FrameDriver::default(),
+        pace: FillPace::default(),
+        filling: Cell::new(false),
         nap: RefCell::new(None),
         captions: Rc::clone(&captions),
         presentation: Rc::clone(&presentation),
@@ -1426,6 +1428,9 @@ struct Follower {
     /// nothing is playing, so the next frame runs one more pass.
     refresh: Rc<Cell<bool>>,
     driver: FrameDriver,
+    pace: FillPace,
+    /// Whether a word was mid-fill when the clock was last followed.
+    filling: Cell<bool>,
     nap: RefCell<Option<glib::SourceId>>,
     captions: Rc<CaptionStrip>,
     presentation: Rc<Cell<Presentation>>,
@@ -1451,6 +1456,7 @@ impl Follower {
             self.driver.stop();
             return;
         }
+        self.pace.restart();
         let weak = Rc::downgrade(self);
         self.driver.start(&self.list, move |delta| {
             if let Some(follower) = weak.upgrade() {
@@ -1477,19 +1483,24 @@ impl Follower {
         }
         let playing = self.ui.core.player.is_playing();
         let stale = self.refresh.replace(false);
-        let mut filling = false;
-        if playing || stale {
-            filling = self.follow_clock();
+        if stale || (playing && self.is_fill_due()) {
+            self.filling.set(self.follow_clock());
         }
         self.land();
         self.scroller.advance(delta);
-        let busy = self.scroller.is_busy() || (filling && playing);
+        let busy = self.scroller.is_busy() || (self.filling.get() && playing);
         if !busy {
             self.driver.stop();
             if playing {
                 self.nap_until_next_change();
             }
         }
+    }
+
+    /// Whether the fill moves on this frame. While the column scrolls every frame is painted anyway.
+    fn is_fill_due(&self) -> bool {
+        let now = self.list.frame_clock().map_or(0, |clock| clock.frame_time());
+        self.pace.is_due(now, self.ui.core.music_video.pictures()) || self.scroller.is_busy()
     }
 
     /// Stands a page that was just opened, filled or resized at the line being sung.
@@ -1596,6 +1607,35 @@ impl Follower {
             follower.sync();
         });
         *self.nap.borrow_mut() = Some(id);
+    }
+}
+
+/// How long a fill rests between two of its own repaints, in microseconds: a little under a 60 Hz frame, so a 60 Hz
+/// display moves it on every frame and a faster one on every second or third.
+const FILL_REST: i64 = 15_000;
+
+/// Decides which frames a word's fill moves on. Every move repaints the window, the music video behind the words
+/// included, so a display at 165 Hz drew a 30 fps video more than a hundred times a second for as long as someone sang.
+/// The fill moves with each new frame of the video, which is painted anyway, and otherwise at most about 60 times a
+/// second.
+#[derive(Default)]
+struct FillPace {
+    moved_at: Cell<Option<i64>>,
+    picture: Cell<u64>,
+}
+
+impl FillPace {
+    fn restart(&self) {
+        self.moved_at.set(None);
+    }
+
+    fn is_due(&self, now: i64, picture: u64) -> bool {
+        let is_painted_anyway = self.picture.replace(picture) != picture;
+        let is_due = is_painted_anyway || self.moved_at.get().is_none_or(|at| now - at >= FILL_REST);
+        if is_due {
+            self.moved_at.set(Some(now));
+        }
+        is_due
     }
 }
 
@@ -1757,11 +1797,45 @@ impl SmoothScroller {
 
 #[cfg(test)]
 mod tests {
-    use super::{anchor_line, next_delay, offset_text, LONGEST_NAP, NAP_SLACK, SHORTEST_NAP};
+    use super::{anchor_line, next_delay, offset_text, FillPace, LONGEST_NAP, NAP_SLACK, SHORTEST_NAP};
     use flaccy_shared::lyrics::{parse_lrc, Document};
 
     fn song() -> Document {
         parse_lrc("[00:01.00]one\n[00:11.00]two\n[00:21.00]three")
+    }
+
+    fn moves_in_a_second(display: f64, video: f64) -> usize {
+        let pace = FillPace::default();
+        (0..display as i64)
+            .filter(|frame| {
+                let seconds = *frame as f64 / display;
+                pace.is_due((seconds * 1_000_000.0) as i64, (seconds * video + 1e-6) as u64)
+            })
+            .count()
+    }
+
+    #[test]
+    fn a_fill_moves_about_sixty_times_a_second_on_any_display() {
+        assert_eq!(moves_in_a_second(60.0, 0.0), 60);
+        assert_eq!(moves_in_a_second(120.0, 0.0), 60);
+        assert_eq!(moves_in_a_second(165.0, 0.0), 55);
+    }
+
+    #[test]
+    fn a_fill_over_a_video_moves_with_its_frames() {
+        for video in [24.0, 25.0, 30.0, 60.0] {
+            let moves = moves_in_a_second(165.0, video);
+            assert!((video as usize..=75).contains(&moves), "{video} fps: {moves}");
+        }
+    }
+
+    #[test]
+    fn a_restarted_fill_moves_at_once() {
+        let pace = FillPace::default();
+        assert!(pace.is_due(1_000, 0));
+        assert!(!pace.is_due(7_000, 0));
+        pace.restart();
+        assert!(pace.is_due(8_000, 0));
     }
 
     #[test]

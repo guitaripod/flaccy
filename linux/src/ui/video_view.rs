@@ -65,6 +65,7 @@ pub fn build(ui: &Rc<Ui>) -> VideoView {
                 if let Some(paintable) = ui.core.music_video.paintable() {
                     surface.set_paintable(Some(&paintable));
                     ambient.set_source(Some(&paintable));
+                    count_pictures(&ui, &paintable);
                 }
             }
             let state = ui.core.music_video.state();
@@ -110,6 +111,15 @@ pub fn build(ui: &Rc<Ui>) -> VideoView {
         lyrics_right: tools.lyrics_right.clone(),
         tools: tools.button,
     }
+}
+
+fn count_pictures(ui: &Rc<Ui>, paintable: &gtk::gdk::Paintable) {
+    let core = Rc::downgrade(&ui.core);
+    paintable.connect_invalidate_contents(move |_| {
+        if let Some(core) = core.upgrade() {
+            core.music_video.note_picture();
+        }
+    });
 }
 
 /// Whether the video is playing where someone can see it: what keeps the

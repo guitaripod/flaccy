@@ -119,6 +119,8 @@ pub struct MusicVideoHandle {
     /// that simply cannot play reports that instead of reloading forever.
     recovering: Cell<bool>,
     sync_loop: RefCell<Option<glib::SourceId>>,
+    /// Counts the frames the picture has shown, so what moves over it can move with it.
+    pictures: Cell<u64>,
     /// The comments of the videos shown lately, so a song played again or a
     /// sort flipped back shows them at once.
     pub comments: comments::Store,
@@ -143,6 +145,7 @@ impl MusicVideoHandle {
             sink_ready: Cell::new(false),
             recovering: Cell::new(false),
             sync_loop: RefCell::new(None),
+            pictures: Cell::new(0),
             comments: comments::Store::default(),
         }
     }
@@ -201,6 +204,15 @@ impl MusicVideoHandle {
             .borrow()
             .as_ref()
             .and_then(|stage| stage.position())
+    }
+
+    /// Changes with every new frame of the picture.
+    pub fn pictures(&self) -> u64 {
+        self.pictures.get()
+    }
+
+    pub fn note_picture(&self) {
+        self.pictures.set(self.pictures.get().wrapping_add(1));
     }
 
     /// The paintable every video surface draws, created on first use so a
