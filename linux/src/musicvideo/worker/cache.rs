@@ -119,6 +119,13 @@ impl Shared {
         });
     }
 
+    /// Whether this computer has a decoder for a prepared file. A file outlives the decoders it was fetched for: a
+    /// plug-in package that is removed leaves every video in its codec unplayable. A codec nobody recorded, or decoders
+    /// nobody could list, are given the benefit of the doubt.
+    fn plays(&self, codec: Option<Codec>) -> bool {
+        self.codecs.is_empty() || codec.is_none_or(|codec| self.codecs.contains(&codec))
+    }
+
     /// The player could not use the prepared file, so it is not trusted again.
     pub(super) fn drop_cached(&self, video_id: &str, ceiling: i32) {
         if self.cache.get(video_id, ceiling).is_some() {
@@ -518,6 +525,7 @@ impl Lane {
             Stop::Failed(Failure::Transient, format!("could not make the video folder: {err}"))
         })?;
         self.clear_other_parts(id, ceiling, &name);
+        self.clear_part_in_another_codec(id, ceiling, stream.codec, &part);
         let have = std::fs::metadata(&part).map(|meta| meta.len()).unwrap_or(0);
         let held = self.held(id, ceiling, context);
         let cap = self.cap_bytes;
@@ -672,6 +680,17 @@ impl Lane {
         }
     }
 
+    /// A partial file begun in another codec would be finished with bytes of this one.
+    fn clear_part_in_another_codec(&self, video_id: &str, ceiling: i32, codec: Option<Codec>, part: &Path) {
+        let begun = self
+            .db
+            .video_cache_entry(video_id, ceiling)
+            .and_then(|row| codec_from_label(&row.codec));
+        if begun.is_some() && codec.is_some() && begun != codec {
+            let _ = std::fs::remove_file(part);
+        }
+    }
+
     fn remove_files(&self, video_id: &str, ceiling: i32) {
         let Ok(entries) = std::fs::read_dir(&self.dir) else {
             return;
@@ -757,9 +776,13 @@ impl Lane {
     /// Brings the index and the database back in line with the folder after
     /// whatever the last session left: finished files are trusted only at
     /// their recorded size, partial ones are kept to resume, and files no
-    /// row speaks for are removed.
+    /// row speaks for are removed. A whole file nothing here decodes stays in
+    /// the folder, where it plays again once its decoder is back and makes
+    /// room like any other, but the player and the planner are not told of it,
+    /// so the song's video is prepared again in a codec that plays.
     fn reconcile(&mut self) {
         let _ = std::fs::create_dir_all(&self.dir);
+        let mut undecodable = 0;
         let mut known: HashSet<String> = HashSet::new();
         for row in self.db.video_cache_all() {
             if row.file_name.is_empty() {
@@ -770,6 +793,10 @@ impl Lane {
             let target_size = std::fs::metadata(&target).map(|meta| meta.len()).ok();
             let part_exists = part.is_file();
             match row.state.as_str() {
+                STATE_READY if target_size == Some(row.bytes) && !self.shared.plays(codec_from_label(&row.codec)) => {
+                    undecodable += 1;
+                    known.insert(row.file_name.clone());
+                }
                 STATE_READY if target_size == Some(row.bytes) => {
                     self.shared.cache.put(
                         &row.video_id,
@@ -811,6 +838,12 @@ impl Lane {
                     let _ = std::fs::remove_file(entry.path());
                 }
             }
+        }
+        if undecodable > 0 {
+            crate::logger::warn(
+                "precache",
+                &format!("{undecodable} prepared videos are in a codec nothing here decodes; preparing them again as they come up"),
+            );
         }
         self.refresh_status();
     }
@@ -874,6 +907,10 @@ mod tests {
     }
 
     fn rig(name: &str) -> Rig {
+        rig_decoding(name, Vec::new())
+    }
+
+    fn rig_decoding(name: &str, codecs: Vec<Codec>) -> Rig {
         let dir = scratch(name);
         let db_path = dir.join("library.sqlite");
         let (lane_tx, lane_rx) = async_channel::unbounded::<Msg>();
@@ -882,7 +919,7 @@ mod tests {
             db_path: db_path.clone(),
             folder: crate::music_folder::MusicFolder::new(dir.to_str()),
             latest: Arc::new(std::sync::atomic::AtomicU64::new(0)),
-            codecs: Vec::new(),
+            codecs,
             streams: Mutex::new(HashMap::new()),
             searches: Mutex::new(HashMap::new()),
             prefetching: Mutex::new(None),
@@ -1093,6 +1130,34 @@ mod tests {
         let found = matched("lmnopqrstuv", 2.0);
         let outcome = rig.lane.download_once(&found, &stream_at(&stub.url), 720, 0.9, &track(), &context);
         assert!(matches!(outcome, Err(Stop::NoRoom { .. })), "{outcome:?}");
+    }
+
+    #[test]
+    fn a_file_whose_decoder_is_gone_is_kept_but_never_played() {
+        let mut rig = rig_decoding("undecodable", vec![Codec::H264, Codec::Vp9]);
+        hold(&rig, "av1av1av1a1", 500, 5);
+        rig.lane.db.video_cache_progress("vp9vp9vp9v2", 720, 720, "VP9", "vp9vp9vp9v2.720.webm", 500, 500, now_unix());
+        std::fs::write(rig.dir.join("vp9vp9vp9v2.720.webm"), payload(500)).unwrap();
+        rig.lane.db.video_cache_ready("vp9vp9vp9v2", 720, 500);
+
+        rig.lane.reconcile();
+
+        assert!(rig.shared.cached_stream("av1av1av1a1", 720).is_none());
+        assert!(rig.dir.join("av1av1av1a1.720.mp4").exists());
+        assert_eq!(rig.lane.db.video_cache_entry("av1av1av1a1", 720).unwrap().state, STATE_READY);
+        assert!(rig.shared.cached_stream("vp9vp9vp9v2", 720).is_some());
+    }
+
+    #[test]
+    fn a_partial_file_is_not_finished_in_another_codec() {
+        let rig = rig("other-codec");
+        let part = rig.dir.join("partpartpa4.720.mp4.part");
+        rig.lane.db.video_cache_progress("partpartpa4", 720, 720, "AV1", "partpartpa4.720.mp4", 300, 900, now_unix());
+        std::fs::write(&part, payload(300)).unwrap();
+        rig.lane.clear_part_in_another_codec("partpartpa4", 720, Some(Codec::Av1), &part);
+        assert!(part.exists());
+        rig.lane.clear_part_in_another_codec("partpartpa4", 720, Some(Codec::H264), &part);
+        assert!(!part.exists());
     }
 
     #[test]
