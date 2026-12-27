@@ -102,6 +102,7 @@ nonisolated final class FlaccyMidgar: Sendable {
 /// ledger already knows keeps unlocking Pro. The `LEGACY_MAC_HANDOFF` build of that old app keeps selling its own ids.
 nonisolated enum FlaccyProducts {
     static let universalYearly = "com.midgarcorp.flaccy.pro.yearly"
+    static let universalMonthly = "com.midgarcorp.flaccy.pro.monthly"
     static let universalLifetime = "com.midgarcorp.flaccy.lifetime"
     static let universalWelcomeLifetime = "com.midgarcorp.flaccy.lifetime.welcome"
 
@@ -113,18 +114,22 @@ nonisolated enum FlaccyProducts {
     static let yearly = legacyMacYearly
     static let lifetime = legacyMacLifetime
     static let welcomeLifetime = legacyMacWelcomeLifetime
+    static let all = [yearly, lifetime, welcomeLifetime]
     #else
     static let yearly = universalYearly
     static let lifetime = universalLifetime
     static let welcomeLifetime = universalWelcomeLifetime
+    static let all = [yearly, universalMonthly, lifetime, welcomeLifetime]
     #endif
 
     static let entitlement = "pro"
 
-    static let all = [yearly, lifetime, welcomeLifetime]
+    /// From when Lifetime's price has stood long enough to be called usual beside the welcome-back price: 1 March 2027,
+    /// thirty days and more after the prices of D86 start. A later start, or another raise, moves it.
+    static let lifetimePriceIsUsualFrom = Date(timeIntervalSince1970: 1_803_859_200)
 
     static let grantingProductIDs = [
-        universalYearly, universalLifetime, universalWelcomeLifetime,
+        universalYearly, universalMonthly, universalLifetime, universalWelcomeLifetime,
         legacyMacYearly, legacyMacLifetime, legacyMacWelcomeLifetime,
     ]
 

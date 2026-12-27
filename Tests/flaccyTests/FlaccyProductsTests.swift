@@ -8,6 +8,7 @@ struct FlaccyProductsTests {
 
     nonisolated private static let universalProductIDs = [
         "com.midgarcorp.flaccy.pro.yearly",
+        "com.midgarcorp.flaccy.pro.monthly",
         "com.midgarcorp.flaccy.lifetime",
         "com.midgarcorp.flaccy.lifetime.welcome",
     ]
@@ -25,7 +26,7 @@ struct FlaccyProductsTests {
         #expect(entitlements[productID] == "pro")
     }
 
-    @Test func theUniversalBuildSellsOnlyTheThreeUniversalProducts() {
+    @Test func theUniversalBuildSellsOnlyTheUniversalProducts() {
         let configuration = FlaccyProducts.configuration()
 
         #expect(configuration.productIDs == Self.universalProductIDs)

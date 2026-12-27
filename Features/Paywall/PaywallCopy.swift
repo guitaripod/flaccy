@@ -88,11 +88,13 @@ enum PaywallCopy {
     /// The welcome-back window names its end date and, only when honest, the
     /// usual price; otherwise Lifetime is priced against Yearly when both are
     /// quoted in the same currency. A family-shareable product says so last.
-    static func lifetimeCaption(lifetime: PurchaseOffer?, yearly: PurchaseOffer?, welcomeBackEnds: Date?) -> String {
+    static func lifetimeCaption(
+        lifetime: PurchaseOffer?, yearly: PurchaseOffer?, welcomeBackEnds: Date?, on day: Date = Date()
+    ) -> String {
         var lines = [lifetime?.campaign?.detail].compactMap { $0 }
         if let lifetime, lifetime.isWelcomeBack, let welcomeBackEnds {
             lines.append(String(localized: "Welcome-back price, available until \(welcomeBackEnds.formatted(.dateTime.day().month(.wide)))."))
-            if let regular = lifetime.regularPrice {
+            if let regular = lifetime.usualPrice(on: day) {
                 lines.append(usualPriceLine(regular))
             }
         } else if let years = yearsOfYearly(lifetime: lifetime, yearly: yearly) {
@@ -125,8 +127,44 @@ enum PaywallCopy {
         [offer?.campaign?.detail, String(localized: "Renews yearly. Cancel anytime.")].compactMap { $0 }.joined(separator: "\n")
     }
 
-    static func yearlyFootnote(yearly: PurchaseOffer) -> String {
-        String(localized: "Yearly renews automatically at \(yearly.displayPrice)/year until canceled. Manage or cancel in your Apple Account settings.")
+    /// The name of the plan that is paid by the month. "Monthly" alone is how often a recap is sent, which other
+    /// languages say with another word.
+    static var monthlyTitle: String {
+        String(localized: "plan.monthly", defaultValue: "Monthly", comment: "Name of the plan paid by the month, beside Yearly and Lifetime")
+    }
+
+    static var monthlyCaption: String {
+        String(localized: "Renews monthly. Cancel anytime.")
+    }
+
+    static func monthlyPrice(_ offer: PurchaseOffer) -> String {
+        String(localized: "\(offer.displayPrice)/mo")
+    }
+
+    /// How the subscriptions among `offers` renew, or nil when none of them does.
+    static func renewalFootnote(for offers: [PurchaseOffer]) -> String? {
+        guard let yearly = offers.first(where: { $0.plan == .yearly }) else { return nil }
+        guard let monthly = offers.first(where: { $0.plan == .monthly }) else {
+            return String(localized: "Yearly renews automatically at \(yearly.displayPrice)/year until canceled. Manage or cancel in your Apple Account settings.")
+        }
+        return String(localized: "Yearly renews automatically at \(yearly.displayPrice)/year and Monthly at \(monthly.displayPrice)/month until canceled. Manage or cancel in your Apple Account settings.")
+    }
+
+    /// Said once Lifetime is owned while a subscription still renews, since the App Store goes on charging for it.
+    static var renewalToTurnOff: String {
+        String(localized: "Your subscription still renews. Turn it off so you are not charged again.")
+    }
+
+    /// The line under the plan of someone who subscribes.
+    static func subscriberLine(_ plan: PurchasePlan) -> String {
+        plan == .monthly
+            ? String(localized: "Monthly · everything in Flaccy is open").dotsKept
+            : String(localized: "Yearly · everything in Flaccy is open").dotsKept
+    }
+
+    /// The line under the plan of someone who owns Lifetime.
+    static func ownerLine(subscriptionRenews: Bool) -> String {
+        subscriptionRenews ? renewalToTurnOff : String(localized: "Everything in Flaccy, yours for good")
     }
 
     /// Shown once, above the button, after someone backs out of Lifetime at Apple's sheet and Yearly is selected for them.
@@ -136,6 +174,8 @@ enum PaywallCopy {
 
     static func purchaseTitle(plan: PurchasePlan, offer: PurchaseOffer?) -> String {
         switch plan {
+        case .monthly:
+            return offer.map { String(localized: "Start Monthly · \($0.displayPrice)").dotsKept } ?? String(localized: "Start Monthly")
         case .yearly:
             return offer.map { String(localized: "Start Yearly · \($0.displayPrice)").dotsKept } ?? String(localized: "Start Yearly")
         case .lifetime:
@@ -145,6 +185,7 @@ enum PaywallCopy {
 
     static func purchaseSubline(plan: PurchasePlan) -> String {
         switch plan {
+        case .monthly: return monthlyCaption
         case .yearly: return String(localized: "Renews yearly. Cancel anytime.")
         case .lifetime: return String(localized: "One-time purchase. No subscription.")
         }
@@ -152,6 +193,7 @@ enum PaywallCopy {
 
     static func purchaseHint(plan: PurchasePlan) -> String {
         switch plan {
+        case .monthly: return String(localized: "Subscribes for a month, renewing automatically until canceled")
         case .yearly: return String(localized: "Subscribes for a year, renewing automatically until canceled")
         case .lifetime: return String(localized: "Buys lifetime access with a one-time purchase")
         }
@@ -173,7 +215,7 @@ enum PaywallCopy {
             return secondLookLine
         case .purchased(.lifetime):
             return String(localized: "Lifetime unlocked. Thank you.")
-        case .purchased(.yearly):
+        case .purchased(.monthly), .purchased(.yearly):
             return String(localized: "Flaccy Pro is active. Thank you.")
         }
     }
@@ -236,7 +278,7 @@ enum PaywallCopy {
     /// `lastDayLine` uses, an ended trial names the price, and the welcome-back
     /// window quotes its offer against the usual price only when that is
     /// honest. Nil once purchased — each client has its own thank-you there.
-    static func settingsSentence(state: EntitlementState, lifetime: PurchaseOffer?) -> String? {
+    static func settingsSentence(state: EntitlementState, lifetime: PurchaseOffer?, on day: Date = Date()) -> String? {
         switch state {
         case .purchased:
             return nil
@@ -259,7 +301,7 @@ enum PaywallCopy {
             guard lifetime.isWelcomeBack else {
                 return String(localized: "Your trial ended · Lifetime is \(lifetime.displayPrice), one payment").dotsKept
             }
-            guard let regular = lifetime.regularPrice else {
+            guard let regular = lifetime.usualPrice(on: day) else {
                 return String(localized: "Your trial ended · Welcome-back price \(lifetime.displayPrice)").dotsKept
             }
             return String(localized: "Your trial ended · Welcome-back price \(lifetime.displayPrice), usually \(regular)").dotsKept

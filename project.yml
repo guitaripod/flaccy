@@ -341,6 +341,7 @@ targets:
           - Paywall/PlanCampaign.swift
           - Paywall/PurchaseFailure.swift
           - Paywall/PurchaseManager.swift
+          - Paywall/SubscriptionRenewal.swift
           - Paywall/TrialReminderScheduler.swift
           - PlayOn/PlayOnCopy.swift
           - PlayOn/PlayOnHandoff.swift
@@ -819,6 +820,7 @@ targets:
           - Paywall/PaywallViewController.swift
           - Paywall/PlanBadgeView.swift
           - Paywall/PlanPickerView.swift
+          - Paywall/SubscriptionDoor.swift
           - Playback/InterruptionExercise.swift
           - Playback/InterruptionResumeWatcher.swift
           - Paywall/TrialReminderPrompt.swift

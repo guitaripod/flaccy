@@ -18114,6 +18114,136 @@
         }
       }
     },
+    "%@/mo": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏%@/شهر"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/md."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/Monat"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/mes"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/kk"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/mois"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/bln"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/mán."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/mese"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/月"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/월"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/md."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/mies."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/mês"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/мес."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/mån"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/เดือน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/ay"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/tháng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/月"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/月"
+          }
+        }
+      }
+    },
     "%@/s": {
       "localizations": {
         "ar": {
@@ -239799,6 +239929,136 @@
         }
       }
     },
+    "Monthly · everything in Flaccy is open": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شهري · كل ما في Flaccy متاح"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Månedligt · alt i Flaccy er åbent"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monatsabo · alles in Flaccy ist freigeschaltet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensual · todo Flaccy está abierto"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuukausittainen · kaikki Flaccyssa on käytössäsi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensuel · tout Flaccy vous est ouvert"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulanan · semua di Flaccy terbuka"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mánaðarleg · allt í Flaccy er opið"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensile · tutto Flaccy è aperto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月額プラン · Flaccyのすべてが使えます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "월간 · Flaccy의 모든 기능 이용 중"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Månedlig · alt i Flaccy er åpent"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miesięcznie · całe Flaccy jest otwarte"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensal · tudo no Flaccy está liberado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Месячная подписка · всё во Flaccy открыто"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Månadsvis · allt i Flaccy är öppet"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รายเดือน · ปลดล็อกทุกอย่างใน Flaccy"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık · Flaccy'nin tüm özellikleri açık"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hàng tháng · mở khóa mọi thứ trong Flaccy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月度订阅 · Flaccy 全部功能已开放"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月繳 · Flaccy 全部功能已開放"
+          }
+        }
+      }
+    },
     "More": {
       "localizations": {
         "ar": {
@@ -333032,6 +333292,136 @@
         }
       }
     },
+    "Renews monthly. Cancel anytime.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتجدد شهريًا. يمكنك الإلغاء في أي وقت."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fornyes månedligt. Annuller når som helst."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlängert sich monatlich. Jederzeit kündbar."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se renueva cada mes. Cancela cuando quieras."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uusiutuu kuukausittain. Peruuta milloin tahansa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renouvellement mensuel. Annulez à tout moment."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diperpanjang setiap bulan. Batalkan kapan saja."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endurnýjast mánaðarlega. Hægt er að segja upp hvenær sem er."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si rinnova ogni mese. Annulla quando vuoi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎月自動更新。いつでもキャンセル可能。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "매월 자동 갱신. 언제든 취소 가능."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fornyes månedlig. Kan avbrytes når som helst."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odnawia się co miesiąc. Anuluj w każdej chwili."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renova mensalmente. Cancele quando quiser."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продлевается каждый месяц. Отменить можно в любое время."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Förnyas månadsvis. Avbryt när som helst."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ต่ออายุทุกเดือน ยกเลิกได้ตลอดเวลา"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her ay yenilenir. İstediğiniz zaman iptal edin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự động gia hạn hàng tháng. Hủy bất cứ lúc nào."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月自动续订，随时可取消。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月自動續訂，隨時可取消。"
+          }
+        }
+      }
+    },
     "Renews yearly. Cancel anytime.": {
       "localizations": {
         "ar": {
@@ -376358,6 +376748,266 @@
         }
       }
     },
+    "Start Monthly": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بدء الاشتراك الشهري"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start månedligt abonnement"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monatsabo starten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar plan mensual"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aloita kuukausittain"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer l’abonnement mensuel"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mulai Bulanan"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hefja mánaðarlega áskrift"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inizia il piano mensile"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月額プランを始める"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "월간 플랜 시작"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start månedsabonnement"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subskrybuj miesięcznie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Começar plano mensal"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начать месячную подписку"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starta månadsabonnemang"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เริ่มแผนรายเดือน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık Planı Başlat"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bắt đầu gói hàng tháng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始月度订阅"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始月繳方案"
+          }
+        }
+      }
+    },
+    "Start Monthly · %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بدء الاشتراك الشهري · %@"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start månedligt abonnement · %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monatsabo starten · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar plan mensual · %@"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aloita kuukausittain · %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonnement mensuel · %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mulai Bulanan · %@"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hefja mánaðarlega áskrift · %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piano mensile · %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月額プランを始める · %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "월간 플랜 시작 · %@"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start månedsabonnement · %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subskrybuj miesięcznie · %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Começar plano mensal · %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начать месячную подписку · %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starta månadsabonnemang · %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เริ่มแผนรายเดือน · %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık Planı Başlat · %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bắt đầu gói hàng tháng · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始月度订阅 · %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始月繳方案 · %@"
+          }
+        }
+      }
+    },
     "Start Station": {
       "localizations": {
         "ar": {
@@ -383108,6 +383758,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "風格"
+          }
+        }
+      }
+    },
+    "Subscribes for a month, renewing automatically until canceled": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشتراك لمدة شهر، يتجدد تلقائيًا حتى الإلغاء"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tegner et månedligt abonnement, der fornyes automatisk, indtil det opsiges"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließt ein Monatsabo ab, das sich bis zur Kündigung automatisch verlängert"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suscribe por un mes, renovándose automáticamente hasta que canceles"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuukausitilaus uusiutuu automaattisesti, kunnes se peruutetaan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonnement d’un mois, renouvelé automatiquement jusqu’à annulation"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berlangganan selama sebulan, diperpanjang otomatis hingga dibatalkan"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerist áskrifandi í einn mánuð og endurnýjast sjálfkrafa þar til henni er sagt upp"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbonamento di un mese, rinnovato automaticamente fino alla disdetta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1か月のサブスクリプションに登録します。解約するまで自動更新されます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1개월 구독을 시작합니다. 해지할 때까지 자동 갱신됩니다"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonnerer i én måned og fornyes automatisk til du sier opp"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subskrybuje na miesiąc, odnawia się automatycznie do momentu anulowania"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assina por um mês, renovando automaticamente até cancelar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подписка на месяц с автоматическим продлением до отмены"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prenumererar på en månad och förnyas automatiskt tills du avbryter."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สมัครรายเดือน ต่ออายุอัตโนมัติจนกว่าจะยกเลิก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir aylık abonelik başlatır; iptal edilene kadar otomatik olarak yenilenir"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đăng ký một tháng, tự động gia hạn cho đến khi hủy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "订阅一个月，取消前自动续订"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訂閱一個月，取消前自動續訂"
           }
         }
       }
@@ -437121,6 +437901,142 @@
         }
       }
     },
+    "Yearly renews automatically at %@/year and Monthly at %@/month until canceled. Manage or cancel in your Apple Account settings.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتجدد الاشتراك السنوي تلقائيًا بسعر %1$@/سنة والاشتراك الشهري بسعر %2$@/شهر حتى يتم الإلغاء. يمكنك الإدارة أو الإلغاء من إعدادات حساب Apple."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Årligt abonnement fornyes automatisk til %1$@/år og månedligt til %2$@/måned, indtil det annulleres. Administrer eller annuller i indstillingerne for din Apple-konto."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Jahresabo verlängert sich automatisch für %1$@/Jahr und das Monatsabo für %2$@/Monat, bis du kündigst. Verwalten oder kündigen kannst du in den Einstellungen deines Apple Accounts."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Yearly renews automatically at %1$@/year and Monthly at %2$@/month until canceled. Manage or cancel in your Apple Account settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anual se renueva automáticamente por %1$@/año y Mensual por %2$@/mes hasta que canceles. Gestiónalo o cancélalo en los ajustes de tu Cuenta de Apple."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuosittainen tilaus uusiutuu automaattisesti hintaan %1$@/vuosi ja kuukausittainen hintaan %2$@/kuukausi, kunnes tilaus peruutetaan. Hallitse tai peruuta Apple-tilisi asetuksissa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuel se renouvelle automatiquement à %1$@/an et Mensuel à %2$@/mois jusqu’à résiliation. Gérez ou résiliez dans les réglages de votre compte Apple."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langganan tahunan diperpanjang otomatis seharga %1$@/tahun dan bulanan seharga %2$@/bulan hingga dibatalkan. Kelola atau batalkan di pengaturan Akun Apple Anda."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Árleg áskrift endurnýjast sjálfkrafa á %1$@/ári og mánaðarleg á %2$@/mánuði þar til henni er sagt upp. Stjórnaðu eða segðu upp í stillingum Apple-aðgangsins þíns."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuale si rinnova automaticamente a %1$@/anno e Mensile a %2$@/mese fino alla disdetta. Gestisci o disdici nelle impostazioni del tuo Account Apple."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解約するまで、年額プランは年額%1$@、月額プランは月額%2$@で自動更新されます。Appleアカウントの設定で管理・解約できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "해지할 때까지 연간 플랜은 연 %1$@, 월간 플랜은 월 %2$@로 자동 갱신됩니다. Apple 계정 설정에서 관리하거나 해지할 수 있습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Årsabonnementet fornyes automatisk for %1$@/år og månedsabonnementet for %2$@/måned til det sies opp. Administrer eller avslutt i innstillingene for Apple-kontoen din."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subskrypcja roczna odnawia się automatycznie za %1$@/rok, a miesięczna za %2$@/miesiąc do momentu anulowania. Zarządzaj lub anuluj w ustawieniach swojego konta Apple."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anual renova automaticamente por %1$@/ano e Mensal por %2$@/mês até cancelar. Gerencie ou cancele nos ajustes da sua Conta Apple."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Годовая подписка продлевается автоматически за %1$@ в год, а месячная за %2$@ в месяц, пока вы её не отмените. Управлять ею или отменить можно в настройках вашего Apple Account."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Årsprenumerationen förnyas automatiskt för %1$@/år och månadsprenumerationen för %2$@/månad tills den avbryts. Hantera eller avbryt den i inställningarna för ditt Apple-konto."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แผนรายปีจะต่ออายุอัตโนมัติที่ %1$@/ปี และแผนรายเดือนที่ %2$@/เดือน จนกว่าจะยกเลิก จัดการหรือยกเลิกได้ในการตั้งค่า Apple Account"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İptal edilene kadar yıllık plan yılda %1$@, aylık plan ayda %2$@ olarak otomatik yenilenir. Apple Hesabı ayarlarınızdan yönetebilir veya iptal edebilirsiniz."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gói hàng năm tự động gia hạn với giá %1$@/năm và gói hàng tháng với giá %2$@/tháng cho đến khi bạn hủy. Quản lý hoặc hủy trong cài đặt Tài khoản Apple của bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年度订阅将以每年 %1$@、月度订阅将以每月 %2$@ 自动续订，直至取消。可在 Apple 账户设置中管理或取消。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年度訂閱將以每年 %1$@、月度訂閱將以每月 %2$@ 自動續訂，直到取消為止。可在 Apple 帳戶設定中管理或取消。"
+          }
+        }
+      }
+    },
     "Yearly renews automatically at %@/year until canceled. Manage or cancel in your Apple Account settings.": {
       "localizations": {
         "ar": {
@@ -448669,6 +449585,136 @@
         }
       }
     },
+    "Your subscription still renews. Turn it off so you are not charged again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يزال اشتراكك يتجدد. أوقفه حتى لا تُحاسَب مرة أخرى."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit abonnement fornyes stadig. Slå det fra, så du ikke bliver opkrævet igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Abo verlängert sich weiterhin. Kündige es, damit dir nichts mehr berechnet wird."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu suscripción se sigue renovando. Desactívala para que no se te vuelva a cobrar."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilauksesi uusiutuu yhä. Peruuta se, niin sinua ei veloiteta uudelleen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre abonnement se renouvelle toujours. Désactivez-le pour ne plus être débité."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langganan Anda masih diperpanjang. Matikan agar Anda tidak ditagih lagi."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Áskriftin þín endurnýjast enn. Slökktu á henni svo ekki verði rukkað aftur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo abbonamento si rinnova ancora. Disattivalo per non ricevere altri addebiti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サブスクリプションはまだ自動更新されます。今後請求されないように、解約してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구독이 아직 자동 갱신됩니다. 다시 청구되지 않도록 해지하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonnementet ditt fornyes fortsatt. Slå det av, så du ikke blir belastet igjen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoja subskrypcja nadal się odnawia. Wyłącz ją, aby nie zapłacić ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua assinatura ainda renova. Desative-a para não ser cobrado de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваша подписка всё ещё продлевается. Отключите её, чтобы с вас больше не списывали деньги."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din prenumeration förnyas fortfarande. Stäng av den så att du inte debiteras igen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การสมัครสมาชิกของคุณยังต่ออายุอยู่ ปิดเพื่อไม่ให้ถูกเรียกเก็บเงินอีก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aboneliğiniz hâlâ yenileniyor. Yeniden ücret alınmaması için kapatın."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gói đăng ký của bạn vẫn tự động gia hạn. Hãy tắt để không bị tính phí lần nữa."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的订阅仍会自动续订。请将其关闭，以免再次扣费。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的訂閱仍會自動續訂。請將其關閉，以免再次扣款。"
+          }
+        }
+      }
+    },
     "Your trial ended · %@ once, forever": {
       "localizations": {
         "ar": {
@@ -457047,6 +458093,144 @@
           "stringUnit": {
             "state": "translated",
             "value": "或將圖片拖放到此處"
+          }
+        }
+      }
+    },
+    "plan.monthly": {
+      "comment": "Name of the plan paid by the month, beside Yearly and Lifetime",
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شهري"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Månedligt"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monatsabo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Monthly"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensual"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuukausittainen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensuel"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulanan"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mánaðarlega"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensile"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月額"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "월간"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Månedlig"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miesięcznie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensal"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Месячная подписка"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Månadsvis"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รายเดือน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hàng tháng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月度订阅"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月繳"
           }
         }
       }

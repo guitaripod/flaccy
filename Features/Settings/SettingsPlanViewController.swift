@@ -11,6 +11,8 @@ struct SettingsPlanFacts: Equatable {
     var albums: Int
     var tracks: Int
     var plays: Int?
+    /// Lifetime is owned and a subscription will still be charged for (`PurchaseManager.renewsBesideLifetime`).
+    var subscriptionRenews = false
 }
 
 /// Settings → the plan, on the stage the sidebar's Flaccy Pro card and the paywall stand on: the listener's most
@@ -354,9 +356,9 @@ final class SettingsPlanViewController: UIViewController {
         tracksColumn.setValue(facts.tracks.formatted())
         playsColumn.setValue(facts.plays?.formatted() ?? "")
         playsColumn.isHidden = facts.plays == nil
-        seePlansButton.isHidden = facts.state.isPurchased
+        seePlansButton.isHidden = !facts.state.leavesAPlanToTake
         restoreButton.isHidden = facts.state.isPurchased
-        manageButton.isHidden = facts.state != .purchased(.yearly)
+        manageButton.isHidden = !facts.state.isSubscription && !facts.subscriptionRenews
         passesDidChange()
     }
 
@@ -373,9 +375,9 @@ final class SettingsPlanViewController: UIViewController {
     static func words(for facts: SettingsPlanFacts) -> (name: String, title: String, body: String) {
         switch facts.state {
         case .purchased(.lifetime):
-            (String(localized: "Lifetime member"), String(localized: "Own your music.\nForever."), String(localized: "Everything in Flaccy, yours for good"))
-        case .purchased(.yearly):
-            (String(localized: "Flaccy Pro"), String(localized: "Flaccy Pro is active. Thank you."), String(localized: "Yearly · everything in Flaccy is open").dotsKept)
+            (String(localized: "Lifetime member"), String(localized: "Own your music.\nForever."), PaywallCopy.ownerLine(subscriptionRenews: facts.subscriptionRenews))
+        case .purchased(let plan):
+            (String(localized: "Flaccy Pro"), String(localized: "Flaccy Pro is active. Thank you."), PaywallCopy.subscriberLine(plan))
         case .trialNotStarted, .trial, .expired, .secondLookReady:
             (String(localized: "Flaccy Lifetime"), String(localized: "Own your music.\nForever."), facts.sentence ?? PaywallCopy.subhead)
         }

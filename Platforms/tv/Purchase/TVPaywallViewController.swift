@@ -4,7 +4,7 @@ import MidgarCore
 import MidgarStage
 import UIKit
 
-/// The paywall on the TV: the person's own covers and what Flaccy Pro holds on the left, and on the right the two plans, each a
+/// The paywall on the TV: the person's own covers and what Flaccy Pro holds on the left, and on the right the plans, each a
 /// button that buys itself.
 final class TVPaywallViewController: UIViewController {
 
@@ -24,6 +24,7 @@ final class TVPaywallViewController: UIViewController {
     private let footnote = UILabel.tv(font: TVFont.small, color: TVColor.secondInk, lines: 3)
     private lazy var lifetime = TVPlanCard { [weak self] in self?.buy(.lifetime) }
     private lazy var yearly = TVPlanCard { [weak self] in self?.buy(.yearly) }
+    private lazy var monthly = TVPlanCard { [weak self] in self?.buy(.monthly) }
     private lazy var restore = TVButton(String(localized: "Restore Purchases"), symbol: nil, style: .small) { [weak self] in self?.restorePurchases() }
     private lazy var terms = TVButton(String(localized: "Terms of Use"), symbol: nil, style: .small) { [weak self] in
         self?.present(TVLinkViewController(title: String(localized: "Terms of Use"), url: LegalLinks.termsURL), animated: true)
@@ -32,7 +33,7 @@ final class TVPaywallViewController: UIViewController {
         self?.present(TVLinkViewController(title: String(localized: "Privacy Policy"), url: LegalLinks.privacyURL), animated: true)
     }
     private let trouble = TVStatusView()
-    private lazy var plans = UIStackView.tv(.vertical, spacing: 24, [lifetime, yearly])
+    private lazy var plans = UIStackView.tv(.vertical, spacing: 24, [lifetime, yearly, monthly])
     private lazy var sale = UIStackView.tv(.vertical, spacing: 14, [kicker, headline, state, plans, trouble, cheaper, footnote])
     private lazy var links = UIStackView.tv(.horizontal, spacing: Self.legalSpacing, alignment: .center, [terms, privacy])
     private lazy var legal = UIStackView.tv(.vertical, spacing: 14, alignment: .leading, [links])
@@ -40,11 +41,14 @@ final class TVPaywallViewController: UIViewController {
     private var offers: [PurchaseOffer] = []
     private var isLoading = true
     private var hasCelebrated = false
+    /// What was held when the page opened, so a plan bought from Monthly closes it and the month held already does not.
+    private lazy var stateAtOpening = manager.state
     private var leadsToYearly = false
     private var buying: PurchasePlan? {
         didSet {
             lifetime.isBusy = buying == .lifetime
             yearly.isBusy = buying == .yearly
+            monthly.isBusy = buying == .monthly
         }
     }
     private var isRestoring = false {
@@ -63,6 +67,7 @@ final class TVPaywallViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        MidgarLog.info("Paywall presented (state \(stateAtOpening))", category: .purchases)
         build()
         render()
         for name in [PurchaseManager.stateDidChange, PurchaseManager.entitlementsDidLoad] {
@@ -73,7 +78,6 @@ final class TVPaywallViewController: UIViewController {
             await load()
             manager.notePaywallShown()
         }
-        MidgarLog.info("Paywall presented (state \(manager.state))", category: .purchases)
     }
 
     override var preferredFocusEnvironments: [any UIFocusEnvironment] {
@@ -188,13 +192,16 @@ final class TVPaywallViewController: UIViewController {
         manager.notePlansShown()
         let hasOffers = !offers.isEmpty
         plans.isHidden = !hasOffers
-        trouble.isHidden = hasOffers || manager.state.isPurchased
-        footnote.isHidden = !hasOffers
+        trouble.isHidden = hasOffers || !manager.state.leavesAPlanToTake
+        footnote.text = PaywallCopy.renewalFootnote(for: offers)
+        footnote.isHidden = footnote.text == nil
         if !hasOffers { sayTrouble() }
         let life = offers.first { $0.plan == .lifetime }
         let year = offers.first { $0.plan == .yearly }
+        let month = offers.first { $0.plan == .monthly }
         lifetime.isHidden = life == nil
         yearly.isHidden = year == nil
+        monthly.isHidden = month == nil
         if let life {
             var ends: Date?
             if case .available(let endsAt) = manager.lapsedOfferState { ends = endsAt }
@@ -210,9 +217,12 @@ final class TVPaywallViewController: UIViewController {
                 price: String(localized: "\(year.displayPrice)/yr"), offer: year,
                 caption: PaywallCopy.yearlyCaption(for: year), hint: PaywallCopy.purchaseHint(plan: .yearly), leads: false
             )
-            footnote.text = PaywallCopy.yearlyFootnote(yearly: year)
-        } else {
-            footnote.isHidden = true
+        }
+        if let month {
+            monthly.show(
+                name: PaywallCopy.monthlyTitle, badge: nil, price: PaywallCopy.monthlyPrice(month), offer: month,
+                caption: PaywallCopy.monthlyCaption, hint: PaywallCopy.purchaseHint(plan: .monthly), leads: false
+            )
         }
     }
 
@@ -295,18 +305,22 @@ final class TVPaywallViewController: UIViewController {
     /// such as the word that the purchase waits, has had its answer and goes first.
     @objc private func purchaseStateChanged() {
         render()
-        guard manager.state.isPurchased, buying == nil, !isRestoring else { return }
+        guard manager.state.isPurchased, manager.state != stateAtOpening, buying == nil, !isRestoring else { return }
         guard let over = presentedViewController else { return finish() }
         over.dismiss(animated: true) { [weak self] in self?.finish() }
     }
 
-    /// Celebrates on the stage, then goes back to where the person was, where the music now plays.
+    /// Celebrates on the stage, then goes back to where the person was, where the music now plays. Lifetime bought from
+    /// Monthly says there that the month still renews.
     private func finish() {
         guard !hasCelebrated else { return }
         hasCelebrated = true
         hero.celebrate()
-        let thanks = manager.state == .purchased(.lifetime)
-            ? String(localized: "You own Flaccy. Thank you.") : PaywallCopy.statusLine(for: manager.state)
+        let thanks = switch (manager.state, stateAtOpening) {
+        case (.purchased(.lifetime), .purchased(.monthly)): PaywallCopy.renewalToTurnOff
+        case (.purchased(.lifetime), _): String(localized: "You own Flaccy. Thank you.")
+        default: PaywallCopy.statusLine(for: manager.state)
+        }
         Task { [weak self] in
             if let watched = MidgarHeroView.celebrationWorthWatching { try? await Task.sleep(for: watched) }
             self?.dismiss(animated: true) {

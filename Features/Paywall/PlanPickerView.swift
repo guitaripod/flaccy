@@ -2,11 +2,11 @@ import FlaccyCore
 import MidgarOffersUI
 import UIKit
 
-/// Two selectable plan cards — lifetime first and preselected, yearly second —
-/// with a radio affordance, the store's localized price, and a caption that
-/// says what each one buys. Lifetime leads because it is the product; yearly
-/// stays listed for the person who wants the lower commitment. A plan that a
-/// campaign sells for less opens selected, until the person picks for themselves.
+/// The selectable plan cards — lifetime first and preselected, then yearly and
+/// monthly — with a radio affordance, the store's localized price, and a caption
+/// that says what each one buys. Lifetime leads because it is the product; yearly
+/// and monthly stay listed for the person who wants the lower commitment, and
+/// monthly has no card where it is not on offer. A plan that a campaign sells for less opens selected, until the person picks for themselves.
 final class PlanPickerView: UIView {
 
     private(set) var selectedPlan: PurchasePlan = .lifetime
@@ -33,7 +33,7 @@ final class PlanPickerView: UIView {
             stack.trailingAnchor.constraint(equalTo: trailingAnchor),
             stack.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
-        for plan in [PurchasePlan.lifetime, .yearly] {
+        for plan in [PurchasePlan.lifetime, .yearly, .monthly] {
             let card = PlanCardControl(plan: plan)
             card.addAction(UIAction { [weak self] _ in self?.select(plan) }, for: .touchUpInside)
             cards[plan] = card
@@ -54,6 +54,9 @@ final class PlanPickerView: UIView {
             caption: PaywallCopy.lifetimeCaption(lifetime: lifetime, yearly: yearly, welcomeBackEnds: welcomeBackEnds)
         )
         cards[.yearly]?.configure(offer: yearly, caption: PaywallCopy.yearlyCaption(for: yearly))
+        let monthly = offers.first { $0.plan == .monthly }
+        cards[.monthly]?.configure(offer: monthly, caption: PaywallCopy.monthlyCaption)
+        cards[.monthly]?.isHidden = monthly == nil && !offers.isEmpty
         for (plan, card) in cards {
             card.isSelectedPlan = plan == selectedPlan
         }
@@ -189,16 +192,20 @@ private final class PlanCardControl: UIControl {
 
     func configure(offer: PurchaseOffer?, caption: String) {
         captionLabel.text = caption
-        switch (plan, offer) {
-        case (.yearly, let offer?):
-            priceLabel.text = String(localized: "\(offer.displayPrice)/yr")
-        case (.lifetime, let offer?):
-            priceLabel.text = offer.displayPrice
-        case (_, nil):
-            priceLabel.text = "—"
+        switch plan {
+        case .monthly:
+            nameLabel.text = PaywallCopy.monthlyTitle
+            badge.text = nil
+            priceLabel.text = offer.map(PaywallCopy.monthlyPrice) ?? "—"
+        case .yearly:
+            nameLabel.text = String(localized: "Yearly")
+            badge.text = PaywallCopy.yearlyBadge(for: offer)?.localizedUppercase
+            priceLabel.text = offer.map { String(localized: "\($0.displayPrice)/yr") } ?? "—"
+        case .lifetime:
+            nameLabel.text = PaywallCopy.lifetimeTitle(for: offer)
+            badge.text = PaywallCopy.lifetimeBadge(for: offer)?.localizedUppercase
+            priceLabel.text = offer?.displayPrice ?? "—"
         }
-        nameLabel.text = plan == .yearly ? String(localized: "Yearly") : PaywallCopy.lifetimeTitle(for: offer)
-        badge.text = (plan == .yearly ? PaywallCopy.yearlyBadge(for: offer) : PaywallCopy.lifetimeBadge(for: offer))?.localizedUppercase
         regularPriceLabel.attributedText = PaywallCopy.struckPrice(for: offer).map {
             NSAttributedString(string: $0, attributes: [.strikethroughStyle: NSUnderlineStyle.single.rawValue])
         }

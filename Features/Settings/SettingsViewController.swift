@@ -173,15 +173,8 @@ final class SettingsViewController: UITableViewController {
     }
 
     func handleManageSubscription() {
-        guard let scene = presenter.view.window?.windowScene else { return }
         selectionFeedback.selectionChanged()
-        Task {
-            do {
-                try await AppStore.showManageSubscriptions(in: scene)
-            } catch {
-                MidgarLog.error("Manage subscriptions sheet failed: \(error.localizedDescription)", category: .purchases)
-            }
-        }
+        SubscriptionDoor.open(in: presenter.view.window?.windowScene)
     }
 
     func refreshHeader() {
@@ -197,7 +190,8 @@ final class SettingsViewController: UITableViewController {
             sentence: PaywallCopy.settingsSentence(state: manager.state, lifetime: manager.lifetimeOfferToPresent),
             albums: Library.shared.albums.count,
             tracks: Library.shared.allTracks.count,
-            plays: playsCount
+            plays: playsCount,
+            subscriptionRenews: manager.renewsBesideLifetime
         )
     }
 
@@ -386,9 +380,10 @@ final class SettingsViewController: UITableViewController {
         let state = PurchaseManager.shared.state
         switch state {
         case .purchased(.lifetime):
-            return PlanSummary(title: String(localized: "Lifetime member"), subtitle: String(localized: "Everything in Flaccy, yours for good"))
-        case .purchased(.yearly):
-            return PlanSummary(title: String(localized: "Flaccy Pro"), subtitle: String(localized: "Yearly · everything in Flaccy is open").dotsKept)
+            let line = PaywallCopy.ownerLine(subscriptionRenews: PurchaseManager.shared.renewsBesideLifetime)
+            return PlanSummary(title: String(localized: "Lifetime member"), subtitle: line)
+        case .purchased(let plan):
+            return PlanSummary(title: String(localized: "Flaccy Pro"), subtitle: PaywallCopy.subscriberLine(plan))
         case .trialNotStarted, .trial, .expired, .secondLookReady:
             let sentence = PaywallCopy.settingsSentence(state: state, lifetime: PurchaseManager.shared.lifetimeOfferToPresent)
             return PlanSummary(title: String(localized: "Flaccy Lifetime"), subtitle: sentence ?? "")

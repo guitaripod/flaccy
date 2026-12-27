@@ -8,7 +8,7 @@ import XCTest
 nonisolated final class PlanPickerViewTests: XCTestCase {
 
     @MainActor func testTheBadgeStandsBesideTheNameWhereBothFit() throws {
-        let (name, badge) = try lifetimeCard(price: "$34.99", width: 420)
+        let (name, badge) = try lifetimeCard(price: "$44.99", width: 420)
         XCTAssertEqual(name.midY, badge.midY, accuracy: 1)
         XCTAssertGreaterThanOrEqual(badge.minX, name.maxX)
     }
@@ -20,7 +20,7 @@ nonisolated final class PlanPickerViewTests: XCTestCase {
     }
 
     @MainActor func testTheNameKeepsItsWordsAndItsSizeAtTheNarrowestWidth() throws {
-        let picker = picker(price: "$34.99", width: 272)
+        let picker = picker(price: "$44.99", width: 272)
         let name = try XCTUnwrap(picker.first(WholeWordLabel.self))
         let text = try XCTUnwrap(name.attributedText)
         XCTAssertGreaterThanOrEqual(name.bounds.width, WholeWords.widestPiece(of: text))
@@ -30,7 +30,7 @@ nonisolated final class PlanPickerViewTests: XCTestCase {
     /// The paywall may be open while the reader changes the text size. The price moves under the name for the large ones
     /// and has to come all the way back.
     @MainActor func testACardIsLaidOutAsBeforeOnceTheTextSizeIsBack() throws {
-        let picker = picker(price: "$34.99", width: 327)
+        let picker = picker(price: "$44.99", width: 327)
         let window = try XCTUnwrap(picker.window)
         window.isHidden = false
         window.layoutIfNeeded()
@@ -39,6 +39,15 @@ nonisolated final class PlanPickerViewTests: XCTestCase {
         XCTAssertNotEqual(picker.frames(), before)
         window.show(at: .large)
         XCTAssertEqual(picker.frames(), before)
+    }
+
+    @MainActor func testAMonthlyPayerHasNoRowForTheMonthTheyAlreadyPay() {
+        let picker = picker(price: "$44.99", width: 420)
+        XCTAssertEqual(picker.rowsShown, 2)
+        picker.configure(offers: [offer(.lifetime, "$44.99"), offer(.yearly, "$24.99"), offer(.monthly, "$5.99")], welcomeBackEnds: nil)
+        XCTAssertEqual(picker.rowsShown, 3)
+        picker.configure(offers: [], welcomeBackEnds: nil)
+        XCTAssertEqual(picker.rowsShown, 3, "the rows keep their places while the prices load")
     }
 
     /// The frames of the lifetime plan's name and badge, both in the row they share.
@@ -50,9 +59,8 @@ nonisolated final class PlanPickerViewTests: XCTestCase {
     }
 
     @MainActor private func picker(price: String, width: CGFloat) -> PlanPickerView {
-        let product = StoreProduct(id: "lifetime", displayName: "Lifetime", description: "", displayPrice: price)
         let picker = PlanPickerView()
-        picker.configure(offers: [PurchaseOffer(plan: .lifetime, storeProduct: product)], welcomeBackEnds: nil)
+        picker.configure(offers: [offer(.lifetime, price)], welcomeBackEnds: nil)
         picker.translatesAutoresizingMaskIntoConstraints = false
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: width, height: 800))
         window.addSubview(picker)
@@ -63,6 +71,14 @@ nonisolated final class PlanPickerViewTests: XCTestCase {
         window.layoutIfNeeded()
         return picker
     }
+
+    @MainActor private func offer(_ plan: PurchasePlan, _ price: String) -> PurchaseOffer {
+        PurchaseOffer(plan: plan, storeProduct: StoreProduct(id: plan.rawValue, displayName: "", description: "", displayPrice: price))
+    }
+}
+
+@MainActor private extension PlanPickerView {
+    var rowsShown: Int { subviews.first?.subviews.filter { !$0.isHidden }.count ?? 0 }
 }
 
 @MainActor private extension UIView {
@@ -72,9 +88,9 @@ nonisolated final class PlanPickerViewTests: XCTestCase {
         return subviews.lazy.compactMap { $0.first(kind) }.first
     }
 
-    /// Every view in it with its class and its frame, in the order they are drawn.
+    /// Every view that shows in it with its class and its frame, in the order they are drawn.
     func frames() -> [String] {
-        ["\(type(of: self)) \(frame.integral)"] + subviews.flatMap { $0.frames() }
+        isHidden ? [] : ["\(type(of: self)) \(frame.integral)"] + subviews.flatMap { $0.frames() }
     }
 }
 

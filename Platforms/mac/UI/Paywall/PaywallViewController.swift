@@ -38,7 +38,7 @@ final class PaywallViewController: NSViewController {
     private let scrollView = NSScrollView()
     private let planPicker = MacPlanPickerView()
     private let proofCard = MacPaywallProofCard()
-    private let yearlyFootnote = NSTextField(wrappingLabelWithString: "")
+    private let renewalFootnote = NSTextField(wrappingLabelWithString: "")
     private let statusLabel = NSTextField(wrappingLabelWithString: "")
     private let purchaseButton = NSButton(title: String(localized: "Get Lifetime"), target: nil, action: nil)
     private let purchaseSubline = NSTextField(labelWithString: "")
@@ -50,6 +50,8 @@ final class PaywallViewController: NSViewController {
     private let spinner = NSProgressIndicator()
 
     private var hasCelebrated = false
+    /// What was held when the sheet opened, so a plan bought from Monthly closes it and the month held already does not.
+    private let stateAtOpening = PurchaseManager.shared.state
     /// Whether a plan was bought on this sheet, and not restored or bought elsewhere.
     private var hasBought = false
 
@@ -236,9 +238,9 @@ final class PaywallViewController: NSViewController {
 
         let featureCard = buildFeatureCard()
 
-        yearlyFootnote.font = .systemFont(ofSize: 11)
-        yearlyFootnote.textColor = MacColors.secondaryLabel
-        yearlyFootnote.isHidden = true
+        renewalFootnote.font = .systemFont(ofSize: 11)
+        renewalFootnote.textColor = MacColors.secondaryLabel
+        renewalFootnote.isHidden = true
 
         statusLabel.font = .systemFont(ofSize: 11, weight: .medium)
         statusLabel.textColor = MacColors.secondaryLabel
@@ -266,7 +268,7 @@ final class PaywallViewController: NSViewController {
         heroView.translatesAutoresizingMaskIntoConstraints = false
         heroView.heightAnchor.constraint(equalToConstant: Self.heroHeight).isActive = true
         let stack = NSStackView(views: [
-            heroView, kicker, title, subhead, planPicker, proofCard, includedTitle, featureCard, yearlyFootnote, statusLabel, legalRow,
+            heroView, kicker, title, subhead, planPicker, proofCard, includedTitle, featureCard, renewalFootnote, statusLabel, legalRow,
         ])
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -279,9 +281,9 @@ final class PaywallViewController: NSViewController {
         stack.setCustomSpacing(18, after: proofCard)
         stack.setCustomSpacing(8, after: includedTitle)
         stack.setCustomSpacing(12, after: featureCard)
-        stack.setCustomSpacing(10, after: yearlyFootnote)
+        stack.setCustomSpacing(10, after: renewalFootnote)
         stack.setCustomSpacing(6, after: statusLabel)
-        for full in [heroView, kicker, title, subhead, planPicker, proofCard, includedTitle, featureCard, yearlyFootnote, statusLabel] {
+        for full in [heroView, kicker, title, subhead, planPicker, proofCard, includedTitle, featureCard, renewalFootnote, statusLabel] {
             full.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         }
         return stack
@@ -444,18 +446,15 @@ final class PaywallViewController: NSViewController {
         let offers = manager.offersToPresent
         planPicker.configure(offers: offers, welcomeBackEnds: welcomeBackEnds)
         restoreButton.title = PaywallCopy.restoreTitle(for: offers)
-        updateYearlyFootnote(manager.yearlyOfferToPresent)
+        updateRenewalFootnote(for: offers)
         updatePurchaseButton()
         manager.notePlansShown()
     }
 
-    private func updateYearlyFootnote(_ yearly: PurchaseOffer?) {
-        guard let yearly, !PurchaseManager.shared.state.isPurchased else {
-            yearlyFootnote.isHidden = true
-            return
-        }
-        yearlyFootnote.stringValue = PaywallCopy.yearlyFootnote(yearly: yearly)
-        yearlyFootnote.isHidden = false
+    private func updateRenewalFootnote(for offers: [PurchaseOffer]) {
+        let words = PurchaseManager.shared.state.leavesAPlanToTake ? PaywallCopy.renewalFootnote(for: offers) : nil
+        renewalFootnote.stringValue = words ?? ""
+        renewalFootnote.isHidden = words == nil
     }
 
     private func updatePurchaseButton() {
@@ -475,8 +474,9 @@ final class PaywallViewController: NSViewController {
     @objc private func purchaseStateDidChange() {
         updateStatusLine()
         updateOffers()
-        proofCard.retitle(for: PurchaseManager.shared.state)
-        if PurchaseManager.shared.state.isPurchased, !isTransacting {
+        let state = PurchaseManager.shared.state
+        proofCard.retitle(for: state)
+        if state.isPurchased, state != stateAtOpening, !isTransacting {
             finishOwned()
         }
     }
@@ -492,13 +492,18 @@ final class PaywallViewController: NSViewController {
         }
     }
 
-    /// The sheet goes away first, then the thank-you toast lands on the window underneath it, and a purchase that came with
-    /// passes shows them next.
+    /// The sheet goes away first, then the thank-you toast lands on the window underneath it. Lifetime bought from Monthly
+    /// says instead that the month still renews, with the way to turn it off. A purchase that came with passes shows them
+    /// next.
     private func closeOwned() {
         let parent = view.window?.sheetParent
         let isLifetime = PurchaseManager.shared.state == .purchased(.lifetime)
         let hasBought = hasBought
         closeTapped()
+        if isLifetime, stateAtOpening == .purchased(.monthly), let parent {
+            SubscriptionDoor.sayRenewalGoesOn(in: parent)
+            return
+        }
         if hasBought { Task { await MidgarPassDoor.presentAfterPurchase(from: parent?.contentViewController) } }
         guard isLifetime, !hasCelebrated else { return }
         hasCelebrated = true
@@ -619,11 +624,12 @@ final class PaywallViewController: NSViewController {
     }
 }
 
-/// Two selectable plan rows, lifetime first and preselected, mirroring the iOS
+/// The selectable plan rows, lifetime first and preselected, mirroring the iOS
 /// `PlanPickerView`: a radio glyph, the plan's name, badge and caption, and the
 /// store's localized price. The lifetime row becomes the welcome-back card
 /// whenever the offer it is handed says so, and a plan that a campaign sells for
-/// less opens selected, until the person picks for themselves.
+/// less opens selected, until the person picks for themselves. Monthly comes
+/// last, and has no row for someone who already pays by the month.
 final class MacPlanPickerView: NSView {
 
     private(set) var selectedPlan: PurchasePlan = .lifetime
@@ -654,7 +660,7 @@ final class MacPlanPickerView: NSView {
             stack.trailingAnchor.constraint(equalTo: trailingAnchor),
             stack.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
-        for plan in [PurchasePlan.lifetime, .yearly] {
+        for plan in [PurchasePlan.lifetime, .yearly, .monthly] {
             let card = MacPlanCard(plan: plan) { [weak self] in self?.select(plan) }
             cards[plan] = card
             stack.addArrangedSubview(card)
@@ -675,6 +681,9 @@ final class MacPlanPickerView: NSView {
             caption: PaywallCopy.lifetimeCaption(lifetime: lifetime, yearly: yearly, welcomeBackEnds: welcomeBackEnds)
         )
         cards[.yearly]?.render(offer: yearly, caption: PaywallCopy.yearlyCaption(for: yearly))
+        let monthly = offers.first { $0.plan == .monthly }
+        cards[.monthly]?.render(offer: monthly, caption: PaywallCopy.monthlyCaption)
+        cards[.monthly]?.isHidden = monthly == nil && !offers.isEmpty
         for (plan, card) in cards {
             card.isSelectedPlan = plan == selectedPlan
         }
@@ -780,6 +789,8 @@ private final class MacPlanCard: NSControl {
         text.widthAnchor.constraint(greaterThanOrEqualToConstant: 160).isActive = true
 
         switch plan {
+        case .monthly:
+            titleLabel.stringValue = PaywallCopy.monthlyTitle
         case .yearly:
             titleLabel.stringValue = String(localized: "Yearly")
         case .lifetime:
@@ -795,6 +806,9 @@ private final class MacPlanCard: NSControl {
     func render(offer: PurchaseOffer?, caption: String) {
         captionLabel.stringValue = caption
         switch plan {
+        case .monthly:
+            badge.text = nil
+            priceLabel.stringValue = offer.map(PaywallCopy.monthlyPrice) ?? "—"
         case .yearly:
             badge.text = PaywallCopy.yearlyBadge(for: offer)
             priceLabel.stringValue = offer.map { String(localized: "\($0.displayPrice)/yr") } ?? "—"

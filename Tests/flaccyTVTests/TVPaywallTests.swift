@@ -46,7 +46,7 @@ extension PurchaseStoreKitTests {
 
         private func alert(over page: UIViewController) -> UIAlertController? { page.presentedViewController as? UIAlertController }
 
-        @Test(arguments: [("Lifetime", PurchasePlan.lifetime), ("Yearly", .yearly)])
+        @Test(arguments: [("Lifetime", PurchasePlan.lifetime), ("Yearly", .yearly), ("Monthly", .monthly)])
         func eachPlanBuysItselfAndThePageLeaves(name: String, plan: PurchasePlan) async throws {
             let harness = try await store.makeHarness()
             let (page, window) = try await openPaywall(selling: harness)
@@ -159,7 +159,7 @@ extension PurchaseStoreKitTests {
             window.makeKeyAndVisible()
             #expect(await store.eventually { page.view.all(UIButton.self).contains { $0.configuration?.title == "Try Again" } })
             let hidden = page.view.all(TVPlanCard.self).filter(\.isHidden)
-            #expect(hidden.count == 2)
+            #expect(hidden.count == 3)
             try await harness.session.setSimulatedError(nil, forAPI: .loadProducts)
             try press("Try Again", on: page)
             #expect(await store.eventually { page.view.all(TVPlanCard.self).allSatisfy { !$0.isHidden } })

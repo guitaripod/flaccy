@@ -92,7 +92,7 @@ nonisolated final class ShowcaseTests: XCTestCase {
     @MainActor
     func testFreeDaysThatWaitAreSaidAsPlainlyAsAnEndedTrial() {
         XCTAssertTrue(ShowcaseFooter.make(for: .secondLookReady).statusLeads)
-        for state in [EntitlementState.trial(daysRemaining: 5), .trialNotStarted, .purchased(.lifetime), .purchased(.yearly)] {
+        for state in [EntitlementState.trial(daysRemaining: 5), .trialNotStarted, .purchased(.lifetime), .purchased(.yearly), .purchased(.monthly)] {
             XCTAssertFalse(ShowcaseFooter.make(for: state).statusLeads, "\(state)")
         }
         XCTAssertFalse(ShowcaseFooter.make(for: nil).statusLeads)
@@ -100,7 +100,7 @@ nonisolated final class ShowcaseTests: XCTestCase {
 
     @MainActor
     func testAnOwnerANewPersonAndAStoreThatHasNotAnsweredAreNeverSoldTo() {
-        for state in [EntitlementState.purchased(.lifetime), .purchased(.yearly), .trialNotStarted] {
+        for state in [EntitlementState.purchased(.lifetime), .purchased(.yearly), .purchased(.monthly), .trialNotStarted] {
             let footer = ShowcaseFooter.make(for: state)
             XCTAssertEqual(footer.primary, .listen)
             XCTAssertNil(footer.secondary)

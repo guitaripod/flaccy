@@ -154,7 +154,7 @@ final class TVSettingsViewController: UIViewController, UICollectionViewDelegate
         case .connect:
             return .init(symbol: "server.rack", title: TVServerCopy.connect)
         case .plan:
-            return .init(symbol: "sparkles", title: planTitle, detail: planLine, leadsOn: !PurchaseManager.shared.state.isPurchased)
+            return .init(symbol: "sparkles", title: planTitle, detail: planLine, leadsOn: PurchaseManager.shared.state.leavesAPlanToTake)
         case .restore:
             return .init(symbol: "arrow.uturn.backward", title: String(localized: "Restore Purchases"), isBusy: isRestoring, leadsOn: false)
         case .soundCheck:
@@ -190,6 +190,7 @@ final class TVSettingsViewController: UIViewController, UICollectionViewDelegate
         switch PurchaseManager.shared.state {
         case .purchased(.lifetime): String(localized: "Lifetime")
         case .purchased(.yearly): String(localized: "Yearly")
+        case .purchased(.monthly): PaywallCopy.monthlyTitle
         case .trialNotStarted, .trial, .expired, .secondLookReady: HomeCopy.seePlans
         }
     }
@@ -250,7 +251,7 @@ final class TVSettingsViewController: UIViewController, UICollectionViewDelegate
         case .leave: askToLeave()
         case .connect: TVRouter.shared.openConnect()
         case .plan:
-            if !PurchaseManager.shared.state.isPurchased { TVRouter.shared.openPaywall() }
+            if PurchaseManager.shared.state.leavesAPlanToTake { TVRouter.shared.openPaywall() }
         case .restore: restore()
         case .soundCheck: SoundCheckStore.shared.setOn(!SoundCheckStore.shared.isOn)
         case .autoplay: AudioPlayer.shared.autoplaySimilarWhenQueueEnds.toggle()

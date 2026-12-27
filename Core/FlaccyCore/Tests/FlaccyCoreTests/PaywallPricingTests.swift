@@ -6,6 +6,7 @@ final class PaywallPricingTests: XCTestCase {
     func testRoundsTheRatioUp() {
         XCTAssertEqual(PaywallPricing.yearsOfYearly(lifetime: 24.99, yearly: 7.99), 4)
         XCTAssertEqual(PaywallPricing.yearsOfYearly(lifetime: 19.99, yearly: 7.99), 3)
+        XCTAssertEqual(PaywallPricing.yearsOfYearly(lifetime: 44.99, yearly: 24.99), 2)
     }
 
     func testExactMultiplesAreNotRoundedUp() {
@@ -32,8 +33,8 @@ final class PaywallPricingTests: XCTestCase {
     }
 
     func testYearlyMustCostLess() {
-        XCTAssertFalse(offersYearly(yearlyPrice: 34.99))
-        XCTAssertFalse(offersYearly(yearlyPrice: 40))
+        XCTAssertFalse(offersYearly(yearlyPrice: 44.99))
+        XCTAssertFalse(offersYearly(yearlyPrice: 50))
         XCTAssertFalse(offersYearly(yearlyPrice: 0))
         XCTAssertFalse(offersYearly(yearlyPrice: nil))
     }
@@ -45,14 +46,14 @@ final class PaywallPricingTests: XCTestCase {
     private func offersYearly(
         cancelledLifetime: Bool = true,
         isDiscounted: Bool = false,
-        yearlyPrice: Decimal? = 14.99,
+        yearlyPrice: Decimal? = 24.99,
         alreadyOffered: Bool = false,
         ownsPro: Bool = false
     ) -> Bool {
         PaywallPricing.offersYearlyAfterCancel(
             cancelledLifetime: cancelledLifetime,
             isDiscounted: isDiscounted,
-            cancelledPrice: 34.99,
+            cancelledPrice: 44.99,
             yearlyPrice: yearlyPrice,
             alreadyOffered: alreadyOffered,
             ownsPro: ownsPro

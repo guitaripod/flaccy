@@ -5,7 +5,7 @@
   ],
   "products" : [
     {
-      "displayPrice" : "34.99",
+      "displayPrice" : "44.99",
       "familyShareable" : false,
       "internalID" : "F1ACC1E0-0000-4000-8000-000000000002",
       "localizations" : [
@@ -20,7 +20,7 @@
       "type" : "NonConsumable"
     },
     {
-      "displayPrice" : "24.99",
+      "displayPrice" : "29.99",
       "familyShareable" : false,
       "internalID" : "D722436D-3630-42C5-A45A-3D135B757059",
       "localizations" : [
@@ -61,7 +61,7 @@
           "codeOffers" : [
 
           ],
-          "displayPrice" : "14.99",
+          "displayPrice" : "24.99",
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "16FDB631-94C2-428F-8C80-78B0DB56B8E1",
@@ -76,6 +76,31 @@
           "productID" : "com.midgarcorp.flaccy.pro.yearly",
           "recurringSubscriptionPeriod" : "P1Y",
           "referenceName" : "Pro Yearly",
+          "subscriptionGroupID" : "FD7ED80E-E4DB-4ED7-BE57-A9BF2628A4C1",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "5.99",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "6A0F3C52-8B1D-4E77-9C46-2D5E90B7A3F1",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Everything in Flaccy, a month at a time.",
+              "displayName" : "Flaccy Pro Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.midgarcorp.flaccy.pro.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Pro Monthly",
           "subscriptionGroupID" : "FD7ED80E-E4DB-4ED7-BE57-A9BF2628A4C1",
           "type" : "RecurringSubscription"
         }

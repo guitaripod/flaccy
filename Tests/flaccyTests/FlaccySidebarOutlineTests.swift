@@ -73,7 +73,7 @@ nonisolated final class FlaccySidebarOutlineTests: XCTestCase {
         guard case .premium(let welcome) = FlaccySidebarOutline.content(newcomer).item(ID.pro)?.kind else { return XCTFail("no stage") }
         XCTAssertNil(welcome.detail, "no price before a song of the person's own has played")
         XCTAssertEqual(welcome.body, PaywallCopy.trialStartsLine)
-        for state in [EntitlementState.purchased(.yearly), .purchased(.lifetime)] {
+        for state in [EntitlementState.purchased(.yearly), .purchased(.monthly), .purchased(.lifetime)] {
             XCTAssertFalse(ids(FlaccySidebarOutline.content(facts(state))).contains(ID.pro), "\(state)")
         }
         let floor = FlaccySidebarOutline.content(facts(.purchased(.yearly))).floor

@@ -106,20 +106,21 @@ struct PurchaseStoreKitTests {
         guard seen else { throw TestSessionNotInControl(storefrontSeen: await Storefront.current?.countryCode) }
     }
 
-    @Test func theConfigurationFileSellsExactlyTheThreeProducts() throws {
+    @Test func theConfigurationFileSellsExactlyWhatTheAppDoes() throws {
         let file = try JSONDecoder().decode(StoreKitFile.self, from: Data(contentsOf: Self.configurationURL))
         let sold = file.products.map(\.productID) + file.subscriptionGroups.flatMap(\.subscriptions).map(\.productID)
 
         #expect(Set(sold) == Set(FlaccyProducts.all))
     }
 
-    @Test func theOffersAreTheYearlyAndLifetimePlansWithTheWelcomeBackProductKept() async throws {
+    @Test func theOffersAreEveryPlanWithTheWelcomeBackProductKept() async throws {
         let harness = try await makeHarness()
 
         let offers = await harness.manager.loadOffersIfNeeded()
 
-        #expect(offers.map(\.plan) == [.yearly, .lifetime])
-        #expect(offers.map(\.storeProduct.id) == [FlaccyProducts.yearly, FlaccyProducts.lifetime])
+        #expect(offers.map(\.plan) == [.yearly, .monthly, .lifetime])
+        #expect(offers.map(\.storeProduct.id) == [FlaccyProducts.yearly, FlaccyProducts.universalMonthly, FlaccyProducts.lifetime])
+        #expect(harness.manager.offersToPresent.map(\.plan) == [.lifetime, .yearly, .monthly])
         #expect(offers.allSatisfy { !$0.isWelcomeBack })
         #expect(harness.manager.lapsedOfferExists)
         let welcome = try #require(harness.manager.lapsedLifetimeOffer)
@@ -136,7 +137,7 @@ struct PurchaseStoreKitTests {
 
         let offers = await harness.manager.loadOffersIfNeeded()
 
-        #expect(offers.map(\.plan) == [.yearly, .lifetime])
+        #expect(offers.map(\.plan) == [.yearly, .monthly, .lifetime])
         #expect(harness.manager.lapsedLifetimeOffer == nil)
         #expect(!harness.manager.lapsedOfferExists)
         await harness.store.stop()
@@ -159,7 +160,7 @@ struct PurchaseStoreKitTests {
         await harness.store.stop()
     }
 
-    @Test(arguments: [PurchasePlan.yearly, .lifetime])
+    @Test(arguments: [PurchasePlan.monthly, .yearly, .lifetime])
     func eachPlanUnlocksAsItselfAndCarriesTheMidgarID(_ plan: PurchasePlan) async throws {
         let harness = try await makeHarness()
         await harness.manager.refresh()
@@ -170,7 +171,11 @@ struct PurchaseStoreKitTests {
 
         #expect(outcome == .purchased)
         #expect(harness.manager.state == .purchased(plan))
-        let productID = plan == .yearly ? FlaccyProducts.yearly : FlaccyProducts.lifetime
+        let productID = switch plan {
+        case .monthly: FlaccyProducts.universalMonthly
+        case .yearly: FlaccyProducts.yearly
+        case .lifetime: FlaccyProducts.lifetime
+        }
         guard case .verified(let transaction)? = await Transaction.latest(for: productID) else {
             Issue.record("no verified transaction for \(productID)")
             return
@@ -186,6 +191,37 @@ struct PurchaseStoreKitTests {
         _ = try await buy(.lifetime, with: harness.manager)
 
         #expect(await eventually { await Self.lifetimeHasWon(for: harness.manager) })
+        await harness.store.stop()
+    }
+
+    @Test func aMonthChangedForAYearIsPaidByTheYearAtOnce() async throws {
+        let harness = try await makeHarness()
+        _ = try await buy(.monthly, with: harness.manager)
+        #expect(harness.manager.offersToPresent.map(\.plan) == [.lifetime, .yearly])
+
+        _ = try await buy(.yearly, with: harness.manager)
+
+        #expect(await eventually {
+            await harness.manager.refresh()
+            return harness.manager.state == .purchased(.yearly)
+        })
+        #expect(!harness.manager.renewsBesideLifetime)
+        await harness.store.stop()
+    }
+
+    @Test func lifetimeBoughtFromAMonthSaysTheMonthRenewsUntilItIsTurnedOff() async throws {
+        let harness = try await makeHarness()
+        _ = try await buy(.monthly, with: harness.manager)
+        let month = try #require(harness.session.allTransactions().first)
+        _ = try await buy(.lifetime, with: harness.manager)
+
+        #expect(await eventually { await Self.lifetimeHasWon(for: harness.manager) && harness.manager.renewsBesideLifetime })
+
+        try harness.session.disableAutoRenewForTransaction(identifier: UInt(month.identifier))
+        #expect(await eventually {
+            await harness.manager.refresh()
+            return !harness.manager.renewsBesideLifetime
+        })
         await harness.store.stop()
     }
 

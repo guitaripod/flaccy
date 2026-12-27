@@ -64,8 +64,8 @@ final class MacPlanStageView: NSView {
 
     /// Shows the plan for `state`, with `sentence` naming the days left or the price while there is something to buy.
     /// A purchase made while the pane is open lights the stage up.
-    func show(state: EntitlementState, sentence: String?) {
-        let words = Self.words(for: state, sentence: sentence)
+    func show(state: EntitlementState, sentence: String?, subscriptionRenews: Bool) {
+        let words = Self.words(for: state, sentence: sentence, subscriptionRenews: subscriptionRenews)
         captionLabel.attributedStringValue = NSAttributedString(
             string: words.name.localizedUppercase,
             attributes: [
@@ -84,12 +84,14 @@ final class MacPlanStageView: NSView {
 
     /// The plan's name over the headline, the headline on one line, and the sentence under it, as the iPhone's plan
     /// page says them.
-    static func words(for state: EntitlementState, sentence: String?) -> (name: String, title: String, body: String) {
+    static func words(
+        for state: EntitlementState, sentence: String?, subscriptionRenews: Bool
+    ) -> (name: String, title: String, body: String) {
         switch state {
         case .purchased(.lifetime):
-            (String(localized: "Lifetime member"), String(localized: "Own your music. Forever."), String(localized: "Everything in Flaccy, yours for good"))
-        case .purchased(.yearly):
-            (String(localized: "Flaccy Pro"), String(localized: "Flaccy Pro is active. Thank you."), String(localized: "Yearly · everything in Flaccy is open").dotsKept)
+            (String(localized: "Lifetime member"), String(localized: "Own your music. Forever."), PaywallCopy.ownerLine(subscriptionRenews: subscriptionRenews))
+        case .purchased(let plan):
+            (String(localized: "Flaccy Pro"), String(localized: "Flaccy Pro is active. Thank you."), PaywallCopy.subscriberLine(plan))
         case .trialNotStarted, .trial, .expired, .secondLookReady:
             (String(localized: "Flaccy Lifetime"), String(localized: "Own your music. Forever."), sentence ?? PaywallCopy.subhead)
         }

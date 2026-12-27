@@ -11,6 +11,7 @@ import UIKit
 #endif
 
 nonisolated enum PurchasePlan: String, Equatable, Hashable, Sendable {
+    case monthly
     case yearly
     case lifetime
 }
@@ -31,6 +32,13 @@ nonisolated enum EntitlementState: Equatable, Hashable {
         if case .purchased = self { return true }
         return false
     }
+
+    /// Whether a plan is left worth taking: nothing is bought yet, or Pro is paid by the month, from which Yearly and
+    /// Lifetime are both ways on.
+    var leavesAPlanToTake: Bool { !isPurchased || self == .purchased(.monthly) }
+
+    /// Whether what is held renews, which only the App Store's own page can change.
+    var isSubscription: Bool { self == .purchased(.monthly) || self == .purchased(.yearly) }
 }
 
 /// One buyable plan as the paywall renders it: the App Store product with its
@@ -49,6 +57,12 @@ struct PurchaseOffer: Equatable {
     var isDiscounted: Bool { isWelcomeBack || campaign != nil }
 
     var displayPrice: String { storeProduct.displayPrice }
+
+    /// The regular price where it may be called the usual one: not in the weeks after it went up, when hardly anybody
+    /// has been asked for it yet.
+    func usualPrice(on day: Date = Date()) -> String? {
+        day >= FlaccyProducts.lifetimePriceIsUsualFrom ? regularPrice : nil
+    }
 
     static func == (lhs: PurchaseOffer, rhs: PurchaseOffer) -> Bool {
         lhs.plan == rhs.plan
@@ -70,8 +84,8 @@ typealias PurchaseAnchor = UIScene
 /// transaction to the Midgar ledger. The seven-day
 /// trial stays local because it starts before any purchase exists and must
 /// survive a reinstall, which the Keychain gives us for free; it starts at the
-/// first play of the person's own music, not at install. The yearly
-/// subscription and the lifetime unlock both grant `pro`, so one boolean
+/// first play of the person's own music, not at install. The monthly and yearly
+/// subscriptions and the lifetime unlock all grant `pro`, so one boolean
 /// answers "may this person play music". Everything the runway needs — which
 /// day it is, whether the banner is due, whether the welcome-back window is
 /// open — derives from the one stored start date through `TrialRunway`, so the
@@ -104,6 +118,9 @@ final class PurchaseManager {
     private var secondLookPlayIsWaiting = false
     private var secondLookStampFailed = false
     private(set) var hasLoadedEntitlements = false
+    /// Whether a subscription will be charged for again though Lifetime is owned, as after Lifetime was bought from
+    /// Monthly. The App Store never stops a renewal by itself, so the app says so wherever the plan is shown.
+    private(set) var renewsBesideLifetime = false
     private var welcomeProductSeenThisSession = false
     private var welcomeProduct: StoreProduct?
     private var runwayPromptShownCached = false
@@ -192,6 +209,7 @@ final class PurchaseManager {
     }
 
     var yearlyOffer: PurchaseOffer? { offers.first { $0.plan == .yearly } }
+    var monthlyOffer: PurchaseOffer? { offers.first { $0.plan == .monthly } }
     var lifetimeOffer: PurchaseOffer? { offers.first { $0.plan == .lifetime } }
 
     var runwayPhase: TrialRunway.Phase {
@@ -215,7 +233,7 @@ final class PurchaseManager {
     /// Lifetime at the lowest price this person may have it for. The
     /// welcome-back price wins a tie with a campaign, since it was there first.
     var lifetimeOfferToPresent: PurchaseOffer? {
-        guard !state.isPurchased else { return nil }
+        guard state.leavesAPlanToTake else { return nil }
         var welcomeBack: PurchaseOffer?
         if case .available = lapsedOfferState { welcomeBack = lapsedLifetimeOffer }
         return [welcomeBack, campaignOffer(for: .lifetime), lifetimeOffer]
@@ -227,12 +245,17 @@ final class PurchaseManager {
         campaignOffer(for: .yearly) ?? yearlyOffer
     }
 
+    /// The month is the way in, so whoever already pays by it is only shown the ways on.
+    var monthlyOfferToPresent: PurchaseOffer? {
+        state.isPurchased ? nil : monthlyOffer
+    }
+
     var offersToPresent: [PurchaseOffer] {
-        [lifetimeOfferToPresent, yearlyOfferToPresent].compactMap { $0 }
+        [lifetimeOfferToPresent, yearlyOfferToPresent, monthlyOfferToPresent].compactMap { $0 }
     }
 
     private func campaignOffer(for plan: PurchasePlan) -> PurchaseOffer? {
-        guard let offer = campaign.offer, offer.plan == plan, !state.isPurchased else { return nil }
+        guard let offer = campaign.offer, offer.plan == plan, state.leavesAPlanToTake else { return nil }
         return offer
     }
 
@@ -538,6 +561,9 @@ final class PurchaseManager {
             if let yearly = products.first(where: { $0.id == FlaccyProducts.yearly }) {
                 loaded.append(PurchaseOffer(plan: .yearly, storeProduct: yearly))
             }
+            if let monthly = products.first(where: { $0.id == FlaccyProducts.universalMonthly }) {
+                loaded.append(PurchaseOffer(plan: .monthly, storeProduct: monthly))
+            }
             if let lifetime = products.first(where: { $0.id == FlaccyProducts.lifetime }) {
                 loaded.append(PurchaseOffer(plan: .lifetime, storeProduct: lifetime))
             }
@@ -783,6 +809,15 @@ final class PurchaseManager {
             setState(trialState())
         }
         noteEntitlementsLoaded()
+        Task { await noteRenewalBesideLifetime() }
+    }
+
+    private func noteRenewalBesideLifetime() async {
+        let renews = state == .purchased(.lifetime) ? await SubscriptionRenewal.isComing() : false
+        guard renews != renewsBesideLifetime else { return }
+        renewsBesideLifetime = renews
+        MidgarLog.info("A subscription renews beside Lifetime: \(renews)", category: .purchases)
+        NotificationCenter.default.post(name: Self.stateDidChange, object: nil)
     }
 
     /// Announced on both names once: surfaces that only observe `stateDidChange`
@@ -803,11 +838,12 @@ final class PurchaseManager {
         FunnelSignals.shared.noteSecondLookOffered()
     }
 
-    /// A lifetime unlock never expires; a subscription is the yearly plan,
-    /// whatever its product identifier ends up being called. The store already
-    /// keeps the longer-lived grant when someone holds both.
+    /// A lifetime unlock never expires; a subscription is the yearly plan
+    /// unless it is the monthly one. The store already keeps the longer-lived
+    /// grant when someone holds both.
     private static func plan(for entitlement: MidgarEntitlement) -> PurchasePlan {
-        entitlement.kind == .nonConsumable ? .lifetime : .yearly
+        guard entitlement.kind == .subscription else { return .lifetime }
+        return entitlement.productID == FlaccyProducts.universalMonthly ? .monthly : .yearly
     }
 
     private func trialState() -> EntitlementState {

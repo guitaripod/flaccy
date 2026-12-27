@@ -66,5 +66,6 @@ nonisolated final class HomePromoContentTests: XCTestCase {
         XCTAssertFalse(HomePromo.Phase.secondLookReady.hasProof)
         XCTAssertEqual(HomePromo.Phase(.purchased(.lifetime)), .purchased)
         XCTAssertEqual(HomePromo.Phase(.purchased(.yearly)), .purchased)
+        XCTAssertEqual(HomePromo.Phase(.purchased(.monthly)), .purchased)
     }
 }

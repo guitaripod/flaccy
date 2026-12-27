@@ -164,7 +164,7 @@ enum FlaccySidebarOutline {
     static func planLine(_ state: EntitlementState) -> String {
         switch state {
         case .purchased(.lifetime): String(localized: "Lifetime member")
-        case .purchased(.yearly): String(localized: "Flaccy Pro")
+        case .purchased(.monthly), .purchased(.yearly): String(localized: "Flaccy Pro")
         case .trialNotStarted: String(localized: "Your \(TrialRunway.lengthDays)-day free trial starts with your own music")
         case .trial(let daysRemaining) where daysRemaining <= TrialRunway.runwayBannerAtDaysRemaining: PaywallCopy.lastDayLine
         case .trial(let daysRemaining): String(localized: "Trial · \(daysRemaining) days left").dotsKept

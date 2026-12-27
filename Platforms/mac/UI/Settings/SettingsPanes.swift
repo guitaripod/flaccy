@@ -164,10 +164,13 @@ final class GeneralSettingsPane: SettingsPane {
     func refreshEntitlement() {
         let manager = PurchaseManager.shared
         let state = manager.state
-        planStage.show(state: state, sentence: PaywallCopy.settingsSentence(state: state, lifetime: manager.lifetimeOfferToPresent))
-        unlockButton.isHidden = state.isPurchased
+        planStage.show(
+            state: state, sentence: PaywallCopy.settingsSentence(state: state, lifetime: manager.lifetimeOfferToPresent),
+            subscriptionRenews: manager.renewsBesideLifetime
+        )
+        unlockButton.isHidden = !state.leavesAPlanToTake
         restoreButton.isHidden = state.isPurchased
-        manageButton.isHidden = state != .purchased(.yearly)
+        manageButton.isHidden = !state.isSubscription && !manager.renewsBesideLifetime
         passesButton.isHidden = !MidgarPassDoor.isOpen
         passesButton.title = [MidgarPassDoor.row.title, MidgarPassDoor.row.detail].compactMap { $0 }.joined(separator: ": ")
         refreshRemindersRow(state: state)
@@ -231,8 +234,7 @@ final class GeneralSettingsPane: SettingsPane {
     }
 
     @objc func manageTapped() {
-        guard let url = URL(string: "https://apps.apple.com/account/subscriptions") else { return }
-        NSWorkspace.shared.open(url)
+        SubscriptionDoor.open()
     }
 
     /// A decision made here counts as the consent question answered, so the

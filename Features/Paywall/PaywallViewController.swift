@@ -38,7 +38,7 @@ final class PaywallViewController: UIViewController {
     private let contentStack = UIStackView()
     private let planPicker = PlanPickerView()
     private let proofCard = PaywallProofCardView()
-    private let yearlyFootnoteLabel = WholeWordLabel()
+    private let renewalFootnoteLabel = WholeWordLabel()
     private let statusLabel = WholeWordLabel()
     private let bottomBar = UIVisualEffectView(effect: UIBlurEffect(style: .systemChromeMaterialDark))
     private let cheaperPlanLabel = WholeWordLabel()
@@ -51,6 +51,8 @@ final class PaywallViewController: UIViewController {
     private let notificationFeedback = UINotificationFeedbackGenerator()
 
     private var hasCelebrated = false
+    /// What was held when the sheet opened, so a plan bought from Monthly closes it and the month held already does not.
+    private let stateAtOpening = PurchaseManager.shared.state
     /// Whether this sheet sold the app a moment ago, rather than found it owned or restored it.
     private var hasBought = false
     private var barStack = UIStackView()
@@ -141,7 +143,8 @@ final class PaywallViewController: UIViewController {
     @objc private func purchaseStateDidChange() {
         updateStatusLine()
         updateOffers()
-        guard PurchaseManager.shared.state.isPurchased, presentedViewController == nil, !isTransacting else { return }
+        let state = PurchaseManager.shared.state
+        guard state.isPurchased, state != stateAtOpening, presentedViewController == nil, !isTransacting else { return }
         finishAfterPurchase()
     }
 
@@ -287,9 +290,9 @@ final class PaywallViewController: UIViewController {
         contentStack.addArrangedSubview(featureCard)
         contentStack.setCustomSpacing(18, after: featureCard)
 
-        configureYearlyFootnote()
-        contentStack.addArrangedSubview(yearlyFootnoteLabel)
-        contentStack.setCustomSpacing(14, after: yearlyFootnoteLabel)
+        configureRenewalFootnote()
+        contentStack.addArrangedSubview(renewalFootnoteLabel)
+        contentStack.setCustomSpacing(14, after: renewalFootnoteLabel)
 
         configureStatusLabel()
         contentStack.addArrangedSubview(statusLabel)
@@ -566,13 +569,13 @@ final class PaywallViewController: UIViewController {
         }, for: .touchUpInside)
     }
 
-    private func configureYearlyFootnote() {
-        yearlyFootnoteLabel.font = .scaled(.caption1, size: 12, weight: .regular)
-        yearlyFootnoteLabel.adjustsFontForContentSizeCategory = true
-        yearlyFootnoteLabel.textColor = UIColor.white.withAlphaComponent(0.5)
-        yearlyFootnoteLabel.textAlignment = .center
-        yearlyFootnoteLabel.numberOfLines = 0
-        yearlyFootnoteLabel.isHidden = true
+    private func configureRenewalFootnote() {
+        renewalFootnoteLabel.font = .scaled(.caption1, size: 12, weight: .regular)
+        renewalFootnoteLabel.adjustsFontForContentSizeCategory = true
+        renewalFootnoteLabel.textColor = UIColor.white.withAlphaComponent(0.5)
+        renewalFootnoteLabel.textAlignment = .center
+        renewalFootnoteLabel.numberOfLines = 0
+        renewalFootnoteLabel.isHidden = true
     }
 
     private func configureStatusLabel() {
@@ -590,18 +593,10 @@ final class PaywallViewController: UIViewController {
         let offers = manager.offersToPresent
         planPicker.configure(offers: offers, welcomeBackEnds: welcomeBackEnds)
         restoreButton.configuration?.title = PaywallCopy.restoreTitle(for: offers)
-        updateYearlyFootnote(manager.yearlyOfferToPresent)
+        renewalFootnoteLabel.text = PaywallCopy.renewalFootnote(for: offers)
+        renewalFootnoteLabel.isHidden = renewalFootnoteLabel.text == nil
         updatePurchaseButtonTitle()
         manager.notePlansShown()
-    }
-
-    private func updateYearlyFootnote(_ yearly: PurchaseOffer?) {
-        guard let yearly else {
-            yearlyFootnoteLabel.isHidden = true
-            return
-        }
-        yearlyFootnoteLabel.text = PaywallCopy.yearlyFootnote(yearly: yearly)
-        yearlyFootnoteLabel.isHidden = false
     }
 
     private func updatePurchaseButtonTitle() {
@@ -741,16 +736,22 @@ final class PaywallViewController: UIViewController {
         }
     }
 
-    /// A lifetime unlock gets the moment it deserves: a thank-you toast over whatever presented the paywall. A purchase
-    /// that came with passes shows them next.
+    /// A lifetime unlock gets the moment it deserves: a thank-you toast over whatever presented the paywall. Lifetime
+    /// bought from Monthly says instead that the month still renews, with the way to turn it off. A purchase that came
+    /// with passes shows them next.
     private func closeAfterPurchase() {
         let isLifetime = PurchaseManager.shared.state == .purchased(.lifetime)
-        let host = presentingViewController?.view
+        let monthStillRenews = isLifetime && stateAtOpening == .purchased(.monthly)
+        let presenter = presentingViewController
         let onPurchase = onPurchase
         let hasBought = hasBought
         dismiss(animated: true) {
             onPurchase?()
-            if isLifetime, let host {
+            if monthStillRenews, let presenter {
+                SubscriptionDoor.sayRenewalGoesOn(from: presenter)
+                return
+            }
+            if isLifetime, let host = presenter?.view {
                 ToastView.show(String(localized: "You own Flaccy. Thank you."), in: host, style: .success)
             }
             guard hasBought else { return }
