@@ -11,14 +11,16 @@ final class TVPaywallViewController: UIViewController {
     private static let heroWidth: CGFloat = 800
     private static let gap: CGFloat = 80
     private static let legalSpacing: CGFloat = 24
+    private static let legalGap: CGFloat = 26
 
     private let manager: PurchaseManager
     private let backdrop = TVBackdropView()
     private let hero = MidgarHeroView(
         look: PaywallHeroStage.look(palette: TVColor.brand, followsCovers: false)
     )
+    private static let words = String(localized: "Own your music.\nForever.")
     private let kicker = UILabel.tv(String(localized: "FLACCY LIFETIME"), font: TVFont.kicker, color: TVColor.secondInk)
-    private let headline = UILabel.tv(String(localized: "Own your music.\nForever."), font: TVFont.hero, lines: 0)
+    private let headline = UILabel.tv(TVPaywallViewController.words, font: TVFont.hero, lines: 0)
     private let state = UILabel.tv(font: TVFont.body, color: TVColor.secondInk, lines: 3)
     private let cheaper = UILabel.tv(font: TVFont.caption, color: TVColor.accent, lines: 2)
     private let footnote = UILabel.tv(font: TVFont.small, color: TVColor.secondInk, lines: 3)
@@ -33,11 +35,13 @@ final class TVPaywallViewController: UIViewController {
         self?.present(TVLinkViewController(title: String(localized: "Privacy Policy"), url: LegalLinks.privacyURL), animated: true)
     }
     private let trouble = TVStatusView()
-    private lazy var plans = UIStackView.tv(.vertical, spacing: 24, [lifetime, yearly, monthly])
+    private lazy var plans = UIStackView.tv(.vertical, spacing: 14, [lifetime, yearly, monthly])
     private lazy var sale = UIStackView.tv(.vertical, spacing: 14, [kicker, headline, state, plans, trouble, cheaper, footnote])
     private lazy var links = UIStackView.tv(.horizontal, spacing: Self.legalSpacing, alignment: .center, [terms, privacy])
     private lazy var legal = UIStackView.tv(.vertical, spacing: 14, alignment: .leading, [links])
-    private var fittedHeight: CGFloat?
+    /// The room the plans had (its width) and the height they took when the headline was last fitted: either changes without the
+    /// other, as the room does when the links under the plans take a second line.
+    private var fitted = CGSize.zero
     private var offers: [PurchaseOffer] = []
     private var isLoading = true
     private var hasCelebrated = false
@@ -94,8 +98,8 @@ final class TVPaywallViewController: UIViewController {
         headline.accessibilityTraits = .header
         cheaper.isHidden = true
         sale.setCustomSpacing(18, after: headline)
-        sale.setCustomSpacing(34, after: state)
-        sale.setCustomSpacing(26, after: plans)
+        sale.setCustomSpacing(26, after: state)
+        sale.setCustomSpacing(20, after: plans)
         trouble.heightAnchor.constraint(equalToConstant: 380).isActive = true
         let features = UIStackView.tv(.vertical, spacing: 28, PaywallCopy.features.map(Self.row))
         view.add(hero, features, sale, legal)
@@ -110,7 +114,7 @@ final class TVPaywallViewController: UIViewController {
             sale.leadingAnchor.constraint(equalTo: hero.trailingAnchor, constant: Self.gap),
             sale.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -TVMetrics.side),
             sale.topAnchor.constraint(greaterThanOrEqualTo: view.topAnchor, constant: TVMetrics.top),
-            sale.bottomAnchor.constraint(equalTo: legal.topAnchor, constant: -34),
+            sale.bottomAnchor.constraint(equalTo: legal.topAnchor, constant: -Self.legalGap),
             legal.leadingAnchor.constraint(equalTo: sale.leadingAnchor),
             legal.trailingAnchor.constraint(lessThanOrEqualTo: sale.trailingAnchor),
             legal.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -TVMetrics.top),
@@ -122,18 +126,30 @@ final class TVPaywallViewController: UIViewController {
         fitHeadline()
     }
 
-    /// The headline is what gets smaller where a language's words fill the page, so what is sold, what it costs and how it renews are
-    /// never cut. A label's own shrinking loses the second line in Thai.
+    /// The headline is what gets smaller where a language's words or an offer fill the page. Then it stands on one line, and where that
+    /// is not enough the page is crowded: the small line over the headline goes and the state and the prices are set smaller. So what is
+    /// sold, what it costs and how it renews are never cut. A label's own shrinking loses the second line in Thai.
     private func fitHeadline() {
         let width = sale.bounds.width
-        guard width > 0, fittedHeight != height(at: width) else { return }
-        let room = legal.frame.minY - 34 - TVMetrics.top
+        let room = legal.frame.minY - Self.legalGap - TVMetrics.top
+        guard width > 0, fitted != CGSize(width: room, height: height(at: width)) else { return }
         let largest = TVFont.hero
-        for step in stride(from: 1, through: 0.5, by: -0.1) {
+        let twoLines = Self.words
+        let oneLine = twoLines.replacingOccurrences(of: "\n", with: " ")
+        let looks = [1, 0.9, 0.8, 0.7, 0.6].map { (twoLines, $0, false) } + [(oneLine, 0.6, false), (oneLine, 0.5, false), (oneLine, 0.5, true)]
+        for (words, step, isCrowded) in looks {
+            headline.text = words
+            crowd(isCrowded)
             headline.font = largest.withSize(largest.pointSize * step)
             guard isHeadlineWiderThan(width) || height(at: width) > room else { break }
         }
-        fittedHeight = height(at: width)
+        fitted = CGSize(width: room, height: height(at: width))
+    }
+
+    private func crowd(_ isCrowded: Bool) {
+        kicker.isHidden = isCrowded
+        state.font = isCrowded ? TVFont.caption : TVFont.body
+        for card in [lifetime, yearly, monthly] { card.isCrowded = isCrowded }
     }
 
     private func height(at width: CGFloat) -> CGFloat {

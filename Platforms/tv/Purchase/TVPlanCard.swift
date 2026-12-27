@@ -39,11 +39,11 @@ final class TVPlanCard: UIButton {
         let spacer = UIView()
         spacer.setContentHuggingPriority(.init(1), for: .horizontal)
         let top = UIStackView.tv(.horizontal, spacing: gap, alignment: .center, [nameLabel, badgeGround, spacer, spinner, regularPrice, price])
-        let column = UIStackView.tv(.vertical, spacing: 8, [top, caption])
+        let column = UIStackView.tv(.vertical, spacing: 4, [top, caption])
         addSubview(ground)
         addSubview(column)
         ground.pin(to: self)
-        column.pin(to: self, insets: .init(top: 26, leading: sides, bottom: 28, trailing: sides))
+        column.pin(to: self, insets: .init(top: 14, leading: sides, bottom: 16, trailing: sides))
         for view in [ground, column] { view.isUserInteractionEnabled = false }
         addAction(UIAction { _ in action() }, for: .primaryActionTriggered)
         isAccessibilityElement = true
@@ -58,6 +58,14 @@ final class TVPlanCard: UIButton {
         didSet {
             if isBusy { spinner.startAnimating() } else { spinner.stopAnimating() }
             setNeedsLayout()
+        }
+    }
+
+    /// Whether the page has no height to spare, so the price is set no larger than the plan's name.
+    var isCrowded = false {
+        didSet {
+            guard isCrowded != oldValue else { return }
+            price.font = isCrowded ? nameLabel.font : TVFont.title
         }
     }
 

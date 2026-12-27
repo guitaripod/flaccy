@@ -50,6 +50,8 @@ extension PurchaseStoreKitTests {
         func eachPlanBuysItselfAndThePageLeaves(name: String, plan: PurchasePlan) async throws {
             let harness = try await store.makeHarness()
             let (page, window) = try await openPaywall(selling: harness)
+            try await photograph(window, "tv-paywall")
+            expectWholeWords(on: page)
             try press(name, on: page)
             #expect(await store.eventually { harness.manager.state == .purchased(plan) })
             #expect(await store.eventually { window.rootViewController?.presentedViewController == nil })
@@ -72,10 +74,24 @@ extension PurchaseStoreKitTests {
             #expect(await store.eventually { card.accessibilityLabel?.contains(offer.spokenRegularPrice) == true })
             #expect(page.view.all(UIButton.self).contains { $0.configuration?.title == MidgarPlanOffer.alreadyHaveIt })
             try await photograph(window, "tv-paywall-campaign")
+            expectWholeWords(on: page)
             try press("Lifetime", on: page)
             #expect(await store.eventually { harness.manager.state == .purchased(.lifetime) })
             #expect(await Transaction.latest(for: FlaccyProducts.welcomeLifetime) != nil)
             await close(window, harness)
+        }
+
+        /// No plan is pressed flatter than its words need, and the first line of the page stays inside the screen's margin.
+        private func expectWholeWords(on page: UIViewController) {
+            page.view.layoutIfNeeded()
+            for card in page.view.all(TVPlanCard.self) where !card.isHidden {
+                let needed = card.systemLayoutSizeFitting(
+                    CGSize(width: card.bounds.width, height: 0), withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel
+                ).height
+                #expect(card.bounds.height >= needed - 1, "\(card.accessibilityLabel ?? "")")
+            }
+            let top = page.view.all(UILabel.self).filter { !$0.isHidden }.map { $0.convert($0.bounds, to: page.view).minY }.min() ?? 0
+            #expect(top >= TVMetrics.top - 1)
         }
 
         /// A picture of the page in the folder `MIDGAR_SNAPSHOT_DIR` names, for whoever wants to look.
