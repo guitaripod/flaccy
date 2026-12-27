@@ -20,7 +20,7 @@
           "familySharable": false,
           "price": {
             "territory": "USA",
-            "amount": "14.99"
+            "amount": "24.99"
           },
           "introductoryOffers": [],
           "localizations": {
@@ -46,7 +46,7 @@
       "referenceName": "Flaccy Lifetime (macOS)",
       "price": {
         "territory": "USA",
-        "amount": "34.99"
+        "amount": "44.99"
       },
       "localizations": {
         "en-US": {
@@ -66,7 +66,7 @@
       "referenceName": "Flaccy Lifetime (Mac) · Welcome Back",
       "price": {
         "territory": "USA",
-        "amount": "24.99"
+        "amount": "29.99"
       },
       "localizations": {
         "en-US": {

@@ -32,7 +32,7 @@
           "familySharable": false,
           "price": {
             "territory": "USA",
-            "amount": "14.99"
+            "amount": "24.99"
           },
           "introductoryOffers": [],
           "localizations": {
@@ -63,6 +63,46 @@
           },
           "reviewScreenshotMd5": "c1b49d3e2af9d66953b6944b33ae6e68",
           "reviewNote": ""
+        },
+        {
+          "productId": "com.midgarcorp.flaccy.pro.monthly",
+          "referenceName": "Flaccy Pro Monthly",
+          "duration": "ONE_MONTH",
+          "groupLevel": 2,
+          "familySharable": false,
+          "price": {
+            "territory": "USA",
+            "amount": "5.99"
+          },
+          "introductoryOffers": [],
+          "localizations": {
+            "da": {
+              "name": "Flaccy Pro månedligt",
+              "description": "Alt i Flaccy, en måned ad gangen."
+            },
+            "en-US": {
+              "name": "Flaccy Pro Monthly",
+              "description": "Everything in Flaccy, a month at a time."
+            },
+            "fi": {
+              "name": "Flaccy Pro kuukausittainen",
+              "description": "Kaikki Flaccyssa kuukausi kerrallaan."
+            },
+            "no": {
+              "name": "Flaccy Pro månedlig",
+              "description": "Alt i Flaccy, en måned om gangen."
+            },
+            "pl": {
+              "name": "Flaccy Pro miesięcznie",
+              "description": "Wszystko z Flaccy, miesiąc po miesiącu."
+            },
+            "sv": {
+              "name": "Flaccy Pro månadsvis",
+              "description": "Allt i Flaccy, en månad i taget."
+            }
+          },
+          "reviewScreenshotMd5": "b7b06ce5b2d38169788f381cc399ab2d",
+          "reviewNote": "Settings (the gear button on Home) > the plan card at the top opens the plans. Monthly is the last of the three; it opens the same Flaccy Pro as Yearly and Lifetime. Once it is bought, the same card shows the plan with Manage Subscription, and Yearly and Lifetime stay on offer."
         }
       ]
     }
@@ -74,7 +114,7 @@
       "referenceName": "Flaccy Lifetime (iOS)",
       "price": {
         "territory": "USA",
-        "amount": "34.99"
+        "amount": "44.99"
       },
       "localizations": {
         "da": {
@@ -110,7 +150,7 @@
       "referenceName": "Flaccy Lifetime (iOS) · Welcome Back",
       "price": {
         "territory": "USA",
-        "amount": "24.99"
+        "amount": "29.99"
       },
       "localizations": {
         "da": {
