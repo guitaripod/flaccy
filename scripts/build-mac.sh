@@ -3,8 +3,8 @@
 # The Linux box authors; the Mac (over Tailscale) owns the iOS/macOS/watchOS/tvOS SDKs.
 # scripts/test-shared.sh gates the builds: a cross-language change that breaks
 # the FlaccyCore/flaccy-shared parity proof must never reach a device build.
-# The Mac keeps its own gitignored App/Secrets.swift, so the sync must never
-# delete it; everything else mirrors this tree exactly, uncommitted work included.
+# The Mac keeps its own gitignored App/Secrets.swift and Core/*/Artifacts, so the
+# sync must never delete them; everything else mirrors this tree exactly, uncommitted work included.
 # After an iOS, macOS or tvOS build, scripts/check-strings.py names every compiled
 # string the catalog lacks or has not translated — a report, never a failure.
 #
@@ -22,6 +22,7 @@ RSYNC_EXCLUDES=(
     --exclude '.build'
     --exclude 'linux/target'
     --exclude 'App/Secrets.swift'
+    --exclude 'Core/*/Artifacts'
 )
 
 if [[ "$(uname -n)" != "macbook" ]]; then
