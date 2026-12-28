@@ -2,7 +2,8 @@ import FlaccyCore
 import FlaccyEngine
 import UIKit
 
-/// The sheet that sets one song's own volume. Every step is heard at once
+/// The sheet that sets a song's own volume or its album's, with a switch
+/// between the two when it was opened for a song. Every step is heard at once
 /// while the slider moves; the level is saved when it rests, and on close.
 final class SongVolumeViewController: UIViewController {
 
@@ -10,8 +11,15 @@ final class SongVolumeViewController: UIViewController {
     private static let topInset: CGFloat = 28
     private static let bottomInset: CGFloat = 16
 
-    static func makePresented(for track: Track) -> SongVolumeViewController {
-        let controller = SongVolumeViewController(track: track)
+    static func makePresented(for track: Track, startsOnAlbum: Bool = false) -> SongVolumeViewController {
+        makePresented(SongVolumeViewController(choices: SongVolumeSubject.choices(for: track), startsOnAlbum: startsOnAlbum))
+    }
+
+    static func makePresented(for album: Album) -> SongVolumeViewController {
+        makePresented(SongVolumeViewController(choices: [.album(album)], startsOnAlbum: true))
+    }
+
+    private static func makePresented(_ controller: SongVolumeViewController) -> SongVolumeViewController {
         controller.modalPresentationStyle = .pageSheet
         if let sheet = controller.sheetPresentationController {
             sheet.detents = [.custom(identifier: .init("songVolume")) { [weak controller] context in
@@ -23,9 +31,11 @@ final class SongVolumeViewController: UIViewController {
         return controller
     }
 
-    private let track: Track
+    private let choices: [SongVolumeSubject]
+    private let startIndex: Int
+    private let choiceControl = UISegmentedControl()
     private let stack = UIStackView()
-    private lazy var session = SongVolumeEditSession(track: track) { [weak self] message in
+    private lazy var session = SongVolumeEditSession(subject: choices[startIndex]) { [weak self] message in
         guard let view = self?.presentingViewController?.view ?? self?.view else { return }
         ToastView.show(message, in: view, style: .error)
     }
@@ -42,8 +52,9 @@ final class SongVolumeViewController: UIViewController {
     private let selection = UISelectionFeedbackGenerator()
     private let detent = UIImpactFeedbackGenerator(style: .medium)
 
-    init(track: Track) {
-        self.track = track
+    private init(choices: [SongVolumeSubject], startsOnAlbum: Bool) {
+        self.choices = choices
+        startIndex = startsOnAlbum ? choices.firstIndex(where: \.isAlbum) ?? 0 : 0
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -52,11 +63,12 @@ final class SongVolumeViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .flaccyBackground
+        configureChoices()
         configureLabels()
         configureSlider()
         configureButtons()
         layout()
-        render(animated: false)
+        showSubject()
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -69,19 +81,46 @@ final class SongVolumeViewController: UIViewController {
         session.save()
     }
 
+    private func configureChoices() {
+        for (index, choice) in choices.enumerated() {
+            choiceControl.insertSegment(
+                action: UIAction(title: choice.choiceTitle) { [weak self] _ in self?.choose(index) }, at: index, animated: false
+            )
+        }
+        choiceControl.selectedSegmentIndex = startIndex
+        choiceControl.isHidden = choices.count < 2
+        choiceControl.accessibilityIdentifier = "songVolume.subject"
+    }
+
+    private func choose(_ index: Int) {
+        selection.selectionChanged()
+        session.turn(to: choices[index])
+        slider.setValue(Float(SongGain.decibels(session.level)), animated: true)
+        showSubject()
+        sheetPresentationController?.animateChanges { sheetPresentationController?.invalidateDetents() }
+    }
+
+    /// Names what the sheet turns up or down now, with its level.
+    private func showSubject() {
+        let subject = session.subject
+        titleLabel.text = subject.heading
+        songLabel.text = subject.name
+        artistLabel.text = subject.artist
+        explanation.text = subject.explanation
+        slider.accessibilityLabel = subject.heading
+        render(animated: false)
+    }
+
     private func configureLabels() {
-        titleLabel.text = SongVolumeCopy.title
         titleLabel.font = .scaled(.footnote, size: 13, weight: .semibold)
         titleLabel.textColor = .flaccySecondaryLabel
         titleLabel.textAlignment = .center
 
-        songLabel.text = track.title
         songLabel.font = .scaled(.title3, size: 20, weight: .bold)
         songLabel.textAlignment = .center
         songLabel.numberOfLines = 2
         songLabel.adjustsFontForContentSizeCategory = true
 
-        artistLabel.text = track.artist
         artistLabel.font = .scaled(.subheadline, size: 15, weight: .regular)
         artistLabel.textColor = .flaccySecondaryLabel
         artistLabel.textAlignment = .center
@@ -94,7 +133,6 @@ final class SongVolumeViewController: UIViewController {
         readout.adjustsFontForContentSizeCategory = true
         readout.accessibilityTraits = .updatesFrequently
 
-        explanation.text = SongVolumeCopy.explanation
         explanation.font = .scaled(.footnote, size: 13, weight: .regular)
         explanation.textColor = .flaccySecondaryLabel
         explanation.textAlignment = .center
@@ -108,7 +146,6 @@ final class SongVolumeViewController: UIViewController {
         slider.maximumValue = limit
         slider.value = Float(SongGain.decibels(session.level))
         slider.minimumTrackTintColor = .tintColor
-        slider.accessibilityLabel = SongVolumeCopy.title
         slider.accessibilityIdentifier = "songVolume.slider"
         slider.addAction(UIAction { [weak self] _ in self?.sliderMoved() }, for: .valueChanged)
         slider.addAction(UIAction { [weak self] _ in self?.sliderReleased() }, for: [.touchUpInside, .touchUpOutside, .touchCancel])
@@ -165,7 +202,7 @@ final class SongVolumeViewController: UIViewController {
         controls.alignment = .center
         controls.spacing = 14
 
-        for part in [heading, readout, controls, explanation, resetButton] { stack.addArrangedSubview(part) }
+        for part in [choiceControl, heading, readout, controls, explanation, resetButton] { stack.addArrangedSubview(part) }
         stack.axis = .vertical
         stack.alignment = .fill
         stack.spacing = 18
@@ -228,7 +265,7 @@ final class SongVolumeViewController: UIViewController {
     private func render(animated: Bool) {
         let level = session.level
         readout.text = SongVolumeCopy.level(level)
-        readout.accessibilityLabel = SongVolumeCopy.accessibilityLevel(level)
+        readout.accessibilityLabel = session.subject.accessibilityLevel(level)
         readout.textColor = level == 0 ? .flaccySecondaryLabel : .flaccyLabel
         slider.accessibilityValue = SongVolumeCopy.level(level)
         resetButton.isEnabled = level != 0

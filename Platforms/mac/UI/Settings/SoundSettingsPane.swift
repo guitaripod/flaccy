@@ -18,7 +18,7 @@ final class SoundSettingsPane: SettingsPane {
     private let thisSongButton = NSButton(title: String(localized: "Song Volume…"), target: nil, action: nil)
     private let soundCheckBox = NSButton(checkboxWithTitle: SoundCheckCopy.title, target: nil, action: nil)
     private let soundCheckProgress = NSTextField(labelWithString: "")
-    private var songs: [(track: Track, tenths: Int)] = []
+    private var volumes: [AdjustedVolume] = []
     private var observers: [NSObjectProtocol] = []
 
     override func buildForm() {
@@ -55,7 +55,7 @@ final class SoundSettingsPane: SettingsPane {
         resetAllButton.action = #selector(confirmResetAll)
         thisSongButton.action = #selector(openThisSong)
         addRow([resetButton, resetAllButton, thisSongButton], spacing: 8)
-        addFullWidth(explanation(String(localized: "A song's own volume is set from Now Playing or the Playback menu. Reset puts it back at the level it was mastered at.")))
+        addFullWidth(explanation(String(localized: "A song’s own volume is set from Now Playing or the Playback menu, and an album’s from its menu. Reset puts it back at the level it was mastered at.")))
         formStack.addArrangedSubview(separator())
 
         formStack.addArrangedSubview(sectionLabel(SoundCheckCopy.title))
@@ -101,17 +101,26 @@ final class SoundSettingsPane: SettingsPane {
         signalPath.configure(path)
         renderGuideCards(for: path.outputKind)
         equalizerSummary.stringValue = EqualizerCopy.settingsSummary
-        let before = songs.map(\.track.fileURL)
-        songs = SongVolumeStore.shared.adjustedSongs(in: Library.shared.allTracks)
-        songVolumesSummary.stringValue = songs.isEmpty
+        let before = volumes.map(\.id)
+        volumes = AdjustedVolume.all()
+        songVolumesSummary.stringValue = volumes.isEmpty
             ? String(localized: "Every song plays at its own level")
-            : String(localized: "\(songs.count) songs have a volume of their own")
-        songVolumesScroll.isHidden = songs.isEmpty
-        songVolumesTable.reloadData(keepingSelectionFrom: before, to: songs.map(\.track.fileURL))
-        resetAllButton.isEnabled = !songs.isEmpty
+            : volumesSummary
+        songVolumesScroll.isHidden = volumes.isEmpty
+        songVolumesTable.reloadData(keepingSelectionFrom: before, to: volumes.map(\.id))
+        resetAllButton.isEnabled = !volumes.isEmpty
         resetButton.isEnabled = !songVolumesTable.selectedRowIndexes.isEmpty
         thisSongButton.isEnabled = AudioPlayer.shared.currentTrack != nil
         refreshSoundCheck()
+    }
+
+    /// How many songs, or songs and albums, the list holds.
+    private var volumesSummary: String {
+        let albums = volumes.count(where: \.subject.isAlbum)
+        let songs = volumes.count - albums
+        guard albums > 0 else { return String(localized: "\(songs) songs have a volume of their own") }
+        let parts = [String(localized: "\(albums) albums")] + (songs > 0 ? [String(localized: "\(songs) songs")] : [])
+        return parts.joinedByDots()
     }
 
     private func refreshSoundCheck() {
@@ -184,12 +193,11 @@ final class SoundSettingsPane: SettingsPane {
     }
 
     @objc private func resetSelected() {
-        let tracks = songVolumesTable.selectedRowIndexes.compactMap { songs.indices.contains($0) ? songs[$0].track : nil }
-        reset(tracks)
+        reset(songVolumesTable.selectedRowIndexes.compactMap { volumes.indices.contains($0) ? volumes[$0] : nil })
     }
 
     @objc private func confirmResetAll() {
-        guard !songs.isEmpty, let window = view.window else { return }
+        guard !volumes.isEmpty, let window = view.window else { return }
         let alert = NSAlert()
         alert.messageText = String(localized: "Reset All Song Volumes?")
         alert.informativeText = String(localized: "Every song plays at the level it was mastered at again.")
@@ -198,21 +206,13 @@ final class SoundSettingsPane: SettingsPane {
         alert.buttons.first?.hasDestructiveAction = true
         alert.beginSheetModal(for: window) { [weak self] response in
             guard response == .alertFirstButtonReturn, let self else { return }
-            self.reset(self.songs.map(\.track))
+            self.reset(self.volumes)
         }
     }
 
-    private func reset(_ tracks: [Track]) {
-        var failed = false
-        for track in tracks {
-            do {
-                try SongVolumeStore.shared.set(0, for: track)
-            } catch {
-                failed = true
-            }
-        }
-        if failed {
-            MidgarLog.error("Song volume reset failed for at least one of \(tracks.count) songs", category: .playback)
+    private func reset(_ volumes: [AdjustedVolume]) {
+        if !AdjustedVolume.reset(volumes) {
+            MidgarLog.error("Song volume reset failed for at least one of \(volumes.count)", category: .playback)
             MacToast.show(String(localized: "A song volume couldn't be reset. Try again."), style: .error, in: view.window)
         }
         refresh()
@@ -222,19 +222,19 @@ final class SoundSettingsPane: SettingsPane {
 extension SoundSettingsPane: NSTableViewDataSource, NSTableViewDelegate {
 
     func numberOfRows(in tableView: NSTableView) -> Int {
-        songs.count
+        volumes.count
     }
 
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        guard songs.indices.contains(row), let column = tableColumn else { return nil }
-        let song = songs[row]
+        guard volumes.indices.contains(row), let column = tableColumn else { return nil }
+        let volume = volumes[row]
         let text: String
         let color: NSColor
         if column.identifier.rawValue == "level" {
-            text = SongVolumeCopy.level(song.tenths)
-            color = song.tenths > 0 ? MacColors.words(in: .systemOrange) : .secondaryLabelColor
+            text = SongVolumeCopy.level(volume.tenths)
+            color = volume.tenths > 0 ? MacColors.words(in: .systemOrange) : .secondaryLabelColor
         } else {
-            text = "\(song.track.title) — \(song.track.artist)"
+            text = "\(volume.subject.name) — \(volume.detail)"
             color = .labelColor
         }
         let label = NSTextField(labelWithString: text)

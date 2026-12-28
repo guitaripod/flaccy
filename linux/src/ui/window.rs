@@ -1439,6 +1439,12 @@ fn register_actions(app: &adw::Application, ui: &Rc<Ui>, search: &gtk::SearchEnt
             ui::artwork_editor::present(ui, album, None);
         }
     });
+    add_string_action(ui, "album-volume", |ui, key| {
+        let library = ui.core.library.borrow().clone();
+        if let Some(album) = library.album_by_key(key) {
+            ui::song_volume::present_album(ui, album);
+        }
+    });
     add_string_action(ui, "album-station", |ui, key| {
         let library = ui.core.library.borrow().clone();
         if let Some(album) = library.album_by_key(key) {
@@ -2415,6 +2421,17 @@ fn schedule_demo_detail(ui: &Rc<Ui>) {
                 ui.core.player.play_queue(vec![track.clone()], 0);
                 ui.core.set_song_gain(&track, level.parse().unwrap_or(35));
                 ui::song_volume::present(&ui, &track);
+            }
+        });
+    }
+    if let Ok(level) = std::env::var("FLACCY_DEMO_ALBUM_VOLUME") {
+        let ui = Rc::clone(ui);
+        glib::timeout_add_local_once(std::time::Duration::from_millis(1800), move || {
+            let first = ui.core.library.borrow().albums.first().cloned();
+            if let Some(album) = first {
+                ui.core.player.play_queue(album.tracks.clone(), 0);
+                ui.core.set_album_gain(&album, level.parse().unwrap_or(-40));
+                ui::song_volume::present_playing(&ui);
             }
         });
     }

@@ -11,6 +11,7 @@ use adw::prelude::*;
 use flaccy_library::db::LibraryOverviewTotals;
 use flaccy_library::server_sync::song_key_of;
 use flaccy_shared::dotted_line::dots_kept;
+use crate::album_volume::adjusted_albums;
 use flaccy_shared::equalizer::song_gain;
 use flaccy_shared::home::Layout;
 use flaccy_shared::signal_path::{SignalOutputKind, SignalPathVerdict};
@@ -177,7 +178,7 @@ impl SoundPage {
         });
     }
 
-    /// The songs the Song Volumes list shows: in this library, with a volume of
+    /// The songs and albums the Song Volumes list shows: in this library, with a volume of
     /// their own. Levels synced from another device for songs this library
     /// lacks are not counted, as the Apple clients count them.
     fn song_volume_count(&self) -> usize {
@@ -185,7 +186,8 @@ impl SoundPage {
             return count;
         }
         let levels = self.ui.core.db.song_gains().unwrap_or_default();
-        let count = adjusted_song_count(&self.ui.core.library.borrow(), &levels);
+        let library = self.ui.core.library.borrow().clone();
+        let count = adjusted_song_count(&library, &levels) + adjusted_albums(&library, &self.ui.core.album_levels()).len();
         self.song_volume_count.set(Some(count));
         count
     }
@@ -310,6 +312,7 @@ pub(crate) fn path_now(core: &crate::app::AppCore) -> PathNow {
     let track = core.player.current_track();
     let running = core.eq.running_profile();
     let tenths = track.as_ref().map(|track| core.song_gain(track)).unwrap_or(0);
+    let album = track.as_ref().map(|track| core.album_gain_of(track)).unwrap_or(0);
     let sound_check = track
         .as_ref()
         .map(|track| crate::sound_check::tenths_for(core, track))
@@ -318,7 +321,7 @@ pub(crate) fn path_now(core: &crate::app::AppCore) -> PathNow {
     let kind = output.as_ref().map(|output| signal_kind(output.kind));
     let verdict = SignalPathVerdict::of(
         track.as_ref().map(crate::filters::is_lossless),
-        running.is_some() || tenths != 0 || sound_check != 0,
+        running.is_some() || tenths != 0 || album != 0 || sound_check != 0,
         kind,
     );
     let (file_title, file_detail) = match &track {
@@ -335,8 +338,8 @@ pub(crate) fn path_now(core: &crate::app::AppCore) -> PathNow {
     if let Some(profile) = &running {
         processing.push(format!("Equalizer: {}", profile.name));
     }
-    if tenths != 0 {
-        processing.push(format!("Song volume {}", song_gain::label(tenths)));
+    if tenths != 0 || album != 0 {
+        processing.push(crate::ui::song_volume::description(tenths, album));
     }
     if sound_check != 0 {
         processing.push(format!("Sound Check {}", song_gain::label(sound_check)));
@@ -631,11 +634,12 @@ fn adjusted_songs(library: &Library, levels: &HashMap<String, i32>) -> Vec<(Trac
     songs
 }
 
-/// Pushes the Song Volumes list onto the Preferences dialog: every song with a
-/// volume of its own, each with its level and a reset, and Reset All.
+/// Pushes the Song Volumes list onto the Preferences dialog: every album and
+/// every song with a volume of its own, each with its level and a reset, and
+/// Reset All.
 pub fn push_song_volumes(ui: &Rc<Ui>, dialog: &crate::ui::prefs::PrefsDialog) {
     let group = adw::PreferencesGroup::builder()
-        .description("Set a song's own volume from Now Playing. Reset one here to put it back.")
+        .description("Set a song's own volume from Now Playing, and an album's from its page. Reset one here to put it back.")
         .build();
     let reset_all = gtk::Button::builder().label("Reset All").build();
     reset_all.add_css_class("destructive-action");
@@ -656,7 +660,7 @@ pub fn push_song_volumes(ui: &Rc<Ui>, dialog: &crate::ui::prefs::PrefsDialog) {
         ui: Rc::clone(ui),
         group,
         rows: RefCell::new(Vec::new()),
-        songs: RefCell::new(Vec::new()),
+        entries: RefCell::new(Vec::new()),
         reset_all: reset_all.clone(),
         resetting: Cell::new(false),
     });
@@ -680,11 +684,35 @@ pub fn push_song_volumes(ui: &Rc<Ui>, dialog: &crate::ui::prefs::PrefsDialog) {
     dialog.push_subpage(&subpage);
 }
 
+/// One line of the Song Volumes list.
+#[derive(Clone)]
+enum Adjusted {
+    Album(crate::library::Album),
+    Song(Track),
+}
+
+impl Adjusted {
+    fn names(&self) -> (&str, String) {
+        match self {
+            Adjusted::Album(album) => (&album.title, format!("Album · {}", album.artist)),
+            Adjusted::Song(track) => (&track.title, track.artist.clone()),
+        }
+    }
+
+    /// Puts it back to 0 dB. True when that worked.
+    fn reset(&self, core: &crate::app::AppCore) -> bool {
+        match self {
+            Adjusted::Album(album) => core.set_album_gain(album, 0) == 0,
+            Adjusted::Song(track) => core.set_song_gain(track, 0) == 0,
+        }
+    }
+}
+
 struct SongVolumeList {
     ui: Rc<Ui>,
     group: adw::PreferencesGroup,
     rows: RefCell<Vec<adw::ActionRow>>,
-    songs: RefCell<Vec<Track>>,
+    entries: RefCell<Vec<Adjusted>>,
     reset_all: gtk::Button,
     /// Set while Reset All writes, so each song's own change event does not
     /// rebuild the list once per song.
@@ -698,9 +726,15 @@ impl SongVolumeList {
         }
         let levels = self.ui.core.db.song_gains().unwrap_or_default();
         let library = self.ui.core.library.borrow().clone();
+        let albums = adjusted_albums(&library, &self.ui.core.album_levels());
         let songs = adjusted_songs(&library, &levels);
-        self.reset_all.set_sensitive(!songs.is_empty());
-        if songs.is_empty() {
+        let entries: Vec<(Adjusted, i32)> = albums
+            .into_iter()
+            .map(|(album, tenths)| (Adjusted::Album(album), tenths))
+            .chain(songs.into_iter().map(|(track, tenths)| (Adjusted::Song(track), tenths)))
+            .collect();
+        self.reset_all.set_sensitive(!entries.is_empty());
+        if entries.is_empty() {
             let row = adw::ActionRow::builder()
                 .title("Every song plays at its own level")
                 .use_markup(false)
@@ -709,10 +743,11 @@ impl SongVolumeList {
             self.group.add(&row);
             self.rows.borrow_mut().push(row);
         }
-        for (track, tenths) in &songs {
+        for (entry, tenths) in &entries {
+            let (title, subtitle) = entry.names();
             let row = adw::ActionRow::builder()
-                .title(track.title.as_str())
-                .subtitle(track.artist.as_str())
+                .title(title)
+                .subtitle(subtitle)
                 .use_markup(false)
                 .build();
             let level = gtk::Label::new(Some(&song_gain::label(*tenths)));
@@ -724,15 +759,14 @@ impl SongVolumeList {
             reset.add_css_class("flat");
             reset.set_tooltip_text(Some("Reset"));
             reset.update_property(&[gtk::accessible::Property::Label(&format!(
-                "Reset the volume of {}",
-                track.title
+                "Reset the volume of {title}"
             ))]);
             {
                 let list = Rc::downgrade(self);
-                let track = track.clone();
+                let entry = entry.clone();
                 reset.connect_clicked(move |_| {
                     if let Some(list) = list.upgrade() {
-                        list.reset(std::slice::from_ref(&track));
+                        list.reset(std::slice::from_ref(&entry));
                     }
                 });
             }
@@ -740,11 +774,11 @@ impl SongVolumeList {
             self.group.add(&row);
             self.rows.borrow_mut().push(row);
         }
-        *self.songs.borrow_mut() = songs.into_iter().map(|(track, _)| track).collect();
+        *self.entries.borrow_mut() = entries.into_iter().map(|(entry, _)| entry).collect();
     }
 
     fn confirm_reset_all(self: &Rc<Self>, anchor: &gtk::Button) {
-        if self.songs.borrow().is_empty() {
+        if self.entries.borrow().is_empty() {
             return;
         }
         let alert = adw::AlertDialog::builder()
@@ -762,19 +796,16 @@ impl SongVolumeList {
                 return;
             }
             if let Some(list) = list.upgrade() {
-                let songs = list.songs.borrow().clone();
-                list.reset(&songs);
+                let entries = list.entries.borrow().clone();
+                list.reset(&entries);
             }
         });
         alert.present(Some(anchor));
     }
 
-    fn reset(self: &Rc<Self>, tracks: &[Track]) {
+    fn reset(self: &Rc<Self>, entries: &[Adjusted]) {
         self.resetting.set(true);
-        let failed = tracks
-            .iter()
-            .filter(|track| self.ui.core.set_song_gain(track, 0) != 0)
-            .count();
+        let failed = entries.iter().filter(|entry| !entry.reset(&self.ui.core)).count();
         self.resetting.set(false);
         if failed > 0 {
             self.ui.core.toast("A song volume couldn't be reset. Try again.");
@@ -1141,6 +1172,10 @@ pub fn seed_demo_song_volumes(ui: &Rc<Ui>) {
     let tracks: Vec<Track> = ui.core.library.borrow().tracks.iter().take(3).cloned().collect();
     for (track, tenths) in tracks.iter().zip([35, -20, 15]) {
         ui.core.set_song_gain(track, tenths);
+    }
+    let album = ui.core.library.borrow().albums.first().cloned();
+    if let Some(album) = album {
+        ui.core.set_album_gain(&album, -40);
     }
 }
 

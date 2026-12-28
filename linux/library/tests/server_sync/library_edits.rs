@@ -269,3 +269,47 @@ fn a_songs_start_and_stop_follow_it_across_devices_and_through_a_rename() {
     first.sync();
     assert_eq!(first.db.song_times().unwrap().get(&renamed), None);
 }
+
+#[test]
+fn an_albums_volume_reaches_every_device_before_and_after_linking_and_clearing_it_does_too() {
+    let double = Double::start();
+    let library = songs(1);
+    let mut first = Device::new("a", &library);
+    let mut second = Device::new("b", &library);
+    first.db.set_album_gain("Early", "The Artist", 15).unwrap();
+    first.connect(&double, "marcus");
+    first.sync();
+    assert_eq!(first.db.set_album_gain("The Album", "The Artist", -400).unwrap(), -120);
+    first.sync();
+    second.connect(&double, "marcus");
+    second.sync();
+    let key = flaccy_library::db::album_gain_key("The Album", "The Artist");
+    let early = flaccy_library::db::album_gain_key("Early", "The Artist");
+    let expected = std::collections::HashMap::from([(key.clone(), -120), (early.clone(), 15)]);
+    assert_eq!(second.db.album_gains().unwrap(), expected);
+
+    second.db.set_album_gain("the album", "The Artist feat. Somebody", 0).unwrap();
+    second.sync();
+    first.sync();
+    assert_eq!(first.db.album_gains().unwrap(), std::collections::HashMap::from([(early, 15)]));
+}
+
+/// A version that did not know album volumes kept them among its synced values; the next one reads them from there.
+#[test]
+fn an_albums_volume_pulled_by_an_older_version_is_found_after_the_update() {
+    let double = Double::start();
+    let library = songs(1);
+    let mut first = Device::new("a", &library);
+    let mut second = Device::new("b", &library);
+    first.connect(&double, "marcus");
+    second.connect(&double, "marcus");
+    first.db.set_album_gain("The Album", "The Artist", 25).unwrap();
+    first.sync();
+    second.sync();
+    second
+        .raw()
+        .execute_batch("DELETE FROM albumGains; UPDATE sync_meta SET value = '2/' || substr(value, 3) WHERE key = 'tracks_signature';")
+        .unwrap();
+    flaccy_library::server_sync::resolve_ghosts(&second.db).unwrap();
+    assert_eq!(second.db.album_gains().unwrap().values().copied().collect::<Vec<_>>(), [25]);
+}

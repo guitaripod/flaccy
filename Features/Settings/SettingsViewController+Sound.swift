@@ -64,10 +64,11 @@ extension SettingsViewController {
         return toggle
     }
 
-    /// Counts the songs in this library with a volume of their own, the list Song Volumes shows.
+    /// Counts the songs and albums in this library with a volume of their own, the list Song Volumes shows.
     /// Levels synced from another device for songs this library lacks are not counted.
     func refreshSongVolumeCount() {
         songVolumeCount = SongVolumeStore.shared.adjustedSongs(in: Library.shared.allTracks).count
+            + AlbumVolumeStore.shared.adjustedAlbums().count
     }
 
     /// Keeps the Sound page and the root's Sound row with the song, the equalizer, the song's own

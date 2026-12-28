@@ -1,3 +1,4 @@
+mod album_volume;
 mod app;
 mod apple_apps;
 mod caches;

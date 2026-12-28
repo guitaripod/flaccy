@@ -124,7 +124,7 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
                 }
             }
         }
-        var sections: [UIMenuElement] = [UIMenu(options: .displayInline, children: [getInfoAction(), editArtworkAction()])]
+        var sections: [UIMenuElement] = [UIMenu(options: .displayInline, children: [getInfoAction(), editArtworkAction(), albumVolumeEntry()])]
         if let download = RemoteDownloadActions.standingEntry(for: album.tracks, in: self) {
             sections.append(UIMenu(options: .displayInline, children: [download]))
         }
@@ -133,6 +133,13 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
             image: UIImage(systemName: "ellipsis.circle"),
             menu: UIMenu(children: sections)
         )
+    }
+
+    /// Built each time the menu opens, so it shows the level the album has then.
+    private func albumVolumeEntry() -> UIMenuElement {
+        UIDeferredMenuElement.uncached { [weak self] completion in
+            completion(self.map { [AlbumContextMenu.volumeAction(for: $0.fullAlbum, in: $0)] } ?? [])
+        }
     }
 
     func getInfoAction() -> UIAction {

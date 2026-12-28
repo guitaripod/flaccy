@@ -172,6 +172,7 @@ final class WatchCatalogPublisher {
             )
             let level = SoundCheck.combined(
                 songGain: SongVolumeStore.shared.level(for: track),
+                albumGain: AlbumVolumeStore.shared.level(for: track),
                 soundCheck: SoundCheckStore.shared.tenths(for: track)
             )
             if level != 0 { inputs.levels[stem] = level }

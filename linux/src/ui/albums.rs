@@ -887,6 +887,7 @@ pub fn push_album_detail(ui: &Rc<Ui>, album: &Album) {
     let keep = KeepButton::new(ui, move || paths.clone());
     keep.widget.add_css_class("pill");
     buttons.append(&keep.widget);
+    buttons.append(&crate::ui::song_volume::album_button(ui, album));
     meta.append(&buttons);
     header.append(&meta);
 

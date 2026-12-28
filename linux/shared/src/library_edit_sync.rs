@@ -15,12 +15,15 @@
 //! - `pref/smart/<sync id>`: a smart playlist's name, rules and creation time;
 //!   the rules travel as their stored JSON text so a seed above `i64::MAX`
 //!   survives every JSON reader. A cleared scalar means it was deleted.
+//! - `pref/albumgain/<key>`: an album's own volume in tenths of a decibel, with
+//!   the title and artist it was set under. A cleared scalar means 0 dB.
 //!
-//! Every Flaccy Server release accepts all four, but only one that lists
+//! Every Flaccy Server release accepts all five, but only one that lists
 //! `album.covers` in `/hello` keeps the pictures. Mirrors
 //! `Core/FlaccyCore/Sources/FlaccyCore/ServerSync/LibraryEditDocuments.swift`;
 //! the tests assert the same cases.
 
+use crate::equalizer::song_gain;
 use crate::smart_playlist::SmartPlaylistRules;
 use crate::track_info::{cleaned_text, Edit, Field, Values, MAX_NUMBER};
 use serde_json::{json, Map, Value};
@@ -28,6 +31,7 @@ use serde_json::{json, Map, Value};
 pub const SONG_EDIT_PREFIX: &str = "meta/";
 pub const ALBUM_DETAILS_PREFIX: &str = "pref/album/";
 pub const ALBUM_COVER_PREFIX: &str = "pref/cover/";
+pub const ALBUM_GAIN_PREFIX: &str = "pref/albumgain/";
 pub const SMART_PLAYLIST_PREFIX: &str = "pref/smart/";
 
 /// How many bytes of names a cover document lists, which keeps it well under
@@ -181,6 +185,33 @@ impl AlbumDetailsDocument {
             artist: artist.to_owned(),
             year: detail("year"),
             genre: detail("genre"),
+        })
+    }
+}
+
+/// An album's own volume as Flaccy Server carries it. The document names the
+/// album, because a key cannot be read back.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AlbumGainDocument {
+    pub title: String,
+    pub artist: String,
+    pub tenths: i32,
+}
+
+impl AlbumGainDocument {
+    pub fn scalar_key(album_key: &str) -> String {
+        format!("{ALBUM_GAIN_PREFIX}{album_key}")
+    }
+
+    pub fn to_json(&self) -> Value {
+        json!({ "v": 1, "title": self.title, "artist": self.artist, "tenths": self.tenths })
+    }
+
+    pub fn from_json(value: &Value) -> Option<Self> {
+        Some(Self {
+            title: value.get("title")?.as_str().filter(|title| !title.is_empty())?.to_owned(),
+            artist: value.get("artist")?.as_str()?.to_owned(),
+            tenths: song_gain::from_server(value.get("tenths")?.as_i64()?),
         })
     }
 }
@@ -413,5 +444,18 @@ mod tests {
         let reread: Value = serde_json::from_str(&text).unwrap();
         assert_eq!(SmartPlaylistDocument::from_json(&reread), Some(document));
         assert_eq!(SmartPlaylistDocument::from_json(&json!({"name": "x", "rules": "{"})), None);
+    }
+
+    #[test]
+    fn an_albums_volume_names_its_album_and_is_held_inside_the_controls_range() {
+        let document = AlbumGainDocument { title: "Album".into(), artist: "Artist".into(), tenths: -35 };
+        assert_eq!(document.to_json(), json!({ "v": 1, "title": "Album", "artist": "Artist", "tenths": -35 }));
+        assert_eq!(AlbumGainDocument::from_json(&document.to_json()), Some(document));
+        assert_eq!(AlbumGainDocument::scalar_key("ab"), "pref/albumgain/ab");
+        let wide = json!({ "title": "Album", "artist": "", "tenths": 240 });
+        assert_eq!(AlbumGainDocument::from_json(&wide).map(|document| document.tenths), Some(120));
+        for broken in [json!({ "title": "", "artist": "A", "tenths": 5 }), json!({ "title": "T", "artist": "A", "tenths": 3.5 })] {
+            assert_eq!(AlbumGainDocument::from_json(&broken), None);
+        }
     }
 }

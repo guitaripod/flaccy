@@ -148,6 +148,16 @@ enum MacTrackMenuFactory {
         return item
     }
 
+    /// Opens the album's own volume, showing the level beneath the title when it has one.
+    private static func albumVolumeItem(for album: Album, anchor: NSView?) -> NSMenuItem {
+        let item = ClosureMenuItem(title: SongVolumeCopy.albumMenuTitle, systemImage: "speaker.wave.2") { [weak anchor] in
+            MacSongVolumePresenter.present(for: album, from: anchor)
+        }
+        let level = AlbumVolumeStore.shared.level(for: album)
+        if level != 0 { item.subtitle = SongVolumeCopy.level(level) }
+        return item
+    }
+
     /// Swaps the song back to the version it had before it was last replaced.
     private static func restorePreviousMixItem(for track: Track, in window: NSWindow?) -> NSMenuItem {
         ClosureMenuItem(title: String(localized: "Restore Previous Mix"), systemImage: "arrow.uturn.backward.circle") {
@@ -253,6 +263,7 @@ enum MacTrackMenuFactory {
         menu.addItem(ClosureMenuItem(title: MacArtworkEditor.menuTitle, systemImage: "photo") {
             MacArtworkEditor.present(for: album, from: window)
         })
+        menu.addItem(albumVolumeItem(for: album, anchor: anchor))
         if album.tracks.contains(where: { $0.fileURL.isFileURL }) {
             menu.addItem(.separator())
             menu.addItem(ClosureMenuItem(

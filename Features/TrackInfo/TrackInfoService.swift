@@ -202,10 +202,12 @@ enum TrackInfoService {
     private static func publish(paths: [String], albumChanged: Bool, timesChanged: Bool, session: Session) async -> [Track] {
         if timesChanged { SongTimesStore.shared.reload() }
         guard !paths.isEmpty || albumChanged else { return session.tracks }
+        let urls = Set(session.tracks.map(\.fileURL))
+        let moving = await AlbumVolumeStore.shared.moving(files: urls)
         await Library.shared.reloadFromDatabase()
         SongVolumeStore.shared.reload()
         SongTimesStore.shared.reload()
-        let urls = Set(session.tracks.map(\.fileURL))
+        await AlbumVolumeStore.shared.carry(moving)
         let fresh = Library.shared.allTracks.filter { urls.contains($0.fileURL) }
         AudioPlayer.shared.adoptEditedTracks(Dictionary(fresh.map { ($0.fileURL, $0) }, uniquingKeysWith: { first, _ in first }))
         NotificationCenter.default.post(name: didChange, object: nil, userInfo: [pathsKey: paths, urlsKey: urls])

@@ -1,6 +1,6 @@
 mod cards;
 mod copy;
-mod read;
+pub(crate) mod read;
 
 use crate::events::AppEvent;
 use crate::library::Track;

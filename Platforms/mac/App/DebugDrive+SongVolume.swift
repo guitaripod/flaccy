@@ -6,7 +6,8 @@ import FlaccyEngine
 
 /// `--shot-song-volume`: plays the equalizer test tone from tmp/eqtest at
 /// +3.5 dB, captures the main window with the transport bar's level pill, then
-/// the Song Volume popover the presenter hangs from the volume control.
+/// the Song Volume popover the presenter hangs from the volume control and the
+/// one of a library song turned to its album.
 enum DebugSongVolumeShot {
 
     static func run(window: NSWindow?) async {
@@ -22,6 +23,11 @@ enum DebugSongVolumeShot {
         MacSongVolumePresenter.present(for: track)
         try? await Task.sleep(for: .seconds(2))
         capturePopover(MacSongVolumePresenter.shownWindow, name: "flaccy-shot-song-volume-popover")
+        if let song = Library.shared.albums.first?.tracks.first {
+            MacSongVolumePresenter.present(for: song, startsOnAlbum: true)
+            try? await Task.sleep(for: .seconds(1))
+            capturePopover(MacSongVolumePresenter.shownWindow, name: "flaccy-shot-album-volume-popover")
+        }
         if AudioPlayer.shared.isPlaying { AudioPlayer.shared.togglePlayPause() }
         _ = try? SongVolumeStore.shared.set(0, for: track)
         MidgarLog.info("DebugDrive: song volume shot finished", category: .general)

@@ -157,7 +157,7 @@ extension DatabaseManager {
         try recorder.scalar(key: key, value: json)
     }
 
-    /// Every edit and smart playlist this library holds, as the mutations that put them on a server for the first
+    /// Every edit, smart playlist, song's times and album volume this library holds, as the mutations that put them on a server for the first
     /// time. Stamped at the floor, so a value the server already has from another device wins.
     static func libraryEditImport(_ db: Database, stamp: Int64) throws -> [NewMutation] {
         var batch: [NewMutation] = []
@@ -187,6 +187,12 @@ extension DatabaseManager {
             let key = SongTimes.scalarKey(songKey: songKey)
             batch.append(NewMutation(
                 "scalar.set", ["key": .string(key), "value": times.json], touches: [SyncPending.scalarKey(key)], stamp: stamp
+            ))
+        }
+        for (albumKey, document) in try AlbumGainTable.all(db).sorted(by: { $0.key < $1.key }) {
+            let key = AlbumGainDocument.scalarKey(albumKey: albumKey)
+            batch.append(NewMutation(
+                "scalar.set", ["key": .string(key), "value": document.json], touches: [SyncPending.scalarKey(key)], stamp: stamp
             ))
         }
         return batch

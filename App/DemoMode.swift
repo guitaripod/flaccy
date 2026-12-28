@@ -644,6 +644,15 @@ enum DemoRouter {
                 while let presented = top.presentedViewController { top = presented }
                 top.present(SongVolumeViewController.makePresented(for: track), animated: false)
             }
+        case "album-volume":
+            player.expand()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                guard let track = AudioPlayer.shared.currentTrack, let album = Library.shared.album(holding: track) else { return }
+                _ = try? AlbumVolumeStore.shared.set(-40, for: album)
+                var top: UIViewController = tabs
+                while let presented = top.presentedViewController { top = presented }
+                top.present(SongVolumeViewController.makePresented(for: track, startsOnAlbum: true), animated: false)
+            }
         case "track-info", "album-info":
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                 guard let album = Library.shared.albums.first(where: { $0.tracks.count > 1 }) ?? Library.shared.albums.first,

@@ -2,13 +2,15 @@ import AppKit
 import FlaccyCore
 import FlaccyEngine
 
-/// The popover that sets one song's own volume on the Mac: the song, the level
+/// The popover that sets a song's own volume or its album's on the Mac, with a
+/// switch between the two when it was opened for a song: the name, the level
 /// in large figures, a slider from −12 to +12 dB with a step either side, and
 /// Reset. Every step is heard at once; the level is saved when it rests.
 final class MacSongVolumePanel: NSViewController {
 
-    private let track: Track
-    private lazy var session = SongVolumeEditSession(track: track) { [weak self] message in
+    private let choices: [SongVolumeSubject]
+    private let startIndex: Int
+    private lazy var session = SongVolumeEditSession(subject: choices[startIndex]) { [weak self] message in
         MacToast.show(message, style: .error, in: self?.presentingWindow ?? NSApp.mainWindow)
     }
     private weak var presentingWindow: NSWindow?
@@ -18,8 +20,14 @@ final class MacSongVolumePanel: NSViewController {
     private let louderButton = NSButton()
     private let resetButton = NSButton()
 
-    init(track: Track, window: NSWindow?) {
-        self.track = track
+    private let heading = NSTextField(labelWithString: "")
+    private let song = NSTextField(labelWithString: "")
+    private let artist = NSTextField(labelWithString: "")
+    private let explanation = NSTextField(wrappingLabelWithString: "")
+
+    init(choices: [SongVolumeSubject], startsOnAlbum: Bool, window: NSWindow?) {
+        self.choices = choices
+        startIndex = startsOnAlbum ? choices.firstIndex(where: \.isAlbum) ?? 0 : 0
         presentingWindow = window
         super.init(nibName: nil, bundle: nil)
     }
@@ -30,13 +38,10 @@ final class MacSongVolumePanel: NSViewController {
         let root = NSView()
         view = root
 
-        let heading = NSTextField(labelWithString: SongVolumeCopy.title)
         heading.font = .systemFont(ofSize: 12, weight: .semibold)
         heading.textColor = .secondaryLabelColor
-        let song = NSTextField(labelWithString: track.title)
         song.font = .systemFont(ofSize: 15, weight: .bold)
         song.lineBreakMode = .byTruncatingTail
-        let artist = NSTextField(labelWithString: track.artist)
         artist.font = .systemFont(ofSize: 12)
         artist.textColor = .secondaryLabelColor
         artist.lineBreakMode = .byTruncatingTail
@@ -59,7 +64,6 @@ final class MacSongVolumePanel: NSViewController {
         slider.target = self
         slider.action = #selector(sliderMoved)
         slider.doubleValue = SongGain.decibels(session.level)
-        slider.setAccessibilityLabel(SongVolumeCopy.title)
         slider.translatesAutoresizingMaskIntoConstraints = false
 
         configure(quieterButton, symbol: "minus", label: SongVolumeCopy.quieter, action: #selector(stepDown))
@@ -78,7 +82,6 @@ final class MacSongVolumePanel: NSViewController {
         marks.orientation = .horizontal
         marks.distribution = .equalSpacing
 
-        let explanation = NSTextField(wrappingLabelWithString: SongVolumeCopy.explanation)
         explanation.font = .systemFont(ofSize: 11)
         explanation.textColor = .secondaryLabelColor
         explanation.alignment = .center
@@ -88,7 +91,7 @@ final class MacSongVolumePanel: NSViewController {
         resetButton.target = self
         resetButton.action = #selector(resetLevel)
 
-        let column = NSStackView(views: [titles, readout, controls, marks, explanation, resetButton])
+        let column = NSStackView(views: (choices.count > 1 ? [choiceControl()] : []) + [titles, readout, controls, marks, explanation, resetButton])
         column.orientation = .vertical
         column.alignment = .centerX
         column.spacing = 10
@@ -107,6 +110,33 @@ final class MacSongVolumePanel: NSViewController {
             explanation.widthAnchor.constraint(equalTo: column.widthAnchor),
             titles.widthAnchor.constraint(lessThanOrEqualTo: column.widthAnchor),
         ])
+        showSubject()
+    }
+
+    private func choiceControl() -> NSSegmentedControl {
+        let control = NSSegmentedControl(
+            labels: choices.map(\.choiceTitle), trackingMode: .selectOne, target: self, action: #selector(choose(_:))
+        )
+        control.selectedSegment = startIndex
+        control.segmentDistribution = .fillEqually
+        return control
+    }
+
+    @objc private func choose(_ control: NSSegmentedControl) {
+        guard choices.indices.contains(control.selectedSegment) else { return }
+        session.turn(to: choices[control.selectedSegment])
+        slider.doubleValue = SongGain.decibels(session.level)
+        showSubject()
+    }
+
+    /// Names what the popover turns up or down now, with its level.
+    private func showSubject() {
+        let subject = session.subject
+        heading.stringValue = subject.heading
+        song.stringValue = subject.name
+        artist.stringValue = subject.artist
+        explanation.stringValue = subject.explanation
+        slider.setAccessibilityLabel(subject.heading)
         render()
     }
 
@@ -169,7 +199,7 @@ final class MacSongVolumePanel: NSViewController {
         let level = session.level
         readout.stringValue = SongVolumeCopy.level(level)
         readout.textColor = level == 0 ? .secondaryLabelColor : .labelColor
-        readout.setAccessibilityLabel(SongVolumeCopy.accessibilityLevel(level))
+        readout.setAccessibilityLabel(session.subject.accessibilityLevel(level))
         slider.setAccessibilityValueDescription(SongVolumeCopy.level(level))
         resetButton.isEnabled = level != 0
         quieterButton.isEnabled = level > -SongGain.maxTenths
@@ -195,11 +225,19 @@ enum MacSongVolumePresenter {
         anchors.insert(WeakAnchor(view: view), at: 0)
     }
 
-    static func present(for track: Track, from anchor: NSView? = nil) {
+    static func present(for track: Track, startsOnAlbum: Bool = false, from anchor: NSView? = nil) {
+        present(SongVolumeSubject.choices(for: track), startsOnAlbum: startsOnAlbum, from: anchor)
+    }
+
+    static func present(for album: Album, from anchor: NSView? = nil) {
+        present([.album(album)], startsOnAlbum: true, from: anchor)
+    }
+
+    private static func present(_ choices: [SongVolumeSubject], startsOnAlbum: Bool, from anchor: NSView?) {
         popover?.close()
         let visible = anchor ?? anchors.compactMap(\.view).first { $0.window?.isVisible == true && !$0.isHiddenOrHasHiddenAncestor }
         let window = visible?.window ?? NSApp.keyWindow ?? NSApp.mainWindow
-        let panel = MacSongVolumePanel(track: track, window: window)
+        let panel = MacSongVolumePanel(choices: choices, startsOnAlbum: startsOnAlbum, window: window)
         guard let visible else {
             window?.contentViewController?.presentAsSheet(panel)
             return
@@ -237,8 +275,8 @@ enum MacSongVolumePresenter {
     }
 }
 
-/// The pill beside a player's equalizer button: hidden at 0 dB, otherwise the
-/// playing song's own level, which opens the Song Volume popover from itself.
+/// The pill beside a player's equalizer button: hidden while neither the playing
+/// song nor its album has a volume of its own, otherwise both together, which opens the Song Volume popover from itself.
 final class MacSongVolumePill: NSButton {
 
     init() {
@@ -272,14 +310,16 @@ final class MacSongVolumePill: NSButton {
     }
 
     @objc private func refresh() {
-        let level = AudioPlayer.shared.currentTrack.map { SongVolumeStore.shared.level(for: $0) } ?? 0
-        isHidden = level == 0
+        let track = AudioPlayer.shared.currentTrack
+        let level = track.map(SongVolumeSubject.total(for:)) ?? 0
+        let words = track.map(SongVolumeSubject.description(for:)) ?? ""
+        isHidden = words.isEmpty
         attributedTitle = NSAttributedString(
             string: SongVolumeCopy.level(level),
             attributes: [.font: font ?? .systemFont(ofSize: 10.5, weight: .bold), .foregroundColor: NSColor.flaccyAccent]
         )
-        toolTip = SongVolumeCopy.accessibilityLevel(level)
-        setAccessibilityLabel(SongVolumeCopy.accessibilityLevel(level))
+        toolTip = words
+        setAccessibilityLabel(words)
         applyColors()
         invalidateIntrinsicContentSize()
     }
@@ -293,6 +333,6 @@ final class MacSongVolumePill: NSButton {
 
     @objc private func open() {
         guard let track = AudioPlayer.shared.currentTrack else { return }
-        MacSongVolumePresenter.present(for: track, from: self)
+        MacSongVolumePresenter.present(for: track, startsOnAlbum: SongVolumeSubject.startsOnAlbum(for: track), from: self)
     }
 }

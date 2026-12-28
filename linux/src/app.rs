@@ -546,6 +546,7 @@ impl AppCore {
                 ),
             );
             *core.library.borrow_mut() = Rc::new(library);
+            core.lay_album_levels();
             core.listing_partial.set(false);
             core.first_load_settled.set(true);
             core.refresh_previous_versions();
@@ -628,6 +629,7 @@ impl AppCore {
                 ),
             );
             *core.library.borrow_mut() = Rc::new(library);
+            core.lay_album_levels();
             core.listing_partial.set(true);
             core.first_load_settled.set(true);
             core.hub.emit(&AppEvent::LibraryReloaded);
@@ -1614,10 +1616,15 @@ impl AppCore {
             &format!("song volume {} for {} — {}", song_gain::label(level), track.title, track.artist),
         );
         self.hub.emit(&AppEvent::SongGainChanged);
+        self.poke_server_sync();
+        level
+    }
+
+    /// Sends what was just recorded for Flaccy Server on its way.
+    pub fn poke_server_sync(&self) {
         if let Some(sync) = self.server_sync.get() {
             sync.poke();
         }
-        level
     }
 
     /// Moves the playing song's own volume by `steps` half-decibel steps and says where it landed.
@@ -1633,13 +1640,14 @@ impl AppCore {
     /// read again (after any read already under way, which predates the save),
     /// and once it lands the queue takes the songs' new details in
     /// place and every song's own volume is read again, since a renamed song
-    /// carries its volume to its new name.
+    /// or album carries its volume to its new name.
     pub fn apply_track_info(
         self: &Rc<Self>,
         paths: Vec<String>,
         landed: impl Fn(&std::collections::HashSet<String>) + 'static,
     ) {
         let weak = Rc::downgrade(self);
+        let moving = self.album_volumes_moving(&paths);
         let stale_reloads = std::cell::Cell::new(u8::from(self.reload_in_flight.get()));
         self.hub.subscribe(move |event| {
             let Some(core) = weak.upgrade() else {
@@ -1662,6 +1670,7 @@ impl AppCore {
                 })
                 .collect();
             core.player.adopt_edited_tracks(&replacements);
+            core.carry_album_volumes(&moving);
             core.reload_song_gains();
             landed(&paths.iter().cloned().collect());
             false
@@ -1669,11 +1678,12 @@ impl AppCore {
         self.reload_library();
     }
 
-    /// Reads every song's own volume again, after Flaccy Server brought new ones.
+    /// Reads every song's and every album's own volume again, after Flaccy Server brought new ones.
     pub fn reload_song_gains(&self) {
         match self.db.song_gains() {
             Ok(levels) => {
                 self.eq.shared().set_song_levels(levels);
+                self.lay_album_levels();
                 self.hub.emit(&AppEvent::SongGainChanged);
             }
             Err(err) => crate::logger::error("database", &format!("song volume reload failed: {err}")),

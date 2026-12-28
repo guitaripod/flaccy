@@ -27,9 +27,10 @@ pub fn tenths(lufs: Option<f64>, peak: f64) -> i32 {
     song_gain::clamped((decibels * 10.0).round().clamp(-10_000.0, 10_000.0) as i32)
 }
 
-/// The level a song plays at: its own volume and its Sound Check level together.
-pub fn combined(song_gain: i32, sound_check: i32) -> i32 {
-    song_gain::clamped(song_gain.saturating_add(sound_check))
+/// The level a song plays at: its own volume, its album's and its Sound
+/// Check level together.
+pub fn combined(song_gain: i32, album_gain: i32, sound_check: i32) -> i32 {
+    song_gain::clamped(song_gain.saturating_add(album_gain).saturating_add(sound_check))
 }
 
 /// A measured loudness as people read it, "−9.8 LUFS", with a true minus sign.
@@ -61,9 +62,11 @@ mod tests {
 
     #[test]
     fn the_songs_own_volume_adds_on_top() {
-        assert_eq!(combined(30, -50), -20);
-        assert_eq!(combined(100, 60), 120);
-        assert_eq!(combined(-100, -60), -120);
+        assert_eq!(combined(30, 0, -50), -20);
+        assert_eq!(combined(100, 0, 60), 120);
+        assert_eq!(combined(20, -50, 10), -20);
+        assert_eq!(combined(-30, 30, 0), 0);
+        assert_eq!(combined(-100, -60, 0), -120);
     }
 
     #[test]

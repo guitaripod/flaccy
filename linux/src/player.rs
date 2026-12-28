@@ -339,7 +339,7 @@ fn hand_over_the_next(shared: &Mutex<Shared>, song_levels: &EqShared) -> Option<
         return None;
     }
     let uri = uri_for(&guard.root, &track)?;
-    song_levels.hand_over(&track.title, &track.artist);
+    song_levels.hand_over(&track.title, &track.artist, &track.rel_path);
     guard.handed_over.push_back(track);
     Some(uri)
 }
@@ -708,7 +708,7 @@ impl Player {
         if let Ok(mut guard) = self.shared.lock() {
             guard.scrubbing = false;
         }
-        self.song_levels.hand_over(&track.title, &track.artist);
+        self.song_levels.hand_over(&track.title, &track.artist, &track.rel_path);
         self.pipeline.playbin().set_property("uri", &uri);
         let start = self.start_of(track);
         self.last_position.set(start);
@@ -1492,7 +1492,7 @@ impl Player {
         let resume = self.playing.get();
         self.empty_pipeline();
         self.last_position.set(target);
-        self.song_levels.hand_over(&track.title, &track.artist);
+        self.song_levels.hand_over(&track.title, &track.artist, &track.rel_path);
         self.pipeline.playbin().set_property("uri", &uri);
         let _ = self.pipeline.playbin().set_state(gst::State::Paused);
         {

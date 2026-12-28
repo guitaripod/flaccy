@@ -636,7 +636,7 @@ mod tests {
 
     impl Rig {
         fn start_song(&self, title: &str) {
-            self.shared.hand_over(title, "Artist");
+            self.shared.hand_over(title, "Artist", title);
             let pad = self.eq.static_pad("sink").expect("sink pad");
             assert!(pad.send_event(gst::event::StreamStart::new(title)));
         }
@@ -673,12 +673,30 @@ mod tests {
     }
 
     #[test]
+    fn an_albums_level_adds_to_each_of_its_songs_and_to_no_other() {
+        let rig = Rig::new(SampleFormat::F32);
+        rig.shared.set_song_level("Lowered", "Artist", -20);
+        rig.shared.set_album_level(["Plain", "Lowered"].into_iter(), 60);
+        rig.start_song("Plain");
+        let first = rig.run(&rig.encode(0.1, 220.0, 0, BLOCK_FRAMES));
+        let raised = 0.1 * 10f32.powf(6.0 / 20.0);
+        assert!((rig.peak_of(&first) - raised).abs() < 0.002, "the album's level: {}", rig.peak_of(&first));
+        rig.start_song("Lowered");
+        assert_eq!(rig.shared.level_heard(), 40, "the song's own level adds to the album's");
+        rig.start_song("Elsewhere");
+        assert_eq!(rig.shared.level_heard(), 0);
+        rig.start_song("Lowered");
+        rig.shared.set_album_level(["Plain", "Lowered"].into_iter(), 0);
+        assert_eq!(rig.shared.level_heard(), -20, "a change reaches the song being heard");
+    }
+
+    #[test]
     fn songs_handed_over_ahead_of_time_each_start_at_their_own_level() {
         let rig = Rig::new(SampleFormat::F32);
         rig.shared.set_song_level("Raised", "Artist", 60);
         rig.shared.set_song_level("Lowered", "Artist", -60);
         for title in ["Raised", "Untouched", "Lowered"] {
-            rig.shared.hand_over(title, "Artist");
+            rig.shared.hand_over(title, "Artist", title);
         }
         let pad = rig.eq.static_pad("sink").expect("sink pad");
         let level_at_the_next_start = || {
@@ -688,7 +706,7 @@ mod tests {
         assert_eq!(level_at_the_next_start(), 60);
         assert_eq!(level_at_the_next_start(), 0);
         rig.shared.take_back();
-        rig.shared.hand_over("Raised", "Artist");
+        rig.shared.hand_over("Raised", "Artist", "Raised");
         assert_eq!(level_at_the_next_start(), 60);
     }
 

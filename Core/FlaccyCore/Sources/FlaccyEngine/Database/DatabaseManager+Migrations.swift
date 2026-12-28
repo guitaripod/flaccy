@@ -541,6 +541,10 @@ extension DatabaseManager {
             try PlayerBackdropTable.create(db)
         }
 
+        migrator.registerMigration("v46") { db in
+            try AlbumGainTable.create(db)
+        }
+
         return migrator
     }
 }

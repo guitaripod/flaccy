@@ -76835,132 +76835,132 @@
         }
       }
     },
-    "A song's own volume is set from Now Playing or the Playback menu. Reset puts it back at the level it was mastered at.": {
+    "A song’s own volume is set from Now Playing or the Playback menu, and an album’s from its menu. Reset puts it back at the level it was mastered at.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يُضبط مستوى صوت الأغنية الخاص من “قيد التشغيل” أو من قائمة “التشغيل”. تعيده “إعادة الضبط” إلى المستوى الذي أُتقنت به."
+            "value": "يُضبط مستوى صوت الأغنية الخاص من “قيد التشغيل” أو من قائمة “التشغيل”، ومستوى صوت الألبوم من قائمته. تعيده “إعادة الضبط” إلى المستوى الذي أُتقن به."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "En sangs egen lydstyrke indstilles fra Afspilles nu eller menuen Afspilning. Nulstil sætter den tilbage til det niveau, den blev mastret i."
+            "value": "En sangs egen lydstyrke indstilles fra Afspilles nu eller menuen Afspilning, og et albums fra dets menu. Nulstil sætter den tilbage til det niveau, musikken blev mastret i."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die eigene Lautstärke eines Titels stellst du in „Aktuelle Wiedergabe“ oder im Menü „Wiedergabe“ ein. „Zurücksetzen“ bringt ihn wieder auf den Pegel seines Masterings."
+            "value": "Die eigene Lautstärke eines Titels stellst du in „Aktuelle Wiedergabe“ oder im Menü „Wiedergabe“ ein, die eines Albums in dessen Menü. „Zurücksetzen“ bringt sie wieder auf den Pegel des Masterings."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El volumen propio de una canción se ajusta desde Reproduciendo o el menú Reproducción. Restablecer la devuelve al nivel con el que se masterizó."
+            "value": "El volumen propio de una canción se ajusta desde Reproduciendo o el menú Reproducción, y el de un álbum desde su menú. Restablecer lo devuelve al nivel con el que se masterizó."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kappaleen oma äänenvoimakkuus asetetaan Toistetaan nyt -näkymässä tai Toisto-valikossa. Nollaa palauttaa sen tasolle, jolle se masteroitiin."
+            "value": "Kappaleen oma äänenvoimakkuus asetetaan Toistetaan nyt -näkymässä tai Toisto-valikossa ja albumin sen omassa valikossa. Nollaa palauttaa tason, jolle musiikki masteroitiin."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le volume propre d'un morceau se règle depuis En cours de lecture ou le menu Lecture. Réinitialiser le ramène au niveau de son mastering."
+            "value": "Le volume propre d’un morceau se règle depuis En cours de lecture ou le menu Lecture, et celui d’un album depuis son menu. Réinitialiser le ramène au niveau du mastering."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Volume lagu diatur dari Sedang Diputar atau menu Pemutaran. Atur Ulang mengembalikannya ke level master aslinya."
+            "value": "Volume lagu diatur dari Sedang Diputar atau menu Pemutaran, dan volume album dari menunya. Atur Ulang mengembalikannya ke level master aslinya."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eigin hljóðstyrkur lags er stilltur í Í spilun eða í valmyndinni Spilun. Endurstilla færir það aftur á styrkinn sem það var masterað á."
+            "value": "Eigin hljóðstyrkur lags er stilltur í Í spilun eða í valmyndinni Spilun, og plötu í valmynd hennar. Endurstilla færir hann aftur á styrkinn sem tónlistin var masteruð á."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il volume proprio di un brano si imposta da In riproduzione o dal menu Riproduzione. Ripristina lo riporta al livello del suo mastering."
+            "value": "Il volume proprio di un brano si imposta da In riproduzione o dal menu Riproduzione, quello di un album dal suo menu. Ripristina lo riporta al livello del mastering."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "曲ごとの音量は「再生中」画面または「再生」メニューで設定します。リセットすると、マスタリング時のレベルに戻ります。"
+            "value": "曲ごとの音量は「再生中」画面または「再生」メニューで、アルバムの音量はアルバムのメニューで設定します。リセットすると、マスタリング時のレベルに戻ります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "곡 고유의 음량은 재생 중 화면이나 재생 메뉴에서 설정합니다. 재설정하면 마스터링된 레벨로 돌아갑니다."
+            "value": "곡 고유의 음량은 재생 중 화면이나 재생 메뉴에서, 앨범의 음량은 앨범 메뉴에서 설정합니다. 재설정하면 마스터링된 레벨로 돌아갑니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "En sangs egen lydstyrke stilles inn fra Spilles nå eller Avspilling-menyen. Tilbakestill setter den tilbake til nivået den ble mastret på."
+            "value": "En sangs eget volum stilles inn fra Spilles nå eller Avspilling-menyen, og et albums fra menyen til albumet. Tilbakestill setter det tilbake til nivået musikken ble mastret på."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Własną głośność utworu ustawisz w widoku Teraz odtwarzane lub w menu Odtwarzanie. Resetuj przywraca poziom z masteringu."
+            "value": "Własną głośność utworu ustawisz w widoku Teraz odtwarzane lub w menu Odtwarzanie, a głośność albumu w jego menu. Resetuj przywraca poziom z masteringu."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O volume próprio de uma música é definido em Tocando agora ou no menu Reprodução. Redefinir volta ao nível em que ela foi masterizada."
+            "value": "O volume próprio de uma música é definido em Tocando agora ou no menu Reprodução, e o de um álbum no menu dele. Redefinir volta ao nível da masterização."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Собственная громкость песни задаётся в «Исполняется» или в меню «Воспроизведение». «Сбросить» возвращает её к уровню, заданному при мастеринге."
+            "value": "Собственная громкость песни задаётся в «Исполняется» или в меню «Воспроизведение», а громкость альбома — в его меню. «Сбросить» возвращает уровень, заданный при мастеринге."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "En låts egen volym ställs in från Spelas nu eller menyn Uppspelning. Återställ sätter tillbaka den till nivån den mastrades på."
+            "value": "En låts egen volym ställs in från Spelas nu eller menyn Uppspelning, och ett albums från dess meny. Återställ sätter tillbaka den till nivån musiken mastrades på."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ตั้งระดับเสียงเฉพาะของเพลงได้จากกำลังเล่นหรือเมนูการเล่น การรีเซ็ตจะคืนค่าไปยังระดับที่ตั้งไว้ตอนมาสเตอร์"
+            "value": "ตั้งระดับเสียงเฉพาะของเพลงได้จากกำลังเล่นหรือเมนูการเล่น และของอัลบั้มจากเมนูของอัลบั้ม การรีเซ็ตจะคืนค่าไปยังระดับที่ตั้งไว้ตอนมาสเตอร์"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parçanın kendi ses düzeyi Şu An Çalınan ekranından veya Çalma menüsünden ayarlanır. Sıfırlama, parçayı mastering sırasındaki düzeyine geri getirir."
+            "value": "Parçanın kendi ses düzeyi Şu An Çalınan ekranından veya Çalma menüsünden, albümünki ise kendi menüsünden ayarlanır. Sıfırlama, mastering sırasındaki düzeye geri getirir."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Âm lượng riêng của bài hát được đặt trong Đang phát hoặc menu Phát. Đặt lại sẽ đưa âm lượng về mức lúc bài hát được hoàn thiện."
+            "value": "Âm lượng riêng của bài hát được đặt trong Đang phát hoặc menu Phát, còn của album trong menu của album. Đặt lại sẽ đưa âm lượng về mức lúc nhạc được hoàn thiện."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "歌曲的独立音量可在“正在播放”或“播放”菜单中设置。重置会将其恢复到母带处理时的音量。"
+            "value": "歌曲的独立音量可在“正在播放”或“播放”菜单中设置，专辑的音量可在其菜单中设置。重置会将其恢复到母带处理时的音量。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "歌曲的獨立音量可在「正在播放」或「播放」選單中設定。重設會將其恢復到母帶處理時的音量。"
+            "value": "歌曲的獨立音量可在「正在播放」或「播放」選單中設定，專輯的音量可在其選單中設定。重設會將其恢復到母帶處理時的音量。"
           }
         }
       }
@@ -93197,6 +93197,266 @@
         }
       }
     },
+    "Album Volume": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مستوى صوت الألبوم"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albumlydstyrke"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albumlautstärke"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volumen del álbum"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albumin äänenvoimakkuus"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume de l’album"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume Album"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hljóðstyrkur plötu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume dell’album"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アルバムの音量"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앨범 음량"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albumvolum"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Głośność albumu"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume do álbum"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Громкость альбома"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albumvolym"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ระดับเสียงอัลบั้ม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albüm Sesi"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm lượng album"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "专辑音量"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "專輯音量"
+          }
+        }
+      }
+    },
+    "Album Volume…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مستوى صوت الألبوم…"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albumlydstyrke…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albumlautstärke …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volumen del álbum…"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albumin äänenvoimakkuus…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume de l’album…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume Album…"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hljóðstyrkur plötu…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume dell’album…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アルバムの音量…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앨범 음량…"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albumvolum…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Głośność albumu…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume do álbum…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Громкость альбома…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albumvolym…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ระดับเสียงอัลบั้ม…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albüm Sesi…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm lượng album…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "专辑音量…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "專輯音量…"
+          }
+        }
+      }
+    },
     "Album artwork": {
       "localizations": {
         "ar": {
@@ -93589,6 +93849,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "專輯方塊預覽"
+          }
+        }
+      }
+    },
+    "Album volume %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مستوى صوت الألبوم %@"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albumlydstyrke %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albumlautstärke %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volumen del álbum %@"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albumin äänenvoimakkuus: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume de l’album %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume album %@"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hljóðstyrkur plötu %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume dell’album %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アルバムの音量 %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앨범 음량 %@"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albumvolum %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Głośność albumu %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume do álbum %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Громкость альбома %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albumvolym %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ระดับเสียงอัลบั้ม %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albüm sesi: %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm lượng album %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "专辑音量 %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "專輯音量 %@"
           }
         }
       }
@@ -142729,6 +143119,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法讀取 %@ 上的音樂"
+          }
+        }
+      }
+    },
+    "Couldn’t save the volume of “%@”. The library database refused the change, so the album keeps its previous level. Try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر حفظ مستوى الصوت لـ“%@”. رفضت قاعدة بيانات المكتبة التغيير، لذا يحتفظ الألبوم بمستواه السابق. حاول مرة أخرى."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunne ikke gemme lydstyrken for »%@«. Bibliotekets database afviste ændringen, så albummet beholder sit tidligere niveau. Prøv igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Lautstärke von „%@“ konnte nicht gesichert werden. Die Mediathek-Datenbank hat die Änderung abgelehnt, daher behält das Album seine bisherige Lautstärke. Versuche es erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar el volumen de “%@”. La base de datos de la biblioteca rechazó el cambio, así que el álbum conserva su nivel anterior. Inténtalo de nuevo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albumin ”%@” äänenvoimakkuutta ei voitu tallentaa. Kirjastotietokanta hylkäsi muutoksen, joten albumi säilyttää aiemman tason. Yritä uudelleen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’enregistrer le volume de « %@ ». La base de données de la bibliothèque a refusé la modification ; l’album garde donc son niveau précédent. Réessayez."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat menyimpan volume “%@”. Basis data perpustakaan menolak perubahan, jadi album tetap pada tingkat sebelumnya. Coba lagi."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekki tókst að vista hljóðstyrk „%@“. Gagnagrunnur safnsins hafnaði breytingunni, svo platan heldur fyrri hljóðstyrk. Reyndu aftur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile salvare il volume di “%@”. Il database della libreria ha rifiutato la modifica, quindi l’album mantiene il livello precedente. Riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」の音量を保存できませんでした。ライブラリのデータベースが変更を拒否したため、アルバムは以前の音量のままです。もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@”의 음량을 저장하지 못했습니다. 보관함 데이터베이스가 변경을 거부해 앨범이 이전 음량을 유지합니다. 다시 시도하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunne ikke lagre volumet for «%@». Biblioteksdatabasen avviste endringen, så albumet beholder forrige nivå. Prøv igjen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się zapisać głośności albumu „%@”. Baza danych biblioteki odrzuciła zmianę, więc album zachowuje poprzedni poziom. Spróbuj ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível salvar o volume de “%@”. O banco de dados da biblioteca recusou a alteração, então o álbum mantém o nível anterior. Tente novamente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось сохранить громкость «%@». База данных медиатеки отклонила изменение, поэтому у альбома сохраняется прежний уровень. Повторите попытку."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volymen för ”%@” kunde inte sparas. Biblioteksdatabasen avvisade ändringen, så albumet behåller sin tidigare nivå. Försök igen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่สามารถบันทึกระดับเสียงของ “%@” ฐานข้อมูลคลังปฏิเสธการเปลี่ยนแปลง อัลบั้มจึงยังคงใช้ระดับเสียงเดิม ลองอีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” albümünün ses seviyesi kaydedilemedi. Arşiv veritabanı değişikliği reddetti, bu yüzden albüm önceki seviyesini koruyor. Tekrar deneyin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể lưu âm lượng của “%@”. Cơ sở dữ liệu thư viện đã từ chối thay đổi, nên album giữ mức âm lượng trước đó. Thử lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法保存“%@”的音量。资料库数据库拒绝了这项更改，因此这张专辑保持原来的音量。请再试一次。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法儲存「%@」的音量。資料庫拒絕了這項變更，因此這張專輯保持原來的音量。請再試一次。"
           }
         }
       }
@@ -303887,6 +304407,136 @@
         }
       }
     },
+    "Plays every song on this album louder or quieter, on top of each song’s own volume, on every Flaccy you sync with your Flaccy Server.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُشغّل كل أغاني هذا الألبوم بصوت أعلى أو أخفض، إضافةً إلى مستوى الصوت الخاص بكل أغنية، على كل جهاز Flaccy تزامنه مع Flaccy Server."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspiller alle sange på dette album højere eller lavere, oven i hver sangs egen lydstyrke, på hver Flaccy, du synkroniserer med din Flaccy Server."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielt alle Titel dieses Albums auf jedem Flaccy, das du mit deinem Flaccy Server synchronisierst, lauter oder leiser, zusätzlich zur eigenen Lautstärke jedes Titels."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reproduce todas las canciones de este álbum más altas o más bajas, además del volumen propio de cada canción, en cada Flaccy que sincronices con tu Flaccy Server."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toistaa kaikki tämän albumin kappaleet kovempaa tai hiljempaa kunkin kappaleen oman äänenvoimakkuuden lisäksi jokaisessa Flaccyssa, jonka synkronoit Flaccy Serverin kanssa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joue tous les morceaux de cet album plus fort ou moins fort, en plus du volume propre de chaque morceau, sur chaque Flaccy synchronisé avec votre Flaccy Server."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memutar semua lagu di album ini lebih keras atau lebih pelan, di atas volume tiap lagu, di setiap Flaccy yang Anda sinkronkan dengan Flaccy Server."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spilar öll lög á þessari plötu hærra eða lægra, ofan á eigin hljóðstyrk hvers lags, á hverju Flaccy sem þú samstillir við Flaccy Server."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riproduce tutti i brani di questo album più forte o più piano, oltre al volume proprio di ogni brano, su ogni Flaccy che sincronizzi con il tuo Flaccy Server."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server と同期しているすべての Flaccy で、このアルバムの全曲を大きく、または小さく再生します。曲ごとの音量に加えて適用されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server와 동기화하는 모든 Flaccy에서 이 앨범의 모든 곡을 더 크게 또는 더 작게 재생합니다. 곡마다 설정한 음량에 더해집니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiller av alle sangene på dette albumet høyere eller lavere, i tillegg til hver sangs eget volum, på hver Flaccy du synkroniserer med Flaccy Server."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odtwarza wszystkie utwory z tego albumu głośniej lub ciszej, niezależnie od własnej głośności każdego utworu, w każdym Flaccy synchronizowanym z Twoim Flaccy Server."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca todas as músicas deste álbum mais altas ou mais baixas, além do volume próprio de cada música, em todo Flaccy que você sincroniza com seu Flaccy Server."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Воспроизводит все песни этого альбома громче или тише, в дополнение к собственной громкости каждой песни, на каждом Flaccy, который вы синхронизируете с Flaccy Server."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spelar alla låtar på det här albumet högre eller lägre, utöver varje låts egen volym, på varje Flaccy du synkroniserar med din Flaccy Server."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เล่นทุกเพลงในอัลบั้มนี้ดังขึ้นหรือเบาลง เพิ่มจากระดับเสียงเฉพาะของแต่ละเพลง บน Flaccy ทุกเครื่องที่ซิงก์กับ Flaccy Server ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu albümdeki tüm parçaları, her parçanın kendi ses düzeyine ek olarak, Flaccy Server ile senkronize ettiğiniz her Flaccy’de daha yüksek veya daha düşük çalar."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát mọi bài hát trong album này to hơn hoặc nhỏ hơn, cộng thêm vào âm lượng riêng của từng bài, trên mọi Flaccy bạn đồng bộ với Flaccy Server."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在与你的 Flaccy Server 同步的每个 Flaccy 上，以更大或更小的音量播放这张专辑的所有歌曲，并叠加在每首歌曲自己的音量之上。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在與你的 Flaccy Server 同步的每個 Flaccy 上，以更大或更小的音量播放這張專輯的所有歌曲，並疊加在每首歌曲自己的音量之上。"
+          }
+        }
+      }
+    },
     "Plays from this line": {
       "localizations": {
         "ar": {
@@ -352584,132 +353234,132 @@
         }
       }
     },
-    "Set a song's own volume from Now Playing. Swipe one here to put it back.": {
+    "Set a song’s own volume from Now Playing, and an album’s from its menu. Swipe one here to put it back.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اضبط مستوى صوت كل أغنية من “قيد التشغيل”. مرّر إصبعك على أغنية هنا لإعادة ضبطها."
+            "value": "اضبط مستوى صوت الأغنية من “قيد التشغيل”، ومستوى صوت الألبوم من قائمته. مرّر إصبعك على عنصر هنا لإعادة ضبطه."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Angiv en sangs egen lydstyrke fra Afspilles nu. Svip en her for at nulstille den."
+            "value": "Angiv en sangs egen lydstyrke fra Afspilles nu og et albums fra dets menu. Svip en her for at nulstille den."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lege die Lautstärke eines Titels in „Aktuelle Wiedergabe“ fest. Wische hier über einen Titel, um seine Lautstärke zurückzusetzen."
+            "value": "Lege die Lautstärke eines Titels in „Aktuelle Wiedergabe“ fest und die eines Albums in dessen Menü. Wische hier über einen Eintrag, um seine Lautstärke zurückzusetzen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajusta el volumen de una canción desde Reproduciendo. Desliza una aquí para restablecerlo."
+            "value": "Ajusta el volumen de una canción desde Reproduciendo y el de un álbum desde su menú. Desliza uno aquí para restablecerlo."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aseta kappaleen oma äänenvoimakkuus Toistetaan nyt -näkymästä. Pyyhkäise yksi tästä palauttaaksesi sen."
+            "value": "Aseta kappaleen oma äänenvoimakkuus Toistetaan nyt -näkymästä ja albumin sen valikosta. Palauta äänenvoimakkuus pyyhkäisemällä riviä."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réglez le volume propre d'un morceau depuis En cours de lecture. Glissez-en un ici pour le rétablir."
+            "value": "Réglez le volume propre d’un morceau depuis En cours de lecture et celui d’un album depuis son menu. Glissez-en un ici pour le rétablir."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atur volume tiap lagu dari Sedang Diputar. Geser satu lagu di sini untuk mengembalikannya."
+            "value": "Atur volume lagu dari Sedang Diputar, dan volume album dari menunya. Geser salah satu di sini untuk mengembalikannya."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stilltu eigin hljóðstyrk lags í Í spilun. Strjúktu einu hér til að endurstilla það."
+            "value": "Stilltu eigin hljóðstyrk lags í Í spilun og plötu í valmynd hennar. Strjúktu línu hér til að endurstilla hana."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Imposta il volume di un brano da In riproduzione. Scorri qui su uno per ripristinarlo."
+            "value": "Imposta il volume di un brano da In riproduzione e quello di un album dal suo menu. Scorri qui su uno per ripristinarlo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "「再生中」から曲ごとの音量を設定できます。ここで曲をスワイプすると元に戻ります。"
+            "value": "曲の音量は「再生中」から、アルバムの音量はアルバムのメニューから設定できます。ここで項目をスワイプすると元に戻ります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "재생 중에서 곡마다 음량을 설정할 수 있습니다. 여기에서 곡을 스와이프하면 되돌릴 수 있습니다."
+            "value": "곡의 음량은 재생 중에서, 앨범의 음량은 앨범 메뉴에서 설정할 수 있습니다. 여기에서 항목을 스와이프하면 되돌릴 수 있습니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Still inn en sangs egne volum fra Spilles nå. Dra en her for å tilbakestille den."
+            "value": "Still inn en sangs eget volum fra Spilles nå og et albums fra menyen til albumet. Dra en her for å tilbakestille den."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ustaw głośność utworu na ekranie Teraz odtwarzane. Przesuń tu palcem jeden utwór, aby ją przywrócić."
+            "value": "Głośność utworu ustawisz na ekranie Teraz odtwarzane, a głośność albumu w jego menu. Przesuń tu palcem pozycję, aby ją przywrócić."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Defina o volume de uma música em Tocando agora. Deslize uma aqui para devolvê-la ao normal."
+            "value": "Defina o volume de uma música em Tocando agora e o de um álbum no menu dele. Deslize um item aqui para devolvê-lo ao normal."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Задайте громкость песни в «Исполняется». Смахните здесь песню, чтобы вернуть её к общей громкости."
+            "value": "Громкость песни задаётся в «Исполняется», а громкость альбома — в его меню. Смахните здесь строку, чтобы сбросить громкость."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ställ in en låts egna volym från Spelas nu. Svep en här för att återställa den."
+            "value": "Ställ in en låts egen volym från Spelas nu och ett albums från dess meny. Svep en här för att återställa den."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ตั้งระดับเสียงของเพลงจากหน้ากำลังเล่น ปัดเพลงที่นี่เพื่อคืนค่าเดิม"
+            "value": "ตั้งระดับเสียงของเพลงจากหน้ากำลังเล่น และของอัลบั้มจากเมนูของอัลบั้ม ปัดรายการที่นี่เพื่อคืนค่าเดิม"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir parçanın kendi ses düzeyini Şu An Çalınan'dan ayarlayın. Burada bir parçayı kaydırarak eski haline döndürün."
+            "value": "Bir parçanın ses düzeyini Şu An Çalınan’dan, bir albümünkini menüsünden ayarlayın. Burada bir satırı kaydırarak eski haline döndürün."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đặt âm lượng riêng cho một bài hát từ Đang phát. Vuốt một bài tại đây để khôi phục."
+            "value": "Đặt âm lượng riêng cho bài hát từ Đang phát và cho album từ menu của album. Vuốt một mục tại đây để khôi phục."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在“正在播放”中设置歌曲的专属音量。在此处左滑某首歌曲即可恢复。"
+            "value": "在“正在播放”中设置歌曲的专属音量，在专辑的菜单中设置专辑音量。在此处左滑某一项即可恢复。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在「正在播放」中設定歌曲的專屬音量。在此處左滑某首歌曲即可恢復。"
+            "value": "在「正在播放」中設定歌曲的專屬音量，在專輯的選單中設定專輯音量。在此處左滑某一項即可恢復。"
           }
         }
       }

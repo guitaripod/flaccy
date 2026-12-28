@@ -50,7 +50,9 @@ final class EqualizerEngine {
         var hasMix = false
         var isLoading = false
         var songKey: String?
+        var fileURL: URL?
         var ownTenths: Int
+        var albumTenths = 0
         var soundCheckTenths: Int
         let songGain: SongGainBox
 
@@ -61,9 +63,9 @@ final class EqualizerEngine {
             songGain = SongGainBox(tenths: SoundCheck.combined(songGain: tenths, soundCheck: soundCheck))
         }
 
-        /// Hands the tap the song's own volume and its Sound Check level together.
+        /// Hands the tap the song's own volume, its album's and its Sound Check level together.
         func publishLevel() {
-            songGain.write(SoundCheck.combined(songGain: ownTenths, soundCheck: soundCheckTenths))
+            songGain.write(SoundCheck.combined(songGain: ownTenths, albumGain: albumTenths, soundCheck: soundCheckTenths))
         }
     }
 
@@ -369,12 +371,16 @@ final class EqualizerEngine {
     }
 
     /// Called by the player for every item it builds, before or just after the
-    /// item starts, with the song's key, its own volume and its Sound Check
-    /// level, both in tenths of a decibel.
-    func attach(to item: AVPlayerItem, songKey: String?, songGain tenths: Int, soundCheck: Int = 0) {
+    /// item starts, with the song's key and file, its own volume, its album's
+    /// and its Sound Check level, all three in tenths of a decibel.
+    func attach(
+        to item: AVPlayerItem, songKey: String?, fileURL: URL? = nil, songGain tenths: Int, albumGain: Int = 0, soundCheck: Int = 0
+    ) {
         items.add(item)
         let attachment = attachment(for: item, songKey: songKey, tenths: tenths, soundCheck: soundCheck)
         attachment.songKey = songKey
+        attachment.fileURL = fileURL
+        attachment.albumTenths = albumGain
         attachment.ownTenths = tenths
         attachment.soundCheckTenths = soundCheck
         attachment.publishLevel()
@@ -387,6 +393,19 @@ final class EqualizerEngine {
         for item in items.allObjects {
             guard let attachment = attachments.object(forKey: item), attachment.songKey == songKey else { continue }
             attachment.ownTenths = tenths
+            attachment.publishLevel()
+            refresh(item)
+        }
+    }
+
+    /// Every item takes the volume `level(file)` answers for the album its song is on; an item it answers nil for keeps
+    /// the one it has. The playing one glides.
+    func setAlbumGain(_ level: (URL) -> Int?) {
+        for item in items.allObjects {
+            guard let attachment = attachments.object(forKey: item), let tenths = attachment.fileURL.flatMap(level),
+                  tenths != attachment.albumTenths
+            else { continue }
+            attachment.albumTenths = tenths
             attachment.publishLevel()
             refresh(item)
         }

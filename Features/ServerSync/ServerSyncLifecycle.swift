@@ -159,11 +159,12 @@ final class ServerSyncLifecycle {
 
     private func deliver(_ changes: ServerSyncChanges) {
         MidgarLog.info(
-            "A sync brought changes: playlists \(changes.playlists), loves \(changes.loves), song volumes \(changes.songGains), playheads \(changes.playheads), plays \(changes.listens)",
+            "A sync brought changes: playlists \(changes.playlists), loves \(changes.loves), song volumes \(changes.songGains), album volumes \(changes.albumGains), playheads \(changes.playheads), plays \(changes.listens)",
             category: .sync
         )
         if changes.loves { LovedTracksService.shared.reloadFromDatabase() }
         if changes.songGains { SongVolumeStore.shared.reload() }
+        if changes.albumGains { AlbumVolumeStore.shared.reload() }
         if changes.songTimes { SongTimesStore.shared.reload() }
         if !changes.editedTrackIDs.isEmpty || changes.albumDetails {
             MidgarLog.info(

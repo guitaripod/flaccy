@@ -40,7 +40,7 @@ enum AlbumContextMenu {
             guard let host else { return }
             TrackInfoViewController.present(tracks: album.tracks, album: album, from: host)
         }
-        let shareMenu = UIMenu(options: .displayInline, children: [getInfo, editArtwork, shareAlbum])
+        let shareMenu = UIMenu(options: .displayInline, children: [getInfo, editArtwork, volumeAction(for: album, in: host), shareAlbum])
         let localTracks = album.tracks.filter { $0.remoteSong == nil }
         let deleteAlbum = UIAction(title: String(localized: "Delete from Library"), image: UIImage(systemName: "trash"), attributes: .destructive) { [weak host] _ in
             guard let host else { return }
@@ -66,5 +66,16 @@ enum AlbumContextMenu {
         sections.append(shareMenu)
         if !localTracks.isEmpty { sections.append(UIMenu(options: .displayInline, children: [deleteAlbum])) }
         return UIMenu(children: sections)
+    }
+
+    /// Opens the album's own volume, showing the level beneath the title when it has one.
+    static func volumeAction(for album: Album, in host: UIViewController) -> UIAction {
+        let action = UIAction(title: SongVolumeCopy.albumMenuTitle, image: UIImage(systemName: "speaker.wave.2")) { [weak host] _ in
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            host?.present(SongVolumeViewController.makePresented(for: album), animated: true)
+        }
+        let level = AlbumVolumeStore.shared.level(for: album)
+        if level != 0 { action.subtitle = SongVolumeCopy.level(level) }
+        return action
     }
 }

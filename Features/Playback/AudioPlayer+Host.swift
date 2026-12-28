@@ -23,8 +23,8 @@ extension AudioPlayer: PlaybackEngineHost {
     func attachEqualizer(to item: AVPlayerItem, for track: Track) {
         let store = SongVolumeStore.shared
         EqualizerEngine.shared.attach(
-            to: item, songKey: store.key(for: track), songGain: store.level(for: track),
-            soundCheck: SoundCheckStore.shared.tenths(for: track)
+            to: item, songKey: store.key(for: track), fileURL: track.fileURL, songGain: store.level(for: track),
+            albumGain: AlbumVolumeStore.shared.level(for: track), soundCheck: SoundCheckStore.shared.tenths(for: track)
         )
     }
 

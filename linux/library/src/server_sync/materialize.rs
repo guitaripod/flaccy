@@ -21,8 +21,8 @@ const LYRICS_PREFIX: &str = "lyr/";
 const SONG_GAIN_PREFIX: &str = "gain/";
 const PLAYHEAD_PREFIX: &str = flaccy_shared::playlist_playhead::SCALAR_PREFIX;
 use flaccy_shared::library_edit_sync::{
-    AlbumDetailsDocument, SmartPlaylistDocument, SongEditDocument, ALBUM_COVER_PREFIX, ALBUM_DETAILS_PREFIX, SMART_PLAYLIST_PREFIX,
-    SONG_EDIT_PREFIX,
+    AlbumDetailsDocument, AlbumGainDocument, SmartPlaylistDocument, SongEditDocument, ALBUM_COVER_PREFIX, ALBUM_DETAILS_PREFIX,
+    ALBUM_GAIN_PREFIX, SMART_PLAYLIST_PREFIX, SONG_EDIT_PREFIX,
 };
 
 /// A scalar whose visible value was recomputed; `None` means it is deleted.
@@ -102,6 +102,19 @@ pub(crate) fn refresh(
             };
             if let Some(times) = times {
                 write_song_times(conn, song_key, times)?;
+            }
+            continue;
+        }
+        if let Some(album_key) = key.strip_prefix(ALBUM_GAIN_PREFIX) {
+            match &value {
+                None => {
+                    crate::db::clear_album_gain(conn, album_key)?;
+                }
+                Some(value) => {
+                    if let Some(document) = AlbumGainDocument::from_json(value) {
+                        crate::db::write_album_gain(conn, album_key, &document)?;
+                    }
+                }
             }
             continue;
         }
@@ -325,7 +338,7 @@ pub(crate) fn caller(conn: &Connection) -> Result<Option<Caller>> {
 
 /// Which version of the matching below last ran: an update that matches synced
 /// changes to songs differently raises it, so they are matched over once.
-const MATCHING_VERSION: u32 = 2;
+const MATCHING_VERSION: u32 = 3;
 
 /// What the library held when synced changes were last matched to its songs.
 fn tracks_signature(conn: &Connection) -> Result<String> {
@@ -343,7 +356,7 @@ fn base_ids(conn: &Connection, kind: &str) -> Result<Vec<String>> {
     Ok(rows.collect::<std::result::Result<_, _>>()?)
 }
 
-/// Call after a library scan. Re-resolves every synced playlist against the library as it now is, so an entry hidden for want of its file appears when the file does, and reapplies synced lyrics offsets, Get Info edits, album details and chosen covers to lyrics and songs that arrived since. Does nothing while the library is unchanged.
+/// Call after a library scan. Re-resolves every synced playlist against the library as it now is, so an entry hidden for want of its file appears when the file does, and reapplies synced lyrics offsets, Get Info edits, album details, album volumes and chosen covers to lyrics and songs that arrived since. Does nothing while the library is unchanged.
 pub fn resolve_ghosts(db: &Db) -> Result<Dirty> {
     let conn = db.connection();
     let Some(caller) = caller(conn)? else {
@@ -365,6 +378,7 @@ pub fn resolve_ghosts(db: &Db) -> Result<Dirty> {
                         || key.starts_with(SONG_EDIT_PREFIX)
                         || key.starts_with(ALBUM_DETAILS_PREFIX)
                         || key.starts_with(ALBUM_COVER_PREFIX)
+                        || key.starts_with(ALBUM_GAIN_PREFIX)
                 }),
         );
         refresh(conn, &mut dirty, &caller)?;

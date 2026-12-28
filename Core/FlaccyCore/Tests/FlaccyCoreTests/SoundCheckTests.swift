@@ -100,6 +100,12 @@ final class SoundCheckTests: XCTestCase {
         XCTAssertEqual(SoundCheck.combined(songGain: -100, soundCheck: -60), -120)
     }
 
+    func testAnAlbumsVolumeAddsToTheSongsAndToSoundCheck() {
+        XCTAssertEqual(SoundCheck.combined(songGain: 30, albumGain: -20, soundCheck: -50), -40)
+        XCTAssertEqual(SoundCheck.combined(songGain: 80, albumGain: 80, soundCheck: 0), 120)
+        XCTAssertEqual(SoundCheck.combined(songGain: 80, albumGain: 80, soundCheck: -100), 60)
+    }
+
     func testLoudnessReadsWithATrueMinus() {
         let english = Locale(identifier: "en_US")
         XCTAssertEqual(SoundCheck.label(lufs: -9.84, locale: english), "\u{2212}9.8 LUFS")

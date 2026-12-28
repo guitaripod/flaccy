@@ -58,10 +58,18 @@ impl EqConfig {
 #[derive(Default)]
 struct SongLevels {
     levels: HashMap<String, i32>,
+    /// The level of the album a song is on, by the song's file, for the albums that have one.
+    album_levels: HashMap<String, i32>,
     sound_check: HashMap<String, i32>,
     sound_check_on: bool,
-    heard: Option<String>,
-    handed_over: VecDeque<String>,
+    heard: Option<SongHeard>,
+    handed_over: VecDeque<SongHeard>,
+}
+
+/// What a playing song's levels are found by: its song key, and the file it plays from.
+struct SongHeard {
+    key: String,
+    rel_path: String,
 }
 
 struct AnalysisSlot {
@@ -149,10 +157,41 @@ impl EqShared {
             } else {
                 slot.levels.insert(key.clone(), tenths);
             }
-            if slot.heard.as_deref() == Some(key.as_str()) {
+            if slot.heard.as_ref().is_some_and(|song| song.key == key) {
                 slot.refresh_heard(&self.level_heard);
             }
         }
+    }
+
+    /// Replaces the level of every song whose album has a volume of its own, by
+    /// file; the song being heard glides to its new level at once.
+    pub fn set_album_levels(&self, levels: HashMap<String, i32>) {
+        if let Ok(mut slot) = self.song_levels.lock() {
+            slot.album_levels = levels;
+            slot.refresh_heard(&self.level_heard);
+        }
+    }
+
+    /// One album's volume changed, for the files of its songs.
+    pub fn set_album_level<'a>(&self, rel_paths: impl Iterator<Item = &'a str>, tenths: i32) {
+        if let Ok(mut slot) = self.song_levels.lock() {
+            for rel_path in rel_paths {
+                if tenths == 0 {
+                    slot.album_levels.remove(rel_path);
+                } else {
+                    slot.album_levels.insert(rel_path.to_owned(), tenths);
+                }
+            }
+            slot.refresh_heard(&self.level_heard);
+        }
+    }
+
+    /// The volume of the album the song at `rel_path` is on.
+    pub fn album_level(&self, rel_path: &str) -> i32 {
+        self.song_levels
+            .lock()
+            .map(|slot| slot.album_levels.get(rel_path).copied().unwrap_or(0))
+            .unwrap_or(0)
     }
 
     /// Turns Sound Check on or off with every measured song's level, by song
@@ -170,7 +209,7 @@ impl EqShared {
         let key = song_key_of(title, artist);
         if let Ok(mut slot) = self.song_levels.lock() {
             slot.sound_check.insert(key.clone(), tenths);
-            if slot.heard.as_deref() == Some(key.as_str()) {
+            if slot.heard.as_ref().is_some_and(|song| song.key == key) {
                 slot.refresh_heard(&self.level_heard);
             }
         }
@@ -178,10 +217,10 @@ impl EqShared {
 
     /// Called whenever playbin is given a song's URI, before it is: from that
     /// song's stream start on, its own volume is the one in force.
-    pub fn hand_over(&self, title: &str, artist: &str) {
-        let key = song_key_of(title, artist);
+    pub fn hand_over(&self, title: &str, artist: &str, rel_path: &str) {
+        let song = SongHeard { key: song_key_of(title, artist), rel_path: rel_path.to_owned() };
         if let Ok(mut slot) = self.song_levels.lock() {
-            slot.handed_over.push_back(key);
+            slot.handed_over.push_back(song);
         }
     }
 
@@ -192,12 +231,12 @@ impl EqShared {
         }
     }
 
-    /// The level a song would play at now, own volume and Sound Check together.
-    pub fn level_for(&self, title: &str, artist: &str) -> i32 {
-        let key = song_key_of(title, artist);
+    /// The level a song would play at now, own volume, its album's and Sound Check together.
+    pub fn level_for(&self, title: &str, artist: &str, rel_path: &str) -> i32 {
+        let song = SongHeard { key: song_key_of(title, artist), rel_path: rel_path.to_owned() };
         self.song_levels
             .lock()
-            .map(|slot| slot.level_of(Some(&key)))
+            .map(|slot| slot.level_of(Some(&song)))
             .unwrap_or(0)
     }
 
@@ -210,9 +249,9 @@ impl EqShared {
     /// its level, or `None` when no song was handed over since the last start.
     fn begin_song(&self) -> Option<i32> {
         let mut slot = self.song_levels.lock().ok()?;
-        let key = slot.handed_over.pop_front()?;
-        let level = slot.level_of(Some(&key));
-        slot.heard = Some(key);
+        let song = slot.handed_over.pop_front()?;
+        let level = slot.level_of(Some(&song));
+        slot.heard = Some(song);
         self.level_heard.store(level, Ordering::Relaxed);
         Some(level)
     }
@@ -317,22 +356,23 @@ impl EqShared {
 }
 
 impl SongLevels {
-    /// The level a song plays at: its own volume, plus its Sound Check level while Sound Check is on.
-    fn level_of(&self, key: Option<&str>) -> i32 {
-        let Some(key) = key else {
+    /// The level a song plays at: its own volume and its album's, plus its Sound Check level while Sound Check is on.
+    fn level_of(&self, song: Option<&SongHeard>) -> i32 {
+        let Some(SongHeard { key, rel_path }) = song else {
             return 0;
         };
         let own = self.levels.get(key).copied().unwrap_or(0);
+        let album = self.album_levels.get(rel_path).copied().unwrap_or(0);
         let normalized = if self.sound_check_on {
             self.sound_check.get(key).copied().unwrap_or(0)
         } else {
             0
         };
-        sound_check::combined(own, normalized)
+        sound_check::combined(own, album, normalized)
     }
 
     fn refresh_heard(&self, heard: &AtomicI32) {
-        heard.store(self.level_of(self.heard.as_deref()), Ordering::Relaxed);
+        heard.store(self.level_of(self.heard.as_ref()), Ordering::Relaxed);
     }
 }
 

@@ -108,13 +108,16 @@ extension NowPlayingViewController {
     func presentSongVolume() {
         guard let track = AudioPlayer.shared.currentTrack else { return }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        present(SongVolumeViewController.makePresented(for: track), animated: true)
+        present(
+            SongVolumeViewController.makePresented(for: track, startsOnAlbum: SongVolumeSubject.startsOnAlbum(for: track)), animated: true
+        )
     }
 
     func updateSongVolumeBadge() {
-        let level = AudioPlayer.shared.currentTrack.map { SongVolumeStore.shared.level(for: $0) } ?? 0
-        songVolumeBadge.setText(SongVolumeCopy.level(level), accessibilityLabel: SongVolumeCopy.accessibilityLevel(level))
-        songVolumeBadge.isHidden = level == 0
+        let track = AudioPlayer.shared.currentTrack
+        let words = track.map(SongVolumeSubject.description(for:)) ?? ""
+        songVolumeBadge.setText(SongVolumeCopy.level(track.map(SongVolumeSubject.total(for:)) ?? 0), accessibilityLabel: words)
+        songVolumeBadge.isHidden = words.isEmpty
         placeBadgeStrip()
     }
 

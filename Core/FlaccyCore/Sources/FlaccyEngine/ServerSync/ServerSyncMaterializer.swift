@@ -7,7 +7,7 @@ enum SyncMaterializer {
 
     static let lyricsPrefix = "lyr/"
     static let songGainPrefix = "gain/"
-    private static let matchingVersion = 2
+    private static let matchingVersion = 3
 
     static func caller(_ db: Database) throws -> CoreCaller? {
         try SyncMeta.link(db).map { CoreCaller(user: $0.user, role: .member, device: $0.device) }
@@ -73,6 +73,15 @@ enum SyncMaterializer {
                 if let document = value.flatMap(AlbumDetailsDocument.init(json:)), try DatabaseManager.applySyncedAlbumDetails(document, in: db) {
                     outcome.changes.albumDetails = true
                 }
+                continue
+            }
+            if key.hasPrefix(AlbumGainDocument.scalarPrefix) {
+                let albumKey = String(key.dropFirst(AlbumGainDocument.scalarPrefix.count))
+                let document = value.flatMap(AlbumGainDocument.init(json:))
+                if visible == nil || (value != nil && document == nil) { continue }
+                let changed = try document.map { try AlbumGainTable.write(db, albumKey: albumKey, document: $0) }
+                    ?? AlbumGainTable.clear(db, albumKey: albumKey)
+                if changed { outcome.changes.albumGains = true }
                 continue
             }
             if key.hasPrefix(AlbumCoverDocument.scalarPrefix) {
@@ -163,7 +172,7 @@ enum SyncMaterializer {
         dirty.playlists.formUnion(try String.fetchAll(db, sql: "SELECT syncId FROM playlists WHERE syncId IS NOT NULL"))
         dirty.scalars.formUnion(try SyncBase.ids(db, kind: SyncBase.scalar).filter { key in
             key.hasPrefix(lyricsPrefix) || key.hasPrefix(SongEditDocument.scalarPrefix) || key.hasPrefix(AlbumDetailsDocument.scalarPrefix)
-                || key.hasPrefix(AlbumCoverDocument.scalarPrefix)
+                || key.hasPrefix(AlbumCoverDocument.scalarPrefix) || key.hasPrefix(AlbumGainDocument.scalarPrefix)
         })
         let outcome = try refresh(db, dirty: dirty, caller: caller)
         try SyncMeta.set(db, SyncMeta.tracksSignature, signature)

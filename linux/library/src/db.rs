@@ -87,6 +87,9 @@ const FORGET_ADOPTED_COVERS_SQL: &str = "
           AND own.coverArtData = credited.coverArtData
     )";
 
+mod album_gains;
+pub(crate) use album_gains::{clear_album_gain, read_album_gains, write_album_gain};
+pub use album_gains::album_gain_key;
 pub mod discover;
 mod library_edit_sync;
 pub(crate) use library_edit_sync::{
@@ -830,6 +833,12 @@ impl Db {
             );
             CREATE TABLE IF NOT EXISTS songGains (
                 songKey TEXT PRIMARY KEY,
+                tenths INTEGER NOT NULL
+            ) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS albumGains (
+                albumKey TEXT PRIMARY KEY,
+                title TEXT NOT NULL,
+                artist TEXT NOT NULL,
                 tenths INTEGER NOT NULL
             ) WITHOUT ROWID;
             CREATE TABLE IF NOT EXISTS songTimes (

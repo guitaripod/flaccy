@@ -25,9 +25,9 @@ public enum SoundCheck {
         return SongGain.clamped(Int((decibels * 10).rounded()))
     }
 
-    /// The level a song plays at: its own volume and its Sound Check level together.
-    public static func combined(songGain: Int, soundCheck: Int) -> Int {
-        SongGain.clamped(songGain + soundCheck)
+    /// The level a song plays at: its own volume, its album's and its Sound Check level together.
+    public static func combined(songGain: Int, albumGain: Int = 0, soundCheck: Int) -> Int {
+        SongGain.clamped(songGain + albumGain + soundCheck)
     }
 
     /// A measured loudness as people read it, "−9.8 LUFS", with the locale's

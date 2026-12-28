@@ -160,6 +160,55 @@ final class LibraryEditSyncTests: XCTestCase {
         XCTAssertEqual(year, "1968")
     }
 
+    /// Pinned in `linux/library/src/db/album_gains.rs` as well, so both clients file an album's volume under one key.
+    func testAnAlbumsVolumeKeyIsTheOneTheLinuxClientMakes() throws {
+        let key = try ServerSongIdentity.albumGainKey(title: "Bookends", artist: "Simon & Garfunkel")
+        XCTAssertEqual(key, "ea89fc5c2327cd316cb87feec622a6f8")
+        XCTAssertEqual(key, try ServerSongIdentity.albumGainKey(title: "bookends", artist: "Simon & Garfunkel feat. Somebody"))
+        XCTAssertNotEqual(key, try ServerSongIdentity.albumGainKey(title: "Bookends (Remastered)", artist: "Simon & Garfunkel"))
+    }
+
+    func testAnAlbumsVolumeReachesEveryDeviceBeforeAndAfterLinkingAndClearingItDoesToo() async throws {
+        let server = FakeFlaccyServer()
+        let author = try makeDevice(server)
+        let reader = try makeDevice(server)
+        server.newCode("SECOND")
+        try author.database.setAlbumGain(title: "Early", artist: "Artist", tenths: 15)
+        _ = try await author.connect()
+        assertUpToDate(await author.settle())
+        XCTAssertEqual(try author.database.setAlbumGain(title: "Album", artist: "Artist", tenths: -400), -120)
+        assertUpToDate(await author.settle())
+        _ = try await reader.connect(code: "SECOND")
+        assertUpToDate(await reader.settle())
+        let key = try ServerSongIdentity.albumGainKey(title: "Album", artist: "Artist")
+        let early = try ServerSongIdentity.albumGainKey(title: "Early", artist: "Artist")
+        XCTAssertEqual(try reader.database.albumGains(), [key: -120, early: 15])
+
+        try reader.database.setAlbumGain(title: "album", artist: "Artist feat. Somebody", tenths: 0)
+        assertUpToDate(await reader.settle())
+        assertUpToDate(await author.settle())
+        XCTAssertEqual(try author.database.albumGains(), [early: 15])
+    }
+
+    /// A version that did not know album volumes kept them among its synced values; the next one reads them from there.
+    func testAnAlbumsVolumePulledByAnOlderVersionIsFoundAfterTheUpdate() async throws {
+        let server = FakeFlaccyServer()
+        let author = try makeDevice(server)
+        let reader = try makeDevice(server)
+        server.newCode("SECOND")
+        try author.database.setAlbumGain(title: "Album", artist: "Artist", tenths: 25)
+        _ = try await author.connect()
+        assertUpToDate(await author.settle())
+        _ = try await reader.connect(code: "SECOND")
+        assertUpToDate(await reader.settle())
+        try await reader.database.dbQueue.write { db in
+            try db.execute(sql: "DELETE FROM albumGains")
+            try db.execute(sql: "UPDATE sync_meta SET value = '2/' || substr(value, 3) WHERE key = 'tracks_signature'")
+            _ = try SyncMaterializer.resolveGhosts(db)
+        }
+        XCTAssertEqual(Array(try reader.database.albumGains().values), [25])
+    }
+
     func testSmartPlaylistsFollowAcrossDevicesAndADeleteRemovesThemEverywhere() async throws {
         let server = FakeFlaccyServer()
         let author = try makeDevice(server)

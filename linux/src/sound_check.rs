@@ -515,25 +515,25 @@ pub fn drill(core: &Rc<AppCore>) {
             .insert(track.rel_path.clone(), measurement);
 
         let was_on = is_enabled(&core);
-        let own = core.song_gain(&track);
+        let own = flaccy_shared::equalizer::sound_check::combined(core.song_gain(&track), core.album_gain_of(&track), 0);
         let shared = core.eq.shared();
         set_enabled(&core, false);
         check(
             &failures,
-            shared.level_for(&track.title, &track.artist) == own,
-            &format!("with Sound Check off the song runs its own volume ({own})"),
+            shared.level_for(&track.title, &track.artist, &track.rel_path) == own,
+            &format!("with Sound Check off the song runs its own volume and its album's ({own})"),
         );
         set_enabled(&core, true);
-        let combined = flaccy_shared::equalizer::sound_check::combined(own, measurement.tenths());
+        let combined = flaccy_shared::equalizer::sound_check::combined(own, 0, measurement.tenths());
         check(
             &failures,
-            shared.level_for(&track.title, &track.artist) == combined && tenths_for(&core, &track) == measurement.tenths(),
+            shared.level_for(&track.title, &track.artist, &track.rel_path) == combined && tenths_for(&core, &track) == measurement.tenths(),
             &format!("turning Sound Check on moves the song to {combined}"),
         );
         set_enabled(&core, false);
         check(
             &failures,
-            shared.level_for(&track.title, &track.artist) == own,
+            shared.level_for(&track.title, &track.artist, &track.rel_path) == own,
             "turning it off takes the level away",
         );
         set_enabled(&core, was_on);

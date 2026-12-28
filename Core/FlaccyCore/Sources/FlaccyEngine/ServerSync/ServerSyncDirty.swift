@@ -45,6 +45,7 @@ public struct ServerSyncChanges: Sendable, Equatable {
     public var loves = false
     public var lyricsOffsets = false
     public var songGains = false
+    public var albumGains = false
     public var playheads = false
     public var listens = 0
     public var scalarKeys: Set<String> = []
@@ -63,7 +64,7 @@ public struct ServerSyncChanges: Sendable, Equatable {
     public init() {}
 
     public var isEmpty: Bool {
-        !playlists && !loves && !lyricsOffsets && !songGains && !playheads && listens == 0 && scalarKeys.isEmpty
+        !playlists && !loves && !lyricsOffsets && !songGains && !albumGains && !playheads && listens == 0 && scalarKeys.isEmpty
             && editedTrackIDs.isEmpty && !albumDetails && !smartPlaylists && !songTimes
             && albumCovers.isEmpty && playlistCovers.isEmpty
     }
@@ -73,6 +74,7 @@ public struct ServerSyncChanges: Sendable, Equatable {
         loves = loves || other.loves
         lyricsOffsets = lyricsOffsets || other.lyricsOffsets
         songGains = songGains || other.songGains
+        albumGains = albumGains || other.albumGains
         playheads = playheads || other.playheads
         listens += other.listens
         scalarKeys.formUnion(other.scalarKeys)

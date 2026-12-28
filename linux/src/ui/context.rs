@@ -108,6 +108,7 @@ pub fn album_menu(key: &str, downloads: Option<DownloadStep>) -> gio::Menu {
     extra_section.append_item(&item("Copy Link", "win.album-songlink", key));
     extra_section.append_item(&item("Get Info", "win.album-info", key));
     extra_section.append_item(&item("Edit Artwork…", "win.album-artwork", key));
+    extra_section.append_item(&item("Album Volume…", "win.album-volume", key));
     extra_section.append_item(&item("Enrich Metadata", "win.album-enrich", key));
     if let Some(step) = downloads {
         let (label, action) = download_entry(step, "win.album");

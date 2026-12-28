@@ -257,7 +257,9 @@ impl Service {
             let mut pending = self.pending.borrow_mut();
             pending.library |= !dirty.loves.is_empty();
             pending.playlists |= !dirty.playlists.is_empty();
-            pending.song_gains |= dirty.scalars.iter().any(|key| key.starts_with(SONG_GAIN_PREFIX));
+            pending.song_gains |= dirty.scalars.iter().any(|key| {
+                key.starts_with(SONG_GAIN_PREFIX) || key.starts_with(flaccy_shared::library_edit_sync::ALBUM_GAIN_PREFIX)
+            });
             pending.song_times |= dirty
                 .scalars
                 .iter()

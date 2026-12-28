@@ -144,6 +144,40 @@ public struct AlbumDetailsDocument: Equatable, Sendable {
     }
 }
 
+/// An album's own volume, under `pref/albumgain/<key>` where the key is the album's as `ServerSongIdentity.albumGainKey`
+/// works it out. The document names the album, because a key cannot be read back. A cleared scalar is 0 dB. Every Flaccy
+/// Server release accepts it, since `pref/` takes any object.
+public struct AlbumGainDocument: Equatable, Sendable {
+
+    public static let scalarPrefix = "pref/albumgain/"
+
+    public var title: String
+    public var artist: String
+    /// How far the album's songs are raised or lowered, in tenths of a decibel.
+    public var tenths: Int
+
+    public init(title: String, artist: String, tenths: Int) {
+        self.title = title
+        self.artist = artist
+        self.tenths = SongGain.clamped(tenths)
+    }
+
+    public static func scalarKey(albumKey: String) -> String {
+        scalarPrefix + albumKey
+    }
+
+    public var json: ServerJSON {
+        .object(["v": .int(1), "title": .string(title), "artist": .string(artist), "tenths": .int(Int64(tenths))])
+    }
+
+    public init?(json: ServerJSON) {
+        guard let title = json["title"]?.string, !title.isEmpty, let artist = json["artist"]?.string,
+              let tenths = json["tenths"]?.int
+        else { return nil }
+        self.init(title: title, artist: artist, tenths: SongGain.fromServer(tenths))
+    }
+}
+
 /// An album title and artist a cover is asked for by.
 public struct AlbumCoverName: Hashable, Comparable, Sendable {
 

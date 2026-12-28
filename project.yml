@@ -424,9 +424,11 @@ targets:
           - SmartPlaylists/SmartPlaylistCopy.swift
           - SmartPlaylists/SmartPlaylistLibrary.swift
           - SongTimes/SongTimesStore.swift
+          - SongVolume/AlbumVolumeStore.swift
           - SongVolume/SongVolumeCopy.swift
           - SongVolume/SongVolumeEditSession.swift
           - SongVolume/SongVolumeStore.swift
+          - SongVolume/SongVolumeSubject.swift
           - Sound/SignalPathSummary.swift
           - SoundCheck/SoundCheckCopy.swift
           - SoundCheck/SoundCheckFile.swift

@@ -36,6 +36,16 @@ final class LibraryEditDocumentsTests: XCTestCase {
         XCTAssertNil(SongEditDocument(json: .string("text")))
     }
 
+    func testAnAlbumsVolumeNamesItsAlbumAndStaysInsideWhatTheControlsOffer() throws {
+        let document = AlbumGainDocument(title: "Album", artist: "Artist", tenths: -35)
+        XCTAssertEqual(AlbumGainDocument.scalarKey(albumKey: "abc"), "pref/albumgain/abc")
+        XCTAssertEqual(AlbumGainDocument(json: try roundTrip(document.json)), document)
+        let loud: ServerJSON = .object(["title": .string("Album"), "artist": .string("Artist"), "tenths": .int(900)])
+        XCTAssertEqual(AlbumGainDocument(json: loud)?.tenths, 120)
+        XCTAssertNil(AlbumGainDocument(json: .object(["title": .string("Album"), "artist": .string("Artist")])))
+        XCTAssertNil(AlbumGainDocument(json: .object(["artist": .string("Artist"), "tenths": .int(5)])))
+    }
+
     func testAlbumDetailsNameTheirAlbumAndCarryAClearedDetail() throws {
         let document = AlbumDetailsDocument(title: "Album", artist: "Artist", year: "1999", genre: nil)
         XCTAssertEqual(document.json["genre"], .null)
