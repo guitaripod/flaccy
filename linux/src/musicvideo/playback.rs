@@ -129,6 +129,7 @@ impl VideoStage {
             "buffer-duration",
             (BUFFER_DURATION_SECONDS * gst::ClockTime::SECOND.nseconds()) as i64,
         );
+        name_containers_up_front(&pipeline);
 
         let stage = Rc::new(Self {
             pipeline,
@@ -526,6 +527,44 @@ impl VideoStage {
     }
 }
 
+/// Tells GStreamer which container a stream comes in, so it never looks for one
+/// itself. Guessing reads the last bytes of the file twice in a row, and the
+/// spool that keeps a stream on disk can lose the second read: it is already
+/// going back to the start, leaves the request unasked and waits for the
+/// download to arrive there. The picture then stands at "Buffering… 0%" until
+/// the whole video is down, which takes minutes at the speed YouTube sends it.
+fn name_containers_up_front(pipeline: &gst::Element) {
+    let Some(bin) = pipeline.downcast_ref::<gst::Bin>() else {
+        return;
+    };
+    bin.connect_deep_element_added(|pipeline, parent, element| {
+        let made_by = |object: &gst::Element| object.factory().map(|factory| factory.name());
+        let guesses = made_by(element).is_some_and(|name| name == "typefind")
+            && made_by(parent.upcast_ref()).is_some_and(|name| name == "parsebin");
+        if !guesses {
+            return;
+        }
+        if let Some(caps) = container_caps(&pipeline.property::<Option<String>>("uri").unwrap_or_default()) {
+            element.set_property("force-caps", &caps);
+        }
+    });
+}
+
+/// What a stream's address says it is wrapped in; `None` for a file on disk,
+/// which has no download to wait for, and for an address that doesn't say.
+fn container_caps(url: &str) -> Option<gst::Caps> {
+    if is_local(url) {
+        return None;
+    }
+    let (_, query) = url.split_once('?')?;
+    let kind = query.split('&').find_map(|pair| pair.strip_prefix("mime="))?;
+    match kind.to_ascii_lowercase().replace("%2f", "/").as_str() {
+        "video/mp4" => Some(gst::Caps::new_empty_simple("video/quicktime")),
+        "video/webm" => Some(gst::Caps::new_empty_simple("video/webm")),
+        _ => None,
+    }
+}
+
 impl VideoStage {
     /// Notes once per video what the decoder handed over and what reached
     /// GTK. GL or DMA-BUF memory end to end means the frames never left the
@@ -680,6 +719,105 @@ mod tests {
         }
         assert!(is_local("file:///home/me/.cache/flaccy/musicvideo/abcdefghijk.720.mp4"));
         assert!(!is_local("https://rr2.googlevideo.com/videoplayback"));
+    }
+
+    #[test]
+    fn a_stream_says_its_container_and_a_file_is_left_alone() {
+        gst::init().unwrap();
+        let named = |url: &str| container_caps(url).map(|caps| caps.to_string());
+        assert_eq!(named("https://r1.googlevideo.com/videoplayback?id=1&mime=video%2Fmp4&dur=2"), Some("video/quicktime".into()));
+        assert_eq!(named("https://r1.googlevideo.com/videoplayback?mime=video%2Fwebm"), Some("video/webm".into()));
+        assert_eq!(named("https://r1.googlevideo.com/videoplayback?id=1"), None);
+        assert_eq!(named("file:///home/me/.cache/flaccy/musicvideo/abcdefghijk.720.mp4?mime=video%2Fmp4"), None);
+    }
+
+    /// A stream sent as slowly as YouTube sends one must show its first frame long before all of it is down, which
+    /// it can't when GStreamer asks for the end of the file first.
+    #[test]
+    fn a_slow_stream_opens_without_asking_for_its_end() {
+        gst::init().unwrap();
+        for (container, options) in [
+            ("mp4", ["-c:v", "libx264", "-preset", "ultrafast", "-movflags", "+faststart"]),
+            ("webm", ["-c:v", "libvpx-vp9", "-deadline", "realtime", "-cues_to_front", "1"]),
+        ] {
+            let Some(bytes) = streamable_video(container, &options) else {
+                continue;
+            };
+            let size = bytes.len() as u64;
+            let (address, asked) = serve_slowly(bytes);
+            let pipeline = gst::ElementFactory::make("playbin3").build().unwrap();
+            pipeline.set_property_from_str("flags", PIPELINE_FLAGS);
+            pipeline.set_property("video-sink", gst::ElementFactory::make("fakesink").build().unwrap());
+            pipeline.set_property("uri", format!("{address}?mime=video%2F{container}"));
+            name_containers_up_front(&pipeline);
+            pipeline.set_state(gst::State::Paused).unwrap();
+            let opened = pipeline.bus().unwrap().timed_pop_filtered(
+                gst::ClockTime::from_seconds(10),
+                &[gst::MessageType::AsyncDone, gst::MessageType::Error],
+            );
+            pipeline.set_state(gst::State::Null).unwrap();
+            assert!(
+                opened.is_some_and(|message| message.type_() == gst::MessageType::AsyncDone),
+                "{container} never showed a frame"
+            );
+            let tail: Vec<u64> = asked.lock().unwrap().iter().copied().filter(|start| *start + 200 > size).collect();
+            assert!(tail.is_empty(), "{container} was asked for its end: {tail:?} of {size}");
+        }
+    }
+
+    /// Ten seconds of noise with its index in front, as a site serves it; `None` where ffmpeg can't make one.
+    fn streamable_video(container: &str, options: &[&str]) -> Option<Vec<u8>> {
+        let ffmpeg = crate::downloads::resolve_tool("ffmpeg")?;
+        let dir = crate::musicvideo::worker::test_server::scratch(&format!("streamable-{container}"));
+        let file = dir.join(format!("source.{container}"));
+        let made = std::process::Command::new(ffmpeg)
+            .args(["-v", "error", "-f", "lavfi", "-i", "testsrc2=duration=10:size=320x240:rate=10,noise=alls=40:allf=t"])
+            .args(options)
+            .args(["-b:v", "2M", "-pix_fmt", "yuv420p", "-y"])
+            .arg(&file)
+            .status()
+            .ok()?;
+        made.success().then(|| std::fs::read(&file).ok()).flatten()
+    }
+
+    /// Serves `bytes` with ranges at about 400 KB a second, and tells where each request started.
+    fn serve_slowly(bytes: Vec<u8>) -> (String, std::sync::Arc<std::sync::Mutex<Vec<u64>>>) {
+        use std::io::{BufRead, BufReader, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = format!("http://{}/videoplayback", listener.local_addr().unwrap());
+        let asked = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let heard = asked.clone();
+        let bytes = std::sync::Arc::new(bytes);
+        std::thread::spawn(move || {
+            for connection in listener.incoming().flatten() {
+                let (bytes, heard) = (bytes.clone(), heard.clone());
+                std::thread::spawn(move || {
+                    let mut connection = connection;
+                    let start = BufReader::new(&connection)
+                        .lines()
+                        .map_while(Result::ok)
+                        .take_while(|line| !line.is_empty())
+                        .filter_map(|line| line.to_ascii_lowercase().strip_prefix("range: bytes=").map(str::to_string))
+                        .find_map(|range| range.split('-').next()?.parse::<usize>().ok())
+                        .unwrap_or(0);
+                    heard.lock().unwrap().push(start as u64);
+                    let _ = write!(
+                        connection,
+                        "HTTP/1.1 206 Partial Content\r\nAccept-Ranges: bytes\r\nContent-Type: video/mp4\r\nContent-Length: {}\r\nContent-Range: bytes {start}-{}/{}\r\nConnection: close\r\n\r\n",
+                        bytes.len() - start,
+                        bytes.len() - 1,
+                        bytes.len()
+                    );
+                    for piece in bytes[start..].chunks(16 * 1024) {
+                        if connection.write_all(piece).is_err() {
+                            return;
+                        }
+                        std::thread::sleep(std::time::Duration::from_millis(40));
+                    }
+                });
+            }
+        });
+        (address, asked)
     }
 
     #[test]

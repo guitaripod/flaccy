@@ -1,7 +1,7 @@
 mod cache;
 mod download;
 #[cfg(test)]
-mod test_server;
+pub(super) mod test_server;
 
 use super::stream::{self, Codec, Stream};
 use super::{align, llm, score, search, Candidate, Phase, Settings, VideoMatch, VideoState};
