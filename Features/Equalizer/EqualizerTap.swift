@@ -83,101 +83,42 @@ nonisolated struct EqualizerMeter: Equatable, Sendable {
     var guardReduced: Bool
 }
 
-/// One tap's state: its kernel, the buffers it needs, and the bookkeeping that
-/// tells the engine which tap is the one currently making sound.
-nonisolated final class EqualizerTapContext: @unchecked Sendable {
-    let box: EqualizerConfigBox
-    let songGain: SongGainBox
-    let startsEngaged: Bool
-    private let kernelSlot = OSAllocatedUnfairLock<EqualizerKernel?>(initialState: nil)
-    private(set) var lastProcessTick: UInt64 = 0
-    private(set) var framesProcessed: UInt64 = 0
-    private(set) var sampleRate: Double = 0
-    private(set) var channelCount = 0
-    private(set) var supportsFormat = false
-
-    private var planes: UnsafeMutablePointer<UnsafeMutablePointer<Float>>?
-    private var isInterleaved = false
+/// Everything one render callback works with, for the format one `prepare`
+/// announced: the kernel, the table of channel pointers it runs over and what
+/// was last applied to it. It never outlives its format and is never emptied;
+/// `prepare` and `unprepare` only swap it, and the callback under way holds its
+/// own reference, so the memory goes when the last of them has let go.
+nonisolated private final class EqualizerRenderStage: @unchecked Sendable {
+    let kernel: EqualizerKernel
+    let channelCount: Int
+    let isInterleaved: Bool
+    let planes: UnsafeMutablePointer<UnsafeMutablePointer<Float>>
     private var appliedVersion: UInt64 = 0
     private var appliedGain = 0
 
-    init(box: EqualizerConfigBox, songGain: SongGainBox, startsEngaged: Bool) {
-        self.box = box
-        self.songGain = songGain
-        self.startsEngaged = startsEngaged
+    /// Nil for a format the kernel cannot run on; that audio passes untouched.
+    init?(format: AudioStreamBasicDescription) {
+        let isFloat = format.mFormatFlags & kAudioFormatFlagIsFloat != 0
+        let channels = Int(format.mChannelsPerFrame)
+        guard format.mFormatID == kAudioFormatLinearPCM, isFloat, format.mBitsPerChannel == 32, (1...8).contains(channels) else { return nil }
+        kernel = EqualizerKernel(channelCount: channels, sampleRate: format.mSampleRate)
+        channelCount = channels
+        isInterleaved = format.mFormatFlags & kAudioFormatFlagIsNonInterleaved == 0
+        planes = .allocate(capacity: channels)
     }
 
     deinit {
-        planes?.deallocate()
+        planes.deallocate()
     }
 
-    func prepare(format: AudioStreamBasicDescription) {
-        let isFloat = format.mFormatFlags & kAudioFormatFlagIsFloat != 0
-        let channels = Int(format.mChannelsPerFrame)
-        supportsFormat = format.mFormatID == kAudioFormatLinearPCM && isFloat && format.mBitsPerChannel == 32 && channels >= 1 && channels <= 8
-        sampleRate = format.mSampleRate
-        channelCount = channels
-        isInterleaved = format.mFormatFlags & kAudioFormatFlagIsNonInterleaved == 0
-        planes?.deallocate()
-        planes = nil
-        kernelSlot.withLock { $0 = nil }
-        appliedVersion = 0
-        guard supportsFormat else { return }
-        planes = .allocate(capacity: channels)
-        let kernel = EqualizerKernel(channelCount: channels, sampleRate: format.mSampleRate)
-        applyConfig(box.read(), gain: songGain.read(), to: kernel, startsEngaged: startsEngaged)
-        kernelSlot.withLock { $0 = kernel }
-        EqualizerTapRegistry.shared.register(self)
+    /// Takes on a newer config or song volume; either one that could not be read is left for the next callback.
+    func update(config: EqualizerConfig?, gain: Int?) {
+        let gain = gain ?? appliedGain
+        guard let config, config.version != appliedVersion || gain != appliedGain else { return }
+        apply(config, gain: gain)
     }
 
-    func unprepare() {
-        EqualizerTapRegistry.shared.unregister(self)
-        kernelSlot.withLock { $0 = nil }
-        planes?.deallocate()
-        planes = nil
-    }
-
-    func process(_ bufferList: UnsafeMutablePointer<AudioBufferList>, frames: Int, startOfStream: Bool) {
-        guard supportsFormat, frames > 0, let planes, let kernel = kernelSlot.withLockIfAvailable({ $0 }).flatMap({ $0 }) else { return }
-        let gain = songGain.tryRead() ?? appliedGain
-        if let config = box.tryRead(), config.version != appliedVersion || gain != appliedGain {
-            applyConfig(config, gain: gain, to: kernel)
-        }
-        if startOfStream { kernel.reset() }
-
-        let list = UnsafeMutableAudioBufferListPointer(bufferList)
-        let stride: Int
-        if isInterleaved {
-            guard list.count >= 1, let data = list[0].mData else { return }
-            let base = data.assumingMemoryBound(to: Float.self)
-            for channel in 0..<channelCount { planes[channel] = base + channel }
-            stride = channelCount
-        } else {
-            guard list.count >= channelCount else { return }
-            for channel in 0..<channelCount {
-                guard let data = list[channel].mData else { return }
-                planes[channel] = data.assumingMemoryBound(to: Float.self)
-            }
-            stride = 1
-        }
-        kernel.process(planes: UnsafePointer(planes), planeStride: stride, frames: frames)
-        framesProcessed &+= UInt64(frames)
-        let now = mach_absolute_time()
-        lastProcessTick = now
-        box.renderTick.pointee = now
-    }
-
-    func meter() -> EqualizerMeter? {
-        kernelSlot.withLock { $0 }.map { EqualizerMeter(peak: $0.blockPeak, guardReduced: $0.guardReduced) }
-    }
-
-    func copyAnalysis(into output: UnsafeMutablePointer<Float>, count: Int) -> Bool {
-        guard let kernel = kernelSlot.withLock({ $0 }) else { return false }
-        kernel.copyAnalysis(into: output, count: count)
-        return true
-    }
-
-    private func applyConfig(_ config: EqualizerConfig, gain: Int, to kernel: EqualizerKernel, startsEngaged: Bool = false) {
+    func apply(_ config: EqualizerConfig, gain: Int, startsEngaged: Bool = false) {
         let stage = SongGain.stage(
             isEngaged: config.isEngaged,
             bands: config.bands,
@@ -194,6 +135,86 @@ nonisolated final class EqualizerTapContext: @unchecked Sendable {
         )
         appliedVersion = config.version
         appliedGain = gain
+    }
+
+    /// Runs the kernel over `bufferList` in place. False when the buffers do not hold the channels the format promised.
+    func render(_ bufferList: UnsafeMutablePointer<AudioBufferList>, frames: Int) -> Bool {
+        let list = UnsafeMutableAudioBufferListPointer(bufferList)
+        let stride: Int
+        if isInterleaved {
+            guard list.count >= 1, let data = list[0].mData else { return false }
+            let base = data.assumingMemoryBound(to: Float.self)
+            for channel in 0..<channelCount { planes[channel] = base + channel }
+            stride = channelCount
+        } else {
+            guard list.count >= channelCount else { return false }
+            for channel in 0..<channelCount {
+                guard let data = list[channel].mData else { return false }
+                planes[channel] = data.assumingMemoryBound(to: Float.self)
+            }
+            stride = 1
+        }
+        kernel.process(planes: UnsafePointer(planes), planeStride: stride, frames: frames)
+        return true
+    }
+}
+
+/// One tap's state: its render stage, and the bookkeeping that tells the engine
+/// which tap is the one currently making sound.
+///
+/// MediaToolbox does not keep its callbacks apart: when an item is let go it
+/// can call `unprepare` while `process` is still running on the audio thread.
+/// Whatever `process` touches therefore lives in the stage it took hold of.
+nonisolated final class EqualizerTapContext: @unchecked Sendable {
+    let box: EqualizerConfigBox
+    let songGain: SongGainBox
+    let startsEngaged: Bool
+    private let stageSlot = OSAllocatedUnfairLock<EqualizerRenderStage?>(initialState: nil)
+    private(set) var lastProcessTick: UInt64 = 0
+    private(set) var framesProcessed: UInt64 = 0
+    private(set) var sampleRate: Double = 0
+    private(set) var channelCount = 0
+
+    init(box: EqualizerConfigBox, songGain: SongGainBox, startsEngaged: Bool) {
+        self.box = box
+        self.songGain = songGain
+        self.startsEngaged = startsEngaged
+    }
+
+    func prepare(format: AudioStreamBasicDescription) {
+        sampleRate = format.mSampleRate
+        channelCount = Int(format.mChannelsPerFrame)
+        let stage = EqualizerRenderStage(format: format)
+        stage?.apply(box.read(), gain: songGain.read(), startsEngaged: startsEngaged)
+        stageSlot.withLock { $0 = stage }
+        guard stage != nil else { return }
+        EqualizerTapRegistry.shared.register(self)
+    }
+
+    func unprepare() {
+        EqualizerTapRegistry.shared.unregister(self)
+        stageSlot.withLock { $0 = nil }
+    }
+
+    func process(_ bufferList: UnsafeMutablePointer<AudioBufferList>, frames: Int, startOfStream: Bool) {
+        guard frames > 0, let stage = stageSlot.withLockIfAvailable({ $0 }).flatMap({ $0 }) else { return }
+        stage.update(config: box.tryRead(), gain: songGain.tryRead())
+        if startOfStream { stage.kernel.reset() }
+        guard stage.render(bufferList, frames: frames) else { return }
+        framesProcessed &+= UInt64(frames)
+        let now = mach_absolute_time()
+        lastProcessTick = now
+        box.renderTick.pointee = now
+    }
+
+    func meter() -> EqualizerMeter? {
+        stageSlot.withLock { $0 }.map { EqualizerMeter(peak: $0.kernel.blockPeak, guardReduced: $0.kernel.guardReduced) }
+    }
+
+    func copyAnalysis(into output: UnsafeMutablePointer<Float>, count: Int) -> Bool {
+        guard let stage = stageSlot.withLock({ $0 }) else { return false }
+        stage.kernel.copyAnalysis(into: output, count: count)
+        return true
     }
 }
 
