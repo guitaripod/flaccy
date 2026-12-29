@@ -9,13 +9,8 @@ import UIKit
 /// or the Library's menus, and the Flaccy Server.
 enum FlaccySidebarOutline {
 
-    struct Place: Equatable {
-        let id: String
-        let title: String
-        let symbol: String
-        /// The symbol's colour in the iPhone's sidebar, so the eye finds a place by hue before it reads the word.
-        var tint: UIColor? = nil
-    }
+    /// A place's colour lets the eye find it by hue in the iPhone's sidebar before it reads the word.
+    typealias Place = MidgarPlace
 
     enum Identifier {
         static let places = "places"
@@ -76,20 +71,20 @@ enum FlaccySidebarOutline {
         var row: FlaccyServerRowModel
     }
 
-    static var home: Place { Place(id: AppTabBarController.Destination.home.rawValue, title: HomeCopy.home, symbol: "house.fill", tint: .systemBlue) }
-    static var discover: Place { Place(id: AppTabBarController.Destination.discover.rawValue, title: DiscoverCopy.discover, symbol: "sparkles", tint: .systemPurple) }
-    static var recap: Place { Place(id: AppTabBarController.Destination.recap.rawValue, title: String(localized: "Recap"), symbol: "chart.bar.xaxis", tint: .systemGreen) }
-    static var search: Place { Place(id: AppTabBarController.Destination.search.rawValue, title: String(localized: "Search"), symbol: "magnifyingglass", tint: .systemTeal) }
+    static var home: Place { place(AppTabBarController.Destination.home.rawValue, HomeCopy.home, "house.fill", .systemBlue) }
+    static var discover: Place { place(AppTabBarController.Destination.discover.rawValue, DiscoverCopy.discover, "sparkles", .systemPurple) }
+    static var recap: Place { place(AppTabBarController.Destination.recap.rawValue, String(localized: "Recap"), "chart.bar.xaxis", .systemGreen) }
+    static var search: Place { place(AppTabBarController.Destination.search.rawValue, String(localized: "Search"), "magnifyingglass", .systemTeal) }
     static var library: Place { Place(id: PadSidebar.Identifier.libraryGroup, title: String(localized: "Library"), symbol: "square.stack.fill") }
     static var playlists: Place { Place(id: PadSidebar.Identifier.playlistsGroup, title: String(localized: "Playlists"), symbol: "music.note.list") }
     static var explore: Place { Place(id: PadSidebar.Identifier.exploreGroup, title: String(localized: "Explore"), symbol: "binoculars") }
-    static var wantlist: Place { Place(id: PadSidebar.Identifier.wantlist, title: String(localized: "Wantlist"), symbol: "sparkles.rectangle.stack", tint: .systemYellow) }
-    static var listeningGuide: Place { Place(id: PadSidebar.Identifier.listeningGuide, title: String(localized: "Listening Guide"), symbol: "book", tint: .systemBrown) }
-    static var yearInMusic: Place { Place(id: Identifier.yearInMusic, title: String(localized: "Year in Music"), symbol: "calendar.badge.clock", tint: .systemRed) }
+    static var wantlist: Place { place(PadSidebar.Identifier.wantlist, String(localized: "Wantlist"), "sparkles.rectangle.stack", .systemYellow) }
+    static var listeningGuide: Place { place(PadSidebar.Identifier.listeningGuide, String(localized: "Listening Guide"), "book", .systemBrown) }
+    static var yearInMusic: Place { place(Identifier.yearInMusic, String(localized: "Year in Music"), "calendar.badge.clock", .systemRed) }
 
     static var pivots: [Place] {
         LibraryViewModel.Segment.allCases.map {
-            Place(id: PadSidebar.Identifier.pivot($0), title: $0.title, symbol: $0.symbolName, tint: tint(of: $0))
+            place(PadSidebar.Identifier.pivot($0), $0.title, $0.symbolName, tint(of: $0))
         }
     }
 
@@ -105,7 +100,7 @@ enum FlaccySidebarOutline {
     }
 
     static func playlist(_ id: Int64, named name: String) -> Place {
-        Place(id: PadSidebar.Identifier.playlist(id), title: name, symbol: playlists.symbol, tint: tint(of: .playlists))
+        place(PadSidebar.Identifier.playlist(id), name, playlists.symbol, tint(of: .playlists))
     }
 
     /// The key of a song's cover, which `cover(of:)` reads back.
@@ -136,14 +131,14 @@ enum FlaccySidebarOutline {
     }
 
     static func content(_ facts: Facts) -> MidgarSidebarContent {
-        var sections = [MidgarSidebarSection(id: Identifier.places, items: lead(facts) + [home, discover, recap, search].map(row))]
+        var sections = [MidgarSidebarSection(id: Identifier.places, items: lead(facts) + [home, discover, recap, search].map { .row($0) })]
         if let pro = proStage(facts) { sections.append(MidgarSidebarSection(id: Identifier.proStage, items: [pro])) }
         if let shelf = recentShelf(facts) { sections.append(shelf) }
-        sections.append(MidgarSidebarSection(id: library.id, title: library.title, items: pivots.map(row)))
+        sections.append(MidgarSidebarSection(id: library.id, title: library.title, items: pivots.map { .row($0) }))
         if !facts.playlists.isEmpty {
-            sections.append(MidgarSidebarSection(id: playlists.id, title: playlists.title, items: facts.playlists.map(row)))
+            sections.append(MidgarSidebarSection(id: playlists.id, title: playlists.title, items: facts.playlists.map { .row($0) }))
         }
-        sections.append(MidgarSidebarSection(id: explore.id, title: explore.title, items: [wantlist, listeningGuide, yearInMusic].map(row)))
+        sections.append(MidgarSidebarSection(id: explore.id, title: explore.title, items: [wantlist, listeningGuide, yearInMusic].map { .row($0) }))
         sections.append(MidgarSidebarSection(id: Identifier.more, title: String(localized: "More"), items: tools(facts)))
         let cards = cards(facts)
         if !cards.isEmpty { sections.append(MidgarSidebarSection(id: Identifier.cards, items: cards)) }
@@ -173,8 +168,8 @@ enum FlaccySidebarOutline {
         }
     }
 
-    private static func row(_ place: Place) -> MidgarSidebarItem {
-        .row(place.id, title: place.title, symbol: place.symbol, tint: place.tint.map(MidgarColor.init))
+    private static func place(_ id: String, _ title: String, _ symbol: String, _ tint: UIColor) -> Place {
+        Place(id: id, title: title, symbol: symbol, tint: MidgarColor(tint))
     }
 
     /// The song in hand, playing or paused, with how far in it is; locked once the trial has ended, as playing is.

@@ -1,6 +1,7 @@
 import FlaccyCore
 import MidgarBoardUI
 import MidgarCore
+import MidgarUI
 import QuartzCore
 import UIKit
 
@@ -421,7 +422,7 @@ final class AppTabBarController: UITabBarController {
     }
 
     private static func tab(_ place: FlaccySidebarOutline.Place, showing stack: @escaping () -> UIViewController) -> UITab {
-        UITab(title: place.title, image: UIImage(systemName: place.symbol), identifier: place.id) { _ in stack() }
+        UITab(place, screen: stack)
     }
 
     /// Named by the app, since the system names its own search tab in English for a language it does not speak itself, such

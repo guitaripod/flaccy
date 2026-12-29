@@ -1,6 +1,7 @@
 import FlaccyCore
 import GRDB
 import MidgarCore
+import MidgarUI
 import UIKit
 
 /// The iPad's sidebar: Home, Discover, Recap and Search as on the iPhone, the
@@ -36,7 +37,6 @@ final class PadSidebar: NSObject {
 
     private weak var tabs: AppTabBarController?
     private var playlistObservation: AnyDatabaseCancellable?
-    private var playlistTabs: [Int64: UITab] = [:]
     private var playlistNames: [Int64: String] = [:]
 
     /// Called whenever the sidebar starts or stops standing in for the
@@ -49,40 +49,21 @@ final class PadSidebar: NSObject {
 
     init(tabs: AppTabBarController) {
         self.tabs = tabs
-        let pivots = FlaccySidebarOutline.pivots.map { place in
-            UITab(title: place.title, image: UIImage(systemName: place.symbol), identifier: place.id, viewControllerProvider: nil)
-        }
         let library = FlaccySidebarOutline.library
         libraryGroup = UITabGroup(
-            title: library.title, image: UIImage(systemName: library.symbol), identifier: library.id, children: pivots
+            title: library.title, image: UIImage(systemName: library.symbol), identifier: library.id,
+            children: FlaccySidebarOutline.pivots.map(UITab.init(row:))
         ) { [library = tabs.library] _ in library }
         libraryGroup.managingNavigationController = tabs.libraryNavigation
         libraryGroup.sidebarAppearance = .rootSection
-
-        let playlists = FlaccySidebarOutline.playlists
-        playlistsGroup = UITabGroup(
-            title: playlists.title, image: UIImage(systemName: playlists.symbol), identifier: playlists.id, children: []
-        ) { _ in SidebarSectionPlaceholder() }
-        playlistsGroup.preferredPlacement = .sidebarOnly
-        playlistsGroup.sidebarAppearance = .rootSection
-        playlistsGroup.managingNavigationController = playlistsNavigation
-
-        let wantlist = FlaccySidebarOutline.wantlist
-        let wantlistTab = UITab(title: wantlist.title, image: UIImage(systemName: wantlist.symbol), identifier: wantlist.id) { _ in
-            WantlistViewController()
-        }
-        let guide = FlaccySidebarOutline.listeningGuide
-        let guideTab = UITab(title: guide.title, image: UIImage(systemName: guide.symbol), identifier: guide.id) { _ in
-            ListeningGuideViewController()
-        }
-        let explore = FlaccySidebarOutline.explore
+        playlistsGroup = UITabGroup(sidebarSection: FlaccySidebarOutline.playlists, navigation: playlistsNavigation)
         exploreGroup = UITabGroup(
-            title: explore.title, image: UIImage(systemName: explore.symbol), identifier: explore.id,
-            children: [wantlistTab, guideTab]
-        ) { _ in SidebarSectionPlaceholder() }
-        exploreGroup.preferredPlacement = .sidebarOnly
-        exploreGroup.sidebarAppearance = .rootSection
-        exploreGroup.managingNavigationController = exploreNavigation
+            sidebarSection: FlaccySidebarOutline.explore,
+            children: [
+                UITab(FlaccySidebarOutline.wantlist) { WantlistViewController() },
+                UITab(FlaccySidebarOutline.listeningGuide) { ListeningGuideViewController() },
+            ],
+            navigation: exploreNavigation)
         super.init()
 
         playlistsGroup.sidebarActions = playlistActions()
@@ -112,11 +93,8 @@ final class PadSidebar: NSObject {
 
     /// Whether the window has room for a sidebar at all, shown or not.
     var sidebarIsAvailable: Bool {
-        guard let tabs, tabs.mode == .tabSidebar else { return false }
-        if #available(iOS 27.0, *) {
-            return tabs.sidebar.isAvailable
-        }
-        return tabs.traitCollection.horizontalSizeClass == .regular
+        guard let tabs else { return false }
+        return tabs.mode == .tabSidebar && tabs.hasRoomForSidebar
     }
 
     /// Whether the sidebar is on screen, so the Library's pivots live there
@@ -154,9 +132,8 @@ final class PadSidebar: NSObject {
         guard let tabs, !primaryTabs.isEmpty else { return }
         let compact = !sidebarIsAvailable
         let wanted = compact ? primaryTabs : primaryTabs + [playlistsGroup, exploreGroup]
-        guard tabs.tabs.map(\.identifier) != wanted.map(\.identifier) else { return }
         let selectedID = tabs.selectedTab.map { $0.parent?.identifier ?? $0.identifier }
-        tabs.setTabs(wanted, animated: false)
+        guard tabs.show(tabs: wanted) else { return }
         if compact, selectedID == Identifier.playlistsGroup {
             tabs.showLibrary(.playlists)
         } else if compact, selectedID == Identifier.exploreGroup {
@@ -175,29 +152,18 @@ final class PadSidebar: NSObject {
     /// tab so an open playlist keeps its screen and scroll position through a
     /// rename or an unrelated change.
     private func applyPlaylists(_ playlists: [PlaylistRecord]) {
-        var children: [UITab] = []
-        var kept: [Int64: UITab] = [:]
-        for playlist in playlists {
-            guard let id = playlist.id else { continue }
-            let tab = playlistTabs[id] ?? makePlaylistTab(id: id, name: playlist.name)
-            if tab.title != playlist.name {
-                tab.title = playlist.name
-                (tab.viewController as? PlaylistDetailViewController)?.showRenamed(playlist.name)
-            }
-            playlistNames[id] = playlist.name
-            kept[id] = tab
-            children.append(tab)
+        let rows = playlists.compactMap { playlist in playlist.id.map { (id: $0, name: playlist.name) } }
+        playlistNames = Dictionary(rows.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        let changed = playlistsGroup.list(rows, id: { Identifier.playlist($0.id) }, make: { makePlaylistTab(id: $0.id, name: $0.name) }) { tab, row in
+            guard tab.title != row.name else { return }
+            tab.title = row.name
+            (tab.viewController as? PlaylistDetailViewController)?.showRenamed(row.name)
         }
-        playlistTabs = kept
-        playlistNames = playlistNames.filter { kept[$0.key] != nil }
-        guard children.map(\.identifier) != playlistsGroup.children.map(\.identifier) else { return }
-        playlistsGroup.children = children
-        MidgarLog.debug("Sidebar playlists: \(children.count)", category: .ui)
+        if changed { MidgarLog.debug("Sidebar playlists: \(rows.count)", category: .ui) }
     }
 
     private func makePlaylistTab(id: Int64, name: String) -> UITab {
-        let place = FlaccySidebarOutline.playlist(id, named: name)
-        return UITab(title: place.title, image: UIImage(systemName: place.symbol), identifier: place.id) { [weak self] _ in
+        UITab(FlaccySidebarOutline.playlist(id, named: name)) { [weak self] in
             PlaylistDetailViewController(playlistId: id, playlistName: self?.playlistNames[id] ?? name)
         }
     }
@@ -330,11 +296,6 @@ extension PadSidebar: UITabBarController.Sidebar.Delegate {
         notifyPivotPlacement()
     }
 }
-
-/// UIKit requires every root tab to own a view controller, even a section that
-/// lives only in the sidebar and is never itself a destination; this is the one
-/// those sections hand over, and nothing ever shows it.
-private final class SidebarSectionPlaceholder: UIViewController {}
 
 extension LibraryViewModel.Segment {
 

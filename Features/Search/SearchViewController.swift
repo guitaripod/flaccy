@@ -1,5 +1,6 @@
 import FlaccyCore
 import MidgarCore
+import MidgarUI
 import UIKit
 
 /// The Search tab. It asks the Library's own view model for matches, so a
