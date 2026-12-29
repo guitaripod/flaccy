@@ -128,7 +128,7 @@ image runs Easy mode and listens only on loopback and the container's Tailscale 
 
 which puts `flaccy-server` in `~/.cargo/bin`, where the bundled user unit expects it.
 
-Converting a song to another format, and measuring loudness for Sound Check, need `ffmpeg` on the
+Converting a song to another format, and measuring loudness, tempo and key, need `ffmpeg` on the
 `PATH` of the server (on Windows `winget install Gyan.FFmpeg`, then `flaccy-server service restart` in a
 new window). Playing the original file does not. Three conversions run at once; a request that
 finds them all busy for 20 seconds is answered `503` with `Retry-After`.
@@ -368,6 +368,45 @@ right level from its first second, and any player that reads `replayGain` gets t
 songs moves `lastScan` in `getScanStatus`, so clients fetch the new levels. A song is
 measured again only when its file changes; measurements live in `library.sqlite`. Without ffmpeg
 songs carry no `replayGain`, and the log says so once.
+
+## Tempo, key and energy
+
+The same pass hears how fast each song is, its key and how much energy it has. This is measured from the
+sound on your own computer: no AI model is asked, nothing is sent anywhere, and the same song always gets
+the same answer. Every song carries
+
+- `bpm`, the beats a minute, where any OpenSubsonic player looks for it;
+- `flaccyKey`, such as `F#m` or `Bb`;
+- `flaccyEnergy`, from 1 for a lullaby to 10 for the wildest.
+
+A tempo or a key the file's own tags state comes first, so correct a wrong one there. Where the beat or the
+key is in doubt, as in orchestral music and much of rap, the song carries none rather than a guess. Against
+the tempos Deezer publishes for 392 songs of mine, nine in ten had one, and nine in ten of those agreed,
+counting half and double time as the same. Keys are harder: about half of my songs have none, and of 46 famous
+songs that got one, about two in three were exactly right and most others were a neighbour, such as A minor
+for C major.
+
+### Into the files
+
+Other players read the files and not my server, so one command writes what it knows into them:
+
+    flaccy-server tag preview
+    flaccy-server tag write
+    flaccy-server tag undo
+
+`write` adds `BPM`, `INITIALKEY`, `ENERGYLEVEL`, `REPLAYGAIN_TRACK_GAIN` and `REPLAYGAIN_TRACK_PEAK`, and the
+album's year and genre, to every FLAC and MP3 that lacks them (`TBPM` and `TKEY` in an MP3). A tag that is
+there is never changed, the sound stays the same to the last bit, which is checked after every file, and
+the file keeps its date. Each added tag is noted in `library.sqlite`, and `undo` takes out those that still
+say the same. The server never does this by itself.
+
+**If a torrent client shares some of these files, list them first.** It can no longer share a file whose
+tags have changed. Put their paths in a text file, a song or a folder on each line, and pass it on:
+
+    flaccy-server tag write --skip-list ~/shared-songs.txt
+
+Files with hard links are left alone for the same reason. So are Opus, Ogg, M4A and the rest: Flaccy tells
+those recordings apart by the whole file, and a new tag would make a song look like another mix of itself.
 
 ## Versions of a song
 

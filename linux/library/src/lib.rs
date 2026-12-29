@@ -17,6 +17,7 @@ pub mod fingerprint;
 pub mod folder_covers;
 pub mod folder_watch;
 pub mod hygiene;
+mod id3_frames;
 pub mod keys;
 pub mod library;
 pub mod library_debut;
@@ -37,6 +38,8 @@ pub mod server_sync;
 pub mod song_details;
 pub mod song_listening;
 pub mod song_work;
+pub mod sound_analysis;
+pub mod sound_tags;
 pub mod tag_write;
 pub mod versions;
 

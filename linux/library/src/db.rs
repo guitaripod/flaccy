@@ -103,6 +103,7 @@ mod playlist_playhead;
 mod remote;
 mod smart_playlists;
 mod song_details;
+mod sound_analysis;
 mod sound_check;
 mod track_edits;
 mod whole_names;
@@ -113,6 +114,7 @@ mod video_cache;
 pub use listens::{ListenTally, PulledListen};
 pub use playlist_folders::PlaylistFolderRow;
 pub use smart_playlists::SmartPlaylist;
+pub use sound_analysis::{NamedTag, SongSound, SoundRecord};
 pub use sound_check::SoundCheckMeasurement;
 pub use track_edits::{TrackInfoRestore, TrackInfoSnapshot};
 pub use overview::LibraryOverviewTotals;
@@ -932,6 +934,7 @@ impl Db {
         smart_playlists::migrate(&self.conn)?;
         playlist_folders::migrate(&self.conn)?;
         sound_check::migrate(&self.conn)?;
+        sound_analysis::migrate(&self.conn)?;
         Ok(())
     }
 

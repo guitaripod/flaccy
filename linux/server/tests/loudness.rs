@@ -31,7 +31,7 @@ fn a_stereo_sine_at_minus_20_dbfs_reads_minus_20_lufs() {
     let dir = TempDir::new("loudness-sine");
     let file = dir.file("sine.flac");
     render(&file, "0.1*sin(2*PI*997*t)", 48_000, 5.0);
-    let result = measure("ffmpeg", &file, 48_000, 2).expect("measured");
+    let result = measure("ffmpeg", &file, 48_000, 2).expect("measured").loudness;
     let lufs = result.lufs.expect("not silent");
     assert!((lufs + 20.0).abs() < 0.3, "{lufs}");
     assert!((result.peak - 0.1).abs() < 0.002, "{}", result.peak);
@@ -49,8 +49,8 @@ fn a_song_is_measured_at_its_own_rate_and_channel_count() {
     let dir = TempDir::new("loudness-rates");
     let file = dir.file("hires.flac");
     render(&file, "0.5*sin(2*PI*440*t)", 96_000, 3.0);
-    let native = measure("ffmpeg", &file, 96_000, 2).expect("measured").lufs.unwrap();
-    let resampled = measure("ffmpeg", &file, 44_100, 2).expect("measured").lufs.unwrap();
+    let native = measure("ffmpeg", &file, 96_000, 2).expect("measured").loudness.lufs.unwrap();
+    let resampled = measure("ffmpeg", &file, 44_100, 2).expect("measured").loudness.lufs.unwrap();
     assert!((native - resampled).abs() < 0.2, "{native} vs {resampled}");
 }
 
@@ -64,8 +64,8 @@ fn silence_has_no_loudness() {
     let file = dir.file("silence.flac");
     render(&file, "0", 44_100, 2.0);
     let result = measure("ffmpeg", &file, 44_100, 2).expect("measured");
-    assert_eq!(result.lufs, None);
-    assert_eq!(ReplayGain::of_track(result.lufs, result.peak), None);
+    assert_eq!(result.loudness.lufs, None);
+    assert_eq!(ReplayGain::of_track(result.loudness.lufs, result.loudness.peak), None);
 }
 
 #[test]

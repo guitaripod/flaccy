@@ -27,6 +27,7 @@ use crate::service::{self, Platform, ServiceAction, ServiceError, ServiceHome, S
 use crate::setup::{self, SetupArgs, READY_WAIT};
 use crate::shutdown::StopSignal;
 use crate::state::{AppState, OpenOptions};
+use crate::tag_files::{self, TagAction};
 use crate::terminal::{self, StdTerminal};
 
 /// Exit code for a missing or unreadable configuration.
@@ -214,6 +215,21 @@ Examples:
   flaccy-server export --user marcus --format m3u8 --out ~/flaccy-export
   flaccy-server export --user marcus --format jsonl --out ~/flaccy-export")]
     Export(ExportArgs),
+    /// Write tempo, key, energy, ReplayGain, year and genre into the songs' own files, for every other player.
+    ///
+    /// The server measures tempo, key, energy and loudness and looks up years and genres; its apps have all of that without this command. `write` adds to each FLAC and MP3 file what it does not say yet, and never changes a tag that is there. Other formats are left alone. `undo` takes everything added out again. Works while the server is running.
+    ///
+    /// A torrent client can no longer share a file whose tags have changed: name those files with `--skip-list`.
+    #[command(arg_required_else_help = true)]
+    #[command(after_help = "\
+Examples:
+  flaccy-server tag preview
+  flaccy-server tag write --skip-list ~/shared-songs.txt
+  flaccy-server tag undo")]
+    Tag {
+        #[command(subcommand)]
+        action: TagAction,
+    },
     /// Check that the audit trail of account and device changes was not edited.
     ///
     /// `verify` walks the hash chain. It prints the entry count when the trail is intact, and names the first edited or removed entry and exits 1 when it is not.
@@ -353,6 +369,7 @@ async fn run_command(command: Command, path: PathBuf, config_is_explicit: bool) 
         Command::Backup { to } => backup::command(&config, to).await,
         Command::Restore { file } => restore::command(&config, &file).await,
         Command::Export(args) => export::command(&config, args).await,
+        Command::Tag { action } => tag_files::command(&config, action).await,
         Command::Doctor => return doctor::run(&config, &path).await,
         Command::Setup(_) | Command::Service { .. } => Err("This command runs before the configuration is read.".to_owned()),
     };

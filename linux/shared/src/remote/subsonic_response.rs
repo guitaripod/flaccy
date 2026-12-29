@@ -293,6 +293,15 @@ pub struct Child {
     /// The song's loudness the OpenSubsonic way, measured by the server.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub replay_gain: Option<ReplayGain>,
+    /// Beats a minute, rounded, the OpenSubsonic way.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bpm: Option<i64>,
+    /// The key the song is in, such as `F#m`, as Flaccy Server heard it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub flaccy_key: Option<String>,
+    /// How much energy the song has, from 1 to 10, as Flaccy Server heard it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub flaccy_energy: Option<i64>,
 }
 
 /// OpenSubsonic `replayGain`: gains in decibels against the ReplayGain 2.0

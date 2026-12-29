@@ -58,6 +58,7 @@ pub mod state;
 pub mod store;
 pub mod storage;
 pub mod sync;
+pub mod tag_files;
 pub mod tailscale;
 pub mod terminal;
 pub mod throttle;

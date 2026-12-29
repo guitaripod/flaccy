@@ -89,6 +89,7 @@ fn song_child(catalog: &Catalog, song: &Song) -> Child {
     let row = &song.row;
     let suffix = suffix_of(&row.rel_path);
     let album = catalog.album(&song.album_id);
+    let sound = catalog.sound(row.id);
     let bit_rate = (row.duration > 0.0 && song.size > 0)
         .then(|| ((song.size as f64 * 8.0) / row.duration / 1000.0).round() as i64);
     Child {
@@ -131,6 +132,9 @@ fn song_child(catalog: &Catalog, song: &Song) -> Child {
         replay_gain: catalog
             .loudness(row.id)
             .and_then(|(lufs, peak)| ReplayGain::of_track(Some(lufs), peak)),
+        bpm: sound.and_then(|sound| sound.tempo).map(|tempo| tempo.round() as i64),
+        flaccy_key: sound.and_then(|sound| sound.key.clone()),
+        flaccy_energy: sound.and_then(|sound| sound.energy),
     }
 }
 

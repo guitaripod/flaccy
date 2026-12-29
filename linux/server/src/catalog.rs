@@ -9,7 +9,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
-use flaccy_library::db::Db;
+use flaccy_library::db::{Db, SongSound};
 use flaccy_library::library::{self, disc_sections, TrackRow};
 use flaccy_library::listen_history::ListenKeyCache;
 use flaccy_server_core::model::SongRef;
@@ -102,6 +102,7 @@ pub struct Catalog {
     artists: Vec<Artist>,
     artist_by_id: HashMap<String, usize>,
     loudness: HashMap<i64, (f64, f64)>,
+    sounds: HashMap<i64, SongSound>,
 }
 
 impl Catalog {
@@ -162,6 +163,11 @@ impl Catalog {
                 }
             }
         }
+        for (rel_path, record) in db.sound_records().unwrap_or_default() {
+            if let Some(&id) = catalog.song_by_path.get(&rel_path) {
+                catalog.sounds.insert(id, record.sound);
+            }
+        }
         catalog
     }
 
@@ -177,6 +183,16 @@ impl Catalog {
             Some(value) => self.loudness.insert(row_id, value),
             None => self.loudness.remove(&row_id),
         };
+    }
+
+    /// What the song sounds like; `None` until it is measured.
+    pub fn sound(&self, row_id: i64) -> Option<&SongSound> {
+        self.sounds.get(&row_id)
+    }
+
+    /// Keeps what a song sounds like after the measuring task heard it.
+    pub fn set_sound(&mut self, row_id: i64, sound: SongSound) {
+        self.sounds.insert(row_id, sound);
     }
 
     fn group_artists(&mut self, library: &library::Library) {

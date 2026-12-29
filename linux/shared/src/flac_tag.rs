@@ -115,29 +115,81 @@ pub fn write(url: &Path, changes: &[(FlacTagKey, Option<&str>)]) -> Result<(), F
     rewrite(url, changes, SPARE_ROOM)
 }
 
+/// Adds comments of any name after the ones the FLAC file at `url` has, and
+/// leaves those as they are. Only Flaccy Server does this, so it has no twin in
+/// `FlacTag.swift`.
+pub fn append(url: &Path, added: &[(&str, &str)]) -> Result<(), FlacTagError> {
+    let added: Vec<Vec<u8>> = added.iter().map(comment).collect();
+    rewrite_comments(url, |existing| {
+        let existing = existing.iter().map(|one| one.to_vec());
+        existing.chain(added.iter().cloned()).collect()
+    })
+}
+
+/// Takes out of the FLAC file at `url` the comments `append` put in, each only
+/// where it still says the same.
+pub fn take_back(url: &Path, added: &[(&str, &str)]) -> Result<(), FlacTagError> {
+    let added: Vec<Vec<u8>> = added.iter().map(comment).collect();
+    rewrite_comments(url, |existing| {
+        let stays = |one: &&&[u8]| !added.iter().any(|gone| gone == *one);
+        existing.iter().filter(stays).map(|one| one.to_vec()).collect()
+    })
+}
+
+/// Whether the tags of the FLAC file at `url` are of a kind this can rewrite.
+pub fn check(url: &Path) -> Result<(), FlacTagError> {
+    let mut song = fs::File::open(url).map_err(|_| FlacTagError::Unreadable)?;
+    let head = read_head(&mut song)?;
+    existing_comments(&parse_blocks(&head)?).map(|_| ())
+}
+
+fn comment((name, value): &(&str, &str)) -> Vec<u8> {
+    format!("{name}={value}").into_bytes()
+}
+
+fn rewrite_comments(
+    url: &Path,
+    chosen: impl Fn(&[&[u8]]) -> Vec<Vec<u8>>,
+) -> Result<(), FlacTagError> {
+    let mut song = fs::File::open(url).map_err(|_| FlacTagError::Unreadable)?;
+    let old_head = read_head(&mut song)?;
+    let blocks = parse_blocks(&old_head)?;
+    let existing = existing_comments(&blocks)?;
+    let chosen = chosen(&existing.comments);
+    let comments: Vec<&[u8]> = chosen.iter().map(Vec::as_slice).collect();
+    if comments == existing.comments {
+        return Ok(());
+    }
+    let head = head_with(&old_head, &blocks, existing.vendor, &comments, SPARE_ROOM)?;
+    replace_head(url, song, old_head.len(), &head).map_err(|_| FlacTagError::Unwritable)
+}
+
 fn rewrite(
     url: &Path,
     changes: &[(FlacTagKey, Option<&str>)],
     spare: usize,
 ) -> Result<(), FlacTagError> {
     let mut song = fs::File::open(url).map_err(|_| FlacTagError::Unreadable)?;
-    let permissions = song
-        .metadata()
-        .map(|metadata| metadata.permissions())
-        .map_err(|_| FlacTagError::Unreadable)?;
     let old_head = read_head(&mut song)?;
     let Some(head) = changed_head(&old_head, changes, spare)? else {
         return Ok(());
     };
+    replace_head(url, song, old_head.len(), &head).map_err(|_| FlacTagError::Unwritable)
+}
+
+/// Puts `head` where the first `old_length` bytes of the file at `url` were.
+/// `song` is that file, open for reading. Everything behind the head is copied
+/// as it is into a hidden file beside it, which then takes its place.
+pub fn replace_head(url: &Path, song: fs::File, old_length: usize, head: &[u8]) -> io::Result<()> {
+    let permissions = song.metadata()?.permissions();
     let directory = match url.parent() {
         Some(parent) if !parent.as_os_str().is_empty() => parent,
         _ => Path::new("."),
     };
     let temporary = directory.join(format!(".flaccy-tag-{}.tmp", unique_name()));
-    let result = write_temporary(&temporary, song, old_head.len(), &head)
+    let result = write_temporary(&temporary, song, old_length, head)
         .and_then(|()| fs::set_permissions(&temporary, permissions))
-        .and_then(|()| fs::rename(&temporary, url))
-        .map_err(|_| FlacTagError::Unwritable);
+        .and_then(|()| fs::rename(&temporary, url));
     if result.is_err() {
         let _ = fs::remove_file(&temporary);
     }
@@ -219,15 +271,7 @@ fn changed_head(
     spare: usize,
 ) -> Result<Option<Vec<u8>>, FlacTagError> {
     let blocks = parse_blocks(head)?;
-    let tagged = blocks
-        .iter()
-        .filter(|block| block.kind == VORBIS_COMMENT)
-        .map(|block| parse_vorbis_comment(block.payload))
-        .collect::<Result<Vec<_>, _>>()?;
-    let existing = tagged.into_iter().next().unwrap_or(VorbisComment {
-        vendor: NEW_VENDOR,
-        comments: Vec::new(),
-    });
+    let existing = existing_comments(&blocks)?;
     let mut changed: BTreeMap<Vec<u8>, Option<Vec<u8>>> = BTreeMap::new();
     for (key, value) in changes {
         let name = key.as_str().as_bytes();
@@ -242,7 +286,33 @@ fn changed_head(
     if comments == existing.comments {
         return Ok(None);
     }
-    let payload = encode_vorbis_comment(existing.vendor, &comments)?;
+    head_with(head, &blocks, existing.vendor, &comments, spare).map(Some)
+}
+
+/// What the file's first VORBIS_COMMENT block says, and nothing for a file
+/// without one.
+fn existing_comments<'a>(blocks: &[Block<'a>]) -> Result<VorbisComment<'a>, FlacTagError> {
+    let tagged = blocks
+        .iter()
+        .filter(|block| block.kind == VORBIS_COMMENT)
+        .map(|block| parse_vorbis_comment(block.payload))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(tagged.into_iter().next().unwrap_or(VorbisComment {
+        vendor: NEW_VENDOR,
+        comments: Vec::new(),
+    }))
+}
+
+/// `head` with `comments` in its VORBIS_COMMENT block, as long as it was if its
+/// padding allows that, and with `spare` bytes of room otherwise.
+fn head_with(
+    head: &[u8],
+    blocks: &[Block<'_>],
+    vendor: &[u8],
+    comments: &[&[u8]],
+    spare: usize,
+) -> Result<Vec<u8>, FlacTagError> {
+    let payload = encode_vorbis_comment(vendor, comments)?;
     let mut kept: Vec<(u8, &[u8])> = blocks
         .iter()
         .filter(|block| block.kind != PADDING)
@@ -268,7 +338,7 @@ fn changed_head(
         output.extend_from_slice(&(payload.len() as u32).to_be_bytes()[1..]);
         output.extend_from_slice(payload);
     }
-    Ok(Some(output))
+    Ok(output)
 }
 
 fn unique_name() -> String {
