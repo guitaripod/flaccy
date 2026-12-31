@@ -1,3 +1,4 @@
+import AuthenticationServices
 import FlaccyCore
 import FlaccyEngine
 import MidgarBoardUI
@@ -10,13 +11,14 @@ import UIKit
 final class TVSettingsViewController: UIViewController, UICollectionViewDelegate {
 
     private nonisolated enum Section: Hashable, Sendable {
-        case server, pro, playback, about
+        case server, pro, playback, lastFM, about
     }
 
     private nonisolated enum Row: Hashable, Sendable {
         case server, reconnect, leave, connect
         case plan, restore
         case soundCheck, autoplay
+        case lastFM, lastFMAccount, lastFMDisconnect
         case bug, usageCounts, privacy, terms, version
     }
 
@@ -32,6 +34,7 @@ final class TVSettingsViewController: UIViewController, UICollectionViewDelegate
     private var observers: [NSObjectProtocol] = []
     private var isRestoring = false
     private var isLeaving = false
+    private var isConnecting = false
     private var pending: Task<Void, Never>?
 
     override func viewDidLoad() {
@@ -41,7 +44,7 @@ final class TVSettingsViewController: UIViewController, UICollectionViewDelegate
         makeData()
         for name in TVLibraryState.changes + [
             PurchaseManager.stateDidChange, PurchaseManager.entitlementsDidLoad, SoundCheckStore.didChange, RemoteAvailability.didChange,
-            MidgarBugBoard.didChange,
+            MidgarBugBoard.didChange, LastFMService.authDidChange,
         ] {
             observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.renderSoon() }
@@ -105,6 +108,7 @@ final class TVSettingsViewController: UIViewController, UICollectionViewDelegate
         case .server: String(localized: "Flaccy Server")
         case .pro: String(localized: "Flaccy Pro")
         case .playback: String(localized: "Playback")
+        case .lastFM: "Last.fm"
         case .about: String(localized: "About")
         }
     }
@@ -127,10 +131,11 @@ final class TVSettingsViewController: UIViewController, UICollectionViewDelegate
 
     private func render() {
         var snapshot = NSDiffableDataSourceSnapshot<Section, Row>()
-        snapshot.appendSections([.server, .pro, .playback, .about])
+        snapshot.appendSections([.server, .pro, .playback, .lastFM, .about])
         snapshot.appendItems(serverRows, toSection: .server)
         snapshot.appendItems(PurchaseManager.shared.state.isPurchased ? [.plan] : [.plan, .restore], toSection: .pro)
         snapshot.appendItems([.soundCheck, .autoplay], toSection: .playback)
+        snapshot.appendItems(LastFMService.shared.isAuthenticated ? [.lastFMAccount, .lastFMDisconnect] : [.lastFM], toSection: .lastFM)
         snapshot.appendItems([.bug, .usageCounts, .privacy, .terms, .version], toSection: .about)
         let known = Set(data?.snapshot().itemIdentifiers ?? [])
         snapshot.reconfigureItems(snapshot.itemIdentifiers.filter { known.contains($0) })
@@ -164,6 +169,12 @@ final class TVSettingsViewController: UIViewController, UICollectionViewDelegate
                 symbol: "infinity", title: String(localized: "Autoplay Similar"),
                 value: Self.onOff(AudioPlayer.shared.autoplaySimilarWhenQueueEnds), leadsOn: false
             )
+        case .lastFM:
+            return .init(symbol: "dot.radiowaves.left.and.right", title: String(localized: "Connect to Last.fm"), isBusy: isConnecting)
+        case .lastFMAccount:
+            return .init(symbol: "dot.radiowaves.left.and.right", title: String(localized: "Last.fm Account"), value: LastFMService.shared.username)
+        case .lastFMDisconnect:
+            return .init(symbol: "rectangle.portrait.and.arrow.right", title: String(localized: "Disconnect"), leadsOn: false)
         case .bug:
             return .init(symbol: MidgarBugBoard.symbolName, title: MidgarBugBoard.title, detail: MidgarBugBoard.detail)
         case .usageCounts:
@@ -213,6 +224,9 @@ final class TVSettingsViewController: UIViewController, UICollectionViewDelegate
         case .restore: String(localized: "Bought Flaccy Pro on your iPhone, iPad or Mac? It is yours here too.")
         case .soundCheck: SoundCheckCopy.hint
         case .autoplay: String(localized: "Keeps a similar-music station going when the queue ends")
+        case .lastFM: String(localized: "Signs in to Last.fm to scrobble your listens")
+        case .lastFMAccount: LastFMService.shared.username.map { String(localized: "Connected as \($0)") } ?? String(localized: "Connected to Last.fm")
+        case .lastFMDisconnect: String(localized: "Your listens will no longer be scrobbled. Your library, play history, and loved tracks stay on this device.")
         case .bug: MidgarBugBoard.invitation
         case .usageCounts: MidgarUsageCounts.promise
         case .privacy, .terms: String(localized: "Opens on your phone.")
@@ -255,6 +269,9 @@ final class TVSettingsViewController: UIViewController, UICollectionViewDelegate
         case .restore: restore()
         case .soundCheck: SoundCheckStore.shared.setOn(!SoundCheckStore.shared.isOn)
         case .autoplay: AudioPlayer.shared.autoplaySimilarWhenQueueEnds.toggle()
+        case .lastFM: connectLastFM()
+        case .lastFMAccount: showLastFMProfile()
+        case .lastFMDisconnect: askToDisconnectLastFM()
         case .bug: MidgarBugBoard.open(from: self)
         case .usageCounts: MidgarSignals.isEnabled.toggle()
         case .privacy: present(TVLinkViewController(title: String(localized: "Privacy Policy"), url: LegalLinks.privacyURL), animated: true)
@@ -262,6 +279,53 @@ final class TVSettingsViewController: UIViewController, UICollectionViewDelegate
         case .version: break
         }
         render()
+    }
+
+    private func connectLastFM() {
+        guard !isConnecting, let window = view.window else { return }
+        isConnecting = true
+        render()
+        Task {
+            defer {
+                isConnecting = false
+                render()
+            }
+            do {
+                try await LastFMService.shared.authenticate(from: window)
+                TVRouter.shared.toast(String(localized: "Connected to Last.fm"), style: .success)
+            } catch {
+                MidgarLog.error("Last.fm auth failed: \(error.localizedDescription)", category: .auth)
+                guard !isAuthCancellation(error) else { return }
+                TVRouter.shared.alert(
+                    String(localized: "Couldn't Connect to Last.fm"),
+                    (error as? LastFMError)?.errorDescription
+                        ?? String(localized: "Last.fm sign-in didn't complete: \(error.localizedDescription)")
+                )
+            }
+        }
+    }
+
+    private func isAuthCancellation(_ error: Error) -> Bool {
+        let nsError = error as NSError
+        return nsError.domain == ASWebAuthenticationSessionError.errorDomain
+            && nsError.code == ASWebAuthenticationSessionError.canceledLogin.rawValue
+    }
+
+    private func showLastFMProfile() {
+        guard let username = LastFMService.shared.username,
+              let url = URL(string: "https://www.last.fm/user/\(username)") else { return }
+        present(TVLinkViewController(title: String(localized: "Last.fm Account"), url: url), animated: true)
+    }
+
+    private func askToDisconnectLastFM() {
+        TVRouter.shared.alert(
+            String(localized: "Disconnect Last.fm"),
+            String(localized: "Your listens will no longer be scrobbled. Your library, play history, and loved tracks stay on this device."),
+            actions: [
+                UIAlertAction(title: String(localized: "Disconnect"), style: .destructive) { _ in LastFMService.shared.logout() },
+                UIAlertAction(title: String(localized: "Cancel"), style: .cancel),
+            ]
+        )
     }
 
     private func askToLeave() {
