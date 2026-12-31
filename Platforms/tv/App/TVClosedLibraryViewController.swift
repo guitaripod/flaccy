@@ -1,3 +1,4 @@
+import FlaccyCore
 import MidgarBoardUI
 import UIKit
 
@@ -26,6 +27,9 @@ final class TVClosedLibraryViewController: UIViewController {
                 .init(title: MidgarBugBoard.title, symbol: MidgarBugBoard.symbolName) { [weak self] in
                     guard let self else { return }
                     MidgarBugBoard.open(from: self)
+                },
+                .init(title: HomeCopy.settings, symbol: "gearshape") { [weak self] in
+                    self?.navigationController?.pushViewController(TVSettingsViewController(), animated: true)
                 },
             ]
         )

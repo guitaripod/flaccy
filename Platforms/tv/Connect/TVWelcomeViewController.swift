@@ -13,6 +13,13 @@ final class TVWelcomeViewController: UIViewController {
     private lazy var guide = TVButton(String(localized: "What Is Flaccy Server?"), symbol: "questionmark.circle") { [weak self] in
         self?.navigationController?.pushViewController(TVSetupGuideViewController(), animated: true)
     }
+    private lazy var settings: TVButton = {
+        let button = TVButton(nil, symbol: "gearshape", style: .round(56)) { [weak self] in
+            self?.navigationController?.pushViewController(TVSettingsViewController(), animated: true)
+        }
+        button.accessibilityLabel = HomeCopy.settings
+        return button
+    }()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -25,7 +32,7 @@ final class TVWelcomeViewController: UIViewController {
         let buttons = TVButtonRow(spacing: 40, room: TVMetrics.room, [connect, sample, guide])
         let words = UIStackView.tv(.vertical, spacing: 22, alignment: .center, [title, body, buttons])
         words.setCustomSpacing(56, after: body)
-        view.add(hero, words)
+        view.add(hero, words, settings)
         NSLayoutConstraint.activate([
             hero.topAnchor.constraint(equalTo: view.topAnchor, constant: 40),
             hero.centerXAnchor.constraint(equalTo: view.centerXAnchor),
@@ -34,6 +41,8 @@ final class TVWelcomeViewController: UIViewController {
             body.widthAnchor.constraint(lessThanOrEqualToConstant: 1180),
             words.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             words.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -100),
+            settings.topAnchor.constraint(equalTo: view.topAnchor, constant: 40),
+            settings.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -60)
         ])
     }
 
