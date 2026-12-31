@@ -22,6 +22,9 @@ class TVLibraryPage: UIViewController, UICollectionViewDelegate {
     /// What the page says when it is empty although the library is not.
     var emptyWords: TVLibraryState.Words? { nil }
 
+    /// Whether the page is still reading what it will show, so `showStatus()` waits instead of showing nothing.
+    var isWaiting: Bool { false }
+
     /// The cover whose colours the screen takes while `index` has the focus.
     func cover(at index: IndexPath) -> TVCover? { nil }
 
@@ -99,7 +102,7 @@ class TVLibraryPage: UIViewController, UICollectionViewDelegate {
     }
 
     func showStatus() {
-        let words = TVLibraryState.words() ?? emptyWords
+        let words = TVLibraryState.words() ?? emptyWords ?? (isWaiting ? TVLibraryState.waitingWords() : nil)
         let wasHidden = status.isHidden
         status.isHidden = words == nil
         collection.isHidden = words != nil

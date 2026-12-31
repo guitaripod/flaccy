@@ -9,7 +9,7 @@ enum TVMetrics {
     static let sectionSpacing: CGFloat = 56
     static let itemSpacing: CGFloat = 44
     static let rowSpacing: CGFloat = 52
-    static let captionHeight: CGFloat = 84
+    static let captionHeight: CGFloat = 104
     static let coverCorner: CGFloat = 14
     static let panelCorner: CGFloat = 32
     static let trackRowHeight: CGFloat = 88

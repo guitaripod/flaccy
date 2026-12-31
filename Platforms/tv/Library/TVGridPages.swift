@@ -256,7 +256,7 @@ final class TVAlbumsViewController: TVGridPage<Album> {
 
     override func poster(for item: Album) -> TVPosterCell.Content? {
         let detail = order == .year ? item.year.map { [$0, item.artist].joinedByDots() } ?? item.artist : item.artist
-        return .init(cover: .album(item), title: item.title, subtitle: detail)
+        return .init(cover: .album(item), title: item.title, subtitle: detail, hint: String(localized: "Go to Album"))
     }
 
     override func select(_ item: Album) {
@@ -305,7 +305,7 @@ final class TVArtistsViewController: TVGridPage<String> {
         return .init(
             cover: .artist(item, album: artist.album), title: item,
             subtitle: count > 0 ? String(localized: "\(count) albums") : String(localized: "Appears on \(artist.item.appearanceCount) albums"),
-            isRound: true
+            isRound: true, hint: String(localized: "Go to Artist")
         )
     }
 

@@ -15,7 +15,7 @@ final class TVPosterCell: UICollectionViewCell {
         var hint: String?
     }
 
-    private let titleLabel = UILabel.tv(font: TVFont.card, color: TVColor.secondInk)
+    private let titleLabel = UILabel.tv(font: TVFont.card, color: TVColor.secondInk, lines: 2)
     private let subtitleLabel = UILabel.tv(font: TVFont.small, color: TVColor.secondInk)
     private lazy var words = UIStackView.tv(.vertical, spacing: 2, [titleLabel, subtitleLabel])
     private var cover: TVCoverView?
@@ -78,6 +78,7 @@ final class TVPosterCell: UICollectionViewCell {
         coordinator.addCoordinatedAnimations {
             self.words.transform = focused ? CGAffineTransform(translationX: 0, y: self.contentView.bounds.width * 0.075) : .identity
             self.titleLabel.textColor = focused ? TVColor.ink : TVColor.secondInk
+            self.subtitleLabel.textColor = focused ? TVColor.ink : TVColor.secondInk
         }
     }
 }

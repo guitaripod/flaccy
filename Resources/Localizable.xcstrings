@@ -96435,6 +96435,9 @@
         }
       }
     },
+    "All Songs": {
+      "localizations": {}
+    },
     "All Time": {
       "localizations": {
         "ar": {
@@ -174407,6 +174410,9 @@
         }
       }
     },
+    "Featured": {
+      "localizations": {}
+    },
     "Fetching artwork": {
       "localizations": {
         "ar": {
@@ -226793,6 +226799,9 @@
           }
         }
       }
+    },
+    "Loading…": {
+      "localizations": {}
     },
     "Local Network is off for Flaccy": {
       "comment": "Local Network is the name of the switch in Settings.",

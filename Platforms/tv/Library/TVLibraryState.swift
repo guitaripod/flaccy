@@ -35,6 +35,11 @@ enum TVLibraryState {
         return emptyServer()
     }
 
+    /// The waiting words for a page still reading its own copy, while the library itself is settled.
+    static func waitingWords() -> Words {
+        Words(symbol: nil, title: String(localized: "Loading…"), body: nil)
+    }
+
     private static func serverTrouble() -> Words? {
         switch TVServerKeeper.shared.phase {
         case .idle:
