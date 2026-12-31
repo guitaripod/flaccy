@@ -59,6 +59,14 @@
             "sv": {
               "name": "Flaccy Pro årsvis",
               "description": "Allt i Flaccy för ett helt år."
+            },
+            "zh-Hans": {
+              "name": "Flaccy Pro 年度订阅",
+              "description": "一年内畅用 Flaccy 的全部功能。"
+            },
+            "zh-Hant": {
+              "name": "Flaccy Pro 年度訂閱",
+              "description": "一年內暢用 Flaccy 的全部功能。"
             }
           },
           "reviewScreenshotMd5": "c1b49d3e2af9d66953b6944b33ae6e68",
@@ -140,6 +148,14 @@
         "sv": {
           "name": "Flaccy Livstid",
           "description": "Alla funktioner för alltid: bibliotek, scrobbling."
+        },
+        "zh-Hans": {
+          "name": "Flaccy 永久版",
+          "description": "解锁所有功能——资料库、Scrobble，永久有效。"
+        },
+        "zh-Hant": {
+          "name": "Flaccy 永久版",
+          "description": "解鎖所有功能——資料庫、Scrobble，永久有效。"
         }
       },
       "reviewScreenshotMd5": "0231505d9f2e248e077f7ed26b8c1ff0"
@@ -176,6 +192,14 @@
         "sv": {
           "name": "Flaccy Livstid · Välkommen tillbaka",
           "description": "Alla funktioner för alltid: bibliotek, scrobbling."
+        },
+        "zh-Hans": {
+          "name": "Flaccy 永久版 · 欢迎回归",
+          "description": "解锁所有功能——资料库、Scrobble，永久有效。"
+        },
+        "zh-Hant": {
+          "name": "Flaccy 永久版 · 歡迎回歸",
+          "description": "解鎖所有功能——資料庫、Scrobble，永久有效。"
         }
       },
       "reviewScreenshotMd5": "a5d19ccdb58d83855e3b1f806a74c565"
