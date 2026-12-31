@@ -85603,13 +85603,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "添加音乐后，这里会出现根据你播放的内容挑选的专辑。挑选在本设备上进行。"
+            "value": "添加音乐后，这里会出现根据你播放的内容挑选的专辑。挑选在这台设备上完成。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "加入音樂後，這裡會出現根據你播放的內容挑選的專輯。挑選會在這台裝置上進行。"
+            "value": "加入音樂後，這裡會出現根據你播放的內容挑選的專輯。挑選在這台裝置上完成。"
           }
         }
       }
@@ -181722,13 +181722,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy 无法播放 %@ 文件，因此这 %lld 个未添加。"
+            "value": "Flaccy 无法播放 %@ 文件，所以没有添加这 %lld 个文件。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy 無法播放 %@ 檔案，因此這 %lld 個未加入。"
+            "value": "Flaccy 無法播放 %@ 檔案，所以沒有加入這 %lld 個檔案。"
           }
         }
       }
@@ -181852,13 +181852,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy 无法播放 %@ 文件，因此这一个未添加。"
+            "value": "Flaccy 无法播放 %@ 文件，所以没有添加这个文件。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy 無法播放 %@ 檔案，因此這一個未加入。"
+            "value": "Flaccy 無法播放 %@ 檔案，所以沒有加入這個檔案。"
           }
         }
       }
@@ -202470,13 +202470,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "按住以对比"
+            "value": "按住对比"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "按住以比較"
+            "value": "按住比較"
           }
         }
       }
@@ -208700,13 +208700,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已在此播放列表中"
+            "value": "已加入此播放列表"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已在此播放列表中"
+            "value": "已加入此播放列表"
           }
         }
       }
@@ -222515,13 +222515,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "永久版已解锁，谢谢你。"
+            "value": "永久版已解锁。谢谢！"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "永久版已解鎖，謝謝你。"
+            "value": "永久版已解鎖。謝謝！"
           }
         }
       }
@@ -236223,13 +236223,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "前级增益为手动设置。切回自动后，Flaccy 会根据曲线进行设置。"
+            "value": "前级增益为手动设置。切回自动后，Flaccy 会根据曲线设置。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "前級增益為手動設定。切回自動後，Flaccy 會依曲線進行設定。"
+            "value": "前級增益為手動設定。切回自動後，Flaccy 會依曲線設定。"
           }
         }
       }
@@ -246082,13 +246082,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "传输在后台进行——你可以离开此界面或锁定 iPhone。每首曲目都会重复发送，直到 Apple Watch 确认收到。"
+            "value": "音乐在后台传输——你可以离开此界面或锁定 iPhone。每首曲目都会重复发送，直到 Apple Watch 确认收到。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "傳輸會在背景進行——你可以離開這個畫面或鎖定 iPhone。每首曲目都會重送，直到 Apple Watch 確認收到為止。"
+            "value": "音樂會在背景傳輸——你可以離開這個畫面或鎖定 iPhone。每首曲目都會重送，直到 Apple Watch 確認收到為止。"
           }
         }
       }
@@ -281247,13 +281247,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "可选。对你的播放进行 Scrobble，并把 Last.fm 记录带入回顾。"
+            "value": "可选。Scrobble 你的播放，并把 Last.fm 记录带入回顾。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "選用。對你的播放進行 Scrobble，並把 Last.fm 記錄帶入回顧。"
+            "value": "選用。Scrobble 你的播放，並把 Last.fm 記錄帶入回顧。"
           }
         }
       }
@@ -300009,13 +300009,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "播放自 %@"
+            "value": "音乐来自 %@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "播放來源：%@"
+            "value": "音樂來自 %@"
           }
         }
       }
@@ -306615,13 +306615,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用手机摄像头对准设置指南的代码。"
+            "value": "用手机摄像头对准设置指南的二维码。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "用手機相機對準設定指南的代碼。"
+            "value": "用手機相機對準設定指南的 QR Code。"
           }
         }
       }
@@ -306751,7 +306751,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "用手機相機對準條碼，即可在手機上打開頁面。"
+            "value": "用手機相機對準 QR Code，即可在手機上打開頁面。"
           }
         }
       }
@@ -308176,13 +308176,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "想先从小处开始？年度订阅每年 %@，即可解锁全部功能。"
+            "value": "想先试试年度订阅？每年 %@，即可解锁全部功能。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "想先從小處開始？年度訂閱每年 %@，即可解鎖全部功能。"
+            "value": "想先試試年度訂閱？每年 %@，即可解鎖全部功能。"
           }
         }
       }
@@ -315761,13 +315761,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "想在不复制的情况下串流整个资料库？"
+            "value": "想直接串流整个资料库，不复制文件？"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "想在不複製的情況下串流整個資料庫？"
+            "value": "想直接串流整個資料庫，不複製檔案？"
           }
         }
       }
@@ -398605,13 +398605,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你在此处设置的详细信息，会在文件更改或资料库重新扫描后保留。"
+            "value": "你在此处设置的信息，在文件更改或资料库重新扫描后仍会保留。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你在此設定的詳細資訊，會在檔案變更或資料庫重新掃描後保留。"
+            "value": "你在此設定的資訊，在檔案變更或資料庫重新掃描後仍會保留。"
           }
         }
       }
@@ -437240,13 +437240,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "歌曲带有时间信息时逐字显示。点按某一行即可跳转到该处。"
+            "value": "歌曲带有时间信息时逐字显示。点按某一行即可跳转。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "歌曲有時間資訊時會逐字顯示。點一下某一行即可跳到該處。"
+            "value": "歌曲有時間資訊時會逐字顯示。點一下某一行即可跳轉。"
           }
         }
       }
