@@ -66,7 +66,7 @@ actor LyricsPrecache {
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return true }
         #if DEBUG && (targetEnvironment(simulator) || os(macOS))
         return ScreenshotSeeder.isActive
-        #elseif DEBUG
+        #elseif DEBUG && !os(tvOS)
         return ScanBench.isRunning
         #else
         return false

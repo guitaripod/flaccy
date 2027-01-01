@@ -84,7 +84,7 @@ actor EnrichmentCoordinator {
     private static var isScreenshotLaunch: Bool {
         #if DEBUG && (targetEnvironment(simulator) || os(macOS))
         ScreenshotSeeder.isActive
-        #elseif DEBUG
+        #elseif DEBUG && !os(tvOS)
         ScanBench.isRunning
         #else
         false
