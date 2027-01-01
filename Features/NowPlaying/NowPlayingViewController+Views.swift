@@ -438,7 +438,7 @@ extension NowPlayingViewController {
     func refreshTrackSignals() {
         let track = AudioPlayer.shared.currentTrack
         qualityBadge.configure(with: track)
-        versionRow.configure(with: track)
+        showVersion(of: track)
         updateSongVolumeBadge()
         updateQueueBadge()
         loveButton.isEnabled = track != nil
@@ -449,7 +449,15 @@ extension NowPlayingViewController {
     /// Re-reads the playing song's versions when the library reports a new
     /// mix, so the chip and the export time appear without a track change.
     @objc func tracksRevised() {
-        versionRow.configure(with: AudioPlayer.shared.currentTrack)
+        showVersion(of: AudioPlayer.shared.currentTrack)
+    }
+
+    /// Shows which version of the song this is, and has the cover make room when that line comes or goes: the text block it
+    /// stands in lays itself out alone, and its last line was cut in two while the cover kept its size.
+    private func showVersion(of track: Track?) {
+        let wasHidden = versionRow.isHidden
+        versionRow.configure(with: track)
+        if versionRow.isHidden != wasHidden { view.setNeedsLayout() }
     }
 
     @objc func lovedTracksDidChange() {
