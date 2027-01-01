@@ -7,7 +7,8 @@ let engineDependencies: [Package.Dependency] = []
 let engineTargets: [Target] = []
 #else
 let engineProducts: [Product] = [
-    .library(name: "FlaccyEngine", targets: ["FlaccyEngine"])
+    .library(name: "FlaccyEngine", targets: ["FlaccyEngine"]),
+    .library(name: "FlaccyResonance", targets: ["FlaccyResonance"]),
 ]
 let engineDependencies: [Package.Dependency] = [
     .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.0.0"),
@@ -32,6 +33,15 @@ let engineTargets: [Target] = [
             .product(name: "FlaccyServerCore", package: "FlaccyServerCore"),
         ]
     ),
+    .target(
+        name: "FlaccyResonance",
+        dependencies: [
+            "FlaccyCore",
+            .product(name: "MidgarCore", package: "MidgarKit"),
+            .product(name: "MidgarStage", package: "MidgarKit"),
+        ]
+    ),
+    .testTarget(name: "FlaccyResonanceTests", dependencies: ["FlaccyResonance"]),
 ]
 #endif
 
