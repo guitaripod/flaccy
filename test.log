@@ -1,0 +1,342 @@
+Command line invocation:
+    /Applications/Xcode-27.1.0.app/Contents/Developer/usr/bin/xcodebuild -project flaccy.xcodeproj -scheme flaccyTV -configuration Debug -destination "platform=tvOS Simulator,id=FCF50CB8-0CED-4907-827A-A252A978F55B" -derivedDataPath build/dd CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES test-without-building
+
+Build settings from command line:
+    AD_HOC_CODE_SIGNING_ALLOWED = YES
+    CODE_SIGN_IDENTITY = -
+
+2027-01-01 09:59:18.063 xcodebuild[1875:45002024]  DVTProvisioningProfileManager: Failed to load profile "/Users/marcus/Library/MobileDevice/Provisioning Profiles/tailscode-nse-dev.mobileprovision" (Error Domain=DVTProvisioningProfileProviderErrorDomain Code=1 "Failed to load profile." UserInfo={NSLocalizedDescription=Failed to load profile., NSLocalizedRecoverySuggestion=Profile is missing the required UUID property.})
+2027-01-01 09:59:18.068 xcodebuild[1875:45002031]  DVTProvisioningProfileManager: Failed to load profile "/Users/marcus/Library/MobileDevice/Provisioning Profiles/tailscode-widget-dev.mobileprovision" (Error Domain=DVTProvisioningProfileProviderErrorDomain Code=1 "Failed to load profile." UserInfo={NSLocalizedDescription=Failed to load profile., NSLocalizedRecoverySuggestion=Profile is missing the required UUID property.})
+2027-01-01 09:59:18.070 xcodebuild[1875:45002042]  DVTProvisioningProfileManager: Failed to load profile "/Users/marcus/Library/MobileDevice/Provisioning Profiles/tailscode-dev.mobileprovision" (Error Domain=DVTProvisioningProfileProviderErrorDomain Code=1 "Failed to load profile." UserInfo={NSLocalizedDescription=Failed to load profile., NSLocalizedRecoverySuggestion=Profile is missing the required UUID property.})
+Resolve Package Graph
+
+
+Resolved source packages:
+  FlaccyCore: /Users/marcus/Dev/midgar-wt/tv-settings/apps/flaccy/Core/FlaccyCore
+  GRDB: https://github.com/groue/GRDB.swift.git @ 7.12.1
+  FlaccyServerEmbed: /Users/marcus/Dev/midgar-wt/tv-settings/apps/flaccy/Core/FlaccyServerEmbed
+  MidgarKit: /Users/marcus/Dev/midgar-wt/tv-settings/packages/MidgarKit
+  FlaccyServerCore: /Users/marcus/Dev/midgar-wt/tv-settings/apps/flaccy/Core/FlaccyServerCore
+
+2027-01-01 09:59:20.087138+0200 Flaccy[1980:45002465] [auth] Midgar services not started: test host or screenshot seed
+2027-01-01 09:59:20.110071+0200 Flaccy[1980:45002465] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x600000206b40> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2027-01-01 09:59:20.130513+0200 Flaccy[1980:45002465] [database] Database initialized at [REDACTED].sqlite
+2027-01-01 09:59:20.131524+0200 Flaccy[1980:45002465] [playback] Equalizer config v1 (launch): engaged=false profile=none bands=0 preamp=0.0 dB output=none
+2027-01-01 09:59:20.133074+0200 Flaccy[1980:45002465] [playback] Equalizer config v2 (output builtin.speaker): engaged=false profile=none bands=0 preamp=0.0 dB output=builtin.speaker
+2027-01-01 09:59:20.223015+0200 Flaccy[1980:45002592] [assertions] failed to observe with mask <BLSXPCBacklightProxyObserverMask: 0x60000003a480; didUpdateToState: YES; eventsArray: YES> error:<XPC error received on message reply handler (3:BSServiceConnectionErrorDomain) "The operation couldn’t be completed. XPC error received on message reply handler">
+2027-01-01 09:59:20.224450+0200 Flaccy[1980:45002608] [xpc] unable to create XPCSession for service "com.apple.uiintelligencesupport.agent": The operation couldn’t be completed. (XPC.XPCRichError error 1.); underlying error: Underlying connection was invalidated. Reason: Connection init failed at lookup with error 3 - No such process
+2027-01-01 09:59:20.273876+0200 Flaccy[1980:45002465] [performance] Library restored: 1 albums in 21 ms
+2027-01-01 09:59:20.282702+0200 Flaccy[1980:45002666] [content] Sync: 3 files, no changes
+2027-01-01 09:59:20.283488+0200 Flaccy[1980:45002465] [content] Library: 1 albums, 3 tracks
+Test Suite 'All tests' started at 2027-01-01 09:59:20.301.
+Test Suite 'All tests' passed at 2027-01-01 09:59:20.301.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-tvos17.0-simulator
+◇ Suite PlanCampaignTests started.
+◇ Test aCampaignsProductTakesThePlaceOfItsPlanAndLeavesWithTheCampaign() started.
+2027-01-01 09:59:20.305079+0200 Flaccy[1980:45002465] [purchases] A campaign sells lifetime as com.midgarcorp.flaccy.shelf.pro.winter for $24
+✔ Test aCampaignsProductTakesThePlaceOfItsPlanAndLeavesWithTheCampaign() passed after 0.002 seconds.
+◇ Test aCampaignForYearlyLowersYearlyOnly() started.
+2027-01-01 09:59:20.307473+0200 Flaccy[1980:45002465] [purchases] A campaign sells yearly as com.midgarcorp.flaccy.shelf.pro.winter for $9
+✔ Test aCampaignForYearlyLowersYearlyOnly() passed after 0.001 seconds.
+◇ Test aProductTheAppStoreDoesNotSellChangesNothing() started.
+✔ Test aProductTheAppStoreDoesNotSellChangesNothing() passed after 0.001 seconds.
+◇ Test theLastWordWinsWhenACampaignChangesWhileItsProductLoads() started.
+2027-01-01 09:59:20.308385+0200 Flaccy[1980:45002465] [purchases] A campaign sells lifetime as com.midgarcorp.flaccy.shelf.pro.winter for $24
+2027-01-01 09:59:20.308448+0200 Flaccy[1980:45002465] [purchases] A campaign sells lifetime as second for $20
+✔ Test theLastWordWinsWhenACampaignChangesWhileItsProductLoads() passed after 0.001 seconds.
+◇ Test aDiscountedLifetimeIsNeverFollowedByYearlyAfterACancel() started.
+2027-01-01 09:59:20.308636+0200 Flaccy[1980:45002465] [purchases] A campaign sells lifetime as com.midgarcorp.flaccy.shelf.pro.winter for $24
+✔ Test aDiscountedLifetimeIsNeverFollowedByYearlyAfterACancel() passed after 0.001 seconds.
+◇ Test noOfferSpeaksBeforeTheFreeDaysHaveStarted() started.
+2027-01-01 09:59:20.311113+0200 Flaccy[1980:45002465] [purchases] Entitlement state trialNotStarted -> expired
+✔ Test noOfferSpeaksBeforeTheFreeDaysHaveStarted() passed after 0.001 seconds.
+◇ Test thePlanACampaignLowersOpensSelectedUntilThePersonPicks() started.
+✔ Test thePlanACampaignLowersOpensSelectedUntilThePersonPicks() passed after 0.001 seconds.
+✔ Suite PlanCampaignTests passed after 0.007 seconds.
+◇ Suite PurchaseStoreKitTests started.
+◇ Test theConfigurationFileSellsExactlyWhatTheAppDoes() started.
+✔ Test theConfigurationFileSellsExactlyWhatTheAppDoes() passed after 0.001 seconds.
+◇ Test theOffersAreEveryPlanWithTheWelcomeBackProductKept() started.
+2027-01-01 09:59:20.333393+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+✔ Test theOffersAreEveryPlanWithTheWelcomeBackProductKept() passed after 0.020 seconds.
+◇ Test aWelcomeBackProductPricedLikeLifetimeIsNoOfferAndForgetsTheReminder() started.
+2027-01-01 09:59:20.349202+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: false)
+✔ Test aWelcomeBackProductPricedLikeLifetimeIsNoOfferAndForgetsTheReminder() passed after 0.015 seconds.
+◇ Test aWelcomeBackPriceSwitchedOffIsForNobodyUntilItIsOnAgain() started.
+2027-01-01 09:59:20.370047+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: false)
+✔ Test aWelcomeBackPriceSwitchedOffIsForNobodyUntilItIsOnAgain() passed after 0.021 seconds.
+◇ Test eachPlanUnlocksAsItselfAndCarriesTheMidgarID(_:) started.
+◇ Test case passing 1 argument plan → .monthly to eachPlanUnlocksAsItselfAndCarriesTheMidgarID(_:) started.
+2027-01-01 09:59:20.404154+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:20.433946+0200 Flaccy[1980:45002465] [purchases] Entitlement state trialNotStarted -> purchased(Flaccy.PurchasePlan.monthly)
+2027-01-01 09:59:20.434026+0200 Flaccy[1980:45002465] [purchases] Purchase completed for monthly
+​◇ Test case passing 1 argument plan → .yearly to eachPlanUnlocksAsItselfAndCarriesTheMidgarID(_:) started.
+2027-01-01 09:59:20.458239+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:20.473478+0200 Flaccy[1980:45002465] [purchases] Entitlement state trialNotStarted -> purchased(Flaccy.PurchasePlan.yearly)
+2027-01-01 09:59:20.473555+0200 Flaccy[1980:45002465] [purchases] Purchase completed for yearly
+​◇ Test case passing 1 argument plan → .lifetime to eachPlanUnlocksAsItselfAndCarriesTheMidgarID(_:) started.
+2027-01-01 09:59:20.495481+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:20.506529+0200 Flaccy[1980:45002465] [purchases] Entitlement state trialNotStarted -> purchased(Flaccy.PurchasePlan.lifetime)
+2027-01-01 09:59:20.506627+0200 Flaccy[1980:45002465] [purchases] Purchase completed for lifetime
+​✔ Test eachPlanUnlocksAsItselfAndCarriesTheMidgarID(_:) with 3 test cases passed after 0.138 seconds.
+◇ Test lifetimeWinsOverARunningYearlySubscription() started.
+2027-01-01 09:59:20.525490+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:20.537335+0200 Flaccy[1980:45002465] [purchases] Entitlement state trialNotStarted -> purchased(Flaccy.PurchasePlan.yearly)
+2027-01-01 09:59:20.537421+0200 Flaccy[1980:45002465] [purchases] Purchase completed for yearly
+2027-01-01 09:59:20.549250+0200 Flaccy[1980:45002465] [purchases] Entitlement state purchased(Flaccy.PurchasePlan.yearly) -> purchased(Flaccy.PurchasePlan.lifetime)
+2027-01-01 09:59:20.549319+0200 Flaccy[1980:45002465] [purchases] Purchase completed for lifetime
+2027-01-01 09:59:20.552700+0200 Flaccy[1980:45002465] [purchases] A subscription renews beside Lifetime: true
+✔ Test lifetimeWinsOverARunningYearlySubscription() passed after 0.048 seconds.
+◇ Test aMonthChangedForAYearIsPaidByTheYearAtOnce() started.
+2027-01-01 09:59:20.569724+0200 Flaccy[1980:45002465] [purchases] A subscription renews beside Lifetime: false
+2027-01-01 09:59:20.575136+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:20.586692+0200 Flaccy[1980:45002465] [purchases] Entitlement state trialNotStarted -> purchased(Flaccy.PurchasePlan.monthly)
+2027-01-01 09:59:20.586782+0200 Flaccy[1980:45002465] [purchases] Purchase completed for monthly
+2027-01-01 09:59:20.603367+0200 Flaccy[1980:45002465] [purchases] Entitlement state purchased(Flaccy.PurchasePlan.monthly) -> purchased(Flaccy.PurchasePlan.yearly)
+2027-01-01 09:59:20.603426+0200 Flaccy[1980:45002465] [purchases] Purchase completed for yearly
+✔ Test aMonthChangedForAYearIsPaidByTheYearAtOnce() passed after 0.052 seconds.
+◇ Test lifetimeBoughtFromAMonthSaysTheMonthRenewsUntilItIsTurnedOff() started.
+2027-01-01 09:59:20.628321+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:20.640342+0200 Flaccy[1980:45002465] [purchases] Entitlement state trialNotStarted -> purchased(Flaccy.PurchasePlan.monthly)
+2027-01-01 09:59:20.640429+0200 Flaccy[1980:45002465] [purchases] Purchase completed for monthly
+2027-01-01 09:59:20.651633+0200 Flaccy[1980:45002465] [purchases] Entitlement state purchased(Flaccy.PurchasePlan.monthly) -> purchased(Flaccy.PurchasePlan.lifetime)
+2027-01-01 09:59:20.651693+0200 Flaccy[1980:45002465] [purchases] Purchase completed for lifetime
+2027-01-01 09:59:20.653983+0200 Flaccy[1980:45002465] [purchases] A subscription renews beside Lifetime: true
+2027-01-01 09:59:20.668387+0200 Flaccy[1980:45002465] [purchases] A subscription renews beside Lifetime: false
+✔ Test lifetimeBoughtFromAMonthSaysTheMonthRenewsUntilItIsTurnedOff() passed after 0.057 seconds.
+◇ Test aPurchaseMadeBeforeTheStoreIsFoundAtLaunchAndByRestore() started.
+2027-01-01 09:59:20.695731+0200 Flaccy[1980:45002465] [purchases] Entitlement state trialNotStarted -> purchased(Flaccy.PurchasePlan.lifetime)
+2027-01-01 09:59:20.698017+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:20.708868+0200 Flaccy[1980:45002465] [purchases] Restore finished: restored
+✔ Test aPurchaseMadeBeforeTheStoreIsFoundAtLaunchAndByRestore() passed after 0.039 seconds.
+◇ Test aRefundedLifetimeTakesPlaybackAway() started.
+2027-01-01 09:59:20.725616+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:20.734266+0200 Flaccy[1980:45002465] [purchases] Entitlement state trialNotStarted -> purchased(Flaccy.PurchasePlan.lifetime)
+2027-01-01 09:59:20.734336+0200 Flaccy[1980:45002465] [purchases] Purchase completed for lifetime
+2027-01-01 09:59:20.852250+0200 Flaccy[1980:45002465] [purchases] Entitlement state purchased(Flaccy.PurchasePlan.lifetime) -> trialNotStarted
+✔ Test aRefundedLifetimeTakesPlaybackAway() passed after 0.143 seconds.
+◇ Test aRestoreWithNothingBoughtSaysSo() started.
+2027-01-01 09:59:20.877410+0200 Flaccy[1980:45002465] [purchases] Restore finished: nothingToRestore
+✔ Test aRestoreWithNothingBoughtSaysSo() passed after 0.024 seconds.
+◇ Test storeFailuresBecomeSentencesAndACancelIsNotOne() started.
+✔ Test storeFailuresBecomeSentencesAndACancelIsNotOne() passed after 0.001 seconds.
+◇ Suite TVPaywallTests started.
+◇ Test eachPlanBuysItselfAndThePageLeaves(name:plan:) started.
+◇ Test case passing 2 arguments name → "Lifetime", plan → .lifetime to eachPlanBuysItselfAndThePageLeaves(name:plan:) started.
+2027-01-01 09:59:20.895555+0200 Flaccy[1980:45002669] [commerce] commerce: queued 0 earlier purchase(s) for the ledger
+2027-01-01 09:59:20.901678+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:20.902964+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:20.909883+0200 Flaccy[1980:45002465] [ui] Paywall hero scene ready in 0 ms
+2027-01-01 09:59:20.909996+0200 Flaccy[1980:45002465] [ui] Paywall hero made in 6 ms on the main thread
+2027-01-01 09:59:20.913498+0200 Flaccy[1980:45002465] [purchases] Paywall presented (state trialNotStarted)
+2027-01-01 09:59:20.933028+0200 Flaccy[1980:45002465] [ui] Paywall hero started at 60 Hz
+2027-01-01 09:59:20.938141+0200 Flaccy[1980:45002782] [ui] Paywall hero first frame 1x1
+2027-01-01 09:59:20.941710+0200 Flaccy[1980:45002465] [ui] Paywall hero rises 60 points to the top of its page
+2027-01-01 09:59:20.949838+0200 Flaccy[1980:45002465] [purchases] Paywall hero covers: 0, in front none
+2027-01-01 09:59:20.952488+0200 Flaccy[1980:45002465] [ui] Paywall hero renderer ready in 3 ms
+2027-01-01 09:59:20.953005+0200 Flaccy[1980:45002465] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x10367a860>.
+2027-01-01 09:59:20.954556+0200 Flaccy[1980:45002782] [ui] Paywall hero in flight: 0.0 fps of 60 asked, 1 frames in 0.00 s, 0 late, longest gap 0.0 ms
+2027-01-01 09:59:20.955025+0200 Flaccy[1980:45002782] [ui] Paywall hero on screen 51 ms after it was made
+2027-01-01 09:59:20.970258+0200 Flaccy[1980:45002782] [ui] Paywall hero drifting: 0.0 fps of 60 asked, 1 frames in 0.00 s, 0 late, longest gap 0.0 ms
+2027-01-01 09:59:20.970451+0200 Flaccy[1980:45002465] [ui] Paywall hero turns to symbol.waveform
+2027-01-01 09:59:21.037704+0200 Flaccy[1980:45002784] [Default] Could not get confirmation scene ID for com.midgarcorp.flaccy.lifetime purchase. UI may behave incorrectly.
+2027-01-01 09:59:21.049347+0200 Flaccy[1980:45002465] [purchases] Entitlement state trialNotStarted -> purchased(Flaccy.PurchasePlan.lifetime)
+2027-01-01 09:59:21.050270+0200 Flaccy[1980:45002465] [purchases] Purchase completed for lifetime
+2027-01-01 09:59:21.282248+0200 Flaccy[1980:45002667] [Flaccy] buildPluginList:855: *** ERROR: failed to load 'RawCamera' bundle: 'dlopen(/System/Library/CoreServices/RawCamera.bundle/Contents/MacOS/RawCamera, 0x0101): tried: '/Users/marcus/Dev/midgar-wt/tv-settings/apps/flaccy/build/dd/Build/Products/Debug-appletvsimulator/RawCamera' (no such file), '/Applications/Xcode-27.1.0.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/usr/lib/RawCamera' (no such file), '/Users/marcus/Dev/midgar-wt/tv-settings/apps/flaccy/build/dd/Build/Products/Debug-appletvsimulator/RawCamera' (no such file), '/Applications/Xcode-27.1.0.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/usr/lib/RawCamera' (no such file), '/Library/Developer/CoreSimulator/Volumes/tvOS_24K5286g/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 27.3.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/RawCamera.bundle/Contents/MacOS/RawCamera' (no such file), '/System/Library/CoreServices/RawCamera.bundle/Contents/MacOS/RawCamera' (no such file, not in dyld cache)'
+2027-01-01 09:59:22.087875+0200 Flaccy[1980:45002592] [ui] Hero pipelines ready in 0 ms
+2027-01-01 09:59:22.559662+0200 Flaccy[1980:45002782] [ui] Paywall hero stopped in flight: 42.9 fps of 60 asked, 69 frames in 1.58 s, 27 late, longest gap 33.3 ms, late by quarter second 3 4 5 4 5 4 2
+​◇ Test case passing 2 arguments name → "Yearly", plan → .yearly to eachPlanBuysItselfAndThePageLeaves(name:plan:) started.
+2027-01-01 09:59:22.637554+0200 Flaccy[1980:45002667] [commerce] commerce: queued 0 earlier purchase(s) for the ledger
+2027-01-01 09:59:22.647205+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:22.649377+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:22.650225+0200 Flaccy[1980:45002465] [ui] Paywall hero scene ready in 0 ms
+2027-01-01 09:59:22.650308+0200 Flaccy[1980:45002465] [ui] Paywall hero made in 0 ms on the main thread
+2027-01-01 09:59:22.653009+0200 Flaccy[1980:45002465] [purchases] Paywall presented (state trialNotStarted)
+2027-01-01 09:59:22.660551+0200 Flaccy[1980:45002465] [ui] Paywall hero started at 60 Hz
+2027-01-01 09:59:22.668758+0200 Flaccy[1980:45002465] [ui] Paywall hero rises 60 points to the top of its page
+2027-01-01 09:59:22.670794+0200 Flaccy[1980:45002999] [ui] Paywall hero first frame 1696x1102
+2027-01-01 09:59:22.674201+0200 Flaccy[1980:45002465] [ui] Paywall hero renderer ready in 1 ms
+2027-01-01 09:59:22.674260+0200 Flaccy[1980:45002465] [purchases] Paywall hero covers: 0, in front none
+2027-01-01 09:59:22.675869+0200 Flaccy[1980:45002465] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x103695ab0>.
+2027-01-01 09:59:22.687360+0200 Flaccy[1980:45002999] [ui] Paywall hero on screen 37 ms after it was made
+2027-01-01 09:59:22.687459+0200 Flaccy[1980:45002465] [ui] Paywall hero turns to symbol.waveform
+2027-01-01 09:59:22.766713+0200 Flaccy[1980:45002597] [Default] Could not get confirmation scene ID for com.midgarcorp.flaccy.pro.yearly purchase. UI may behave incorrectly.
+2027-01-01 09:59:22.781142+0200 Flaccy[1980:45002465] [purchases] Entitlement state trialNotStarted -> purchased(Flaccy.PurchasePlan.yearly)
+2027-01-01 09:59:22.782037+0200 Flaccy[1980:45002465] [purchases] Purchase completed for yearly
+2027-01-01 09:59:24.289116+0200 Flaccy[1980:45002999] [ui] Paywall hero stopped in flight: 43.1 fps of 60 asked, 70 frames in 1.60 s, 27 late, longest gap 33.3 ms, late by quarter second 3 4 5 4 4 5 2
+​◇ Test case passing 2 arguments name → "Monthly", plan → .monthly to eachPlanBuysItselfAndThePageLeaves(name:plan:) started.
+2027-01-01 09:59:24.348395+0200 Flaccy[1980:45002592] [commerce] commerce: queued 0 earlier purchase(s) for the ledger
+2027-01-01 09:59:24.357276+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:24.359173+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:24.360013+0200 Flaccy[1980:45002465] [ui] Paywall hero scene ready in 0 ms
+2027-01-01 09:59:24.360117+0200 Flaccy[1980:45002465] [ui] Paywall hero made in 0 ms on the main thread
+2027-01-01 09:59:24.362576+0200 Flaccy[1980:45002465] [purchases] Paywall presented (state trialNotStarted)
+2027-01-01 09:59:24.368461+0200 Flaccy[1980:45002465] [purchases] Paywall hero covers: 0, in front none
+2027-01-01 09:59:24.369683+0200 Flaccy[1980:45002465] [ui] Paywall hero renderer ready in 2 ms
+2027-01-01 09:59:24.371062+0200 Flaccy[1980:45002465] [ui] Paywall hero started at 60 Hz
+2027-01-01 09:59:24.378822+0200 Flaccy[1980:45002465] [ui] Paywall hero rises 60 points to the top of its page
+2027-01-01 09:59:24.382683+0200 Flaccy[1980:45002465] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x10630d190>.
+2027-01-01 09:59:24.388002+0200 Flaccy[1980:45003285] [ui] Paywall hero on screen 28 ms after it was made
+2027-01-01 09:59:24.388073+0200 Flaccy[1980:45003285] [ui] Paywall hero first frame 1696x1102
+2027-01-01 09:59:24.388078+0200 Flaccy[1980:45002465] [ui] Paywall hero turns to symbol.waveform
+2027-01-01 09:59:24.475022+0200 Flaccy[1980:45002592] [Default] Could not get confirmation scene ID for com.midgarcorp.flaccy.pro.monthly purchase. UI may behave incorrectly.
+2027-01-01 09:59:24.489580+0200 Flaccy[1980:45002465] [purchases] Entitlement state trialNotStarted -> purchased(Flaccy.PurchasePlan.monthly)
+2027-01-01 09:59:24.490725+0200 Flaccy[1980:45002465] [purchases] Purchase completed for monthly
+2027-01-01 09:59:26.013841+0200 Flaccy[1980:45003285] [ui] Paywall hero stopped in flight: 43.3 fps of 60 asked, 71 frames in 1.62 s, 27 late, longest gap 33.3 ms, late by quarter second 3 4 4 5 4 4 3
+​✔ Test eachPlanBuysItselfAndThePageLeaves(name:plan:) with 3 test cases passed after 5.149 seconds.
+◇ Test aCampaignsPriceStandsBesideTheRegularOneAndIsWhatIsBought() started.
+2027-01-01 09:59:26.045803+0200 Flaccy[1980:45002465] [purchases] A campaign sells lifetime as com.midgarcorp.flaccy.lifetime.welcome for $20
+2027-01-01 09:59:26.049031+0200 Flaccy[1980:45002597] [commerce] commerce: queued 0 earlier purchase(s) for the ledger
+2027-01-01 09:59:26.056458+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:26.059076+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:26.060104+0200 Flaccy[1980:45002465] [ui] Paywall hero scene ready in 0 ms
+2027-01-01 09:59:26.060185+0200 Flaccy[1980:45002465] [ui] Paywall hero made in 0 ms on the main thread
+2027-01-01 09:59:26.062789+0200 Flaccy[1980:45002465] [purchases] Paywall presented (state trialNotStarted)
+2027-01-01 09:59:26.072238+0200 Flaccy[1980:45002465] [ui] Paywall hero started at 60 Hz
+2027-01-01 09:59:26.087079+0200 Flaccy[1980:45002465] [ui] Paywall hero rises 60 points to the top of its page
+2027-01-01 09:59:26.088041+0200 Flaccy[1980:45003411] [ui] Paywall hero first frame 1x1
+2027-01-01 09:59:26.092973+0200 Flaccy[1980:45002465] [ui] Paywall hero renderer ready in 23 ms
+2027-01-01 09:59:26.093092+0200 Flaccy[1980:45002465] [purchases] Paywall hero covers: 0, in front none
+2027-01-01 09:59:26.094665+0200 Flaccy[1980:45002465] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x103d34170>.
+2027-01-01 09:59:26.104155+0200 Flaccy[1980:45003411] [ui] Paywall hero on screen 44 ms after it was made
+2027-01-01 09:59:26.104252+0200 Flaccy[1980:45002465] [ui] Paywall hero turns to symbol.waveform
+2027-01-01 09:59:26.178783+0200 Flaccy[1980:45002786] [Default] Could not get confirmation scene ID for com.midgarcorp.flaccy.lifetime.welcome purchase. UI may behave incorrectly.
+2027-01-01 09:59:26.190732+0200 Flaccy[1980:45002465] [purchases] Entitlement state trialNotStarted -> purchased(Flaccy.PurchasePlan.lifetime)
+2027-01-01 09:59:26.192451+0200 Flaccy[1980:45002465] [purchases] Purchase completed for lifetime
+✔ Test aCampaignsPriceStandsBesideTheRegularOneAndIsWhatIsBought() passed after 0.253 seconds.
+◇ Test aPurchaseThatWaitsForApprovalSaysSoAndUnlocksWhenItComes() started.
+2027-01-01 09:59:26.289163+0200 Flaccy[1980:45003411] [ui] Paywall hero stopped in flight: 45.0 fps of 60 asked, 10 frames in 0.20 s, 3 late, longest gap 33.3 ms, late by quarter second 3
+2027-01-01 09:59:26.302811+0200 Flaccy[1980:45003420] [commerce] commerce: queued 0 earlier purchase(s) for the ledger
+2027-01-01 09:59:26.313264+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:26.315084+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:26.315802+0200 Flaccy[1980:45002465] [ui] Paywall hero scene ready in 0 ms
+2027-01-01 09:59:26.315889+0200 Flaccy[1980:45002465] [ui] Paywall hero made in 0 ms on the main thread
+2027-01-01 09:59:26.318236+0200 Flaccy[1980:45002465] [purchases] Paywall presented (state trialNotStarted)
+2027-01-01 09:59:26.324902+0200 Flaccy[1980:45002465] [ui] Paywall hero started at 60 Hz
+2027-01-01 09:59:26.333799+0200 Flaccy[1980:45002465] [ui] Paywall hero rises 60 points to the top of its page
+2027-01-01 09:59:26.337175+0200 Flaccy[1980:45003517] [ui] Paywall hero first frame 1696x1102
+2027-01-01 09:59:26.339852+0200 Flaccy[1980:45002465] [ui] Paywall hero renderer ready in 1 ms
+2027-01-01 09:59:26.339946+0200 Flaccy[1980:45002465] [purchases] Paywall hero covers: 0, in front none
+2027-01-01 09:59:26.342034+0200 Flaccy[1980:45002465] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x104135470>.
+2027-01-01 09:59:26.354091+0200 Flaccy[1980:45003517] [ui] Paywall hero on screen 38 ms after it was made
+2027-01-01 09:59:26.354205+0200 Flaccy[1980:45002465] [ui] Paywall hero turns to symbol.waveform
+2027-01-01 09:59:26.430838+0200 Flaccy[1980:45003419] [Default] Could not get confirmation scene ID for com.midgarcorp.flaccy.lifetime purchase. UI may behave incorrectly.
+2027-01-01 09:59:26.435783+0200 Flaccy[1980:45002786] [commerce] commerce: purchase of com.midgarcorp.flaccy.lifetime is pending approval
+2027-01-01 09:59:26.437031+0200 Flaccy[1980:45002465] [purchases] Purchase pending external approval
+2027-01-01 09:59:26.558632+0200 Flaccy[1980:45002465] [purchases] Entitlement state trialNotStarted -> purchased(Flaccy.PurchasePlan.lifetime)
+2027-01-01 09:59:29.241362+0200 Flaccy[1980:45003517] [ui] Paywall hero stopped in flight: 43.0 fps of 60 asked, 125 frames in 2.88 s, 49 late, longest gap 33.3 ms, late by quarter second 3 4 4 5 4 4 5 5 3 5 4 3
+✔ Test aPurchaseThatWaitsForApprovalSaysSoAndUnlocksWhenItComes() passed after 3.041 seconds.
+◇ Test backingOutOfLifetimeLeadsToYearlyOnceAndSaysNothingElse() started.
+2027-01-01 09:59:29.341316+0200 Flaccy[1980:45003418] [commerce] commerce: queued 0 earlier purchase(s) for the ledger
+2027-01-01 09:59:29.347814+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:29.348498+0200 Flaccy[1980:45002465] [ui] Paywall hero scene ready in 0 ms
+2027-01-01 09:59:29.348563+0200 Flaccy[1980:45002465] [ui] Paywall hero made in 0 ms on the main thread
+2027-01-01 09:59:29.350873+0200 Flaccy[1980:45002465] [purchases] Paywall presented (state trialNotStarted)
+2027-01-01 09:59:29.356501+0200 Flaccy[1980:45002465] [ui] Paywall hero started at 60 Hz
+2027-01-01 09:59:29.363303+0200 Flaccy[1980:45002465] [ui] Paywall hero rises 60 points to the top of its page
+2027-01-01 09:59:29.366536+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:29.368717+0200 Flaccy[1980:45002465] [ui] Paywall hero renderer ready in 2 ms
+2027-01-01 09:59:29.368769+0200 Flaccy[1980:45002465] [purchases] Paywall hero covers: 0, in front none
+2027-01-01 09:59:29.370168+0200 Flaccy[1980:45002465] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x10630d190>.
+2027-01-01 09:59:29.371256+0200 Flaccy[1980:45003902] [ui] Paywall hero in flight: 0.0 fps of 60 asked, 0 frames in 0.00 s, 0 late, longest gap 0.0 ms
+2027-01-01 09:59:29.371509+0200 Flaccy[1980:45003902] [ui] Paywall hero on screen 23 ms after it was made
+2027-01-01 09:59:29.371555+0200 Flaccy[1980:45003902] [ui] Paywall hero first frame 1696x1102
+2027-01-01 09:59:29.387201+0200 Flaccy[1980:45003902] [ui] Paywall hero drifting: 0.0 fps of 60 asked, 1 frames in 0.00 s, 0 late, longest gap 0.0 ms
+2027-01-01 09:59:29.387391+0200 Flaccy[1980:45002465] [ui] Paywall hero turns to symbol.waveform
+2027-01-01 09:59:29.464059+0200 Flaccy[1980:45003418] [Default] Could not get confirmation scene ID for com.midgarcorp.flaccy.lifetime purchase. UI may behave incorrectly.
+2027-01-01 09:59:29.468731+0200 Flaccy[1980:45002465] [purchases] Purchase cancelled by user
+2027-01-01 09:59:29.568656+0200 Flaccy[1980:45003421] [Default] Could not get confirmation scene ID for com.midgarcorp.flaccy.pro.yearly purchase. UI may behave incorrectly.
+2027-01-01 09:59:29.581172+0200 Flaccy[1980:45002465] [purchases] Entitlement state trialNotStarted -> purchased(Flaccy.PurchasePlan.yearly)
+2027-01-01 09:59:29.581933+0200 Flaccy[1980:45002465] [purchases] Purchase completed for yearly
+✔ Test backingOutOfLifetimeLeadsToYearlyOnceAndSaysNothingElse() passed after 0.346 seconds.
+◇ Test aPurchaseThatFailsSaysWhyAndCanBeTriedAgain() started.
+2027-01-01 09:59:29.676548+0200 Flaccy[1980:45003902] [ui] Paywall hero stopped in flight: 45.9 fps of 60 asked, 14 frames in 0.28 s, 4 late, longest gap 33.3 ms, late by quarter second 3 1
+2027-01-01 09:59:29.686233+0200 Flaccy[1980:45003421] [commerce] commerce: queued 0 earlier purchase(s) for the ledger
+2027-01-01 09:59:29.692647+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:29.693289+0200 Flaccy[1980:45002465] [ui] Paywall hero scene ready in 0 ms
+2027-01-01 09:59:29.693353+0200 Flaccy[1980:45002465] [ui] Paywall hero made in 0 ms on the main thread
+2027-01-01 09:59:29.695599+0200 Flaccy[1980:45002465] [purchases] Paywall presented (state trialNotStarted)
+2027-01-01 09:59:29.699855+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:29.701474+0200 Flaccy[1980:45002465] [ui] Paywall hero renderer ready in 1 ms
+2027-01-01 09:59:29.701526+0200 Flaccy[1980:45002465] [purchases] Paywall hero covers: 0, in front none
+2027-01-01 09:59:29.704138+0200 Flaccy[1980:45002465] [ui] Paywall hero started at 60 Hz
+2027-01-01 09:59:29.711056+0200 Flaccy[1980:45002465] [ui] Paywall hero rises 60 points to the top of its page
+2027-01-01 09:59:29.714384+0200 Flaccy[1980:45002465] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x104154fd0>.
+2027-01-01 09:59:29.721362+0200 Flaccy[1980:45003959] [ui] Paywall hero on screen 28 ms after it was made
+2027-01-01 09:59:29.721438+0200 Flaccy[1980:45003959] [ui] Paywall hero first frame 1696x1102
+2027-01-01 09:59:29.721448+0200 Flaccy[1980:45002465] [ui] Paywall hero turns to symbol.waveform
+2027-01-01 09:59:29.806467+0200 Flaccy[1980:45002666] [Default] Could not get confirmation scene ID for com.midgarcorp.flaccy.lifetime purchase. UI may behave incorrectly.
+2027-01-01 09:59:29.815358+0200 Flaccy[1980:45002669] [Default] Purchase did not return a transaction: Error Domain=ASDErrorDomain Code=511 "(null)" UserInfo={storefront-country-code=USA, client-environment-type=Xcode}
+2027-01-01 09:59:29.815566+0200 Flaccy[1980:45002669] [commerce] purchase offline: commerce: purchase failed
+2027-01-01 09:59:29.816947+0200 Flaccy[1980:45002465] [purchases] Purchase of com.midgarcorp.flaccy.lifetime failed: storeKit("networkError(Foundation.URLError(_nsError: Error Domain=NSURLErrorDomain Code=-1009 \"(null)\"))")
+2027-01-01 09:59:29.817587+0200 Flaccy[1980:45002465] [purchases] Purchase failed: Can't reach the App Store. Check your connection and try again.
+2027-01-01 09:59:30.636990+0200 Flaccy[1980:45002666] [Default] Could not get confirmation scene ID for com.midgarcorp.flaccy.lifetime purchase. UI may behave incorrectly.
+2027-01-01 09:59:30.648658+0200 Flaccy[1980:45002465] [purchases] Entitlement state trialNotStarted -> purchased(Flaccy.PurchasePlan.lifetime)
+2027-01-01 09:59:30.649471+0200 Flaccy[1980:45002465] [purchases] Purchase completed for lifetime
+✔ Test aPurchaseThatFailsSaysWhyAndCanBeTriedAgain() passed after 1.066 seconds.
+◇ Test restoringSaysWhenThereIsNothingAndFindsAnEarlierPurchase() started.
+2027-01-01 09:59:30.745496+0200 Flaccy[1980:45003959] [ui] Paywall hero stopped in flight: 44.3 fps of 60 asked, 46 frames in 1.02 s, 15 late, longest gap 50.0 ms, late by quarter second 3 4 4 4
+2027-01-01 09:59:30.755344+0200 Flaccy[1980:45003419] [commerce] commerce: queued 0 earlier purchase(s) for the ledger
+2027-01-01 09:59:30.762418+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:30.763925+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+2027-01-01 09:59:30.764550+0200 Flaccy[1980:45002465] [ui] Paywall hero scene ready in 0 ms
+2027-01-01 09:59:30.764610+0200 Flaccy[1980:45002465] [ui] Paywall hero made in 0 ms on the main thread
+2027-01-01 09:59:30.766896+0200 Flaccy[1980:45002465] [purchases] Paywall presented (state trialNotStarted)
+2027-01-01 09:59:30.772545+0200 Flaccy[1980:45002465] [ui] Paywall hero started at 60 Hz
+2027-01-01 09:59:30.779490+0200 Flaccy[1980:45002465] [ui] Paywall hero rises 60 points to the top of its page
+2027-01-01 09:59:30.783849+0200 Flaccy[1980:45002465] [purchases] Paywall hero covers: 0, in front none
+2027-01-01 09:59:30.784975+0200 Flaccy[1980:45002465] [ui] Paywall hero renderer ready in 2 ms
+2027-01-01 09:59:30.786316+0200 Flaccy[1980:45002465] Unbalanced calls to begin/end appearance transitions for <UIViewController: 0x10366aa50>.
+2027-01-01 09:59:30.787918+0200 Flaccy[1980:45004083] [ui] Paywall hero in flight: 0.0 fps of 60 asked, 0 frames in 0.00 s, 0 late, longest gap 0.0 ms
+2027-01-01 09:59:30.788164+0200 Flaccy[1980:45004083] [ui] Paywall hero on screen 23 ms after it was made
+2027-01-01 09:59:30.788210+0200 Flaccy[1980:45004083] [ui] Paywall hero first frame 1696x1102
+2027-01-01 09:59:30.803692+0200 Flaccy[1980:45004083] [ui] Paywall hero drifting: 0.0 fps of 60 asked, 1 frames in 0.00 s, 0 late, longest gap 0.0 ms
+2027-01-01 09:59:30.803849+0200 Flaccy[1980:45002465] [ui] Paywall hero turns to symbol.waveform
+2027-01-01 09:59:30.893081+0200 Flaccy[1980:45002465] [purchases] Restore finished: nothingToRestore
+2027-01-01 09:59:31.727950+0200 Flaccy[1980:45002465] [purchases] Entitlement state trialNotStarted -> purchased(Flaccy.PurchasePlan.lifetime)
+2027-01-01 09:59:31.733912+0200 Flaccy[1980:45002465] [purchases] Restore finished: restored
+2027-01-01 09:59:33.247683+0200 Flaccy[1980:45004083] [ui] Paywall hero stopped in flight: 44.8 fps of 60 asked, 110 frames in 2.43 s, 37 late, longest gap 33.3 ms, late by quarter second 3 4 4 4 3 4 4 4 4 3
+✔ Test restoringSaysWhenThereIsNothingAndFindsAnEarlierPurchase() passed after 2.530 seconds.
+◇ Test plansThatDoNotLoadSaySoAndLoadWhenAskedAgain() started.
+2027-01-01 09:59:33.302126+0200 Flaccy[1980:45002666] [Default] Error in products service call: StoreKitServiceError(error: StoreKit.StoreKitServiceError.ErrorType.system(StoreKit.StoreKitInternalError.unknown), environment: Optional("XcodeTest"), storefront: Optional("USA"))
+2027-01-01 09:59:33.302326+0200 Flaccy[1980:45002465] [purchases] Offers load failed: storeKit("systemError(StoreKit.StoreKitInternalError.unknown)")
+2027-01-01 09:59:33.303119+0200 Flaccy[1980:45002465] [ui] Paywall hero scene ready in 0 ms
+2027-01-01 09:59:33.303209+0200 Flaccy[1980:45002465] [ui] Paywall hero made in 0 ms on the main thread
+2027-01-01 09:59:33.304755+0200 Flaccy[1980:45002465] [purchases] Paywall presented (state trialNotStarted)
+2027-01-01 09:59:33.314451+0200 Flaccy[1980:45002465] [ui] Paywall hero started at 60 Hz
+2027-01-01 09:59:33.318338+0200 Flaccy[1980:45002465] [ui] Paywall hero renderer ready in 0 ms
+2027-01-01 09:59:33.318518+0200 Flaccy[1980:45002465] [purchases] Paywall hero covers: 0, in front none
+2027-01-01 09:59:33.320448+0200 Flaccy[1980:45004953] [ui] Paywall hero in flight: 0.0 fps of 60 asked, 0 frames in 0.00 s, 0 late, longest gap 0.0 ms
+2027-01-01 09:59:33.320829+0200 Flaccy[1980:45004953] [ui] Paywall hero on screen 17 ms after it was made
+2027-01-01 09:59:33.320894+0200 Flaccy[1980:45004953] [ui] Paywall hero first frame 1x1
+2027-01-01 09:59:33.323573+0200 Flaccy[1980:45002784] [Default] Error in products service call: StoreKitServiceError(error: StoreKit.StoreKitServiceError.ErrorType.system(StoreKit.StoreKitInternalError.unknown), environment: Optional("XcodeTest"), storefront: Optional("USA"))
+2027-01-01 09:59:33.327277+0200 Flaccy[1980:45002465] [ui] Paywall hero rises 60 points to the top of its page
+2027-01-01 09:59:33.339143+0200 Flaccy[1980:45002465] [purchases] Offers load failed: storeKit("systemError(StoreKit.StoreKitInternalError.unknown)")
+2027-01-01 09:59:33.341286+0200 Flaccy[1980:45002784] [Default] Error in products service call: StoreKitServiceError(error: StoreKit.StoreKitServiceError.ErrorType.system(StoreKit.StoreKitInternalError.unknown), environment: Optional("XcodeTest"), storefront: Optional("USA"))
+2027-01-01 09:59:33.341635+0200 Flaccy[1980:45002465] [purchases] Offers load failed: storeKit("systemError(StoreKit.StoreKitInternalError.unknown)")
+2027-01-01 09:59:33.353889+0200 Flaccy[1980:45004953] [ui] Paywall hero drifting: 60.0 fps of 60 asked, 2 frames in 0.02 s, 0 late, longest gap 16.7 ms
+2027-01-01 09:59:33.365016+0200 Flaccy[1980:45002465] [ui] Paywall hero turns to symbol.waveform
+2027-01-01 09:59:33.433739+0200 Flaccy[1980:45002465] [purchases] Loaded offers: yearly=$24.99, monthly=$5.99, lifetime=$44.99 (welcome back: true)
+✔ Test plansThatDoNotLoadSaySoAndLoadWhenAskedAgain() passed after 0.258 seconds.
+✔ Suite TVPaywallTests passed after 12.647 seconds.
+✔ Suite PurchaseStoreKitTests passed after 13.214 seconds.
+◇ Suite TVTabControllerTests started.
+◇ Test everyPlaceFitsInTheBarOfTvOS18() started.
+✔ Test everyPlaceFitsInTheBarOfTvOS18() passed after 0.011 seconds.
+◇ Test aNoticeLeadsToSettings() started.
+✔ Test aNoticeLeadsToSettings() passed after 0.014 seconds.
+✔ Suite TVTabControllerTests passed after 0.025 seconds.
+✔ Test run with 28 tests in 4 suites passed after 13.247 seconds.
+2027-01-01 09:59:33.831 xcodebuild[1875:45001653] [MT] IDETestOperationsObserverDebug: 15.218 elapsed -- Testing started completed.
+2027-01-01 09:59:33.831 xcodebuild[1875:45001653] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-01 09:59:33.831 xcodebuild[1875:45001653] [MT] IDETestOperationsObserverDebug: 15.218 sec, +15.218 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/marcus/Dev/midgar-wt/tv-settings/apps/flaccy/build/dd/Logs/Test/Test-flaccyTV-2027.01.01_09-59-18-+0200.xcresult
+
+** TEST EXECUTE SUCCEEDED ** [15.260 sec]
+
+Testing started

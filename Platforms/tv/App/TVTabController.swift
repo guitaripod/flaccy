@@ -1,10 +1,12 @@
 import FlaccyCore
 import UIKit
 
-/// The library's places along the top of the screen.
+/// The library's places along the top of the screen. tvOS 18 shows seven tabs and drops the rest without a word, so an eighth
+/// place has to open from one of these, as the songs do from the albums.
 final class TVTabController: UITabBarController {
 
     private lazy var player = TVPlayerViewController(isPlace: true)
+    private let settings = TVSettingsViewController()
     /// Whether the focus still belongs on the page that opens first, which it does until it has been there or moved along the bar.
     private var leadsToPage = true
     private var leadsToTabs = false
@@ -24,17 +26,16 @@ final class TVTabController: UITabBarController {
         tabBar.standardAppearance = appearance
         let titles = [
             HomeCopy.home, String(localized: "Albums"), String(localized: "Artists"), String(localized: "Playlists"),
-            String(localized: "Songs"), String(localized: "Now Playing"),
+            String(localized: "Now Playing"),
         ]
         let places: [(page: UIViewController, title: String, symbol: String?)] = [
             (TVHomeViewController(), titles[0], nil),
             (TVAlbumsViewController(), titles[1], nil),
             (TVArtistsViewController(), titles[2], nil),
             (TVPlaylistsViewController(), titles[3], nil),
-            (TVSongsViewController(), titles[4], nil),
-            (player, titles[5], Self.fit(titles) ? nil : "waveform"),
+            (player, titles[4], Self.fit(titles) ? nil : "waveform"),
             (TVSearchPage(), String(localized: "Search"), "magnifyingglass"),
-            (TVSettingsViewController(), HomeCopy.settings, "gearshape"),
+            (settings, HomeCopy.settings, "gearshape"),
         ]
         viewControllers = places.map { place in
             let image = place.symbol.flatMap { UIImage(systemName: $0) }
@@ -83,6 +84,6 @@ final class TVTabController: UITabBarController {
 
     /// Opens Settings, for a notice that leads there.
     func showSettings() {
-        selectedIndex = 7
+        selectedViewController = settings
     }
 }

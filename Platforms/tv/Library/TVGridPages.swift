@@ -178,7 +178,11 @@ final class TVAlbumsViewController: TVGridPage<Album> {
     }()
     private lazy var shuffleButton = TVButton(HomeCopy.shuffleLibrary, symbol: "shuffle") { TVPlay.shuffleLibrary() }
 
-    override var toolbarButtons: [TVButton] { [sortButton, shuffleButton] }
+    private lazy var songsButton = TVButton(String(localized: "All Songs"), symbol: "music.note") {
+        TVRouter.shared.push(TVSongsViewController())
+    }
+
+    override var toolbarButtons: [TVButton] { [songsButton, sortButton, shuffleButton] }
 
     override func viewDidLoad() {
         super.viewDidLoad()
