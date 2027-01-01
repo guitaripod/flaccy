@@ -59,6 +59,7 @@ final class TVPlayerViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         build()
+        closePanelsOnBack()
         observe()
         scrubber.onSeek = { AudioPlayer.shared.seek(to: $0) }
         scrubber.onScrubbing = { [weak self] _ in self?.restLater() }
@@ -393,13 +394,17 @@ final class TVPlayerViewController: UIViewController {
         return panel != .lyrics || panelPage.hasFocus
     }
 
-    /// The remote's Back button closes an open panel first, then the player.
-    override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
-        if presses.contains(where: { $0.type == .menu }), backClosesPanel {
-            close()
-            return
-        }
-        super.pressesBegan(presses, with: event)
+    /// The remote's Back button closes an open panel first, then the player. Only a recognizer hears it before the system's own,
+    /// which puts the whole player away whatever `pressesBegan` did with the press.
+    private func closePanelsOnBack() {
+        let back = UITapGestureRecognizer(target: self, action: #selector(goBack))
+        back.allowedPressTypes = [UIPress.PressType.menu.rawValue as NSNumber]
+        back.delegate = self
+        view.addGestureRecognizer(back)
+    }
+
+    @objc private func goBack() {
+        close()
     }
 
     /// The Apple TV stays awake for lyrics that are being followed, and may otherwise turn to its screen saver as for any music.
@@ -470,4 +475,11 @@ final class TVPlayerViewController: UIViewController {
             for part in fading { part.mask = nil }
         }
     }
+}
+
+extension TVPlayerViewController: UIGestureRecognizerDelegate {
+
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool { backClosesPanel }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive press: UIPress) -> Bool { backClosesPanel }
 }
