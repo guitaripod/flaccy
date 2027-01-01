@@ -4,11 +4,9 @@
 //! its budget, and reconciles folder and database at start so a crash leaves
 //! either nothing or a partial file it can resume.
 
-use super::download::{self, Stop, CHUNK_BYTES, RATE_CAP};
-use super::{
-    align_now, note_failed, note_nothing, note_pick, pick, recheck, remembered, Pick, Remembered,
-    Response, Shared, ALIGN_VERSION, MATCH_VERSION,
-};
+use flaccy_library::music_video::download::{self, Stop, CHUNK_BYTES, RATE_CAP};
+use super::{align_now, note_failed, note_nothing, note_pick, pick, recheck, remembered, Response, Shared};
+use flaccy_library::music_video::choose::{Pick, Remembered, ALIGN_VERSION, MATCH_VERSION};
 use crate::db::{Db, STATE_FAILED, STATE_PART, STATE_READY};
 use crate::library::Track;
 use crate::musicvideo::stream::{Codec, Stream};
@@ -890,7 +888,7 @@ mod tests {
         assert_eq!(codec_from_label(""), None);
     }
 
-    use super::super::test_server::{payload, scratch, serve, Mode, Scratch};
+    use flaccy_library::music_video::test_server::{payload, scratch, serve, Mode, Scratch};
     use crate::db::Db;
 
     const TB: u64 = 1_000_000_000_000;
@@ -959,7 +957,7 @@ mod tests {
     }
 
     fn matched(id: &str, duration: f64) -> VideoMatch {
-        super::super::build_match(
+        flaccy_library::music_video::choose::build_match(
             &crate::musicvideo::Candidate {
                 id: id.to_string(),
                 title: "A Song".into(),

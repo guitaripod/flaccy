@@ -768,7 +768,7 @@ mod tests {
     /// Ten seconds of noise with its index in front, as a site serves it; `None` where ffmpeg can't make one.
     fn streamable_video(container: &str, options: &[&str]) -> Option<Vec<u8>> {
         let ffmpeg = crate::downloads::resolve_tool("ffmpeg")?;
-        let dir = crate::musicvideo::worker::test_server::scratch(&format!("streamable-{container}"));
+        let dir = flaccy_library::music_video::test_server::scratch(&format!("streamable-{container}"));
         let file = dir.join(format!("source.{container}"));
         let made = std::process::Command::new(ffmpeg)
             .args(["-v", "error", "-f", "lavfi", "-i", "testsrc2=duration=10:size=320x240:rate=10,noise=alls=40:allf=t"])

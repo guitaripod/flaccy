@@ -1,31 +1,16 @@
 mod cache;
-mod download;
-#[cfg(test)]
-pub(super) mod test_server;
 
 use super::stream::{self, Codec, Stream};
 use super::{align, llm, score, search, Candidate, Phase, Settings, VideoMatch, VideoState};
 use crate::db::Db;
 use crate::library::Track;
 use crate::music_folder::MusicFolder;
+use flaccy_library::music_video::choose::{self, build_match, Pick, Remembered, ALIGN_VERSION, MATCH_VERSION};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
-
-/// How long a remembered "this song has no music video" stands. Videos get
-/// uploaded; a permanent no would be wrong.
-const MISS_TTL_DAYS: f64 = 30.0;
-
-/// The aligner that maps a whole song section by section. Matches aligned by
-/// an older one are listened to again, once.
-pub const ALIGN_VERSION: i64 = 2;
-
-/// The matcher that reads past a track number in the title and passes over
-/// still-image art tracks. What an older one decided — a miss, or a match the
-/// listener did not pick — is decided again, once.
-pub const MATCH_VERSION: i64 = 2;
 
 /// How long a search's results are reused for the chooser.
 const SEARCH_REUSE: Duration = Duration::from_secs(3600);
@@ -36,10 +21,6 @@ const SEARCH_MEMORY: usize = 32;
 /// How long a request waits for the prefetcher to finish the same song rather
 /// than searching for it a second time.
 const PREFETCH_WAIT: Duration = Duration::from_secs(60);
-
-/// Characters of reasoning the caption can carry before it stops being a
-/// caption.
-pub const REASON_LIMIT: usize = 90;
 
 pub enum Request {
     Resolve {
@@ -487,44 +468,8 @@ fn prefetch(shared: &Arc<Shared>, db: &Db, track: &Track, settings: &Settings) {
     );
 }
 
-enum Remembered {
-    Match(VideoMatch),
-    /// A match an older matcher made on its own, to be decided again.
-    Recheck(VideoMatch),
-    Miss,
-    Unknown,
-}
-
 fn remembered(db: &Db, track: &Track) -> Remembered {
-    let Some(row) = db.fetch_music_video(&track.title, &track.artist) else {
-        return Remembered::Unknown;
-    };
-    let outdated = row.match_version < MATCH_VERSION;
-    match row.video_id {
-        Some(video_id) => {
-            let found = VideoMatch {
-            video_id,
-            title: row.video_title,
-            channel: row.channel,
-            duration: row.duration,
-            offset: row.offset,
-            aligned: row.aligned,
-            chosen_by_user: row.chosen_by_user,
-            reason: row.reason,
-            map: row.map,
-            trim: row.trim,
-            align_version: row.align_version,
-            };
-            if outdated && !found.chosen_by_user {
-                Remembered::Recheck(found)
-            } else {
-                Remembered::Match(found)
-            }
-        }
-        None if outdated => Remembered::Unknown,
-        None if row.age_days <= MISS_TTL_DAYS => Remembered::Miss,
-        None => Remembered::Unknown,
-    }
+    choose::remembered(db, &track.title, &track.artist)
 }
 
 /// Decides an older matcher's pick again. The same video keeps everything
@@ -691,14 +636,6 @@ fn choose_link(
     }
 }
 
-pub enum Pick {
-    Chosen(VideoMatch),
-    Nothing(String),
-    Failed(String),
-    /// The listener moved on while this was being decided.
-    Stale,
-}
-
 /// Search, rank, and — when the ranking is close — let a local model read the
 /// titles and break the tie.
 fn pick(shared: &Shared, track: &Track, settings: &Settings, seq: Option<u64>) -> Pick {
@@ -712,99 +649,16 @@ fn pick(shared: &Shared, track: &Track, settings: &Settings, seq: Option<u64>) -
     if shared.stale(seq) {
         return Pick::Stale;
     }
-    let ranked = score::rank(&track.title, &track.artist, track.duration, &candidates);
-    if ranked.is_empty() {
-        return Pick::Nothing(format!(
-            "None of YouTube's {} results looked like this song or ran about as long.",
-            candidates.len()
-        ));
-    }
-    if score::decisive(&ranked) {
-        return Pick::Chosen(build_match(
-            ranked[0].candidate,
-            "Matched on title, channel and runtime",
-        ));
-    }
-
-    let shortlist: Vec<&Candidate> = ranked.iter().take(5).map(|s| s.candidate).collect();
-    let scores: Vec<f64> = ranked.iter().take(5).map(|s| s.score).collect();
-    if settings.use_llm {
-        if let Some(model) = llm::choose_model(&settings.model, &llm::installed_models()) {
-            shared.progress(seq, Phase::Judging(model.clone()));
-            let verdict = llm::adjudicate(
-                &model,
-                &score::search_title(&track.title),
-                &track.artist,
-                track.duration,
-                &shortlist,
-            );
-            if shared.stale(seq) {
-                return Pick::Stale;
-            }
-            if let Some(verdict) = verdict {
-                let blended = llm::blend(&scores, &verdict);
-                let best = blended.iter().enumerate().max_by(|a, b| a.1.total_cmp(b.1));
-                if let Some((index, best_score)) = best {
-                    if *best_score >= score::ACCEPT {
-                        let reason = if verdict.reason.is_empty() {
-                            format!("Chosen by {model}")
-                        } else {
-                            format!("{} — {model}", verdict.reason)
-                        };
-                        return Pick::Chosen(build_match(shortlist[index], &reason));
-                    }
-                }
-                return Pick::Nothing(format!(
-                    "{model} judged that none of the top {} results is this song's video.",
-                    shortlist.len()
-                ));
-            }
-        }
-    }
-
-    if ranked[0].score >= score::ACCEPT {
-        Pick::Chosen(build_match(
-            ranked[0].candidate,
-            "Best match among close results",
-        ))
-    } else {
-        Pick::Nothing(format!(
-            "None of YouTube's {} results matched this song's title, channel and length closely enough.",
-            candidates.len()
-        ))
-    }
-}
-
-pub fn build_match(candidate: &Candidate, reason: &str) -> VideoMatch {
-    VideoMatch {
-        video_id: candidate.id.clone(),
-        title: candidate.title.clone(),
-        channel: candidate.channel.clone(),
-        duration: candidate.duration,
-        offset: 0.0,
-        aligned: false,
-        chosen_by_user: false,
-        reason: clip_reason(reason),
-        map: Default::default(),
-        trim: 0.0,
-        align_version: 0,
-    }
-}
-
-/// The caption under the video is one line. A model asked for a short sentence
-/// sometimes writes a paragraph, so it is cut to its first sentence and capped.
-pub fn clip_reason(reason: &str) -> String {
-    let first = reason
-        .split_inclusive(['.', '!', '?'])
-        .next()
-        .unwrap_or(reason)
-        .trim();
-    let clipped: String = first.chars().take(REASON_LIMIT).collect();
-    if clipped.chars().count() < first.chars().count() {
-        format!("{}…", clipped.trim_end())
-    } else {
-        clipped.to_string()
-    }
+    let model = || settings.use_llm.then(|| llm::choose_model(&settings.model, &llm::installed_models())).flatten();
+    choose::decide(
+        &track.title,
+        &track.artist,
+        track.duration,
+        &candidates,
+        model,
+        |model| shared.progress(seq, Phase::Judging(model.to_string())),
+        || shared.stale(seq),
+    )
 }
 
 /// Resolves a playable stream for a decided match and hands it back, then —
@@ -951,21 +805,6 @@ fn scratch_dir() -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_models_paragraph_is_cut_down_to_a_caption() {
-        assert_eq!(clip_reason("Official channel."), "Official channel.");
-        assert_eq!(
-            clip_reason("It is the official video. It also has the most views by far."),
-            "It is the official video."
-        );
-        let rambling = "The channel is the artist's official YouTube account and the title \
-                        format matches their standard music video uploads exactly";
-        let clipped = clip_reason(rambling);
-        assert!(clipped.chars().count() <= REASON_LIMIT + 1);
-        assert!(clipped.ends_with('…'));
-        assert_eq!(clip_reason(""), "");
-    }
 
     fn candidate(id: &str, title: &str, channel: &str, duration: f64) -> Candidate {
         Candidate {

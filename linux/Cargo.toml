@@ -10,7 +10,7 @@ description = "Lossless music player for Linux"
 
 [dependencies]
 flaccy-shared = { path = "shared" }
-flaccy-library = { path = "library" }
+flaccy-library = { path = "library", features = ["music-videos"] }
 gtk = { package = "gtk4", version = "0.11", features = ["v4_18"] }
 adw = { package = "libadwaita", version = "0.9", features = ["v1_7"] }
 cairo-rs = { version = "0.22", features = ["png"] }
@@ -34,6 +34,9 @@ libc = "0.2"
 rand = "0.9"
 async-channel = "2"
 gst-plugin-gtk4 = { version = "0.15", features = ["gtk_v4_18", "wayland", "x11egl", "dmabuf"] }
+
+[dev-dependencies]
+flaccy-library = { path = "library", features = ["music-videos", "testing"] }
 
 [profile.release]
 lto = "thin"

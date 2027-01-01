@@ -1,3 +1,54 @@
+//! A song's music video on YouTube: finding it, deciding on it, lining it up with the file and fetching it. What needs a
+//! decoder or a window stays with the client that has one.
+
+#[cfg(feature = "music-videos")]
+pub mod align;
+#[cfg(feature = "music-videos")]
+pub mod choose;
+#[cfg(feature = "music-videos")]
+pub mod download;
+#[cfg(feature = "music-videos")]
+pub mod llm;
+#[cfg(feature = "music-videos")]
+pub mod score;
+#[cfg(feature = "music-videos")]
+pub mod search;
+#[cfg(feature = "music-videos")]
+pub mod stream;
+#[cfg(all(feature = "music-videos", any(test, feature = "testing")))]
+pub mod test_server;
+
+/// What a person is told when yt-dlp is missing: what failed and how to fix it.
+#[cfg(feature = "music-videos")]
+pub const YT_DLP_MISSING: &str =
+    "yt-dlp isn't installed — install it with your package manager to find music videos";
+
+/// A YouTube search result, before anything has decided what it is.
+#[derive(Clone)]
+pub struct Candidate {
+    pub id: String,
+    pub title: String,
+    pub channel: String,
+    pub duration: f64,
+    pub view_count: Option<u64>,
+    pub live_now: bool,
+}
+
+impl Candidate {
+    /// A video known only by its id, for a stream served from memory where
+    /// the match it belongs to already carries the rest.
+    pub fn bare(id: &str) -> Self {
+        Self {
+            id: id.to_string(),
+            title: String::new(),
+            channel: String::new(),
+            duration: 0.0,
+            view_count: None,
+            live_now: false,
+        }
+    }
+}
+
 /// The video chosen for one library track, and how its timeline maps onto the
 /// audio on disk.
 #[derive(Clone)]

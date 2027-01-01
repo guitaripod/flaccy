@@ -3,7 +3,7 @@
 //! whatever bytes are already there, then checked with ffprobe before the
 //! rename that makes it the cache's.
 
-use crate::downloads::resolve_tool;
+use crate::tools::resolve_tool;
 use flaccy_shared::precache::Failure;
 use std::fs::OpenOptions;
 use std::io::{Read, Write};
@@ -414,7 +414,7 @@ mod tests {
 
     /// Downloads the video named by `FLACCY_REAL_VIDEO` from YouTube the way
     /// the lane does and checks it with ffprobe:
-    /// `FLACCY_REAL_VIDEO=<id> cargo test --release -p flaccy --bin flaccy real_video -- --ignored --nocapture`
+    /// `FLACCY_REAL_VIDEO=<id> cargo test --release -p flaccy-library real_video -- --ignored --nocapture`
     #[test]
     #[ignore]
     fn real_video_downloads_in_chunks_and_probes() {
@@ -423,13 +423,13 @@ mod tests {
         };
         let now = chrono::Utc::now().timestamp();
         let codecs = [
-            crate::musicvideo::stream::Codec::Av1,
-            crate::musicvideo::stream::Codec::Vp9,
-            crate::musicvideo::stream::Codec::H264,
+            crate::music_video::stream::Codec::Av1,
+            crate::music_video::stream::Codec::Vp9,
+            crate::music_video::stream::Codec::H264,
         ];
         let (stream, candidate) =
-            crate::musicvideo::stream::resolve(&id, 720, &codecs, false, now).expect("resolves");
-        assert!(crate::musicvideo::stream::await_ready(&stream.url));
+            crate::music_video::stream::resolve(&id, 720, &codecs, false, now).expect("resolves");
+        assert!(crate::music_video::stream::await_ready(&stream.url));
         let dir = scratch("real");
         let part = dir.join(format!("{id}.720.{}.part", extension_of(&stream.url)));
         let started = Instant::now();

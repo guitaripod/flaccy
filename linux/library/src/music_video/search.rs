@@ -1,5 +1,5 @@
 use super::Candidate;
-use crate::downloads::resolve_tool;
+use crate::tools::resolve_tool;
 use std::process::{Command, Stdio};
 
 /// How many results each phrasing brings back. Enough that the real video is
@@ -68,7 +68,7 @@ fn run_queries(queries: &[String]) -> Result<Vec<Vec<Candidate>>, String> {
         .map_err(|err| format!("could not start yt-dlp: {err}"))?;
     let listings = parse_listings(&output.stdout);
     if listings.is_empty() && !output.status.success() {
-        return Err(crate::downloads::friendly_error(&String::from_utf8_lossy(
+        return Err(crate::tools::yt_dlp_error(&String::from_utf8_lossy(
             &output.stderr,
         )));
     }

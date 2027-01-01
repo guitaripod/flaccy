@@ -1,4 +1,4 @@
-use flaccy_library::music_video::{Segment, TimeMap};
+use super::{Segment, TimeMap};
 use std::process::{Command, Stdio};
 
 /// Everything downstream of the decoder works at this rate. Onsets are a
@@ -92,7 +92,7 @@ pub fn estimate(local: &str, video_audio: &str) -> Option<Alignment> {
 /// Decodes any container ffmpeg understands down to mono f32 at the analysis
 /// rate, capped at the analysis window.
 fn decode_mono(source: &str) -> Option<Vec<f32>> {
-    let ffmpeg = crate::downloads::resolve_tool("ffmpeg")?;
+    let ffmpeg = crate::tools::resolve_tool("ffmpeg")?;
     let output = Command::new(ffmpeg)
         .args(["-v", "error", "-nostdin"])
         .arg("-i")

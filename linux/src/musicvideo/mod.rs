@@ -1,12 +1,10 @@
-pub mod align;
 pub mod comments;
-pub mod llm;
 pub mod playback;
-pub mod score;
-pub mod search;
 pub mod stream;
 pub mod sync;
 mod worker;
+
+pub use flaccy_library::music_video::{align, llm, score, search, YT_DLP_MISSING};
 
 use crate::app::AppCore;
 use crate::events::AppEvent;
@@ -27,37 +25,7 @@ const SYNC_INTERVAL: Duration = Duration::from_millis(200);
 /// Quality ceilings offered in Preferences, smallest first.
 pub const QUALITY_HEIGHTS: [i32; 4] = [360, 480, 720, 1080];
 
-/// What the lens says when yt-dlp is missing: what failed and how to fix it.
-pub const YT_DLP_MISSING: &str =
-    "yt-dlp isn't installed — install it with your package manager to find music videos";
-
-/// A YouTube search result, before anything has decided what it is.
-#[derive(Clone)]
-pub struct Candidate {
-    pub id: String,
-    pub title: String,
-    pub channel: String,
-    pub duration: f64,
-    pub view_count: Option<u64>,
-    pub live_now: bool,
-}
-
-impl Candidate {
-    /// A video known only by its id, for a stream served from memory where
-    /// the match it belongs to already carries the rest.
-    pub fn bare(id: &str) -> Self {
-        Self {
-            id: id.to_string(),
-            title: String::new(),
-            channel: String::new(),
-            duration: 0.0,
-            view_count: None,
-            live_now: false,
-        }
-    }
-}
-
-pub use flaccy_library::music_video::VideoMatch;
+pub use flaccy_library::music_video::{Candidate, VideoMatch};
 
 /// What the search is doing while the lens waits, so a slow step names
 /// itself instead of hiding behind one spinner.
@@ -917,7 +885,7 @@ mod tests {
 
     #[test]
     fn a_ready_state_exposes_its_match() {
-        let found = worker::build_match(&Candidate::bare("abc"), "");
+        let found = flaccy_library::music_video::choose::build_match(&Candidate::bare("abc"), "");
         assert!(VideoState::Ready(found).matched().is_some());
         assert!(VideoState::Missing(String::new()).matched().is_none());
         assert!(VideoState::Searching(Phase::Searching).matched().is_none());

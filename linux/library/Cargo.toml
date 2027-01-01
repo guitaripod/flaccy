@@ -5,6 +5,12 @@ edition = "2021"
 license = "GPL-3.0-only"
 description = "Flaccy's library layer without a UI: database, scanner, versions and the keys they share"
 
+[features]
+# Finding, fetching and lining up music videos, for the programs that show or serve them.
+music-videos = []
+# The throwaway video host the clients' tests download from.
+testing = []
+
 [dependencies]
 flaccy-shared = { path = "../shared" }
 rusqlite = { version = "0.32", features = ["bundled", "functions"] }

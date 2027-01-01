@@ -349,7 +349,7 @@ const PRESSING_WORDS: [&str; 27] = [
 /// pressing qualifier removed. "Heart-Shaped Box (Album Version)" is looking
 /// for the video of "Heart-Shaped Box".
 pub fn search_title(title: &str) -> String {
-    let title = flaccy_library::keys::without_track_number(title);
+    let title = crate::keys::without_track_number(title);
     let mut out = String::with_capacity(title.len());
     let mut group = String::new();
     let mut depth = 0usize;

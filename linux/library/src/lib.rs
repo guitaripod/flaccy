@@ -41,6 +41,8 @@ pub mod song_work;
 pub mod sound_analysis;
 pub mod sound_tags;
 pub mod tag_write;
+#[cfg(feature = "music-videos")]
+pub mod tools;
 pub mod versions;
 
 pub(crate) use flaccy_shared::load_progress;

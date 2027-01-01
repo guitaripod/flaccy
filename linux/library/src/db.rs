@@ -88,6 +88,8 @@ const FORGET_ADOPTED_COVERS_SQL: &str = "
     )";
 
 mod album_gains;
+#[cfg(feature = "music-videos")]
+mod beside;
 pub(crate) use album_gains::{clear_album_gain, read_album_gains, write_album_gain};
 pub use album_gains::album_gain_key;
 pub mod discover;
