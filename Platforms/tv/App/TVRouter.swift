@@ -56,6 +56,16 @@ final class TVRouter {
         root.present(TVPlayerViewController(), animated: true)
     }
 
+    /// The player with its lyrics open, in the place of whatever was over the library.
+    func openLyrics() {
+        guard let root else { return }
+        if let player = root.topPresented as? TVPlayerViewController { return player.showLyrics() }
+        root.dismiss(animated: false)
+        let player = TVPlayerViewController()
+        player.showLyrics()
+        root.present(player, animated: false)
+    }
+
     func openPaywall() {
         guard let top = root?.topPresented, !(top is TVPaywallViewController), !(top is UIAlertController) else { return }
         top.present(TVPaywallViewController(), animated: true)

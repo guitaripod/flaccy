@@ -161,6 +161,7 @@ final class TVPlayerViewController: UIViewController {
         ]
         let state: [Notification.Name] = [
             AudioPlayer.playbackStateDidChange, AudioPlayer.shuffleRepeatDidChange, AudioPlayer.sleepTimerDidUpdate, LovedTracksService.didChange,
+            TVFloatingLyrics.didChange,
         ]
         for (names, isTrack) in [(track, true), (state, false)] {
             for name in names {
@@ -311,6 +312,11 @@ final class TVPlayerViewController: UIViewController {
         stillSince = nil
         waitingWords = removedLine
         showDetail()
+    }
+
+    func showLyrics() {
+        loadViewIfNeeded()
+        if panel != .lyrics { open(.lyrics, animated: view.window != nil) }
     }
 
     private func toggle(_ next: TVPlayerPanel) {

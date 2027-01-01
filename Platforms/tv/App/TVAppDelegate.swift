@@ -25,6 +25,10 @@ final class TVAppDelegate: UIResponder, UIApplicationDelegate {
 
     /// Starts everything that reads or writes the library, once it is open.
     private func startWithLibrary() {
+        #if DEBUG
+        TVDebugDrive.seedIfRequested()
+        TVDebugDrive.startIfRequested()
+        #endif
         EqualizerEngine.shared.start()
         SoundCheckStore.shared.start()
         SongVersions.shared.start()

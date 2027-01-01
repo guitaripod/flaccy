@@ -17,6 +17,7 @@ final class TVPlayerControls: UIView {
         if let track = AudioPlayer.shared.currentTrack { TVTrackMenu.love(track) }
     }
     private lazy var lyrics = TVButton(nil, symbol: "quote.bubble", style: .round(68)) { [weak self] in self?.onPanel?(.lyrics) }
+    private lazy var float = TVButton(nil, symbol: "pip.enter", style: .round(68)) { TVFloatingLyrics.shared.toggle() }
     private lazy var queue = TVButton(nil, symbol: "list.bullet", style: .round(68)) { [weak self] in self?.onPanel?(.queue) }
     private lazy var sleep = TVButton(nil, symbol: "moon.zzz", style: .round(68))
     private lazy var devices = TVButton(nil, symbol: PlayOnCopy.buttonSymbol, style: .round(68)) { [weak self] in self?.onPanel?(.devices) }
@@ -25,19 +26,20 @@ final class TVPlayerControls: UIView {
     private let name = UILabel.tv(font: TVFont.small, color: TVColor.secondInk, alignment: .center)
 
     private var transport: [TVButton] { [shuffle, previous, play, forward, again] }
-    private var extras: [TVButton] { [love, lyrics, queue, devices, volume, sleep, more] }
+    private var extras: [TVButton] { [love, lyrics, float, queue, devices, volume, sleep, more] }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         let first = UIStackView.tv(.horizontal, spacing: 36, alignment: .center, transport)
         first.semanticContentAttribute = .playback
-        let second = UIStackView.tv(.horizontal, spacing: 32, alignment: .center, extras)
+        let second = UIStackView.tv(.horizontal, spacing: 30, alignment: .center, extras)
         let column = UIStackView.tv(.vertical, spacing: 26, alignment: .center, [first, second, name])
         column.setCustomSpacing(18, after: second)
         addSubview(column)
         column.pin(to: self)
         name.heightAnchor.constraint(equalToConstant: 32).isActive = true
         for button in [volume, sleep, more] { button.showsMenuAsPrimaryAction = true }
+        float.isHidden = !TVFloatingLyrics.isSupported
         refresh()
     }
 
@@ -53,7 +55,7 @@ final class TVPlayerControls: UIView {
             (shuffle, HomeCopy.shuffle), (previous, String(localized: "Previous Track")),
             (play, player.isPlaying ? String(localized: "Pause") : HomeCopy.play), (forward, String(localized: "Next Track")),
             (again, repeatName(player.repeatMode)), (love, isLoved ? String(localized: "Unlove") : String(localized: "Love")),
-            (lyrics, String(localized: "Lyrics")), (queue, String(localized: "Up Next")), (devices, PlayOnCopy.title),
+            (lyrics, String(localized: "Lyrics")), (float, String(localized: "Picture in Picture")), (queue, String(localized: "Up Next")), (devices, PlayOnCopy.title),
             (volume, volumeName), (sleep, sleepName), (more, HomeCopy.more),
         ]
     }
@@ -91,6 +93,8 @@ final class TVPlayerControls: UIView {
         shuffle.isOn = player.shuffleEnabled
         again.isOn = player.repeatMode != .off
         again.set(nil, symbol: player.repeatMode == .one ? "repeat.1" : "repeat")
+        float.isOn = TVFloatingLyrics.shared.isOn
+        float.set(nil, symbol: float.isOn ? "pip.exit" : "pip.enter")
         let isLoved = track.map { LovedTracksService.shared.isLoved(track: $0) } ?? false
         love.isOn = isLoved
         love.set(nil, symbol: isLoved ? "heart.fill" : "heart")
@@ -100,7 +104,7 @@ final class TVPlayerControls: UIView {
         sleep.offer(sleepMenu(isOn: sleeps))
         refreshVolume()
         more.offer(track.map { TVTrackMenu.playerMenu(for: $0) })
-        for button in [love, more] { button.isEnabled = track != nil }
+        for button in [love, float, more] { button.isEnabled = track != nil }
         for (button, name) in names { button.accessibilityLabel = name }
         nameFocused()
     }

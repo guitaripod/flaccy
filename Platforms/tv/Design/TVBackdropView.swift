@@ -122,7 +122,7 @@ final class TVBackdropView: UIView {
     }
 }
 
-private extension UIColor {
+extension UIColor {
     /// The hue of a cover at a brightness white words stay readable on.
     func toned() -> UIColor {
         var hue: CGFloat = 0
