@@ -27,6 +27,7 @@ async fn behind_a_proxy() -> Harness {
         hosts: Vec::new(),
         backup_dir: None,
         online_lookups: false,
+        music_videos: false,
     };
     Harness::start_in(dir, config).await
 }

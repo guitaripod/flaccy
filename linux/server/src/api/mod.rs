@@ -4,7 +4,7 @@ mod annotate;
 mod browse;
 mod identity;
 mod lists;
-mod media;
+pub(crate) mod media;
 mod model;
 mod now_playing;
 mod playlists;

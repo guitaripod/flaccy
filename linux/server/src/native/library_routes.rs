@@ -41,7 +41,7 @@ pub async fn lookups(State(state): State<AppState>, caller: Authed) -> Result<Js
     Ok(Json(state.0.lookups.snapshot()))
 }
 
-fn unknown_song(id: &str) -> ApiError {
+pub(super) fn unknown_song(id: &str) -> ApiError {
     ApiError::not_found(format!("The library holds no song with the id '{id}'."))
         .hint("Use a song id from getAlbum or search3; a rescan may have removed the song.")
 }

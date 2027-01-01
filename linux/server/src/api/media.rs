@@ -121,7 +121,7 @@ pub(super) async fn download(call: &Call<'_>, parts: &Parts) -> Result<Outcome, 
     Ok(Outcome::Raw(serve_file(&source.path, parts, Some(&name)).await))
 }
 
-async fn serve_file(path: &Path, parts: &Parts, attachment: Option<&str>) -> Response {
+pub(crate) async fn serve_file(path: &Path, parts: &Parts, attachment: Option<&str>) -> Response {
     let method = if parts.method == Method::HEAD { Method::HEAD } else { Method::GET };
     let mut request = Request::new(Body::empty());
     *request.method_mut() = method;

@@ -106,6 +106,8 @@ pub(crate) async fn run(
     for task in &background {
         task.abort();
     }
+    #[cfg(feature = "music-videos")]
+    state.0.videos.stop();
     shutdown::close_databases(&state).await;
     outcome
 }

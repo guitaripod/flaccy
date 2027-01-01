@@ -103,6 +103,9 @@ pub struct Shared {
     catalog_changed: tokio::sync::watch::Sender<u64>,
     /// The covers, years, photos and lyrics this server looks up for every device.
     pub lookups: crate::lookups::Lookups,
+    /// The music videos this server finds and keeps for the devices that show one.
+    #[cfg(feature = "music-videos")]
+    pub videos: Arc<crate::videos::Videos>,
 }
 
 /// What differs between the servers that share this code.
@@ -114,6 +117,9 @@ pub struct OpenOptions {
     pub name: Option<String>,
     /// Where the lookups ask; the public sources when `None`.
     pub lookup_sources: Option<crate::lookups::SourcesHandle>,
+    /// Where the music videos come from; YouTube when `None`.
+    #[cfg(feature = "music-videos")]
+    pub video_source: Option<crate::videos::SourceHandle>,
 }
 
 /// A cheap handle to the shared pieces, cloned into every request.
@@ -162,6 +168,8 @@ impl AppState {
             config.online_lookups,
             options.lookup_sources.unwrap_or_else(crate::lookups::SourcesHandle::public),
         );
+        #[cfg(feature = "music-videos")]
+        let videos = Arc::new(crate::videos::Videos::new(&config, options.video_source));
         let (security, sync) = open_identity_and_sync(&config, &credentials).await?;
         let state = AppState(Arc::new(Shared {
             config,
@@ -185,6 +193,8 @@ impl AppState {
             refresh_gate: Mutex::new(()),
             catalog_changed: tokio::sync::watch::Sender::new(0),
             lookups,
+            #[cfg(feature = "music-videos")]
+            videos,
         }));
         state.0.views.follow(state.0.sync.subscribe());
         migrate_legacy::migrate_if_needed(&state).await;

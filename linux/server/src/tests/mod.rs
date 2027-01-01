@@ -33,7 +33,7 @@ pub const PASSWORD: &str = "sesame-seed";
 pub struct TestDir(PathBuf);
 
 impl TestDir {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         static SEQUENCE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let number = SEQUENCE.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         let path = std::env::temp_dir().join(format!("flaccy-server-test-{}-{number}", std::process::id()));
@@ -143,6 +143,7 @@ impl TestServer {
             hosts: Vec::new(),
             backup_dir: None,
             online_lookups: lookups.is_some(),
+            music_videos: false,
         };
         let mut account = Credentials {
             username: USER.to_string(),
@@ -152,7 +153,7 @@ impl TestServer {
         let api_key = account.add_key("phone", "2026-10-25T12:00:00Z").unwrap();
         credentials::save(&config.credentials_path(), &account).unwrap();
         prepare(&config);
-        let options = OpenOptions { ffmpeg: ffmpeg.map(str::to_owned), name: None, lookup_sources: lookups };
+        let options = OpenOptions { ffmpeg: ffmpeg.map(str::to_owned), lookup_sources: lookups, ..OpenOptions::default() };
         let state = AppState::open_with(config, options).await.unwrap();
         let router = crate::api::router(state.clone());
         Self { dir, state, router, api_key }

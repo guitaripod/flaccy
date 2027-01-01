@@ -1,4 +1,4 @@
-# Flaccy Server 1.10.0
+# Flaccy Server 1.11.0
 
 DRAFT: delete this line when the release is approved.
 

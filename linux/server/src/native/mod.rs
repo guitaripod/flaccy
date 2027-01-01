@@ -15,6 +15,8 @@ mod library_routes;
 mod live;
 mod live_hub;
 mod sync_routes;
+#[cfg(feature = "music-videos")]
+mod video_routes;
 
 use std::time::Duration;
 
@@ -85,7 +87,10 @@ async fn stamp_protocol(request: Request, next: Next) -> Response {
 }
 
 fn json_routes() -> Router<AppState> {
-    Router::new()
+    let routes = Router::new();
+    #[cfg(feature = "music-videos")]
+    let routes = routes.route("/library/video", get(video_routes::video));
+    routes
         .route("/hello", get(identity::hello))
         .route("/devices", post(identity::enroll).get(identity::list_devices))
         .route(
@@ -113,8 +118,18 @@ fn blob_routes() -> Router<AppState> {
         .layer(RequestBodyLimitLayer::new(BLOB_BODY_LIMIT))
 }
 
+/// The calls that answer with a whole file, kept away from the compression: these are compressed already, and a
+/// compressed answer has no ranges.
+fn file_routes() -> Router<AppState> {
+    let routes = Router::new();
+    #[cfg(feature = "music-videos")]
+    let routes = routes.route(&format!("{BASE}/library/videos/{{id}}"), get(video_routes::file));
+    routes
+}
+
 /// The router of `/flaccy/v1`.
 pub fn router(state: AppState) -> Router {
+    let files = file_routes().with_state(state.clone());
     let calls = json_routes()
         .merge(blob_routes())
         .layer(TimeoutLayer::with_status_code(StatusCode::REQUEST_TIMEOUT, REQUEST_TIMEOUT))
@@ -125,6 +140,7 @@ pub fn router(state: AppState) -> Router {
     Router::new()
         .nest(BASE, calls)
         .layer(CompressionLayer::new())
+        .merge(files)
         .layer(from_fn(stamp_protocol))
 }
 

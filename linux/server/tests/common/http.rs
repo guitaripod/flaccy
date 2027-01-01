@@ -125,6 +125,15 @@ impl Harness {
         Self::serving(dir, state).await
     }
 
+    /// A server that has music videos, from `source` instead of YouTube.
+    #[cfg(feature = "music-videos")]
+    pub async fn start_with_videos(source: flaccy_server::videos::SourceHandle) -> Self {
+        let (dir, config) = Self::configured(false);
+        let options = OpenOptions { video_source: Some(source), ..OpenOptions::default() };
+        let state = AppState::open_with(Config { music_videos: true, ..config }, options).await.unwrap();
+        Self::serving(dir, state).await
+    }
+
     fn configured(online_lookups: bool) -> (TempDir, Config) {
         let dir = TempDir::new("native");
         let music = dir.file("music");
@@ -142,6 +151,7 @@ impl Harness {
             hosts: Vec::new(),
             backup_dir: None,
             online_lookups,
+            music_videos: false,
         };
         (dir, config)
     }

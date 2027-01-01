@@ -62,6 +62,10 @@ pub struct Config {
     /// names are sent. On unless set to false.
     #[serde(default = "default_online_lookups")]
     pub online_lookups: bool,
+    /// Find each song's music video on YouTube and keep it here for a while, for the devices that show one behind the
+    /// player. Needs yt-dlp and ffmpeg. Off unless set to true.
+    #[serde(default)]
+    pub music_videos: bool,
 }
 
 fn default_online_lookups() -> bool {

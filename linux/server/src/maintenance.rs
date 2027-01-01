@@ -42,6 +42,8 @@ pub async fn tidy_once(state: &AppState) {
         Ok(_) => {}
         Err(error) => logger::warn(CATEGORY, &format!("could not tidy the resized covers: {error}; the next pass runs in a day")),
     }
+    #[cfg(feature = "music-videos")]
+    crate::videos::tidy(state).await;
 }
 
 /// Tidies once at start and then every day, until the task is dropped.

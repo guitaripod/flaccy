@@ -1,6 +1,5 @@
 //! How much room is left where the server keeps its files: from `df`, or from Windows itself.
 
-#[cfg(windows)]
 use std::path::Path;
 
 #[cfg(windows)]
@@ -15,6 +14,19 @@ pub fn room_at(path: &Path) -> Option<u64> {
         GetDiskFreeSpaceExW(os::wide(path).as_ptr(), &mut free, std::ptr::null_mut(), std::ptr::null_mut())
     } != 0;
     is_read.then_some(free)
+}
+
+/// The space left where `path` is, in bytes; `None` when the system does not say.
+#[cfg(windows)]
+pub fn free_at(path: &Path) -> Option<u64> {
+    room_at(path)
+}
+
+/// The space left where `path` is, in bytes; `None` when the system does not say.
+#[cfg(not(windows))]
+pub fn free_at(path: &Path) -> Option<u64> {
+    let output = std::process::Command::new("df").arg("-Pk").arg(path).output().ok()?;
+    available_bytes(&String::from_utf8_lossy(&output.stdout))
 }
 
 /// The space available in the output of `df -Pk <path>`, in bytes.

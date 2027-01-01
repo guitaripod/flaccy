@@ -1,11 +1,15 @@
 [package]
 name = "flaccy-server"
-version = "1.10.0"
+version = "1.11.0"
 edition = "2021"
 license = "GPL-3.0-only"
 description = "Headless OpenSubsonic server for one person's music folder, built on Flaccy's library layer"
 
 [features]
+default = ["music-videos"]
+# Music videos for the devices that show one, off until the configuration turns them on. The server inside Flaccy for
+# Mac is built without them.
+music-videos = ["flaccy-library/music-videos"]
 # Builds flaccy-serverw, which runs the server without a window on Windows.
 windowless = []
 

@@ -367,6 +367,7 @@ fn a_ready_server_says_where_the_music_shows_up_and_each_system_adds_what_it_nee
         hosts: Vec::new(),
         backup_dir: None,
         online_lookups: false,
+        music_videos: false,
     };
     let mut mac = ScriptedTerminal::silent();
     report_readiness(&mut mac, &config, Platform::MacOs, true);

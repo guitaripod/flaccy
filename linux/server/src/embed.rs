@@ -250,6 +250,7 @@ fn server_config(config: &EmbedConfig) -> Config {
         lastfm: Default::default(),
         backup_dir: None,
         online_lookups: config.online_lookups,
+        music_videos: false,
     }
 }
 

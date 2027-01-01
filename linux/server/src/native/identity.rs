@@ -47,6 +47,10 @@ pub async fn hello(State(state): State<AppState>, MaybeAuthed(principal): MaybeA
     if state.0.lookups.enabled() {
         features.push(crate::lookups::FEATURE.to_owned());
     }
+    #[cfg(feature = "music-videos")]
+    if state.0.videos.enabled() {
+        features.push(crate::videos::FEATURE.to_owned());
+    }
     if lastfm::history_feature_for(&state, principal.as_ref()).await {
         features.push(lastfm::HISTORY_FEATURE.to_owned());
     }

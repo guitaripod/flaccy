@@ -63,6 +63,8 @@ pub mod tailscale;
 pub mod terminal;
 pub mod throttle;
 pub mod transcode;
+#[cfg(feature = "music-videos")]
+pub mod videos;
 pub mod xml;
 
 #[cfg(test)]

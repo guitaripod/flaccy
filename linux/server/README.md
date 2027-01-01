@@ -151,6 +151,7 @@ The configuration lives at `~/.config/flaccy-server/config.toml` (on a Mac,
     lan_name = "music-box"
     backup_dir = "/mnt/nas/flaccy"
     online_lookups = true
+    music_videos = false
 
 Only `music_folder` is required. `address` defaults to `127.0.0.1`, `port` to
 `4545` and `data_dir` to `~/.local/share/flaccy-server` (on a Mac,
@@ -166,6 +167,13 @@ binding: leave it at `127.0.0.1` and the server listens on loopback and every
 Tailscale address of the machine, following the interfaces as they change. Set
 `address` to anything else and the server listens only there (for example `0.0.0.0` in
 a container), without the tailnet binding.
+
+`music_videos` (default `false`) has the server find each song's music video on YouTube, line it up
+with your file and keep it, without its sound, for a device that shows one behind its player. No
+Flaccy app in a store asks for them. It needs `yt-dlp` and `ffmpeg` on the `PATH` of the server;
+without them the log says which is missing. The videos lie in `videos` in the data folder, at most
+10 GB and none that nobody played for a month. When Flaccy for Linux runs on the same computer, the
+videos it already chose, and the ones you chose by hand there, come first.
 
 `lan` (default `false`; `setup` writes `true` unless told `--no-lan`) also shares on the local
 network: devices on the same Wi-Fi connect without Tailscale. The server binds the private

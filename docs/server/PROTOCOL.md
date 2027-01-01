@@ -45,7 +45,7 @@ The server keeps `server_hlc: i64`, persisted in `server_meta`, never decreasing
   "serverTimeMs": 1790000000000, "incarnation": "<uuid>",
   "caller": null | {"user": "<id>", "role": "admin|member|guest|pending", "device": "<id or null>"} }
 ```
-`features` lists only what this build implements. `album.covers` (1.8.0) means the server keeps the pictures `pref/cover/…` keys name (section 6): a client sends no album cover to a server without it, which would delete the picture after a week. `requests` (1.9.0) means a device may ask to join without a code (section 3.5); a client that does not see it asks the person for a code from `enroll`. `lookups` means the server looks up covers, years, genres, artist photos and lyrics for its songs (section 6.5): a client leaves those to the server for that server's songs instead of asking the sources itself.
+`features` lists only what this build implements. `album.covers` (1.8.0) means the server keeps the pictures `pref/cover/…` keys name (section 6): a client sends no album cover to a server without it, which would delete the picture after a week. `requests` (1.9.0) means a device may ask to join without a code (section 3.5); a client that does not see it asks the person for a code from `enroll`. `lookups` means the server looks up covers, years, genres, artist photos and lyrics for its songs (section 6.5): a client leaves those to the server for that server's songs instead of asking the sources itself. `videos` (1.11.0) means the server finds and serves music videos (section 6.6); it is announced only where the person turned `music_videos` on and the server has the programs for it.
 
 ### 3.2 `POST /devices` (no token; a code)
 Request: `{ "enroll": "<code>", "name": "iPhone", "platform": "ios|tvos|macos|linux|windows|other", "instance": "<uuid>" }`.
@@ -188,6 +188,15 @@ A client retires a pending mutation only from a response with `more = false`, an
 `GET /library/lookups` (any active device): `{"enabled", "working", "albums": {"total","found","waiting"}, "artists": {…}, "lyrics": {"total","found","none","waiting"}, "restingUntilMs"?}`. `found` counts albums with a cover, artists with a photo, songs with lyrics; `waiting` what is still to be asked about. The counts are the running server's, made afresh at the start of each pass.
 
 What the lookups find is served by the OpenSubsonic calls: covers by `getCoverArt` (an artist id gives the artist's photo when there is one), years and genres in every album, `getArtistInfo2` with the photo's URLs, `getLyricsBySongId`. When an album lookup changes anything the catalog is rebuilt and `getScanStatus` `lastScan` moves, so clients fetch the albums again.
+
+### 6.6 Music videos
+Only on a server whose `hello` lists `videos`; any active device; `404 not_found` elsewhere.
+
+`GET /library/video?song=<song id>`: what the song's video has come to, `{"status": "finding|ready|none|failed", "revision", "settled", "reason"?, "video"?}`. The first call starts the work (a search, a download, listening for how the two recordings line up) and waits up to 20 seconds for something to say. While `settled` is false, ask again with `have=<revision>`: the answer comes as soon as there is a later one. `ready` arrives before `settled` when the video is here and its time is still being lined up; the later answer then carries better `segments`. `none`: there is no video. `failed`: `reason` says why, in English; ask again after a minute. `ahead=true` starts the work on the song that plays next and returns at once; it goes on with nobody waiting until another song is named. Any other work is given up a few seconds after the last device stops asking.
+
+`video` is `{"id", "title", "channel", "seconds", "segments": [{"start", "offset", "rate"}]}`, with at least one segment, sorted by `start`. While the song is at `t`, the last segment with `start <= t` (the first one before that) says where the video is: `start + offset + rate * (t - start)` of its own seconds, which can lie before its beginning or after its end, where there is no picture.
+
+`GET /library/videos/<video id>`: the file, H.264 in MP4 up to 1080p with its index first and no sound, with range support and never compressed. `404 not_found` once it was tidied away; asking about the song fetches it again.
 
 ## 7. Position keys
 
