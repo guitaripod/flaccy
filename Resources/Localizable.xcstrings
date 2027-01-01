@@ -75925,6 +75925,136 @@
         }
       }
     },
+    "A new way to draw Now Playing, so that it moves with your music. It stays off until you choose an effect.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طريقة جديدة لرسم شاشة قيد التشغيل لتتحرّك مع موسيقاك. تبقى متوقفة إلى أن تختار تأثيرًا."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En ny måde at tegne Afspilles nu på, så skærmen bevæger sig med din musik. Den er slået fra, indtil du vælger en effekt."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine neue Art, die aktuelle Wiedergabe zu zeichnen: Sie bewegt sich mit deiner Musik. Solange du keinen Effekt auswählst, bleibt alles, wie es ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una nueva forma de dibujar la pantalla Reproduciendo para que se mueva con tu música. Está desactivada hasta que elijas un efecto."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uusi tapa piirtää Toistetaan nyt -näkymä niin, että se liikkuu musiikkisi mukana. Se on pois päältä, kunnes valitset tehosteen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une nouvelle façon de dessiner l’écran En cours de lecture, pour qu’il bouge avec votre musique. Elle reste désactivée tant que vous ne choisissez pas d’effet."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cara baru menggambar layar Sedang Diputar agar bergerak mengikuti musik Anda. Fitur ini mati sampai Anda memilih efek."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ný leið til að teikna skjáinn Í spilun þannig að hann hreyfist með tónlistinni þinni. Slökkt er á henni þar til þú velur áhrif."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nuovo modo di disegnare la schermata In riproduzione, che si muove con la tua musica. Resta disattivato finché non scegli un effetto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「再生中」の画面を、音楽に合わせて動くように描く新しい方法です。エフェクトを選ぶまではオフのままです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재생 중 화면이 음악에 맞춰 움직이도록 그리는 새로운 방식입니다. 효과를 선택하기 전까지는 꺼져 있습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En ny måte å tegne Spilles nå på, slik at skjermen beveger seg med musikken din. Den er av til du velger en effekt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nowy sposób rysowania ekranu Teraz odtwarzane, który porusza się z Twoją muzyką. Jest wyłączony, dopóki nie wybierzesz efektu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um novo jeito de desenhar a tela Tocando agora, que se move com a sua música. Fica desativado até você escolher um efeito."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый способ рисовать экран «Исполняется»: он движется вместе с вашей музыкой. Он выключен, пока вы не выберете эффект."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ett nytt sätt att rita Spelas nu så att skärmen rör sig med din musik. Det är av tills du väljer en effekt."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วิธีใหม่ในการวาดหน้าจอกำลังเล่นให้เคลื่อนไหวไปกับเพลงของคุณ โดยจะปิดอยู่จนกว่าคุณจะเลือกเอฟเฟ็กต์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu An Çalınan ekranını müziğinizle birlikte hareket edecek şekilde çizmenin yeni bir yolu. Siz bir efekt seçene kadar kapalı kalır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một cách mới để vẽ màn hình Đang phát, chuyển động theo nhạc của bạn. Tính năng này tắt cho đến khi bạn chọn một hiệu ứng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以全新方式绘制“正在播放”界面，让它随你的音乐而动。在你选择效果之前，它保持关闭。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以全新方式繪製「正在播放」畫面，讓它隨你的音樂而動。在你選擇效果之前，它會保持關閉。"
+          }
+        }
+      }
+    },
     "A rainy Sunday morning, calm, about 40 minutes": {
       "localizations": {
         "ar": {
@@ -80353,6 +80483,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "關於演出者"
+          }
+        }
+      }
+    },
+    "About the Beta": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حول الإصدار التجريبي"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om betaen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über die Beta"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acerca de la beta"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tietoja beetasta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos de la bêta"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tentang Versi Beta"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um betaútgáfuna"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informazioni sulla beta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ベータについて"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "베타 정보"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om betaen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O wersji beta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobre o Beta"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "О бета-версии"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om betan"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เกี่ยวกับเวอร์ชั่นเบต้า"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beta Hakkında"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giới thiệu bản beta"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关于测试版"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關於測試版"
           }
         }
       }
@@ -98781,6 +99041,136 @@
         }
       }
     },
+    "An effect moves the player with your music. It uses more battery while the player is open.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحرّك التأثير المشغّل مع موسيقاك. ويستهلك قدرًا أكبر من البطارية ما دام المشغّل مفتوحًا."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En effekt får afspilleren til at bevæge sig med din musik. Den bruger mere batteri, mens afspilleren er åben."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Effekt bewegt den Player mit deiner Musik. Er verbraucht mehr Batterie, solange der Player geöffnet ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un efecto mueve el reproductor con tu música. Gasta más batería mientras el reproductor está abierto."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tehoste liikuttaa soitinta musiikkisi mukana. Se kuluttaa enemmän akkua, kun soitin on auki."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un effet fait bouger le lecteur avec votre musique. Il consomme plus de batterie tant que le lecteur est ouvert."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efek menggerakkan pemutar mengikuti musik Anda. Efek memakai lebih banyak baterai selama pemutar terbuka."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Áhrif hreyfa spilarann með tónlistinni þinni. Þau nota meiri rafhlöðu á meðan spilarinn er opinn."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un effetto muove il player con la tua musica. Consuma più batteria mentre il player è aperto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エフェクトを選ぶと、プレーヤーが音楽に合わせて動きます。プレーヤーを開いている間は、バッテリーの消費が増えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "효과를 켜면 플레이어가 음악에 맞춰 움직입니다. 플레이어가 열려 있는 동안 배터리를 더 많이 사용합니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En effekt får spilleren til å bevege seg med musikken din. Den bruker mer batteri mens spilleren er åpen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efekt porusza odtwarzaczem w rytm Twojej muzyki. Zużywa więcej baterii, gdy odtwarzacz jest otwarty."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um efeito move o player com a sua música. Ele usa mais bateria enquanto o player está aberto."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С эффектом плеер движется вместе с вашей музыкой. Пока плеер открыт, расходуется больше заряда."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En effekt får spelaren att röra sig med din musik. Den drar mer batteri medan spelaren är öppen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เอฟเฟ็กต์ทำให้เครื่องเล่นเคลื่อนไหวไปกับเพลงของคุณ และใช้แบตเตอรี่มากขึ้นขณะเปิดเครื่องเล่นอยู่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efekt, oynatıcıyı müziğinizle birlikte hareket ettirir. Oynatıcı açıkken daha fazla pil kullanır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiệu ứng làm trình phát chuyển động theo nhạc của bạn. Hiệu ứng dùng nhiều pin hơn khi trình phát đang mở."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启效果后，播放器会随你的音乐而动。播放器打开期间会消耗更多电量。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟效果後，播放器會隨你的音樂而動。播放器開啟期間會消耗更多電量。"
+          }
+        }
+      }
+    },
     "An output you connect shows up here once it remembers a profile.": {
       "localizations": {
         "ar": {
@@ -106662,6 +107052,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "暢銷專輯"
+          }
+        }
+      }
+    },
+    "Beta": {
+      "comment": "A badge on the player's effects, which are a beta.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجريبي"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beta"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beta"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beta"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bêta"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beta"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ベータ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "베타"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beta"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beta"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бета"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beta"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เบต้า"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beta"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beta"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试版"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "測試版"
           }
         }
       }
@@ -163951,6 +164472,136 @@
         }
       }
     },
+    "Drawn with Metal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرسوم بتقنية Metal"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tegnet med Metal"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gezeichnet mit Metal"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dibujado con Metal"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piirretty Metalilla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dessiné avec Metal"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digambar dengan Metal"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teiknað með Metal"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disegnato con Metal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metalで描画"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metal로 그리는 화면"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tegnet med Metal"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rysowane przez Metal"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desenhado com Metal"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рисует Metal"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ritat med Metal"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วาดด้วย Metal"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metal ile Çizilir"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vẽ bằng Metal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由 Metal 绘制"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由 Metal 繪製"
+          }
+        }
+      }
+    },
     "Drive": {
       "localizations": {
         "ar": {
@@ -166992,6 +167643,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "版本數"
+          }
+        }
+      }
+    },
+    "Effects read the song to follow its notes and drums. They never change what you hear.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقرأ التأثيرات الأغنية لتتبع نغماتها وطبولها. ولا تغيّر أبدًا ما تسمعه."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effekter læser sangen for at følge dens toner og trommer. De ændrer aldrig det, du hører."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effekte lesen den Titel, um seinen Tönen und Drums zu folgen. Was du hörst, ändern sie nie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los efectos leen la canción para seguir sus notas y su batería. Nunca cambian lo que oyes."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tehosteet lukevat kappaletta seuratakseen sen säveliä ja rumpuja. Ne eivät koskaan muuta sitä, mitä kuulet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les effets lisent le morceau pour en suivre les notes et la batterie. Ils ne changent jamais ce que vous entendez."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efek membaca lagu untuk mengikuti nada dan drumnya. Efek tidak pernah mengubah apa yang Anda dengar."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Áhrifin lesa lagið til að fylgja nótum þess og trommum. Þau breyta aldrei því sem þú heyrir."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli effetti leggono il brano per seguirne le note e la batteria. Non cambiano mai ciò che senti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エフェクトは曲を読み取り、音やドラムに合わせて動きます。聞こえる音を変えることはありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "효과는 노래를 읽어 음과 드럼을 따라갑니다. 들리는 소리는 절대 바꾸지 않습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effekter leser sangen for å følge tonene og trommene. De endrer aldri det du hører."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efekty odczytują utwór, by podążać za jego nutami i perkusją. Nigdy nie zmieniają tego, co słyszysz."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os efeitos leem a música para acompanhar as notas e a bateria. Eles nunca mudam o que você ouve."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эффекты считывают песню, чтобы следовать за её нотами и ударными. Они никогда не меняют то, что вы слышите."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effekter läser låten för att följa dess toner och trummor. De ändrar aldrig det du hör."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เอฟเฟ็กต์อ่านเพลงเพื่อเคลื่อนไหวตามตัวโน้ตและกลอง แต่ไม่เปลี่ยนเสียงที่คุณได้ยินเลย"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efektler, notalarını ve davullarını izlemek için şarkıyı okur. Duyduğunuzu asla değiştirmez."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiệu ứng đọc bài hát để chuyển động theo nốt nhạc và tiếng trống. Hiệu ứng không bao giờ thay đổi những gì bạn nghe."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "效果会读取歌曲，跟随其中的音符和鼓点。它绝不会改变你听到的声音。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "效果會讀取歌曲，跟隨其中的音符和鼓點。它絕不會改變你聽到的聲音。"
           }
         }
       }
@@ -300694,6 +301475,266 @@
         }
       }
     },
+    "Player Effect": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأثير المشغّل"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspillereffekt"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Player-Effekt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efecto del reproductor"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soittimen tehoste"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effet du lecteur"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efek Pemutar"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Áhrif spilara"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effetto del player"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレーヤーエフェクト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플레이어 효과"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spillereffekt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efekt odtwarzacza"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efeito do Player"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эффект плеера"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spelareffekt"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เอฟเฟ็กต์เครื่องเล่น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oynatıcı Efekti"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiệu ứng trình phát"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放器效果"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放器效果"
+          }
+        }
+      }
+    },
+    "Player Effects": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأثيرات المشغّل"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspillereffekter"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Player-Effekte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efectos del reproductor"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soittimen tehosteet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effets du lecteur"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efek Pemutar"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Áhrif spilara"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effetti del player"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレーヤーエフェクト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플레이어 효과"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spillereffekter"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efekty odtwarzacza"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efeitos do Player"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эффекты плеера"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spelareffekter"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เอฟเฟ็กต์เครื่องเล่น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oynatıcı Efektleri"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiệu ứng trình phát"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放器效果"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放器效果"
+          }
+        }
+      }
+    },
     "Playing": {
       "localizations": {
         "ar": {
@@ -318629,136 +319670,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "把專輯重新擷取為 FLAC，就能徹底消除銜接處的雜音。"
-          }
-        }
-      }
-    },
-    "React to the Music": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "التفاعل مع الموسيقى"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reager på musikken"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf die Musik reagieren"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reaccionar a la música"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reagoi musiikkiin"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réagir à la musique"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bereaksi terhadap Musik"
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bregðast við tónlistinni"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reagisci alla musica"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音楽に合わせて動く"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "음악에 반응하기"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reager på musikken"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reaguj na muzykę"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reagir à Música"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Реагировать на музыку"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reagera på musiken"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "เคลื่อนไหวตามเพลง"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Müziğe Tepki Ver"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chuyển động theo nhạc"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "随音乐律动"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "隨音樂律動"
           }
         }
       }
@@ -383133,6 +384044,136 @@
         }
       }
     },
+    "Still a Beta": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما زالت تجريبية"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stadig en beta"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch eine Beta"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía en beta"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vielä beeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore en bêta"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masih Versi Beta"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enn í beta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora in beta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだベータです"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 베타입니다"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortsatt en beta"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wciąż wersja beta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda em beta"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока бета-версия"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortfarande en beta"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังเป็นเวอร์ชั่นเบต้า"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hâlâ Beta"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vẫn là bản beta"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍是测试版"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍是測試版"
+          }
+        }
+      }
+    },
     "Still connecting to your Watch. Try again in a moment": {
       "localizations": {
         "ar": {
@@ -401207,136 +402248,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "網路連線正常，但歌詞伺服器未在 10 秒內回應。請稍後再試一次。"
-          }
-        }
-      }
-    },
-    "The cover floats on water that moves with every note and beat. This uses more battery while the player is open.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يطفو الغلاف على ماء يتحرك مع كل نغمة وكل إيقاع. يستهلك ذلك قدرًا أكبر من البطارية ما دام المشغّل مفتوحًا."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Coveret flyder på vand, der bevæger sig med hver tone og hvert slag. Det bruger mere batteri, mens afspilleren er åben."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Cover schwimmt auf Wasser, das sich mit jedem Ton und jedem Beat bewegt. Das verbraucht mehr Batterie, solange der Player geöffnet ist."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La portada flota sobre agua que se mueve con cada nota y cada pulso. Esto gasta más batería mientras el reproductor está abierto."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kansikuva kelluu vedessä, joka liikkuu jokaisen sävelen ja iskun mukana. Tämä kuluttaa enemmän akkua, kun soitin on auki."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La pochette flotte sur une eau qui bouge à chaque note et à chaque battement. Cela consomme plus de batterie tant que le lecteur est ouvert."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sampul mengapung di atas air yang bergerak mengikuti setiap nada dan ketukan. Ini memakai lebih banyak baterai selama pemutar terbuka."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Umslagið flýtur á vatni sem hreyfist með hverri nótu og hverju slagi. Þetta notar meiri rafhlöðu á meðan spilarinn er opinn."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La copertina galleggia sull'acqua, che si muove a ogni nota e a ogni battito. Consuma più batteria mentre il player è aperto."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "カバーが水に浮かび、音やビートのひとつひとつに合わせて水面が揺れます。プレーヤーを開いている間は、バッテリーの消費が増えます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "커버가 음과 비트 하나하나에 따라 움직이는 물 위에 떠 있습니다. 플레이어가 열려 있는 동안 배터리를 더 많이 사용합니다."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Omslaget flyter på vann som beveger seg med hver tone og hvert slag. Dette bruker mer batteri mens spilleren er åpen."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Okładka unosi się na wodzie, która porusza się z każdą nutą i każdym uderzeniem. Gdy odtwarzacz jest otwarty, zużywa to więcej baterii."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A capa flutua na água, que se move a cada nota e a cada batida. Isso consome mais bateria enquanto o player está aberto."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Обложка плавает на воде, которая отзывается на каждую ноту и каждый удар. Пока плеер открыт, аккумулятор расходуется быстрее."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Omslaget flyter på vatten som rör sig med varje ton och varje slag. Det drar mer batteri medan spelaren är öppen."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ปกลอยอยู่บนผิวน้ำที่เคลื่อนไหวตามทุกตัวโน้ตและทุกจังหวะ ใช้แบตเตอรี่มากขึ้นขณะที่เครื่องเล่นเปิดอยู่"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kapak, her nota ve her vuruşla hareket eden suyun üzerinde yüzer. Oynatıcı açıkken daha fazla pil kullanır."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ảnh bìa nổi trên mặt nước chuyển động theo từng nốt nhạc và từng nhịp. Tính năng này tốn nhiều pin hơn khi trình phát đang mở."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "封面漂浮在水面上，水会随着每个音符和节拍起伏。播放器打开时会消耗更多电量。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "封面漂浮在水面上，水會隨著每個音符和節拍起伏。播放器開啟時會消耗更多電力。"
           }
         }
       }
@@ -435278,6 +436189,267 @@
         }
       }
     },
+    "Water": {
+      "comment": "The name of the player's effect that looks like the surface of water.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ماء"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vand"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wasser"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agua"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vesi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eau"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vatn"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acqua"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水面"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "물"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vann"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woda"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Água"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вода"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vatten"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ผิวน้ำ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mặt nước"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水面"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水面"
+          }
+        }
+      }
+    },
+    "Water is the first effect, and more will join it before the full release. How effects look and work can still change.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الماء هو التأثير الأول، وستنضم إليه تأثيرات أخرى قبل الإصدار الكامل. وقد يتغيّر شكل التأثيرات وطريقة عملها."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vand er den første effekt, og der kommer flere før den endelige udgave. Effekternes udseende og funktion kan stadig ændre sig."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wasser ist der erste Effekt, weitere kommen vor der endgültigen Version dazu. Aussehen und Funktion der Effekte können sich noch ändern."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agua es el primer efecto, y llegarán más antes de la versión final. El aspecto y el funcionamiento de los efectos aún pueden cambiar."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vesi on ensimmäinen tehoste, ja lisää tulee ennen lopullista julkaisua. Tehosteiden ulkoasu ja toiminta voivat vielä muuttua."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eau est le premier effet, et d’autres le rejoindront avant la version finale. L’aspect et le fonctionnement des effets peuvent encore changer."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air adalah efek pertama, dan efek lain akan menyusul sebelum rilis penuh. Tampilan dan cara kerja efek masih bisa berubah."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vatn er fyrstu áhrifin og fleiri bætast við fyrir lokaútgáfuna. Útlit og virkni áhrifanna geta enn breyst."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acqua è il primo effetto, e altri si aggiungeranno prima della versione definitiva. L’aspetto e il funzionamento degli effetti possono ancora cambiare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最初のエフェクトは「水面」です。正式版までにさらに追加します。エフェクトの見た目や動作は今後変わることがあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "물은 첫 번째 효과이며, 정식 출시 전에 더 많은 효과가 추가됩니다. 효과의 모습과 작동 방식은 바뀔 수 있습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vann er den første effekten, og flere kommer før den endelige utgaven. Hvordan effektene ser ut og virker, kan fortsatt endre seg."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woda to pierwszy efekt, a przed pełnym wydaniem dojdą kolejne. Wygląd i działanie efektów mogą się jeszcze zmienić."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Água é o primeiro efeito, e outros virão antes da versão final. A aparência e o funcionamento dos efeitos ainda podem mudar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вода – первый эффект, до полного выпуска появятся и другие. Вид и работа эффектов ещё могут измениться."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vatten är den första effekten, och fler kommer före den färdiga versionen. Hur effekterna ser ut och fungerar kan fortfarande ändras."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ผิวน้ำเป็นเอฟเฟ็กต์แรก และจะมีเพิ่มอีกก่อนเวอร์ชั่นเต็ม หน้าตาและการทำงานของเอฟเฟ็กต์ยังเปลี่ยนแปลงได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su ilk efekttir, tam sürümden önce yenileri eklenecek. Efektlerin görünümü ve çalışması hâlâ değişebilir."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mặt nước là hiệu ứng đầu tiên, và sẽ có thêm hiệu ứng trước bản chính thức. Giao diện và cách hoạt động của hiệu ứng vẫn có thể thay đổi."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“水面”是第一个效果，正式发布前还会加入更多效果。效果的外观和运作方式仍可能改变。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「水面」是第一個效果，正式推出前還會加入更多效果。效果的外觀和運作方式仍可能改變。"
+          }
+        }
+      }
+    },
     "We combined your playlists.": {
       "localizations": {
         "ar": {
@@ -439978,6 +441150,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "透過 Tailscale：%@"
+          }
+        }
+      }
+    },
+    "With an effect on, the graphics processor (GPU) renders Now Playing live with Metal, Apple's graphics technology, at up to 120 frames per second.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عند تشغيل تأثير، يرسم معالج الرسومات (GPU) شاشة قيد التشغيل مباشرةً باستخدام Metal، تقنية الرسومات من Apple، بمعدل يصل إلى 120 إطارًا في الثانية."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Når en effekt er slået til, tegner grafikprocessoren (GPU) Afspilles nu direkte med Metal, Apples grafikteknologi, med op til 120 billeder i sekundet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ist ein Effekt eingeschaltet, rendert der Grafikprozessor (GPU) die aktuelle Wiedergabe live mit Metal, der Grafiktechnologie von Apple, mit bis zu 120 Bildern pro Sekunde."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con un efecto activado, el procesador gráfico (GPU) genera la pantalla Reproduciendo en directo con Metal, la tecnología gráfica de Apple, a un máximo de 120 fotogramas por segundo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kun tehoste on käytössä, grafiikkasuoritin (GPU) piirtää Toistetaan nyt -näkymän reaaliajassa Metalilla, Applen grafiikkatekniikalla, jopa 120 kuvaa sekunnissa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand un effet est activé, le processeur graphique (GPU) affiche l’écran En cours de lecture en direct avec Metal, la technologie graphique d’Apple, jusqu’à 120 images par seconde."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saat efek aktif, prosesor grafis (GPU) menggambar layar Sedang Diputar secara langsung dengan Metal, teknologi grafis Apple, hingga 120 bingkai per detik."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Þegar kveikt er á áhrifum teiknar skjákortið (GPU) skjáinn Í spilun jafnóðum með Metal, grafíktækni Apple, með allt að 120 römmum á sekúndu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con un effetto attivo, il processore grafico (GPU) disegna la schermata In riproduzione dal vivo con Metal, la tecnologia grafica di Apple, fino a 120 fotogrammi al secondo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エフェクトがオンのとき、「再生中」の画面はグラフィックスプロセッサ（GPU）がAppleのグラフィックス技術Metalを使い、最大毎秒120フレームでリアルタイムに描画します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "효과를 켜면 그래픽 프로세서(GPU)가 Apple의 그래픽 기술인 Metal로 재생 중 화면을 초당 최대 120프레임으로 실시간 렌더링합니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Når en effekt er på, tegner grafikkprosessoren (GPU) Spilles nå direkte med Metal, Apples grafikkteknologi, med opptil 120 bilder i sekundet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy efekt jest włączony, procesor graficzny (GPU) rysuje ekran Teraz odtwarzane na żywo za pomocą Metal, technologii graficznej Apple, z szybkością do 120 klatek na sekundę."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com um efeito ativado, o processador gráfico (GPU) desenha a tela Tocando agora ao vivo com o Metal, a tecnologia gráfica da Apple, a até 120 quadros por segundo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Когда эффект включён, графический процессор (GPU) рисует экран «Исполняется» в реальном времени с помощью Metal, графической технологии Apple, с частотой до 120 кадров в секунду."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "När en effekt är på ritar grafikprocessorn (GPU) Spelas nu direkt med Metal, Apples grafikteknik, med upp till 120 bilder per sekund."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เมื่อเปิดเอฟเฟ็กต์ หน่วยประมวลผลกราฟิก (GPU) จะวาดหน้าจอกำลังเล่นแบบสดด้วย Metal เทคโนโลยีกราฟิกของ Apple สูงสุด 120 เฟรมต่อวินาที"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir efekt açıkken grafik işlemci (GPU), Şu An Çalınan ekranını Apple’ın grafik teknolojisi Metal ile saniyede 120 kareye kadar canlı olarak çizer."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi bật hiệu ứng, bộ xử lý đồ họa (GPU) vẽ trực tiếp màn hình Đang phát bằng Metal, công nghệ đồ họa của Apple, tối đa 120 khung hình mỗi giây."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启效果后，图形处理器 (GPU) 会使用 Apple 的图形技术 Metal 实时渲染“正在播放”界面，最高每秒 120 帧。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟效果後，圖形處理器（GPU）會使用 Apple 的圖形技術 Metal 即時繪製「正在播放」畫面，最高每秒 120 格。"
           }
         }
       }
@@ -447076,6 +448378,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的回顧"
+          }
+        }
+      }
+    },
+    "Your Sound Stays the Same": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صوتك يبقى كما هو"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din lyd er den samme"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Klang bleibt gleich"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu sonido no cambia"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ääni pysyy ennallaan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre son reste le même"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suara Anda Tetap Sama"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hljóðið þitt er óbreytt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo suono resta uguale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音はそのまま"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소리는 그대로"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lyden din er den samme"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dźwięk się nie zmienia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu som continua igual"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звук остаётся прежним"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ditt ljud är sig likt"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เสียงของคุณยังเหมือนเดิม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiniz Aynı Kalır"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm thanh vẫn giữ nguyên"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声音保持不变"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聲音保持不變"
           }
         }
       }

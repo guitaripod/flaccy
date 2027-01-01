@@ -260,13 +260,20 @@ extension SettingsViewController {
             cell.accessoryView = makeInterruptionResumeButton(selected: choice)
             cell.accessibilityIdentifier = "settings.row.interruptionResume"
 
-        case .reactsToMusic:
+        case .playerEffect(let effect):
             content.image = RowIcon.image(systemName: "water.waves", tint: .systemTeal)
-            content.text = PlayerWaterCopy.title
+            content.text = PlayerEffectCopy.title
             cell.selectionStyle = .none
-            cell.accessoryView = PlayerWaterSetting.makeSwitch()
+            cell.accessoryView = makePlayerEffectButton(selected: effect)
             cell.accessibilityTraits = []
-            cell.accessibilityIdentifier = "settings.row.reactsToMusic"
+            cell.accessibilityIdentifier = "settings.row.playerEffect"
+
+        case .playerEffectsBeta:
+            content.image = RowIcon.image(systemName: "flask.fill", tint: .systemIndigo)
+            content.text = PlayerEffectCopy.about
+            cell.accessoryView = makeBadgeAndChevron(.beta())
+            cell.accessibilityLabel = PlayerEffectCopy.about
+            cell.accessibilityIdentifier = "settings.row.playerEffectsBeta"
 
         case .floatsWhenLeaving:
             content.image = RowIcon.image(systemName: "pip", tint: .systemIndigo)

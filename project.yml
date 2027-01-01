@@ -816,10 +816,11 @@ targets:
           - NowPlaying/NowPlayingViewController+Water.swift
           - NowPlaying/NowPlayingViewController.swift
           - NowPlaying/PlayerBackgroundView.swift
-          - NowPlaying/PlayerWaterCopy.swift
+          - NowPlaying/PlayerEffectCopy.swift
+          - NowPlaying/PlayerEffectSetting.swift
+          - NowPlaying/PlayerEffectsBetaViewController.swift
           - NowPlaying/PlayerWaterExercise.swift
           - NowPlaying/PlayerWaterFeed.swift
-          - NowPlaying/PlayerWaterSetting.swift
           - NowPlaying/WaterLook.swift
           - NowPlaying/WaterPart.swift
           - NowPlaying/PlayerActionOrder.swift
@@ -834,7 +835,6 @@ targets:
           - NowPlaying/SwipeMove.swift
           - NowPlaying/QueueViewController.swift
           - NowPlaying/ScrubberView.swift
-          - PlayerBackdrop/BackdropMotionCell.swift
           - PlayerBackdrop/BackdropSearchSession.swift
           - PlayerBackdrop/BackdropTileCell.swift
           - PlayerBackdrop/PlayerBackdropCopy.swift

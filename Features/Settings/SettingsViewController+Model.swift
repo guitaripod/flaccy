@@ -76,7 +76,7 @@ extension SettingsViewController {
         case rootSupport
         case midgar
         case appearance
-        case playerWater
+        case playerEffects
         case trial
         case recap
         case signalPath
@@ -103,7 +103,7 @@ extension SettingsViewController {
         var page: Page {
             switch self {
             case .rootPlan, .rootGeneral, .rootListening, .rootLibrary, .rootServices, .rootSupport, .midgar: .root
-            case .appearance, .playerWater: .appearance
+            case .appearance, .playerEffects: .appearance
             case .trial, .recap: .notifications
             case .signalPath, .thisOutput, .soundControls, .listeningGuide: .sound
             case .playback, .interruptions, .floatingLyrics, .stations, .playerButtons: .playback
@@ -118,7 +118,7 @@ extension SettingsViewController {
             switch self {
             case .trial: String(localized: "Trial")
             case .recap: String(localized: "Year in Music")
-            case .playerWater: String(localized: "Now Playing")
+            case .playerEffects: String(localized: "Now Playing")
             case .floatingLyrics: FloatingLyricsCopy.title
             case .stations: String(localized: "Stations")
             case .thisOutput: String(localized: "About This Output")
@@ -169,7 +169,8 @@ extension SettingsViewController {
         case scrobbled(count: Int)
         case page(Page, value: String?)
         case appearance(AppAppearance, locked: Bool)
-        case reactsToMusic
+        case playerEffect(PlayerEffect?)
+        case playerEffectsBeta
         case theme(name: String)
         case trialReminders(enabled: Bool)
         case lastFMAccount(username: String?)

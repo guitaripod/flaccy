@@ -120,6 +120,11 @@ extension SettingsViewController {
         label.layer.themedCornerRadius = 9
         label.layer.masksToBounds = true
         label.accessibilityIdentifier = "settings.row.flaccyServer.badge"
+        return makeBadgeAndChevron(label)
+    }
+
+    /// What stands at the end of a row that opens something and has a word to say about it.
+    func makeBadgeAndChevron(_ label: PaddedBadgeLabel) -> UIView {
         let chevron = UIImageView(image: UIImage(systemName: "chevron.forward"))
         chevron.tintColor = .flaccyTertiaryLabel
         chevron.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)

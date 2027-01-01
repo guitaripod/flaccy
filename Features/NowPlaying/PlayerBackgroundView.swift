@@ -5,7 +5,7 @@ import MidgarCore
 import UIKit
 
 /// What stands behind the player: water the music moves, which the cover floats on, or the cover's colours drifting by
-/// themselves where a person wants no motion or there is nothing to draw the water with. Whoever owns it says what plays and
+/// themselves until a person chooses that effect, and where there is nothing to draw the water with. Whoever owns it says what plays and
 /// what it looks like; which of the two shows it is this view's own business.
 final class PlayerBackgroundView: UIView {
 
@@ -38,7 +38,7 @@ final class PlayerBackgroundView: UIView {
         isUserInteractionEnabled = false
         backgroundColor = .black
         let center = NotificationCenter.default
-        center.addObserver(self, selector: #selector(wishesDidChange), name: PlayerWaterSetting.didChange, object: nil)
+        center.addObserver(self, selector: #selector(wishesDidChange), name: PlayerEffectSetting.didChange, object: nil)
         center.addObserver(self, selector: #selector(wishesDidChange), name: UIAccessibility.reduceMotionStatusDidChangeNotification, object: nil)
         for name in [ProcessInfo.thermalStateDidChangeNotification, Notification.Name.NSProcessInfoPowerStateDidChange] {
             center.addObserver(self, selector: #selector(strengthDidChange), name: name, object: nil)
@@ -51,7 +51,7 @@ final class PlayerBackgroundView: UIView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     static var wantsWater: Bool {
-        PlayerWaterSetting.isOn && !UIAccessibility.isReduceMotionEnabled
+        PlayerEffectSetting.worn == .water
     }
 
     override func layoutSubviews() {

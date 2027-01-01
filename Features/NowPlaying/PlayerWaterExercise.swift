@@ -53,7 +53,7 @@ enum PlayerWaterExercise {
         MidgarFrameWatch.shared.start()
         var waits: [CFTimeInterval] = [], pacing = MidgarStagePacing()
         for isOn in [false, true] {
-            PlayerWaterSetting.pose(isOn)
+            PlayerEffectSetting.pose(isOn ? .water : nil)
             await pause(3)
             let name = isOn ? "water" : "still colours"
             _ = player.debugNowPlayingController.backdropView.water?.takePacing()
@@ -66,7 +66,7 @@ enum PlayerWaterExercise {
         player.collapse()
         await pause(6)
         MidgarLog.info("Player water, closed: \(footprint()) MB", category: .performance)
-        PlayerWaterSetting.pose(nil)
+        PlayerEffectSetting.endPose()
         let isEven = pacing.frames > 0 && pacing.lateFrames * framesToALateOne <= pacing.frames
         let passed = isEven && waits.allSatisfy { $0 < MidgarFrameTally.noticeableWait }
         MidgarLog.info(

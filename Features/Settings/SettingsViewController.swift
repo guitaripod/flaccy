@@ -65,6 +65,9 @@ final class SettingsViewController: UITableViewController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(themeDidChange), name: AppTheme.didChange, object: nil
         )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(playerEffectDidChange), name: PlayerEffectSetting.didChange, object: nil
+        )
         tableView.tableFooterView = makeVersionFooter()
         applySnapshot(animated: false)
         refreshHeader()
@@ -219,7 +222,7 @@ final class SettingsViewController: UITableViewController {
             switch section {
             case .lastFM: self?.lastFMFooter()
             case .appearance: ThemeCopy.modeNote(for: AppTheme.shared.look)
-            case .playerWater: PlayerWaterCopy.footer
+            case .playerEffects: PlayerEffectCopy.footer
             case .servers where self?.suggestsFlaccyServer == true: ""
             default: nil
             }
@@ -236,6 +239,11 @@ final class SettingsViewController: UITableViewController {
     /// the root itself until someone opens a page.
     var presenter: UIViewController {
         navigationController?.topViewController ?? self
+    }
+
+    /// The effect is chosen here, in the sheet about the beta and in the player's own menu.
+    @objc func playerEffectDidChange() {
+        applySnapshot(animated: false)
     }
 
     /// The theme's name and whether it holds the mode are rows of Appearance.
@@ -274,7 +282,7 @@ final class SettingsViewController: UITableViewController {
                 .theme(name: AppTheme.shared.look.pack.name),
                 .homeScreen(visibleSections: HomeLayoutStore.shared.layout.order.filter { !HomeLayoutStore.shared.layout.hidden.contains($0) }.count),
             ]),
-            (.playerWater, [.reactsToMusic]),
+            (.playerEffects, [.playerEffect(PlayerEffectSetting.current), .playerEffectsBeta]),
         ]
         case .notifications: notificationSections()
         case .sound: soundSections()
@@ -425,7 +433,7 @@ final class SettingsViewController: UITableViewController {
             Entry(String(localized: "Song Volumes"), in: .sound),
             Entry(SoundCheckCopy.title, in: .sound),
             Entry(String(localized: "Home Screen"), in: .appearance),
-            Entry(PlayerWaterCopy.title, in: .appearance, aliases: [String(localized: "Now Playing"), PlayerBackdropCopy.title]),
+            Entry(PlayerEffectCopy.title, in: .appearance, aliases: [String(localized: "Now Playing"), PlayerBackdropCopy.title, PlayerEffectCopy.beta]),
             Entry(String(localized: "Player Buttons"), in: .playback),
             Entry(String(localized: "Trial reminders"), in: .notifications),
             Entry(String(localized: "Recap Notifications"), in: .notifications),
@@ -544,7 +552,7 @@ final class SettingsViewController: UITableViewController {
 
     func isSelectable(_ row: Row) -> Bool {
         switch row {
-        case .appearance, .reactsToMusic, .trialReminders, .gaplessPlayback, .autoplaySimilar, .soundCheck, .interruptionResume,
+        case .appearance, .playerEffect, .trialReminders, .gaplessPlayback, .autoplaySimilar, .soundCheck, .interruptionResume,
              .floatsWhenLeaving, .cleanLibrary, .libraryStats, .storage, .appleMusicArtwork, .libraryDebutSummary, .midgarEntry,
              .downloadQuality, .cacheLimit, .cacheUsage, .version, .signalPath, .libraryOverview, .scrobbled:
             return false
@@ -565,6 +573,7 @@ final class SettingsViewController: UITableViewController {
         case .songVolumes: handleSongVolumesTap()
         case .homeScreen: handleHomeScreenTap()
         case .theme: handleThemeTap()
+        case .playerEffectsBeta: PlayerEffectsBetaViewController.present(from: presenter)
         case .playerButtons: handlePlayerButtonsTap()
         case .lastFMAccount: handleLastFMTap()
         case .pendingScrobbles: handleRetryScrobbles()
@@ -596,7 +605,7 @@ final class SettingsViewController: UITableViewController {
         case .removeLocalMusic:
             impactLight.impactOccurred()
             RemoveLocalMusicViewController.present(from: presenter)
-        case .appearance, .reactsToMusic, .trialReminders, .gaplessPlayback, .autoplaySimilar, .soundCheck, .interruptionResume,
+        case .appearance, .playerEffect, .trialReminders, .gaplessPlayback, .autoplaySimilar, .soundCheck, .interruptionResume,
              .floatsWhenLeaving, .cleanLibrary, .libraryStats, .storage, .appleMusicArtwork, .libraryDebutSummary, .midgarEntry,
              .downloadQuality, .cacheLimit, .cacheUsage, .version, .signalPath, .libraryOverview, .scrobbled:
             break

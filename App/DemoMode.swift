@@ -629,6 +629,13 @@ enum DemoRouter {
             }
         case "now-playing-background":
             player.expandShowingBackdropPicker(env)
+        case "player-effects":
+            player.expand()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                var top: UIViewController = tabs
+                while let presented = top.presentedViewController { top = presented }
+                PlayerEffectsBetaViewController.present(from: top)
+            }
         case "remove-local-music":
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                 var top: UIViewController = tabs

@@ -739,6 +739,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         MidgarLog.info("Player morph settled -> \(landedFull ? "full" : "dock")", category: .ui)
         if landedFull, terminal != sessionStartTerminal {
             FlaccyLifestream.opened(.nowPlaying)
+            if PlayerEffectSetting.worn == .water { FlaccyLifestream.used(.effectWater) }
         }
         if !landedFull, let settle = onSettleToDock {
             onSettleToDock = nil

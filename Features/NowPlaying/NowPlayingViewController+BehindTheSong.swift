@@ -361,7 +361,22 @@ extension NowPlayingViewController {
             self?.presentBackdropPicker()
         }
         background.accessibilityIdentifier = "nowplaying.menu.background"
-        return menu.replacingChildren([UIMenu(options: .displayInline, children: [notes, background])] + menu.children)
+        return menu.replacingChildren([UIMenu(options: .displayInline, children: [notes, background, makeEffectMenu()])] + menu.children)
+    }
+
+    /// The player's effects to choose from, and what the beta is.
+    private func makeEffectMenu() -> UIMenu {
+        let about = UIAction(title: PlayerEffectCopy.about, image: UIImage(systemName: "info.circle")) { [weak self] _ in
+            self.map(PlayerEffectsBetaViewController.present)
+        }
+        about.accessibilityIdentifier = "nowplaying.menu.aboutEffects"
+        let menu = UIMenu(title: PlayerEffectCopy.title, image: UIImage(systemName: "water.waves"), children: [
+            UIMenu(options: [.displayInline, .singleSelection], children: PlayerEffectSetting.makeChoices()),
+            UIMenu(options: .displayInline, children: [about]),
+        ])
+        menu.subtitle = PlayerEffectCopy.beta
+        menu.accessibilityIdentifier = "nowplaying.menu.effect"
+        return menu
     }
 
     /// Shows the notes in the middle of the player, from the menu or a debug route.

@@ -124,17 +124,15 @@ extension SettingsViewController {
     }
 
     /// A pull-down of what happens after another app took the sound, each with when it plays again.
+    func makePlayerEffectButton(selected: PlayerEffect?) -> UIView {
+        makePullDown(
+            title: PlayerEffectCopy.name(selected), for: PlayerEffectCopy.title,
+            menu: UIMenu(children: PlayerEffectSetting.makeChoices()), identifier: "settings.playerEffect"
+        )
+    }
+
     func makeInterruptionResumeButton(selected: InterruptionResume) -> UIView {
-        var configuration = UIButton.Configuration.plain()
-        configuration.title = InterruptionCopy.name(selected)
-        configuration.image = UIImage(systemName: "chevron.up.chevron.down")
-        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold)
-        configuration.imagePlacement = .trailing
-        configuration.imagePadding = 4
-        configuration.baseForegroundColor = .flaccySecondaryLabel
-        configuration.sitFlush(vertical: 6)
-        let button = UIButton(configuration: configuration)
-        button.menu = UIMenu(children: InterruptionResume.allCases.map { choice in
+        let menu = UIMenu(children: InterruptionResume.allCases.map { choice in
             UIAction(
                 title: InterruptionCopy.name(choice),
                 subtitle: InterruptionCopy.detail(choice),
@@ -146,10 +144,27 @@ extension SettingsViewController {
                 self.applySnapshot(animated: false)
             }
         })
+        return makePullDown(
+            title: InterruptionCopy.name(selected), for: InterruptionCopy.title, menu: menu, identifier: "settings.interruptionResume"
+        )
+    }
+
+    /// The button at the end of a row that says what is chosen and opens the menu of choices.
+    private func makePullDown(title: String, for setting: String, menu: UIMenu, identifier: String) -> UIButton {
+        var configuration = UIButton.Configuration.plain()
+        configuration.title = title
+        configuration.image = UIImage(systemName: "chevron.up.chevron.down")
+        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold)
+        configuration.imagePlacement = .trailing
+        configuration.imagePadding = 4
+        configuration.baseForegroundColor = .flaccySecondaryLabel
+        configuration.sitFlush(vertical: 6)
+        let button = UIButton(configuration: configuration)
+        button.menu = menu
         button.showsMenuAsPrimaryAction = true
-        button.accessibilityLabel = InterruptionCopy.title
-        button.accessibilityValue = InterruptionCopy.name(selected)
-        button.accessibilityIdentifier = "settings.interruptionResume"
+        button.accessibilityLabel = setting
+        button.accessibilityValue = title
+        button.accessibilityIdentifier = identifier
         button.fitToPullDownTitle()
         return button
     }

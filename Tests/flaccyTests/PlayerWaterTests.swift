@@ -143,19 +143,27 @@ nonisolated final class PlayerWaterTests: XCTestCase {
         XCTAssertEqual(water.subviews.count, 1)
     }
 
-    @MainActor func testTheSwitchIsOnUntilSomebodyTurnsItOff() {
-        let before = PlayerWaterSetting.isOn
-        defer { PlayerWaterSetting.setOn(before) }
-        PlayerWaterSetting.setOn(true)
-        var told = 0
-        let observer = NotificationCenter.default.addObserver(forName: PlayerWaterSetting.didChange, object: nil, queue: nil) { _ in
-            MainActor.assumeIsolated { told += 1 }
+    @MainActor func testNoEffectIsWornUntilSomebodyChoosesOne() {
+        let key = "player.effect"
+        let before = UserDefaults.standard.string(forKey: key)
+        defer { UserDefaults.standard.set(before, forKey: key) }
+        UserDefaults.standard.removeObject(forKey: key)
+        var changes = 0
+        let observer = NotificationCenter.default.addObserver(forName: PlayerEffectSetting.didChange, object: nil, queue: nil) { _ in
+            MainActor.assumeIsolated { changes += 1 }
         }
         defer { NotificationCenter.default.removeObserver(observer) }
-        PlayerWaterSetting.setOn(true)
-        PlayerWaterSetting.setOn(false)
-        XCTAssertFalse(PlayerWaterSetting.isOn)
-        XCTAssertEqual(told, 1)
+        XCTAssertNil(PlayerEffectSetting.current)
+        PlayerEffectSetting.choose(nil)
+        XCTAssertEqual(changes, 0)
+        PlayerEffectSetting.choose(.water)
+        PlayerEffectSetting.choose(.water)
+        XCTAssertEqual(PlayerEffectSetting.current, .water)
+        XCTAssertEqual(changes, 1)
+        PlayerEffectSetting.choose(nil)
+        XCTAssertNil(PlayerEffectSetting.current)
+        XCTAssertEqual(changes, 2)
+        XCTAssertEqual(PlayerEffectSetting.makeChoices().count, PlayerEffect.allCases.count + 1)
     }
 
     @MainActor func testALongTitleSaysHowItRunsAndAShortOneDoesNot() {
