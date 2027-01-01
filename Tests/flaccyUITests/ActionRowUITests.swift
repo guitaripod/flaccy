@@ -9,6 +9,7 @@ final class ActionRowUITests: XCTestCase {
         static let expand = "player.expand"
         static let shuffle = "player.action.shuffle"
         static let queue = "player.queue"
+        static let pageQueue = "nowplaying.page.queue"
     }
 
     override func setUpWithError() throws {
@@ -72,8 +73,8 @@ final class ActionRowUITests: XCTestCase {
 
     /// A plain tap on the bottom row must reach the control under the finger in
     /// portrait, where the row sits over the home indicator's band and under the
-    /// system's own bottom accessory: the queue opens and closes, and shuffle's
-    /// value flips.
+    /// system's own bottom accessory: the queue opens, closes again from the button
+    /// the slim controls show in the row's place, and shuffle's value flips.
     @MainActor func testATapOnTheBottomRowReachesItsControl() throws {
         let app = openPlayer()
         let queue = app.buttons[ID.queue]
@@ -89,7 +90,7 @@ final class ActionRowUITests: XCTestCase {
             app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Now playing")).firstMatch.exists,
             "The queue did not open from a tap on the bottom row"
         )
-        queue.tap()
+        app.buttons[ID.pageQueue].tap()
         sleep(2)
 
         let shuffle = app.buttons[ID.shuffle]
