@@ -209,7 +209,16 @@ enum TVLayout {
 
     /// Full rows, one under the other.
     static func rows(height: CGFloat, spacing: CGFloat = 8, header: Bool = false, inset: CGFloat = TVMetrics.side) -> NSCollectionLayoutSection {
-        let size = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .absolute(height))
+        rows(height: .absolute(height), spacing: spacing, header: header, inset: inset)
+    }
+
+    /// A block of words under its header, as tall as the words need.
+    static func reading() -> NSCollectionLayoutSection {
+        rows(height: .estimated(320), spacing: 0, header: true, inset: TVMetrics.side)
+    }
+
+    private static func rows(height: NSCollectionLayoutDimension, spacing: CGFloat, header: Bool, inset: CGFloat) -> NSCollectionLayoutSection {
+        let size = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: height)
         let group = NSCollectionLayoutGroup.vertical(layoutSize: size, subitems: [NSCollectionLayoutItem(layoutSize: size)])
         let section = NSCollectionLayoutSection(group: group)
         section.interGroupSpacing = spacing

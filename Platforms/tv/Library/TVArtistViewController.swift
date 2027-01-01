@@ -93,8 +93,7 @@ final class TVArtistViewController: TVLibraryPage {
             case .head: return TVLayout.rows(height: TVHomeHeroCell.height)
             case .topSongs, .allSongs: return TVLayout.rows(height: TVMetrics.trackRowHeight, header: true)
             case .featured, .similar: return TVLayout.shelf()
-            case .listening: return TVLayout.rows(height: 150, header: true)
-            case .about: return TVLayout.rows(height: 380, header: true)
+            case .listening, .about: return TVLayout.reading()
             case .shelf, .appearsOn: return TVLayout.grid(header: true)
             }
         }
@@ -310,7 +309,7 @@ final class TVArtistViewController: TVLibraryPage {
             paragraphs.append(source)
         }
         guard !paragraphs.isEmpty || !facts.isEmpty else { return nil }
-        return .init(heading: String(localized: "About"), paragraphs: paragraphs, facts: facts)
+        return .init(paragraphs: paragraphs, facts: facts)
     }
 
     /// The listening block: how the person stands with the artist, and the first play and peak year that tell it.
@@ -324,7 +323,7 @@ final class TVArtistViewController: TVLibraryPage {
             ArtistPageCopy.Fact(label: String(localized: "Listened"), value: ArtistPageCopy.listened(heardFacts.seconds)),
             ArtistPageCopy.Fact(label: String(localized: "Of Their Songs Heard"), value: "\(heardFacts.heard.formatted()) / \(heardFacts.owned.formatted())"),
         ]
-        return .init(heading: nil, paragraphs: paragraphs, facts: facts)
+        return .init(paragraphs: paragraphs, facts: facts)
     }
 
     private func cell(in view: UICollectionView, at index: IndexPath, for item: Item) -> UICollectionViewCell? {
@@ -422,11 +421,7 @@ final class TVArtistViewController: TVLibraryPage {
     }
 
     override func mayFocus(at index: IndexPath) -> Bool {
-        guard let item = data?.itemIdentifier(for: index) else { return true }
-        switch item {
-        case .head, .listening, .about: return false
-        default: return true
-        }
+        data?.itemIdentifier(for: index) != .head
     }
 
     override func collectionView(
