@@ -71,6 +71,8 @@ targets:
       - package: FlaccyCore
       - package: FlaccyCore
         product: FlaccyEngine
+      - package: FlaccyCore
+        product: FlaccyResonance
       - package: FlaccyServerCore
       - package: GRDB
       - package: MidgarKit
@@ -157,9 +159,9 @@ targets:
           - flaccyTV.entitlements
       - path: App
         includes:
+          - DemoBand.swift
           - DiskCaches.swift
           - FlaccyCoreExport.swift
-          - DemoBand.swift
           - FlaccyLifestream.swift
           - FlaccyMidgar.swift
           - LegalLinks.swift
@@ -811,7 +813,15 @@ targets:
           - NowPlaying/NowPlayingViewController+State.swift
           - NowPlaying/NowPlayingViewController+TrackPan.swift
           - NowPlaying/NowPlayingViewController+Views.swift
+          - NowPlaying/NowPlayingViewController+Water.swift
           - NowPlaying/NowPlayingViewController.swift
+          - NowPlaying/PlayerBackgroundView.swift
+          - NowPlaying/PlayerWaterCopy.swift
+          - NowPlaying/PlayerWaterExercise.swift
+          - NowPlaying/PlayerWaterFeed.swift
+          - NowPlaying/PlayerWaterSetting.swift
+          - NowPlaying/WaterLook.swift
+          - NowPlaying/WaterPart.swift
           - NowPlaying/PlayerActionOrder.swift
           - NowPlaying/PlayerActionRowEditor.swift
           - NowPlaying/NowPlayingBottomRowExercise.swift
@@ -824,6 +834,7 @@ targets:
           - NowPlaying/SwipeMove.swift
           - NowPlaying/QueueViewController.swift
           - NowPlaying/ScrubberView.swift
+          - PlayerBackdrop/BackdropMotionCell.swift
           - PlayerBackdrop/BackdropSearchSession.swift
           - PlayerBackdrop/BackdropTileCell.swift
           - PlayerBackdrop/PlayerBackdropCopy.swift

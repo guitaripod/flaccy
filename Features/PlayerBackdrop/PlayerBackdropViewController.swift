@@ -12,12 +12,14 @@ final class PlayerBackdropViewController: UIViewController {
         case automatic
         case colors
         case photos
+        case motion
         case picture(BackdropPicture.ID)
         case placeholder(Int)
     }
 
-    private nonisolated enum Section: Hashable, Sendable {
+    private nonisolated enum Section: Int, Hashable, Sendable {
         case ways
+        case motion
         case pictures
     }
 
@@ -25,6 +27,7 @@ final class PlayerBackdropViewController: UIViewController {
     private static let leastTileWidth: CGFloat = 104
     private static let tileShape: CGFloat = 1.4
     private static let wayHeight: CGFloat = 72
+    private static let motionHeight: CGFloat = 52
     private static let gap: CGFloat = 10
     private static let side: CGFloat = 20
     private static let blanks = 6
@@ -73,6 +76,7 @@ final class PlayerBackdropViewController: UIViewController {
     private let creditButton = UIButton(configuration: .plain())
     private lazy var footer = UIStackView(arrangedSubviews: [slider, creditButton])
     private let selection = UISelectionFeedbackGenerator()
+    private lazy var motionSwitch = PlayerWaterSetting.makeSwitch()
 
     private init(subject: BackdropSubject, artistPhoto: UIImage?) {
         self.subject = subject
@@ -306,7 +310,8 @@ final class PlayerBackdropViewController: UIViewController {
 
     private func makeLayout() -> UICollectionViewLayout {
         UICollectionViewCompositionalLayout { section, environment in
-            let isWays = section == 0
+            if section == Section.motion.rawValue { return Self.makeMotionRow() }
+            let isWays = section == Section.ways.rawValue
             let width = environment.container.effectiveContentSize.width
             let fitting = max(Int((width + Self.gap) / (Self.leastTileWidth + Self.gap)), 2)
             let columns = isWays ? 3 : fitting
@@ -327,12 +332,25 @@ final class PlayerBackdropViewController: UIViewController {
         }
     }
 
+    private static func makeMotionRow() -> NSCollectionLayoutSection {
+        let size = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(motionHeight))
+        let row = NSCollectionLayoutSection(group: .vertical(layoutSize: size, subitems: [NSCollectionLayoutItem(layoutSize: size)]))
+        row.contentInsets.bottom = gap
+        return row
+    }
+
     private func makeDataSource() -> UICollectionViewDiffableDataSource<Section, Item> {
-        let registration = UICollectionView.CellRegistration<BackdropTileCell, Item> { [weak self] cell, _, item in
+        let tile = UICollectionView.CellRegistration<BackdropTileCell, Item> { [weak self] cell, _, item in
             self?.configure(cell, for: item)
         }
+        let motion = UICollectionView.CellRegistration<BackdropMotionCell, Item> { [weak self] cell, _, _ in
+            guard let self else { return }
+            cell.configure(with: motionSwitch)
+        }
         return UICollectionViewDiffableDataSource(collectionView: tiles) { tiles, indexPath, item in
-            tiles.dequeueConfiguredReusableCell(using: registration, for: indexPath, item: item)
+            item == .motion
+                ? tiles.dequeueConfiguredReusableCell(using: motion, for: indexPath, item: item)
+                : tiles.dequeueConfiguredReusableCell(using: tile, for: indexPath, item: item)
         }
     }
 
@@ -350,6 +368,8 @@ final class PlayerBackdropViewController: UIViewController {
             cell.configure(picture, isSelected: isSelected) { [weak self] in self?.session.drop(id) }
         case .placeholder:
             cell.configureAsPlaceholder()
+        case .motion:
+            break
         }
     }
 
@@ -379,8 +399,9 @@ final class PlayerBackdropViewController: UIViewController {
         let pictures = session.pictures.map { Item.picture($0.id) }
         let blanks = session.status == .searching && !words.isEmpty ? max(0, Self.blanks - pictures.count) : 0
         var snapshot = NSDiffableDataSourceSnapshot<Section, Item>()
-        snapshot.appendSections([.ways, .pictures])
+        snapshot.appendSections([.ways, .motion, .pictures])
         snapshot.appendItems([.automatic, .colors, .photos], toSection: .ways)
+        if !UIAccessibility.isReduceMotionEnabled { snapshot.appendItems([.motion], toSection: .motion) }
         snapshot.appendItems(pictures + (0..<blanks).map(Item.placeholder), toSection: .pictures)
         snapshot.reconfigureItems(snapshot.itemIdentifiers.filter(Set(dataSource.snapshot().itemIdentifiers).contains))
         dataSource.apply(snapshot, animatingDifferences: view.window != nil && !UIAccessibility.isReduceMotionEnabled)
@@ -417,7 +438,10 @@ final class PlayerBackdropViewController: UIViewController {
 extension PlayerBackdropViewController: UICollectionViewDelegate {
 
     func collectionView(_ collectionView: UICollectionView, shouldHighlightItemAt indexPath: IndexPath) -> Bool {
-        if case .placeholder = dataSource.itemIdentifier(for: indexPath) { false } else { true }
+        switch dataSource.itemIdentifier(for: indexPath) {
+        case .placeholder, .motion: false
+        default: true
+        }
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
@@ -436,7 +460,7 @@ extension PlayerBackdropViewController: UICollectionViewDelegate {
             guard let picture = picture(id), let thumbnail = BackdropTileCell.thumbnail(of: picture) else { return }
             selection.selectionChanged()
             store.pick(picture, thumbnail: thumbnail, scope: scope, strength: strength, of: subject)
-        case .placeholder:
+        case .placeholder, .motion:
             break
         }
     }

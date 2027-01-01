@@ -40,8 +40,14 @@ extension NowPlayingViewController {
         view.insertSubview(wakeArea, aboveSubview: centerContainer)
 
         touchWatcher.onTouch = { [weak self] touching in
-            if touching { self?.wakeControls() } else { self?.restControlsSoon() }
+            if touching {
+                self?.wakeControls()
+            } else {
+                self?.fingersHaveLeftWater()
+                self?.restControlsSoon()
+            }
         }
+        touchWatcher.onFinger = { [weak self] point, lands in self?.stirWater(at: point, lands: lands) }
         view.addGestureRecognizer(touchWatcher)
         view.addGestureRecognizer(UIHoverGestureRecognizer(target: self, action: #selector(pointerMoved(_:))))
         controlsPan.addTarget(self, action: #selector(handleControlsPan(_:)))
@@ -121,6 +127,7 @@ extension NowPlayingViewController {
         compactPlayButton.layer.opacity = Float(look.headerPlay)
         compactChevron.alpha = 1 - look.headerPlay
         layPageFeet(at: place)
+        followControls()
     }
 
     /// Tells the pages how much of their foot the controls cover, nothing where the controls stand clear of them.
@@ -179,8 +186,9 @@ extension NowPlayingViewController {
             }
             return
         }
+        clearWater()
         UIView.animate(
-            springDuration: level == .hidden ? 0.7 : 0.38, bounce: 0, initialSpringVelocity: 0, delay: 0,
+            springDuration: level == .hidden ? 0.7 : 0.38, bounce: 0, initialSpringVelocity: 0, delay: waterClears,
             options: [.allowUserInteraction, .beginFromCurrentState]
         ) {
             self.drawControls(at: level.place, handle: 1)
@@ -220,6 +228,7 @@ extension NowPlayingViewController {
     }
 
     @objc private func pointerMoved(_ hover: UIHoverGestureRecognizer) {
+        followPointer(hover)
         guard hover.state == .began || hover.state == .changed else { return }
         wakeControls()
         restControlsSoon()
@@ -285,6 +294,7 @@ extension NowPlayingViewController {
         if level != controlsLevel { UISelectionFeedbackGenerator().selectionChanged() }
         controlsLevel = level
         applyControlsPose()
+        stirControls()
         setupAccessibilityOrder()
         restControlsSoon()
     }

@@ -120,11 +120,16 @@ extension LiquidGlass {
         width: CGFloat? = nil,
         action: @escaping () -> Void
     ) -> UIView {
-        let button = makeActionButton(systemImage: systemImage, action: action)
-        button.accessibilityLabel = accessibilityLabel
-        let capsule = capsule(hosting: button, height: height)
+        let capsule = capsule(hosting: iconButton(systemImage: systemImage, accessibilityLabel: accessibilityLabel, action: action), height: height)
         capsule.widthAnchor.constraint(equalToConstant: width ?? height + 10).isActive = true
         return capsule
+    }
+
+    /// The button of an ``iconCapsule(systemImage:accessibilityLabel:height:width:action:)``, for a capsule of its own.
+    static func iconButton(systemImage: String, accessibilityLabel: String, action: @escaping () -> Void) -> UIButton {
+        let button = makeActionButton(systemImage: systemImage, action: action)
+        button.accessibilityLabel = accessibilityLabel
+        return button
     }
 
     private static func makeActionButton(systemImage: String, action: @escaping () -> Void) -> WholeWordButton {
@@ -150,11 +155,25 @@ final class GlassCapsule: UIView {
     private let activeOverlay = UIView()
     private let badgeLabel = UILabel()
     private let badgeBackground = UIView()
+    private let background: UIView
+    private var rim: GlassRimView?
+
+    /// Whether the capsule lies on the player's water. The water then draws its glass, in the water's own picture, and the
+    /// capsule only a thin rim around it: the system's glass is drawn anew for every frame of whatever moves under it, which
+    /// costs the battery more than the water does. A capsule that is solid for Reduce Transparency stays so.
+    var liesOnWater = false {
+        didSet {
+            guard liesOnWater != oldValue, background is UIVisualEffectView else { return }
+            if liesOnWater, rim == nil { addRim() }
+            background.isHidden = liesOnWater
+            rim?.isHidden = !liesOnWater
+        }
+    }
+
+    /// Whether the water is to draw a lens under it, which a solid one does not need.
+    var needsLens: Bool { liesOnWater && background is UIVisualEffectView }
 
     init(hosting control: UIView, height: CGFloat = 44) {
-        super.init(frame: .zero)
-        translatesAutoresizingMaskIntoConstraints = false
-
         let background: UIView
         if UIAccessibility.isReduceTransparencyEnabled {
             let solid = UIView()
@@ -166,6 +185,9 @@ final class GlassCapsule: UIView {
         } else {
             background = LiquidGlass.view(cornerRadius: height / 2, interactive: true)
         }
+        self.background = background
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
         background.translatesAutoresizingMaskIntoConstraints = false
 
         activeOverlay.backgroundColor = UIColor.white.withAlphaComponent(0.22)
@@ -221,6 +243,13 @@ final class GlassCapsule: UIView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
+    private func addRim() {
+        let rim = GlassRimView(frame: bounds)
+        rim.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        insertSubview(rim, aboveSubview: background)
+        self.rim = rim
+    }
+
     func setActive(_ active: Bool, animated: Bool = true) {
         let update = { self.activeOverlay.alpha = active ? 1 : 0 }
         if animated {
@@ -233,5 +262,36 @@ final class GlassCapsule: UIView {
     func setBadge(_ text: String?) {
         badgeLabel.text = text
         badgeBackground.isHidden = (text ?? "").isEmpty
+    }
+}
+
+/// The edge of a piece of glass that somebody else draws: a breath of white inside a line that catches the light at its top
+/// left and, fainter, at its bottom right.
+private final class GlassRimView: UIView {
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isOpaque = false
+        backgroundColor = .clear
+        contentMode = .redraw
+        isUserInteractionEnabled = false
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func draw(_ rect: CGRect) {
+        guard let context = UIGraphicsGetCurrentContext(), bounds.height > 1 else { return }
+        UIColor.white.withAlphaComponent(0.05).setFill()
+        UIBezierPath(roundedRect: bounds, cornerRadius: bounds.height / 2).fill()
+        let line = UIBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), cornerRadius: bounds.height / 2 - 0.5)
+        context.addPath(line.cgPath.copy(strokingWithWidth: 1, lineCap: .butt, lineJoin: .round, miterLimit: 1))
+        context.clip()
+        let light = [0.5, 0.1, 0.28].map { UIColor.white.withAlphaComponent($0).cgColor }
+        guard let shade = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: light as CFArray, locations: [0, 0.5, 1]) else { return }
+        context.drawLinearGradient(
+            shade, start: CGPoint(x: bounds.minX + 10, y: bounds.minY), end: CGPoint(x: bounds.maxX - 10, y: bounds.maxY),
+            options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+        )
     }
 }

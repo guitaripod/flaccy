@@ -219,6 +219,7 @@ final class SettingsViewController: UITableViewController {
             switch section {
             case .lastFM: self?.lastFMFooter()
             case .appearance: ThemeCopy.modeNote(for: AppTheme.shared.look)
+            case .playerWater: PlayerWaterCopy.footer
             case .servers where self?.suggestsFlaccyServer == true: ""
             default: nil
             }
@@ -267,11 +268,14 @@ final class SettingsViewController: UITableViewController {
         switch page {
         case .root: rootSections()
         case .plan: []
-        case .appearance: [(.appearance, [
-            .appearance(AppAppearance.current, locked: AppTheme.shared.look.appearance != .any),
-            .theme(name: AppTheme.shared.look.pack.name),
-            .homeScreen(visibleSections: HomeLayoutStore.shared.layout.order.filter { !HomeLayoutStore.shared.layout.hidden.contains($0) }.count),
-        ])]
+        case .appearance: [
+            (.appearance, [
+                .appearance(AppAppearance.current, locked: AppTheme.shared.look.appearance != .any),
+                .theme(name: AppTheme.shared.look.pack.name),
+                .homeScreen(visibleSections: HomeLayoutStore.shared.layout.order.filter { !HomeLayoutStore.shared.layout.hidden.contains($0) }.count),
+            ]),
+            (.playerWater, [.reactsToMusic]),
+        ]
         case .notifications: notificationSections()
         case .sound: soundSections()
         case .playback: [
@@ -421,6 +425,7 @@ final class SettingsViewController: UITableViewController {
             Entry(String(localized: "Song Volumes"), in: .sound),
             Entry(SoundCheckCopy.title, in: .sound),
             Entry(String(localized: "Home Screen"), in: .appearance),
+            Entry(PlayerWaterCopy.title, in: .appearance, aliases: [String(localized: "Now Playing"), PlayerBackdropCopy.title]),
             Entry(String(localized: "Player Buttons"), in: .playback),
             Entry(String(localized: "Trial reminders"), in: .notifications),
             Entry(String(localized: "Recap Notifications"), in: .notifications),
@@ -539,8 +544,8 @@ final class SettingsViewController: UITableViewController {
 
     func isSelectable(_ row: Row) -> Bool {
         switch row {
-        case .appearance, .trialReminders, .gaplessPlayback, .autoplaySimilar, .soundCheck, .interruptionResume, .floatsWhenLeaving, .cleanLibrary,
-             .libraryStats, .storage, .appleMusicArtwork, .libraryDebutSummary, .midgarEntry,
+        case .appearance, .reactsToMusic, .trialReminders, .gaplessPlayback, .autoplaySimilar, .soundCheck, .interruptionResume,
+             .floatsWhenLeaving, .cleanLibrary, .libraryStats, .storage, .appleMusicArtwork, .libraryDebutSummary, .midgarEntry,
              .downloadQuality, .cacheLimit, .cacheUsage, .version, .signalPath, .libraryOverview, .scrobbled:
             return false
         case .playerButtons(let isCustom): return isCustom
@@ -591,8 +596,8 @@ final class SettingsViewController: UITableViewController {
         case .removeLocalMusic:
             impactLight.impactOccurred()
             RemoveLocalMusicViewController.present(from: presenter)
-        case .appearance, .trialReminders, .gaplessPlayback, .autoplaySimilar, .soundCheck, .interruptionResume, .floatsWhenLeaving, .cleanLibrary,
-             .libraryStats, .storage, .appleMusicArtwork, .libraryDebutSummary, .midgarEntry,
+        case .appearance, .reactsToMusic, .trialReminders, .gaplessPlayback, .autoplaySimilar, .soundCheck, .interruptionResume,
+             .floatsWhenLeaving, .cleanLibrary, .libraryStats, .storage, .appleMusicArtwork, .libraryDebutSummary, .midgarEntry,
              .downloadQuality, .cacheLimit, .cacheUsage, .version, .signalPath, .libraryOverview, .scrobbled:
             break
         }

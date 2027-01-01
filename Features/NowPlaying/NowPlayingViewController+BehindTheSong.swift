@@ -102,8 +102,10 @@ extension NowPlayingViewController {
     /// starts from, for a finger or a glide to carry.
     func beginNotesMove(toNotes: Bool, byFinger: Bool) -> NotesMove {
         let started = CACurrentMediaTime()
+        coverPart.stir()
+        stirControls()
         for layer in [artworkGroup.layer, compactHeader.layer, stateContentContainer.layer, bottomControls.layer] {
-            layer.removeAllAnimations()
+            layer.stopMoving()
         }
         embedPage(behindTheSong.controller)
         showOnly([behindTheSong.controller])
@@ -151,24 +153,27 @@ extension NowPlayingViewController {
 
     /// Opens or closes the notes with the same move a swipe makes, from a tap: the menu, the compact header, a card.
     func glideNotes(onNotes: Bool) {
+        clearWater()
         let move = beginNotesMove(toNotes: onNotes, byFinger: false)
         notesMove = move
-        glide(move, onNotes: onNotes, springVelocity: 0, durationFactor: 1)
+        glide(move, onNotes: onNotes, springVelocity: 0, durationFactor: 1, after: waterClears)
     }
 
-    private func glide(_ move: NotesMove, onNotes: Bool, springVelocity: CGFloat, durationFactor: Double) {
+    private func glide(
+        _ move: NotesMove, onNotes: Bool, springVelocity: CGFloat, durationFactor: Double, after wait: TimeInterval = 0
+    ) {
         let target: CGFloat = onNotes ? 1 : 0
         move.notes = target
         let duration = Self.notesGlideDuration * durationFactor
         UIView.animate(
             springDuration: duration, bounce: 0, initialSpringVelocity: springVelocity,
-            delay: 0, options: [.allowUserInteraction, .beginFromCurrentState]
+            delay: wait, options: [.allowUserInteraction, .beginFromCurrentState]
         ) {
             self.applyNotesLook(target, distance: move.distance)
         } completion: { [weak self] _ in
             self?.settleNotes(move, onNotes: onNotes)
         }
-        settleIfGlideHangs(move, after: duration)
+        settleIfGlideHangs(move, after: wait + duration)
     }
 
     /// Lands a glide UIKit never reported finished, a moment after it should have: a move that never settles leaves
@@ -197,12 +202,14 @@ extension NowPlayingViewController {
         let shrink = 1 - 0.04 * CGFloat(look.settled)
         artworkGroup.alpha = CGFloat(look.cover)
         artworkGroup.transform = CGAffineTransform(translationX: 0, y: -lift).scaledBy(x: shrink, y: shrink)
+        backdropView.setPage(CGFloat(look.settled))
         bottomControls.layer.opacity = Float(look.controls)
         bottomControls.transform = CGAffineTransform(translationX: 0, y: Self.controlsStepAsideDrop * CGFloat(1 - look.controls))
         laptopQueueHost.alpha = CGFloat(look.controls)
         compactHeader.alpha = CGFloat(look.header)
         stateContentContainer.alpha = CGFloat(look.notes)
         stateContentContainer.transform = CGAffineTransform(translationX: 0, y: distance - lift)
+        followControls()
     }
 
     /// Ends a move where it came to rest: on the notes as the player's centre state, or on the cover with the notes
@@ -210,6 +217,8 @@ extension NowPlayingViewController {
     private func settleNotes(_ move: NotesMove, onNotes: Bool) {
         guard notesMove === move else { return }
         notesMove = nil
+        coverPart.stir()
+        stirControls()
         artworkGroup.isUserInteractionEnabled = !onNotes
         compactHeader.isUserInteractionEnabled = onNotes
         stateContentContainer.isUserInteractionEnabled = onNotes
@@ -238,7 +247,7 @@ extension NowPlayingViewController {
         }
         let onNotes = move.notes >= 0.5
         for layer in [artworkGroup.layer, compactHeader.layer, stateContentContainer.layer, bottomControls.layer] {
-            layer.removeAllAnimations()
+            layer.stopMoving()
         }
         applyNotesLook(onNotes ? 1 : 0, distance: move.distance)
         settleNotes(move, onNotes: onNotes)
@@ -285,7 +294,9 @@ extension NowPlayingViewController {
     /// Lifts the cover a little and lets it drop back, once, so the person sees it moves upward.
     func nudgeCover() {
         guard centerState == .artwork, notesMove == nil, pagesFollowFinger else { return }
-        UIView.animate(springDuration: 0.32, bounce: 0, initialSpringVelocity: 0, delay: 0, options: [.allowUserInteraction]) {
+        clearWater()
+        coverPart.stir(for: 1.2)
+        UIView.animate(springDuration: 0.32, bounce: 0, initialSpringVelocity: 0, delay: waterClears, options: [.allowUserInteraction]) {
             self.artworkGroup.transform = CGAffineTransform(translationX: 0, y: -26)
         } completion: { [weak self] _ in
             guard let self, notesMove == nil, centerState == .artwork else { return }

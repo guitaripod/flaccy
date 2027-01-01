@@ -206,6 +206,7 @@ extension NowPlayingViewController {
         bottomControls.transform = CGAffineTransform(translationX: 0, y: Self.controlsStepAsideDrop)
         compactPlayButton.alpha = 1
         compactChevron.alpha = 0
+        followControls()
     }
 
     /// How far the controls sink as they step aside for Behind the Song.
@@ -539,6 +540,7 @@ extension NowPlayingViewController {
         laptopQueueHost.alpha = 1
         let showsArtwork = centerState == .artwork
         let keepsArtwork = showsArtwork || isFocusLayout
+        coverPart.stir()
         artworkGroup.alpha = keepsArtwork ? 1 : 0
         artworkGroup.transform = .identity
         compactHeader.alpha = keepsArtwork || !pagesNameTheSong ? 0 : 1

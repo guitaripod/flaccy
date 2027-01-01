@@ -28,6 +28,8 @@ extension NowPlayingViewController {
     /// artwork while the surrounding chrome cross-fades independently.
     func setArtworkHiddenForMorph(_ hidden: Bool) {
         let alpha: CGFloat = hidden ? 0 : 1
+        if artworkContainer.alpha != alpha { coverPart.stir() }
+        backdropView.setCoverLanded(!hidden)
         artworkContainer.alpha = alpha
         compactArtworkView.alpha = alpha
     }
@@ -87,10 +89,14 @@ extension NowPlayingViewController {
         columnToggle.isHidden = !column || isFocused
         columnSpreadToggle.isHidden = !column || isFocused
         columnReturnToggle.isHidden = !column || !isFocused
-        for control in [columnToggle, columnSpreadToggle, columnReturnToggle] where !control.isHidden {
-            view.bringSubviewToFront(control)
+        for control in columnToggles {
+            control.liesOnWater = backdropView.water != nil
+            if !control.isHidden { view.bringSubviewToFront(control) }
         }
     }
+
+    /// The column's buttons in the player's top corner.
+    var columnToggles: [GlassCapsule] { [columnToggle, columnSpreadToggle, columnReturnToggle] }
 
     /// Spreads the column over the whole window, or brings it back beside the
     /// library: the person's choice, from the column's buttons, ⇧⌘F or Escape

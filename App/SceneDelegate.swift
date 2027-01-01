@@ -109,6 +109,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         TabGroupExercise.runIfRequested(tabs: tabs)
         NowPlayingBottomRowExercise.runIfRequested(player: playerContainer)
         PlayerPagesExercise.runIfRequested(player: playerContainer)
+        PlayerWaterExercise.runIfRequested(player: playerContainer)
         LibraryHeaderShot.runIfRequested(tabs: tabs)
         WatchRemoteExercise.runIfRequested()
         EqualizerExercise.runIfRequested()
@@ -781,17 +782,22 @@ final class RootContainerViewController: UIViewController {
                 self?.view.setNeedsLayout()
             }
         } else {
-            leaveSpread()
-            playerLeading.constant = width
-            setColumnInset(0)
-            navigationWidth.constant = width
-            animateColumn { [weak self] in
-                guard let self else { return }
-                self.isAnimatingColumn = false
-                self.applyCompactLayout()
-                self.returnSidebarIfSteppedBack()
-                self.view.setNeedsLayout()
-            }
+            player.prepareForNewSize { [weak self] in self?.slideColumnAway() }
+        }
+    }
+
+    private func slideColumnAway() {
+        let width = view.bounds.width
+        leaveSpread()
+        playerLeading.constant = width
+        setColumnInset(0)
+        navigationWidth.constant = width
+        animateColumn { [weak self] in
+            guard let self else { return }
+            self.isAnimatingColumn = false
+            self.applyCompactLayout()
+            self.returnSidebarIfSteppedBack()
+            self.view.setNeedsLayout()
         }
     }
 
@@ -819,6 +825,11 @@ final class RootContainerViewController: UIViewController {
     /// queue on the other, both ending at the fold) or hands the left half back
     /// to the library. Only meaningful while the window is split.
     func setPlayerFocused(_ focused: Bool) {
+        guard isSplit, focused != isPlayerFocused else { return }
+        player.prepareForNewSize { [weak self] in self?.givePlayerTheWindow(focused) }
+    }
+
+    private func givePlayerTheWindow(_ focused: Bool) {
         guard isSplit, focused != isPlayerFocused, let geometry = appliedGeometry else { return }
         isPlayerFocused = focused
         playerLeading.constant = focused ? 0 : geometry.secondaryLeading

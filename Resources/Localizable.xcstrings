@@ -318633,6 +318633,136 @@
         }
       }
     },
+    "React to the Music": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التفاعل مع الموسيقى"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reager på musikken"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf die Musik reagieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reaccionar a la música"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reagoi musiikkiin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réagir à la musique"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereaksi terhadap Musik"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bregðast við tónlistinni"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reagisci alla musica"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音楽に合わせて動く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음악에 반응하기"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reager på musikken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reaguj na muzykę"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reagir à Música"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Реагировать на музыку"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reagera på musiken"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เคลื่อนไหวตามเพลง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Müziğe Tepki Ver"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển động theo nhạc"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "随音乐律动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隨音樂律動"
+          }
+        }
+      }
+    },
     "Read More": {
       "localizations": {
         "ar": {
@@ -322659,6 +322789,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "重做"
+          }
+        }
+      }
+    },
+    "Reduce Motion is on for this device, so the player doesn't move with the music.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خيار “تقليل الحركة” مفعّل على هذا الجهاز، لذا لا يتحرك المشغّل مع الموسيقى."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "»Reducer bevægelse« er slået til på denne enhed, så afspilleren bevæger sig ikke med musikken."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Bewegung reduzieren“ ist auf diesem Gerät aktiviert, daher bewegt sich der Player nicht zur Musik."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Reducir movimiento” está activado en este dispositivo, así que el reproductor no se mueve con la música."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "”Vähennä liikettä” on käytössä tällä laitteella, joten soitin ei liiku musiikin mukana."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Réduire les animations » est activé sur cet appareil : le lecteur ne bouge donc pas avec la musique."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Kurangi Gerakan” aktif di perangkat ini, jadi pemutar tidak bergerak mengikuti musik."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kveikt er á „Reduce Motion“ í þessu tæki, svo spilarinn hreyfist ekki með tónlistinni."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Riduci movimento” è attivo su questo dispositivo, quindi il player non si muove con la musica."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスでは「視差効果を減らす」がオンになっているため、プレーヤーは音楽に合わせて動きません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에서 “동작 줄이기”가 켜져 있어 플레이어가 음악에 맞춰 움직이지 않습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Reduser bevegelse» er på for denne enheten, så spilleren beveger seg ikke med musikken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na tym urządzeniu włączono opcję „Redukuj ruch”, więc odtwarzacz nie porusza się w rytm muzyki."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Reduzir Movimento” está ativado neste dispositivo, então o player não se move com a música."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На этом устройстве включено «Уменьшение движения», поэтому плеер не движется под музыку."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "”Minska rörelse” är på för den här enheten, så spelaren rör sig inte med musiken."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“ลดการเคลื่อนไหว” เปิดอยู่บนอุปกรณ์นี้ เครื่องเล่นจึงไม่เคลื่อนไหวตามเพลง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıtta “Hareketi Azalt” açık, bu yüzden oynatıcı müzikle birlikte hareket etmiyor."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Giảm chuyển động” đang bật trên thiết bị này, nên trình phát không chuyển động theo nhạc."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备已开启“减弱动态效果”，因此播放器不会随音乐律动。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置已開啟「減少動態效果」，因此播放器不會隨音樂律動。"
           }
         }
       }
@@ -400947,6 +401207,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "網路連線正常，但歌詞伺服器未在 10 秒內回應。請稍後再試一次。"
+          }
+        }
+      }
+    },
+    "The cover floats on water that moves with every note and beat. This uses more battery while the player is open.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يطفو الغلاف على ماء يتحرك مع كل نغمة وكل إيقاع. يستهلك ذلك قدرًا أكبر من البطارية ما دام المشغّل مفتوحًا."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coveret flyder på vand, der bevæger sig med hver tone og hvert slag. Det bruger mere batteri, mens afspilleren er åben."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Cover schwimmt auf Wasser, das sich mit jedem Ton und jedem Beat bewegt. Das verbraucht mehr Batterie, solange der Player geöffnet ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La portada flota sobre agua que se mueve con cada nota y cada pulso. Esto gasta más batería mientras el reproductor está abierto."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kansikuva kelluu vedessä, joka liikkuu jokaisen sävelen ja iskun mukana. Tämä kuluttaa enemmän akkua, kun soitin on auki."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pochette flotte sur une eau qui bouge à chaque note et à chaque battement. Cela consomme plus de batterie tant que le lecteur est ouvert."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sampul mengapung di atas air yang bergerak mengikuti setiap nada dan ketukan. Ini memakai lebih banyak baterai selama pemutar terbuka."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umslagið flýtur á vatni sem hreyfist með hverri nótu og hverju slagi. Þetta notar meiri rafhlöðu á meðan spilarinn er opinn."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copertina galleggia sull'acqua, che si muove a ogni nota e a ogni battito. Consuma più batteria mentre il player è aperto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カバーが水に浮かび、音やビートのひとつひとつに合わせて水面が揺れます。プレーヤーを開いている間は、バッテリーの消費が増えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "커버가 음과 비트 하나하나에 따라 움직이는 물 위에 떠 있습니다. 플레이어가 열려 있는 동안 배터리를 더 많이 사용합니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omslaget flyter på vann som beveger seg med hver tone og hvert slag. Dette bruker mer batteri mens spilleren er åpen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okładka unosi się na wodzie, która porusza się z każdą nutą i każdym uderzeniem. Gdy odtwarzacz jest otwarty, zużywa to więcej baterii."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A capa flutua na água, que se move a cada nota e a cada batida. Isso consome mais bateria enquanto o player está aberto."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обложка плавает на воде, которая отзывается на каждую ноту и каждый удар. Пока плеер открыт, аккумулятор расходуется быстрее."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omslaget flyter på vatten som rör sig med varje ton och varje slag. Det drar mer batteri medan spelaren är öppen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปกลอยอยู่บนผิวน้ำที่เคลื่อนไหวตามทุกตัวโน้ตและทุกจังหวะ ใช้แบตเตอรี่มากขึ้นขณะที่เครื่องเล่นเปิดอยู่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapak, her nota ve her vuruşla hareket eden suyun üzerinde yüzer. Oynatıcı açıkken daha fazla pil kullanır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh bìa nổi trên mặt nước chuyển động theo từng nốt nhạc và từng nhịp. Tính năng này tốn nhiều pin hơn khi trình phát đang mở."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封面漂浮在水面上，水会随着每个音符和节拍起伏。播放器打开时会消耗更多电量。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封面漂浮在水面上，水會隨著每個音符和節拍起伏。播放器開啟時會消耗更多電力。"
           }
         }
       }

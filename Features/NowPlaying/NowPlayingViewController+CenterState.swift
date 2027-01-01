@@ -53,6 +53,7 @@ extension NowPlayingViewController {
     /// laptop companions, the pane's spread and what VoiceOver reads.
     func centerStateDidChange(to target: CenterState) {
         updateStateCapsules()
+        settleWaterOnPage()
         if layoutMode == .landscape { followCentreInLandscape() }
         syncLaptopCompanions()
         if isPaneMode, AdaptiveLayout.centerStateSpreadsPane(style: paneStyle) {
@@ -85,6 +86,8 @@ extension NowPlayingViewController {
     func animateCenterTransition(from previous: CenterState, to target: CenterState) {
         let showsArtwork = target == .artwork
         let keepsArtwork = showsArtwork || isFocusLayout
+        clearWater()
+        coverPart.stir(for: Self.crossfade)
         artworkGroup.isUserInteractionEnabled = keepsArtwork
         compactHeader.isUserInteractionEnabled = !keepsArtwork && pagesNameTheSong
         stateContentContainer.isUserInteractionEnabled = !showsArtwork
@@ -95,6 +98,7 @@ extension NowPlayingViewController {
             artworkGroup.alpha = keepsArtwork ? 1 : 0
             compactHeader.alpha = keepsArtwork || !pagesNameTheSong ? 0 : 1
             stateContentContainer.alpha = showsArtwork ? 0 : 1
+            backdropView.setPage(keepsArtwork ? 0 : 1)
             if !reduceMotion {
                 artworkGroup.transform = keepsArtwork ? .identity : CGAffineTransform(scaleX: 0.94, y: 0.94)
                 stateContentContainer.transform = showsArtwork
@@ -123,7 +127,7 @@ extension NowPlayingViewController {
             stateContentContainer.transform = CGAffineTransform(translationX: 0, y: 12)
         }
         let animator = UIViewPropertyAnimator(duration: Self.crossfade, dampingRatio: 0.84, animations: apply)
-        animator.startAnimation()
+        animator.startAnimation(afterDelay: waterClears)
     }
 
     func navigateToArtist() {

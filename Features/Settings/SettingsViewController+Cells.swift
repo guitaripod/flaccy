@@ -260,6 +260,14 @@ extension SettingsViewController {
             cell.accessoryView = makeInterruptionResumeButton(selected: choice)
             cell.accessibilityIdentifier = "settings.row.interruptionResume"
 
+        case .reactsToMusic:
+            content.image = RowIcon.image(systemName: "water.waves", tint: .systemTeal)
+            content.text = PlayerWaterCopy.title
+            cell.selectionStyle = .none
+            cell.accessoryView = PlayerWaterSetting.makeSwitch()
+            cell.accessibilityTraits = []
+            cell.accessibilityIdentifier = "settings.row.reactsToMusic"
+
         case .floatsWhenLeaving:
             content.image = RowIcon.image(systemName: "pip", tint: .systemIndigo)
             content.text = FloatingLyricsCopy.opensWhenLeaving

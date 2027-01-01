@@ -22,6 +22,7 @@ extension NowPlayingViewController {
         recoverFromStaleSeekIfNeeded()
         guard isInSight else { return }
         scrubber.setProgress(currentTime: progress.currentTime, duration: progress.duration)
+        backdropView.setProgress(progress.currentTime, of: progress.duration)
         behindTheSong.tick(time: progress.currentTime)
         if !scrubber.isScrubbing {
             scrubber.accessibilityValue = progress.currentTimeFormatted
@@ -59,6 +60,7 @@ extension NowPlayingViewController {
         recoverFromStaleScrubIfNeeded()
         recoverFromStaleSeekIfNeeded()
         scrubber.setProgress(currentTime: state.currentTime, duration: state.duration)
+        backdropView.setProgress(state.currentTime, of: state.duration)
         if !scrubber.isScrubbing {
             scrubber.accessibilityValue = state.currentTimeFormatted
             currentTimeLabel.text = state.currentTimeFormatted
@@ -99,9 +101,7 @@ extension NowPlayingViewController {
         guard scrubber.isScrubbing || scrubBubble.alpha > 0 else { return }
         scrubber.abortScrub()
         UIView.animate(withDuration: 0.12) { self.scrubBubble.alpha = 0 }
-        if presentedViewController == nil, view.window != nil {
-            backdropView.setPaused(false)
-        }
+        backdropView.setScrubbing(false)
     }
 
     func applyTrackMetadata(_ state: NowPlayingViewModel.State) {
@@ -174,17 +174,24 @@ extension NowPlayingViewController {
         if pageMove != nil { coverFlight.wear(compactArtworkView) }
         if isInteractiveTrackTransitionActive {
             deferredArtwork = .some(image)
+            backdropView.setCover(image, over: 0.4)
             return
         }
-        if hasAppliedInitialState, !UIAccessibility.isReduceMotionEnabled {
+        let dissolves = hasAppliedInitialState && !UIAccessibility.isReduceMotionEnabled
+        let isDrawnWithWater = coverPart.isLent && image != nil
+        if !isDrawnWithWater { coverPart.stir(for: dissolves ? Self.coverDissolve : 0) }
+        backdropView.setCover(image, over: dissolves ? Self.coverDissolve : 0)
+        if dissolves, !isDrawnWithWater {
             UIView.transition(
-                with: artworkView, duration: 0.22,
+                with: artworkView, duration: Self.coverDissolve,
                 options: [.transitionCrossDissolve, .allowUserInteraction]
             ) { self.applyArtworkDirect(image) }
         } else {
             applyArtworkDirect(image)
         }
     }
+
+    private static let coverDissolve: TimeInterval = 0.22
 
     func applyCompactArtwork(_ image: UIImage?) {
         if let image {
@@ -242,17 +249,21 @@ extension NowPlayingViewController {
         guard !UIAccessibility.isReduceMotionEnabled else {
             artworkContainer.transform = .identity
             artworkView.alpha = 1
+            backdropView.setCoverScale(1, over: 0)
             return
         }
         breatheAnimator?.stopAnimation(true)
         let scale = isPlaying ? 1.0 : Self.pausedArtworkScale
         artworkRestScale = scale
-        let animator = UIViewPropertyAnimator(duration: 0.42, dampingRatio: 0.76) { [self] in
+        let animator = UIViewPropertyAnimator(duration: Self.breath, dampingRatio: PlayerBackgroundView.breathDamping) { [self] in
             artworkContainer.transform = CGAffineTransform(scaleX: scale, y: scale)
         }
         animator.startAnimation()
         breatheAnimator = animator
+        backdropView.setCoverScale(scale, over: hasAppliedInitialState ? Self.breath : 0)
     }
+
+    private static let breath: TimeInterval = 0.42
 
     func skip(by seconds: TimeInterval) {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()

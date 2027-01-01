@@ -130,12 +130,15 @@ final class PlayerActionRowEditor: NSObject, UIGestureRecognizerDelegate {
         static let drop: TimeInterval = 0.3
     }
 
+    /// How long the capsules take to lie still again after a move or the end of the editing.
+    static let settling = Timing.drop + 0.1
+
     private static let jiggleKey = "player.actionRow.jiggle"
     private static let maxAngle: Float = 0.03
 
     private let container: PlayerActionRowView
     private let host: UIView
-    private let capsules: [PlayerAction: GlassCapsule]
+    let capsules: [PlayerAction: GlassCapsule]
     private let controls: [PlayerAction: UIView]
     private let store: PlayerActionOrderStore
     private let feedback = UIImpactFeedbackGenerator(style: .medium)
@@ -145,6 +148,7 @@ final class PlayerActionRowEditor: NSObject, UIGestureRecognizerDelegate {
     private(set) var order: PlayerActionOrder
     private(set) var isEditing = false
     var onOrderChanged: (() -> Void)?
+    var onEditingChanged: (() -> Void)?
 
     private var grabbedAction: PlayerAction?
     private var grabOffset: CGPoint = .zero
@@ -208,6 +212,7 @@ final class PlayerActionRowEditor: NSObject, UIGestureRecognizerDelegate {
     func beginEditing() {
         guard !isEditing else { return }
         isEditing = true
+        onEditingChanged?()
         pan.isEnabled = true
         exitTap.isEnabled = true
         installShield()
@@ -223,6 +228,7 @@ final class PlayerActionRowEditor: NSObject, UIGestureRecognizerDelegate {
         exitTap.isEnabled = false
         shield.removeFromSuperview()
         stopJiggle()
+        onEditingChanged?()
     }
 
     private func setupGestures() {

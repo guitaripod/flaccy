@@ -11,7 +11,7 @@ extension NowPlayingViewController {
 
     func scrubBegan() {
         droppedSeekRetries = 0
-        backdropView.setPaused(true)
+        backdropView.setScrubbing(true)
         updateScrubBubble(time: scrubber.currentTime)
         UIView.animate(withDuration: 0.12) { self.scrubBubble.alpha = 1 }
     }
@@ -27,9 +27,7 @@ extension NowPlayingViewController {
 
     func scrubEnded(at time: TimeInterval) {
         MidgarLog.debug("scrubEnded time=\(time) isSeeking=\(isSeeking)", category: .ui)
-        if presentedViewController == nil, view.window != nil {
-            backdropView.setPaused(false)
-        }
+        backdropView.setScrubbing(false)
         UIView.animate(withDuration: 0.12) { self.scrubBubble.alpha = 0 }
         chaseTime = time
         seekToChaseTime()

@@ -3,6 +3,7 @@ import MidgarCore
 import AVKit
 import Combine
 import FlaccyCore
+import FlaccyResonance
 import UIKit
 
 final class NowPlayingViewController: UIViewController, SonglinkShareable {
@@ -10,7 +11,21 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     let viewModel = NowPlayingViewModel()
     var cancellables = Set<AnyCancellable>()
 
-    let backdropView = NowPlayingBackdropView()
+    let backdropView = PlayerBackgroundView()
+    lazy var coverPart = makeCoverPart()
+    lazy var controlsPart = makeControlsPart()
+    lazy var glassRest = Stillness { [weak self] in
+        self?.layGlass()
+        return nil
+    }
+    /// Where the cover stood when the water was last told, and the glass it has now.
+    var coverArea: ResonanceArea?
+    /// The size the water was last laid out for.
+    var waterSize = SIMD2<Float>()
+    var glassStands: [GlassOnWater] = []
+    var pointerRest: DispatchWorkItem?
+    /// Where a finger last left a ring on the water.
+    var lastRing = CGPoint.zero
     let scrimLayer = CAGradientLayer()
     let artworkView = CoverImageView()
     let artworkContainer = UIView()
@@ -68,9 +83,9 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     weak var morphContainer: PlayerMorphContaining?
     var morphBackdropActive = false
     let grabberControl = UIControl()
-    lazy var columnToggle: UIView = makeColumnToggle()
-    lazy var columnSpreadToggle: UIView = makeColumnSpreadToggle(spreads: true)
-    lazy var columnReturnToggle: UIView = makeColumnSpreadToggle(spreads: false)
+    lazy var columnToggle = makeColumnToggle()
+    lazy var columnSpreadToggle = makeColumnSpreadToggle(spreads: true)
+    lazy var columnReturnToggle = makeColumnSpreadToggle(spreads: false)
 
     enum CenterState {
         case artwork
@@ -141,6 +156,9 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     /// every pass from the room the title block and the controls leave it.
     var portraitCoverCap: NSLayoutConstraint?
     var compactControlsApplied: Bool?
+    /// How much of the gaps between the controls is left, less than all only on a phone on its side that is too short for
+    /// them.
+    var controlGapShare: CGFloat = 1
     let landscapeControlsRegion = UILayoutGuide()
     let laptopLyricsHost = UIView()
     let laptopQueueHost = UIView()
@@ -156,9 +174,6 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     let compactTitleLabel = UILabel()
     let compactArtistLabel = UILabel()
     let stateContentContainer = UIView()
-    /// How much of the gaps between the controls is left, less than all only on a phone on its side that is too short for
-    /// them.
-    var controlGapShare: CGFloat = 1
     private var reportedArtworkSide: CGFloat = 0
 
     /// Logs the room the cover actually took the first time a layout gives it
@@ -237,6 +252,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
         configureSheet()
         setupBackdrop()
         setupUI()
+        followWater()
         setupGrabberIfEmbedded()
         setupBehindTheSong()
         setupPages()
@@ -336,11 +352,17 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
         refitControlsLevel()
         placeBadgeStrip()
         applyCoverRoom()
+        applyControlRoom()
         backdropView.frame = view.bounds
         scrimLayer.frame = view.bounds
+        layWater()
+    }
+
+    func coverDidLayout() {
         artworkContainer.layer.shadowPath = UIBezierPath(
             roundedRect: artworkContainer.bounds, cornerRadius: 20
         ).cgPath
+        layWater()
     }
 
     func configureSheet() {
@@ -352,7 +374,6 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     func setupBackdrop() {
         backdropView.frame = view.bounds
         view.addSubview(backdropView)
-        applyControlRoom()
         scrimLayer.colors = [
             UIColor.black.withAlphaComponent(0.35).cgColor,
             UIColor.black.withAlphaComponent(0.12).cgColor,
@@ -478,15 +499,10 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     /// The column's own way out, at its top corner where the window keeps its
     /// toolbar buttons: it hands the width back to the library and the mini
     /// player takes over, as View > Now Playing Column does from a keyboard.
-    func makeColumnToggle() -> UIView {
-        let toggle = LiquidGlass.iconCapsule(
-            systemImage: "sidebar.trailing", accessibilityLabel: String(localized: "Now Playing Column"), height: 36, width: 36
-        ) {
+    func makeColumnToggle() -> GlassCapsule {
+        let toggle = makeCornerToggle(systemImage: "sidebar.trailing", accessibilityLabel: String(localized: "Now Playing Column")) {
             PlayerColumnSetting.setShown(false)
         }
-        toggle.isHidden = true
-        toggle.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(toggle)
         NSLayoutConstraint.activate([
             toggle.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
             toggle.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -12),
@@ -496,17 +512,13 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
 
     /// Spreads the column over the window beside its own hide button, or, once
     /// spread, takes it back to the column from the same corner.
-    func makeColumnSpreadToggle(spreads: Bool) -> UIView {
-        let toggle = LiquidGlass.iconCapsule(
+    func makeColumnSpreadToggle(spreads: Bool) -> GlassCapsule {
+        let toggle = makeCornerToggle(
             systemImage: spreads ? "arrow.up.left.and.arrow.down.right" : "arrow.down.right.and.arrow.up.left",
-            accessibilityLabel: spreads ? String(localized: "Expand Now Playing") : String(localized: "Back to the Column"),
-            height: 36, width: 36
+            accessibilityLabel: spreads ? String(localized: "Expand Now Playing") : String(localized: "Back to the Column")
         ) { [weak self] in
             self?.requestColumnSpread(spreads)
         }
-        toggle.isHidden = true
-        toggle.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(toggle)
         let trailing = spreads
             ? toggle.trailingAnchor.constraint(equalTo: columnToggle.leadingAnchor, constant: -8)
             : toggle.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -12)
@@ -515,6 +527,20 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
             trailing,
         ])
         return toggle
+    }
+
+    private func makeCornerToggle(systemImage: String, accessibilityLabel: String, action: @escaping () -> Void) -> GlassCapsule {
+        let button = LiquidGlass.iconButton(systemImage: systemImage, accessibilityLabel: accessibilityLabel, action: action)
+        let toggle = GlassCapsule(hosting: button, height: 36)
+        toggle.widthAnchor.constraint(equalToConstant: 36).isActive = true
+        toggle.isHidden = true
+        view.addSubview(toggle)
+        return toggle
+    }
+
+    override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
+        super.didUpdateFocus(in: context, with: coordinator)
+        followKeyboard(to: context.nextFocusedView)
     }
 
     override func accessibilityPerformEscape() -> Bool {

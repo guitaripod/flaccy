@@ -78,6 +78,17 @@ extension NowPlayingViewController: UIContextMenuInteractionDelegate {
         guard interaction.view === artworkContainer else { return }
         artworkView.layer.removeAnimation(forKey: "tiltRelease")
         artworkView.layer.transform = CATransform3DIdentity
+        coverPart.hold(.menu)
+    }
+
+    func contextMenuInteraction(
+        _ interaction: UIContextMenuInteraction,
+        willEndFor configuration: UIContextMenuConfiguration,
+        animator: UIContextMenuInteractionAnimating?
+    ) {
+        guard interaction.view === artworkContainer else { return }
+        guard let animator else { return coverPart.release(.menu) }
+        animator.addCompletion { [weak self] in self?.coverPart.release(.menu) }
     }
 
     func artworkContextMenuConfiguration(track: Track) -> UIContextMenuConfiguration {

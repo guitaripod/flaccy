@@ -30,6 +30,8 @@ protocol PlayerPage: UIViewController {
 final class TouchWatcher: UIGestureRecognizer {
 
     var onTouch: ((Bool) -> Void)?
+    /// Told where a finger lands, and with `false` where it has been drawn to since.
+    var onFinger: ((CGPoint, Bool) -> Void)?
     private(set) var isTouching = false
 
     init() {
@@ -40,9 +42,14 @@ final class TouchWatcher: UIGestureRecognizer {
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        for touch in touches { onFinger?(touch.location(in: view), true) }
         guard !isTouching else { return }
         isTouching = true
         onTouch?(true)
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+        for touch in touches { onFinger?(touch.location(in: view), false) }
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {

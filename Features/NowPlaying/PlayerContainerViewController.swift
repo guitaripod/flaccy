@@ -291,6 +291,11 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         npc.setFocused(focused)
     }
 
+    /// Has the player ready to be given another size, and then does so.
+    func prepareForNewSize(then resize: @escaping () -> Void) {
+        npc.clearWater(then: resize)
+    }
+
     /// Turns the player into a permanent pane (the library sits beside it) or
     /// back into the dock that morphs to full screen. In the pane it is always
     /// at its full state, has no dock, no grabber and no drag-to-collapse.

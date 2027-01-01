@@ -62,6 +62,7 @@ extension NowPlayingViewController {
 
         configureEqualizerButton()
         let capsule = GlassCapsule(hosting: equalizerButton)
+        capsule.liesOnWater = backdropView.water != nil
         capsule.widthAnchor.constraint(equalToConstant: 44).isActive = true
         capsule.setContentHuggingPriority(.required, for: .horizontal)
         equalizerCapsule = capsule
@@ -165,7 +166,11 @@ extension NowPlayingViewController {
         let editor = PlayerActionRowEditor(
             container: actionRowContainer, host: view, capsules: capsules, controls: controls
         )
-        editor.onOrderChanged = { [weak self] in self?.setupAccessibilityOrder() }
+        editor.onOrderChanged = { [weak self] in
+            self?.setupAccessibilityOrder()
+            self?.stirControls(for: PlayerActionRowEditor.settling)
+        }
+        editor.onEditingChanged = { [weak self] in self?.stirControls(for: PlayerActionRowEditor.settling) }
         actionRowEditor = editor
 
         relayoutActionRow()

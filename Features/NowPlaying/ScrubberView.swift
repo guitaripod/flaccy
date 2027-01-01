@@ -1,5 +1,6 @@
-import UIKit
+import FlaccyResonance
 import MidgarCore
+import UIKit
 
 /// Capsule scrubber built on a real UISlider so touch tracking is fully
 /// native — vertical finger drift never cancels a scrub and the sheet's
@@ -13,6 +14,12 @@ final class ScrubberView: UISlider {
     var onScrubEnded: ((TimeInterval) -> Void)?
     var onAccessibilityAdjust: ((TimeInterval) -> Void)?
 
+    /// Drawn as a thin string with a bead where the song is, which is how the player's water draws it, and as a capsule only
+    /// under a finger.
+    var isString = false {
+        didSet { if isString != oldValue { updateAvailability() } }
+    }
+
     private(set) var isScrubbing = false
     private(set) var duration: TimeInterval = 0
     private var isAbortingScrub = false
@@ -25,13 +32,17 @@ final class ScrubberView: UISlider {
     private static let restingHeight: CGFloat = 7
     private static let trackingHeight: CGFloat = 14
     private static let unavailableHeight: CGFloat = 4
+    /// The line, drawn here and not by the slider, which lets its own slide on with the speed of the finger that left it.
+    private let line = UIView()
+    private let played = UIView()
+    /// Where the song is on the string.
+    private let bead = UIView()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         minimumValue = 0
         maximumValue = 1
-        setThumbImage(UIImage(), for: .normal)
-        setThumbImage(UIImage(), for: .highlighted)
+        setupLine()
         addTarget(self, action: #selector(valueDidChange), for: .valueChanged)
         accessibilityLabel = String(localized: "Playback position")
         semanticContentAttribute = .playback
@@ -41,20 +52,53 @@ final class ScrubberView: UISlider {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
+    private func setupLine() {
+        minimumTrackTintColor = .clear
+        maximumTrackTintColor = .clear
+        for state in [UIControl.State.normal, .highlighted] { setThumbImage(UIImage(), for: state) }
+        line.clipsToBounds = true
+        line.addSubview(played)
+        played.layer.maskedCorners = [.layerMaxXMinYCorner, .layerMaxXMaxYCorner]
+        bead.bounds.size = CGSize(width: ResonanceLine.bead * 2, height: ResonanceLine.bead * 2)
+        bead.layer.cornerRadius = ResonanceLine.bead
+        bead.backgroundColor = .white
+        for part in [line, bead] {
+            part.isUserInteractionEnabled = false
+            addSubview(part)
+        }
+    }
+
     override var intrinsicContentSize: CGSize {
         CGSize(width: UIView.noIntrinsicMetric, height: 44)
     }
 
-    override func trackRect(forBounds bounds: CGRect) -> CGRect {
-        let height: CGFloat
-        if isScrubbing {
-            height = Self.trackingHeight
-        } else if duration > 0 {
-            height = Self.restingHeight
-        } else {
-            height = Self.unavailableHeight
-        }
-        return CGRect(x: 0, y: (bounds.height - height) / 2, width: bounds.width, height: height)
+    override var value: Float {
+        didSet { layLine() }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layLine()
+    }
+
+    private func layLine() {
+        line.frame = lineFrame
+        line.layer.cornerRadius = thickness / 2
+        played.frame = CGRect(x: 0, y: 0, width: playheadX, height: thickness)
+        played.layer.cornerRadius = min(playheadX, thickness) / 2
+        bead.center = CGPoint(x: playheadX, y: lineFrame.midY)
+    }
+
+    /// Where the line lies, its edges on whole pixels.
+    var lineFrame: CGRect {
+        let scale = traitCollection.displayScale, top = ((bounds.height - thickness) / 2 * scale).rounded(.down) / scale
+        return CGRect(x: 0, y: top, width: bounds.width, height: thickness)
+    }
+
+    private var thickness: CGFloat {
+        if isScrubbing { return Self.trackingHeight }
+        if isString { return ResonanceLine.width }
+        return duration > 0 ? Self.restingHeight : Self.unavailableHeight
     }
 
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
@@ -65,8 +109,10 @@ final class ScrubberView: UISlider {
         TimeInterval(value) * duration
     }
 
+    /// Where the song is along the line; the string's runs between the middles of its round ends.
     var playheadX: CGFloat {
-        bounds.width * CGFloat(value)
+        let end = isString ? ResonanceLine.width / 2 : 0
+        return end + (bounds.width - end * 2) * CGFloat(value)
     }
 
     func setProgress(currentTime: TimeInterval, duration: TimeInterval) {
@@ -143,8 +189,7 @@ final class ScrubberView: UISlider {
 
     private func updateAvailability() {
         let available = duration > 0
-        minimumTrackTintColor = available ? .white : .white.withAlphaComponent(0.12)
-        maximumTrackTintColor = .white.withAlphaComponent(available ? 0.25 : 0.07)
+        paint()
         var traits: UIAccessibilityTraits = .adjustable
         if !available {
             traits.insert(.notEnabled)
@@ -152,6 +197,13 @@ final class ScrubberView: UISlider {
         accessibilityTraits = traits
         setNeedsLayout()
         setNeedsDisplay()
+    }
+
+    private func paint() {
+        let available = duration > 0
+        line.backgroundColor = .white.withAlphaComponent(available ? (isString ? ResonanceLine.ahead : 0.25) : 0.07)
+        played.backgroundColor = .white.withAlphaComponent(available ? 1 : 0.12)
+        bead.alpha = isString && available && !isScrubbing ? 1 : 0
     }
 
     override func endTracking(_ touch: UITouch?, with event: UIEvent?) {
@@ -245,6 +297,7 @@ final class ScrubberView: UISlider {
     }
 
     private func animateTrackHeight() {
+        paint()
         let update = { self.setNeedsLayout(); self.layoutIfNeeded() }
         if UIAccessibility.isReduceMotionEnabled {
             update()

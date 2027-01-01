@@ -6,10 +6,30 @@ final class MarqueeLabel: UIView {
     private let primaryLabel = UILabel()
     private let trailingLabel = UILabel()
     private let scrollContainer = UIView()
-    private var isScrolling = false
+
+    /// How a title that is longer than its place runs through it: from a moment on, so far in so many seconds and then from
+    /// the start again, where its next copy has come to stand.
+    struct Run: Equatable {
+        let began: CFTimeInterval
+        let seconds: TimeInterval
+        let distance: CGFloat
+    }
+
+    /// How the title runs, or nothing while it fits.
+    private(set) var run: Run?
+    /// The title as it stands at the start of a run.
+    var runner: UIView { primaryLabel }
+    /// Whether something else shows the title just now, so that it need not run here. It goes on where it would have got to.
+    var runsElsewhere = false {
+        didSet {
+            guard runsElsewhere != oldValue else { return }
+            if runsElsewhere { scrollContainer.layer.removeAnimation(forKey: Self.running) } else { showRun() }
+        }
+    }
 
     private static let gap: CGFloat = 48
     private static let pointsPerSecond: CGFloat = 30
+    private static let running = "marquee"
 
     var text: String? {
         didSet {
@@ -93,8 +113,8 @@ final class MarqueeLabel: UIView {
     }
 
     @objc private func restartIfNeeded() {
-        isScrolling = false
-        scrollContainer.layer.removeAnimation(forKey: "marquee")
+        run = nil
+        scrollContainer.layer.removeAnimation(forKey: Self.running)
         setNeedsLayout()
     }
 
@@ -105,25 +125,30 @@ final class MarqueeLabel: UIView {
         let shouldScroll = overflow > 1 && !UIAccessibility.isReduceMotionEnabled && bounds.width > 0
         trailingLabel.isHidden = !shouldScroll
         guard shouldScroll else {
-            if isScrolling {
-                isScrolling = false
-                scrollContainer.layer.removeAnimation(forKey: "marquee")
+            if run != nil {
+                run = nil
+                scrollContainer.layer.removeAnimation(forKey: Self.running)
             }
             scrollContainer.transform = .identity
             return
         }
-        guard !isScrolling else { return }
-        isScrolling = true
+        guard run == nil else { return }
         let distance = primaryLabel.intrinsicContentSize.width + Self.gap
+        run = Run(began: CACurrentMediaTime() + 2, seconds: TimeInterval(distance / Self.pointsPerSecond) + 1.5, distance: distance)
+        showRun()
+    }
+
+    private func showRun() {
+        guard let run, !runsElsewhere else { return }
         let animation = CABasicAnimation(keyPath: "transform.translation.x")
         animation.preferredFrameRateRange = MidgarFrameRate.drift.range()
         animation.fromValue = 0
-        animation.toValue = -distance
-        animation.duration = CFTimeInterval(distance / Self.pointsPerSecond) + 1.5
+        animation.toValue = -run.distance
+        animation.duration = run.seconds
         animation.timingFunction = CAMediaTimingFunction(name: .linear)
         animation.repeatCount = .infinity
-        animation.beginTime = CACurrentMediaTime() + 2
+        animation.beginTime = run.began
         animation.fillMode = .backwards
-        scrollContainer.layer.add(animation, forKey: "marquee")
+        scrollContainer.layer.add(animation, forKey: Self.running)
     }
 }

@@ -143,9 +143,10 @@ extension NowPlayingViewController {
 
     /// Opens or closes lyrics or the queue with the move a pull makes, from a tap.
     func glidePage(to goal: CenterState) {
+        clearWater()
         guard let move = beginPageMove(to: goal, byFinger: false) else { return }
         pageMove = move
-        move.glide(finishes: true)
+        move.glide(finishes: true, after: waterClears)
         updateStateCapsules()
     }
 
@@ -171,6 +172,8 @@ extension NowPlayingViewController {
         showOnly([child])
         stateContentContainer.transform = .identity
         artworkGroup.transform = .identity
+        coverPart.stir()
+        stirControls()
         view.layoutIfNeeded()
         coverFlight.takeOff(
             as: artworkView,
@@ -201,6 +204,7 @@ extension NowPlayingViewController {
         let lift = CGFloat(BehindTheSongSwipe.lift(notes: Double(page), distance: Double(distance)))
         artworkGroup.alpha = CGFloat(look.cover)
         artworkGroup.transform = CGAffineTransform(translationX: 0, y: -28 * settled)
+        backdropView.setPage(settled)
         laptopQueueHost.alpha = CGFloat(look.cover)
         compactHeader.alpha = CGFloat(look.header)
         stateContentContainer.alpha = sideways ? PlayerPageMotion.ramp(page, from: 0, to: 0.5) : CGFloat(look.notes)
@@ -248,6 +252,8 @@ extension NowPlayingViewController {
         pageMoveEnds = nil
         pullingScroll = nil
         coverFlight.land()
+        coverPart.stir()
+        stirControls()
         artworkView.alpha = 1
         compactArtworkView.alpha = 1
         let changed = state != centerState
@@ -275,7 +281,7 @@ extension NowPlayingViewController {
             artworkGroup, compactHeader, stateContentContainer, bottomControls, controlsHandle, coverFlight,
             laptopQueueHost, volumeRowView, actionRowContainer,
         ]
-        for view in views { view.layer.removeAllAnimations() }
+        for view in views { view.layer.stopMoving() }
     }
 
     /// Whether a sideways drag may turn the page or a downward one close it. Lyrics take a sideways drag anywhere; the

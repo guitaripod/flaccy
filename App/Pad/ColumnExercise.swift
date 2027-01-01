@@ -18,7 +18,7 @@ enum ColumnExercise {
     static let launchArgument = "--exercise-column"
 
     static func runIfRequested(tabs: AppTabBarController, player: PlayerContainerViewController) {
-        guard CommandLine.arguments.contains(launchArgument) else { return }
+        guard DebugLaunch.arguments.contains(launchArgument) else { return }
         Task { await run(tabs: tabs, player: player) }
     }
 

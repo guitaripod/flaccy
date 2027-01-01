@@ -21,6 +21,18 @@ final class InfoBlockView: UIStackView {
     }
 }
 
+/// The row the cover stands in. It says when the cover has its place, which a turn to the side gives it only after the
+/// player's own view has been laid out.
+final class CoverRowView: UIView {
+
+    var onLayout: (() -> Void)?
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        onLayout?()
+    }
+}
+
 /// The box holding the artwork page and the lyrics or queue page. In focus it
 /// spans the window so the facing page keeps its touches, which leaves it
 /// covering gutters and the controls below the pages; those places belong to
@@ -37,11 +49,14 @@ final class CenterContainerView: UIView {
 
 extension NowPlayingViewController {
 
-    /// Hosts the three exclusive center states: the artwork column (default),
+    /// Places the three exclusive center states: the artwork column (default),
     /// and the lyrics/queue child content shown below a compact now-playing
-    /// header that morphs in when the artwork collapses.
+    /// header that morphs in when the artwork collapses. The artwork column
+    /// stands beside the box the other two are in, under it, so that it can go
+    /// under the water by itself while lyrics stay beside it.
     func setupCenterContainer(infoStack: UIStackView) {
         centerContainer.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(artworkGroup)
         view.addSubview(centerContainer)
 
         artworkGroup.axis = .vertical
@@ -49,7 +64,6 @@ extension NowPlayingViewController {
         artworkGroup.addArrangedSubview(makeArtworkRow())
         artworkGroup.addArrangedSubview(infoStack)
         artworkGroup.translatesAutoresizingMaskIntoConstraints = false
-        centerContainer.addSubview(artworkGroup)
 
         setupCompactHeader()
         centerContainer.addSubview(compactHeader)
@@ -183,7 +197,8 @@ extension NowPlayingViewController {
     /// square. Size is driven only by the row width / max-height cap — never by
     /// the image's intrinsic aspect ratio — so tall covers can't shove transport.
     func makeArtworkRow() -> UIView {
-        let row = UIView()
+        let row = CoverRowView()
+        row.onLayout = { [weak self] in self?.coverDidLayout() }
         row.translatesAutoresizingMaskIntoConstraints = false
         artworkContainer.translatesAutoresizingMaskIntoConstraints = false
         row.addSubview(artworkContainer)
@@ -211,10 +226,12 @@ extension NowPlayingViewController {
         return row
     }
 
+    static let coverShadow: Float = 0.45
+
     func setupArtwork() {
         addMotionParallax()
         artworkContainer.layer.shadowColor = UIColor.black.cgColor
-        artworkContainer.layer.shadowOpacity = 0.45
+        artworkContainer.layer.shadowOpacity = Self.coverShadow
         artworkContainer.layer.shadowOffset = CGSize(width: 0, height: 14)
         artworkContainer.layer.shadowRadius = 34
 

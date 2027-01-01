@@ -58,6 +58,7 @@ extension NowPlayingViewController {
         trackPanPastThreshold = false
         deferredArtwork = nil
         isInteractiveTrackTransitionActive = true
+        coverPart.stir()
         if !trackPanBlocked {
             configurePeekArtwork(with: neighborTrack(direction: direction))
             peekArtworkView.transform = CGAffineTransform(
@@ -171,9 +172,11 @@ extension NowPlayingViewController {
         } else if position == .end, trackPanCommitted {
             artworkView.contentMode = peekArtworkView.contentMode
             artworkView.image = peekArtworkView.image
+            backdropView.setCover(artworkView.contentMode == .center ? nil : artworkView.image, over: 0)
         }
         deferredArtwork = nil
         resetCardPresentation()
+        coverPart.stir()
         trackPanDirection = 0
         trackPanCommitted = false
         trackPanPastThreshold = false
@@ -294,6 +297,7 @@ extension NowPlayingViewController {
         guard !UIAccessibility.isReduceMotionEnabled else { return }
         switch gesture.state {
         case .began, .changed:
+            if gesture.state == .began { coverPart.hold(.tilt) }
             let location = gesture.location(in: artworkContainer)
             let bounds = artworkContainer.bounds
             guard bounds.width > 0, bounds.height > 0 else { return }
@@ -318,6 +322,7 @@ extension NowPlayingViewController {
             spring.duration = spring.settlingDuration
             artworkView.layer.transform = CATransform3DIdentity
             artworkView.layer.add(spring, forKey: "tiltRelease")
+            coverPart.release(.tilt, after: spring.duration)
         default:
             break
         }

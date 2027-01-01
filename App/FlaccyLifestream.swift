@@ -21,6 +21,7 @@ enum FlaccyLifestream {
         case discoverAlbum = "discover_album"
         case discoverGetIt = "discover_get_it"
         case discoverWant = "discover_want"
+        case waterOff = "water_off"
     }
 
     /// Notes that a screen came on.
