@@ -650,9 +650,7 @@ final class ChartShareViewController: UIViewController {
                 return
             }
             do {
-                try await PHPhotoLibrary.shared().performChanges {
-                    PHAssetCreationRequest.forAsset().addResource(with: .photo, data: png, options: nil)
-                }
+                try await Self.addToLibrary(png)
                 notification.notificationOccurred(.success)
                 ToastView.show(String(localized: "Saved to Photos"), in: view, style: .success)
                 ReviewPrompt.note(.good(.advocacy), from: self)
@@ -661,6 +659,15 @@ final class ChartShareViewController: UIViewController {
                 notification.notificationOccurred(.error)
                 ToastView.show(String(localized: "Couldn't save the card — Photos refused it. Try again, or use Share → Save Image."), in: view, style: .error)
             }
+        }
+    }
+
+    /// Adds the card's bytes to the library. Nonisolated because Photos runs the change block on a queue of its own: a
+    /// block written in this main actor class would be main actor isolated, and Swift 6 stops the app the moment Photos
+    /// calls it.
+    nonisolated private static func addToLibrary(_ png: Data) async throws {
+        try await PHPhotoLibrary.shared().performChanges {
+            PHAssetCreationRequest.forAsset().addResource(with: .photo, data: png, options: nil)
         }
     }
 }
