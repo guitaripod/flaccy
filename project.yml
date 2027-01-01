@@ -159,6 +159,7 @@ targets:
         includes:
           - DiskCaches.swift
           - FlaccyCoreExport.swift
+          - DemoBand.swift
           - FlaccyLifestream.swift
           - FlaccyMidgar.swift
           - LegalLinks.swift

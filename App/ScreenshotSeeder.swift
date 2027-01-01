@@ -307,17 +307,16 @@ enum ScreenshotSeeder {
     }
 
     private static func writeAudioFiles(for albums: [DemoAlbum], in documents: URL) {
-        let fm = FileManager.default
-        var frequencyStep = 0
-        for album in albums {
-            for track in album.tracks {
-                let fileURL = documents.appendingPathComponent(relativePath(album: album, track: track))
-                try? fm.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-                let frequency = 196.0 * pow(2.0, Double(frequencyStep % 12) / 12.0)
-                frequencyStep += 1
-                let data = makeWAV(frequency: frequency, seconds: track.duration)
-                try? data.write(to: fileURL)
+        let songs = albums.flatMap { album in
+            album.tracks.map { (file: documents.appendingPathComponent(relativePath(album: album, track: $0)), seconds: $0.duration) }
+        }
+        do {
+            for folder in Set(songs.map { $0.file.deletingLastPathComponent() }) {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             }
+            try DemoBand.write(songs)
+        } catch {
+            MidgarLog.error("Screenshot seed: songs not written: \(error.localizedDescription)", category: .content)
         }
     }
 

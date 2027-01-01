@@ -11,7 +11,7 @@ import UIKit
 /// `--seed-screenshots`; `DemoRouter` turns `FLACCY_ROUTE` into one screen.
 enum DemoMode {
 
-    static let version = 11
+    static let version = 12
     private static let versionKey = "flaccy.demo.version"
 
     static var environment: [String: String] { ProcessInfo.processInfo.environment }
