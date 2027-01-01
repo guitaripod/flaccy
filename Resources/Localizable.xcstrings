@@ -188267,6 +188267,136 @@
         }
       }
     },
+    "Floating Lyrics": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كلمات عائمة"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flydende sangtekster"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwebender Songtext"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letra flotante"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kelluvat sanoitukset"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paroles flottantes"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lirik Mengambang"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fljótandi textar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testo fluttuante"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フローティング歌詞"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "떠 있는 가사"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flytende sangtekster"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pływający tekst"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letra flutuante"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плавающий текст песни"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flytande låttexter"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เนื้อเพลงแบบลอย"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yüzen Şarkı Sözleri"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lời bài hát nổi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "悬浮歌词"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "懸浮歌詞"
+          }
+        }
+      }
+    },
     "Focus": {
       "localizations": {
         "ar": {
@@ -221238,6 +221368,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "允許 %@ 加入嗎？"
+          }
+        }
+      }
+    },
+    "Let clicks through to what is behind": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمرير النقرات إلى ما خلف النافذة"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lad klik gå igennem til det bagved"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicks zum Fenster dahinter durchlassen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dejar pasar los clics a lo que hay detrás"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Päästä klikkaukset läpi taustalla olevaan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laisser passer les clics vers ce qui est derrière"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teruskan klik ke yang ada di belakangnya"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hleypa smellum í gegn á það sem er fyrir aftan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lascia passare i clic a ciò che sta dietro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリックを背後のウインドウに通す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클릭을 뒤에 있는 항목으로 통과시키기"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slipp klikk gjennom til det som er bak"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przepuszczaj kliknięcia do tego, co jest pod spodem"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixar os cliques passarem para o que está atrás"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропускать щелчки к тому, что позади"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Släpp igenom klick till det som är bakom"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ให้การคลิกทะลุไปยังสิ่งที่อยู่ด้านหลัง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tıklamaları arkadakine geçir"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho cú bấm xuyên qua tới nội dung phía sau"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让点击穿透到后面的内容"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讓點按穿透到後方的內容"
           }
         }
       }
@@ -279423,6 +279683,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "打開主題資料夾"
+          }
+        }
+      }
+    },
+    "Open When I Leave Flaccy": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفتح عند مغادرة Flaccy"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åbn, når jeg forlader Flaccy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Verlassen von Flaccy öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir al salir de Flaccy"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaa, kun poistun Flaccysta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir quand je quitte Flaccy"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Saat Saya Meninggalkan Flaccy"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opna þegar ég fer úr Flaccy"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri quando esco da Flaccy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccyを離れたら開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy를 벗어나면 열기"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åpne når jeg forlater Flaccy"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwieraj, gdy opuszczam Flaccy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir quando eu sair do Flaccy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывать, когда я выхожу из Flaccy"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna när jag lämnar Flaccy"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดเมื่อฉันออกจาก Flaccy"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy’den ayrıldığımda aç"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở khi tôi rời Flaccy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "离开 Flaccy 时打开"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "離開 Flaccy 時打開"
           }
         }
       }
@@ -365738,6 +366128,266 @@
         }
       }
     },
+    "Shows the words in a small window over other apps, and only for songs with timed lyrics. Once you close it, it stays closed until you open it again from the View menu or the lyrics.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعرض الكلمات في نافذة صغيرة فوق التطبيقات الأخرى، وفقط للأغاني ذات الكلمات المتزامنة. بعد إغلاقها تبقى مغلقة حتى تفتحها مجددًا من قائمة العرض أو من الكلمات."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viser teksten i et lille vindue over andre apps, og kun for sange med tidsstemplede sangtekster. Når du lukker det, forbliver det lukket, indtil du åbner det igen fra menuen Vis eller sangteksten."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt den Text in einem kleinen Fenster über anderen Apps, und nur bei Titeln mit getaktetem Songtext. Wenn du es schließt, bleibt es geschlossen, bis du es über das Menü „Darstellung“ oder aus dem Songtext wieder öffnest."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra la letra en una ventana pequeña sobre otras apps, y solo en canciones con letra sincronizada. Si la cierras, no vuelve a abrirse hasta que la abras tú desde el menú Visualización o desde la letra."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Näyttää sanat pienessä ikkunassa muiden appien päällä, ja vain kappaleissa, joiden sanoitukset on ajoitettu. Kun suljet sen, se pysyy suljettuna, kunnes avaat sen uudelleen Näkymä-valikosta tai sanoituksista."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche les paroles dans une petite fenêtre au-dessus des autres apps, et seulement pour les morceaux aux paroles synchronisées. Une fois fermée, elle le reste jusqu’à ce que vous la rouvriez depuis le menu Présentation ou les paroles."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menampilkan lirik di jendela kecil di atas app lain, dan hanya untuk lagu dengan lirik berpenanda waktu. Setelah ditutup, jendela tetap tertutup sampai Anda membukanya lagi dari menu Tampilan atau dari lirik."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sýnir textann í litlum glugga yfir öðrum forritum, og aðeins fyrir lög með tímasettum texta. Ef þú lokar honum helst hann lokaður þar til þú opnar hann aftur úr valmyndinni Skoða eða af textasíðunni."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra il testo in una piccola finestra sopra le altre app, e solo per i brani con testo sincronizzato. Se la chiudi, resta chiusa finché non la riapri dal menu Vista o dal testo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかのアプリの上に小さなウインドウで歌詞を表示します。タイミング付きの歌詞がある曲だけが対象です。閉じたあとは、「表示」メニューか歌詞の画面からもう一度開くまで閉じたままです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 앱 위의 작은 윈도우에 가사를 표시하며, 싱크된 가사가 있는 노래에서만 열립니다. 닫으면 보기 메뉴나 가사 화면에서 다시 열 때까지 닫혀 있습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viser teksten i et lite vindu over andre apper, og bare for sanger med tidsstyrte sangtekster. Når du lukker det, forblir det lukket til du åpner det igjen fra Visning-menyen eller sangteksten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokazuje tekst w małym oknie nad innymi aplikacjami, i tylko przy utworach ze zsynchronizowanym tekstem. Po zamknięciu pozostaje zamknięte, dopóki nie otworzysz go ponownie z menu Widok lub z widoku tekstu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra a letra em uma pequena janela sobre outros apps, e só em músicas com letra sincronizada. Depois de fechada, ela continua fechada até você abri-la de novo pelo menu Visualizar ou pela letra."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывает текст в небольшом окне поверх других приложений, и только для песен с синхронизированным текстом. Если его закрыть, оно останется закрытым, пока вы не откроете его снова из меню «Вид» или со страницы текста."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visar texten i ett litet fönster över andra appar, och bara för låtar med tidsstyrda låttexter. När du stänger det förblir det stängt tills du öppnar det igen från menyn Visning eller låttexten."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แสดงเนื้อเพลงในหน้าต่างเล็กเหนือแอปอื่น เฉพาะเพลงที่มีเนื้อเพลงแบบกำหนดเวลา เมื่อปิดแล้วจะปิดอยู่จนกว่าคุณจะเปิดอีกครั้งจากเมนูมุมมองหรือหน้าเนื้อเพลง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sözleri diğer uygulamaların üzerinde küçük bir pencerede gösterir, yalnızca zamanlanmış sözleri olan şarkılarda. Kapattığında, Görünüm menüsünden veya sözlerden yeniden açana kadar kapalı kalır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiển thị lời trong một cửa sổ nhỏ phía trên các ứng dụng khác, và chỉ với bài hát có lời đồng bộ theo thời gian. Khi bạn đóng, cửa sổ sẽ đóng cho đến khi bạn mở lại từ menu Hiển thị hoặc từ lời bài hát."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在其他 App 上方的小窗口中显示歌词，仅限带计时歌词的歌曲。关闭后会保持关闭，直到你从“显示”菜单或歌词页面再次打开。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在其他 App 上方的小視窗中顯示歌詞，僅限有計時歌詞的歌曲。關閉後會保持關閉，直到你從「顯示方式」選單或歌詞頁面再次打開。"
+          }
+        }
+      }
+    },
+    "Shows the words in a small window over other apps, and only for songs with timed lyrics. You can also open it yourself from the lyrics.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعرض الكلمات في نافذة صغيرة فوق التطبيقات الأخرى، وفقط للأغاني ذات الكلمات المتزامنة. يمكنك أيضًا فتحها بنفسك من صفحة الكلمات."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viser teksten i et lille vindue over andre apps, og kun for sange med tidsstemplede sangtekster. Du kan også selv åbne det fra sangteksten."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt den Text in einem kleinen Fenster über anderen Apps, und nur bei Titeln mit getaktetem Songtext. Du kannst es auch selbst aus dem Songtext heraus öffnen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra la letra en una ventana pequeña sobre otras apps, y solo en canciones con letra sincronizada. También puedes abrirla tú desde la letra."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Näyttää sanat pienessä ikkunassa muiden appien päällä, ja vain kappaleissa, joiden sanoitukset on ajoitettu. Voit myös avata sen itse sanoituksista."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche les paroles dans une petite fenêtre au-dessus des autres apps, et seulement pour les morceaux aux paroles synchronisées. Vous pouvez aussi l’ouvrir vous-même depuis les paroles."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menampilkan lirik di jendela kecil di atas app lain, dan hanya untuk lagu dengan lirik berpenanda waktu. Anda juga dapat membukanya sendiri dari lirik."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sýnir textann í litlum glugga yfir öðrum forritum, og aðeins fyrir lög með tímasettum texta. Þú getur líka opnað hann af textasíðunni."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra il testo in una piccola finestra sopra le altre app, e solo per i brani con testo sincronizzato. Puoi anche aprirla tu dal testo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかのアプリの上に小さなウインドウで歌詞を表示します。タイミング付きの歌詞がある曲だけが対象です。歌詞の画面から自分で開くこともできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 앱 위의 작은 윈도우에 가사를 표시하며, 싱크된 가사가 있는 노래에서만 열립니다. 가사 화면에서 직접 열 수도 있습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viser teksten i et lite vindu over andre apper, og bare for sanger med tidsstyrte sangtekster. Du kan også åpne det selv fra sangteksten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokazuje tekst w małym oknie nad innymi aplikacjami, i tylko przy utworach ze zsynchronizowanym tekstem. Możesz też otworzyć je samodzielnie z widoku tekstu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra a letra em uma pequena janela sobre outros apps, e só em músicas com letra sincronizada. Você também pode abri-la pela letra."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывает текст в небольшом окне поверх других приложений, и только для песен с синхронизированным текстом. Его можно открыть и вручную со страницы текста."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visar texten i ett litet fönster över andra appar, och bara för låtar med tidsstyrda låttexter. Du kan också öppna det själv från låttexten."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แสดงเนื้อเพลงในหน้าต่างเล็กเหนือแอปอื่น เฉพาะเพลงที่มีเนื้อเพลงแบบกำหนดเวลา คุณเปิดเองจากหน้าเนื้อเพลงได้ด้วย"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sözleri diğer uygulamaların üzerinde küçük bir pencerede gösterir, yalnızca zamanlanmış sözleri olan şarkılarda. Sözlerden kendiniz de açabilirsiniz."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiển thị lời trong một cửa sổ nhỏ phía trên các ứng dụng khác, và chỉ với bài hát có lời đồng bộ theo thời gian. Bạn cũng có thể tự mở từ phần lời bài hát."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在其他 App 上方的小窗口中显示歌词，仅限带计时歌词的歌曲。你也可以从歌词页面自行打开。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在其他 App 上方的小視窗中顯示歌詞，僅限有計時歌詞的歌曲。你也可以從歌詞頁面自行打開。"
+          }
+        }
+      }
+    },
     "Shows what Flaccy is still looking for": {
       "localizations": {
         "ar": {
@@ -438282,6 +438932,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "視窗"
+          }
+        }
+      }
+    },
+    "Window Background": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خلفية النافذة"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vinduets baggrund"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fensterhintergrund"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fondo de la ventana"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ikkunan tausta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fond de la fenêtre"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latar Belakang Jendela"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bakgrunnur gluggans"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sfondo della finestra"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウの背景"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "윈도우 배경"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vindusbakgrunn"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tło okna"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fundo da janela"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фон окна"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fönstrets bakgrund"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "พื้นหลังของหน้าต่าง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pencere Arka Planı"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nền cửa sổ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口背景"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "視窗背景"
           }
         }
       }

@@ -260,6 +260,14 @@ extension SettingsViewController {
             cell.accessoryView = makeInterruptionResumeButton(selected: choice)
             cell.accessibilityIdentifier = "settings.row.interruptionResume"
 
+        case .floatsWhenLeaving:
+            content.image = RowIcon.image(systemName: "pip", tint: .systemIndigo)
+            content.text = FloatingLyricsCopy.opensWhenLeaving
+            cell.selectionStyle = .none
+            cell.accessoryView = makeFloatsWhenLeavingSwitch()
+            cell.accessibilityTraits = []
+            cell.accessibilityIdentifier = "settings.row.floatsWhenLeaving"
+
         case .libraryRadio:
             content.image = RowIcon.image(systemName: "dot.radiowaves.left.and.right", tint: .systemOrange)
             content.text = String(localized: "Library Radio")

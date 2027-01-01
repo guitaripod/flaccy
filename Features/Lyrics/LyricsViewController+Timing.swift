@@ -78,7 +78,7 @@ extension LyricsViewController {
     /// corner while the chip comes and goes. It stops growing with the
     /// reader's text size before it covers the first line.
     func makeTimingControls() -> UIStackView {
-        let stack = UIStackView(arrangedSubviews: [meaningButton, shareButton, timingNoteChip, timingButton])
+        let stack = UIStackView(arrangedSubviews: [meaningButton, shareButton, floatButton, timingNoteChip, timingButton])
         stack.axis = .horizontal
         stack.alignment = .center
         stack.spacing = 6
@@ -92,20 +92,39 @@ extension LyricsViewController {
         return stack
     }
 
-    /// Opens the Meaning sheet on the whole song.
-    func makeMeaningButton() -> UIButton {
+    private func makeCornerButton(_ symbol: String, label: String, press: @escaping () -> Void) -> UIButton {
         var config = UIButton.Configuration.plain()
-        config.image = UIImage(systemName: "text.book.closed")
+        config.image = UIImage(systemName: symbol)
         config.baseForegroundColor = .white.withAlphaComponent(0.7)
         config.background.backgroundColor = .white.withAlphaComponent(0.12)
         config.cornerStyle = .capsule
         config.contentInsets = NSDirectionalEdgeInsets(top: 9, leading: 9, bottom: 9, trailing: 9)
-        let button = UIButton(configuration: config, primaryAction: UIAction { [weak self] _ in
-            self?.presentMeaning(line: nil)
-        })
-        button.accessibilityLabel = LyricsMeaningCopy.buttonTitle
+        let button = UIButton(configuration: config, primaryAction: UIAction { _ in press() })
+        button.accessibilityLabel = label
         button.isHidden = true
         return button
+    }
+
+    /// Floats the words over other apps, or takes them down.
+    func makeFloatButton() -> UIButton {
+        makeCornerButton("pip.enter", label: String(localized: "Picture in Picture")) { [weak self] in
+            self?.lineSelectionFeedback.impactOccurred()
+            FloatingLyrics.shared.toggle()
+        }
+    }
+
+    /// Offers to float the words of the playing song, when there are any to follow.
+    @objc func refreshFloatButton() {
+        floatButton.isHidden = !FloatingLyrics.isSupported || !isCurrentTrack || !document.hasSynced
+        let isOn = FloatingLyrics.shared.isOn
+        floatButton.configuration?.image = UIImage(systemName: isOn ? "pip.exit" : "pip.enter")
+        floatButton.configuration?.background.backgroundColor = .white.withAlphaComponent(isOn ? 0.22 : 0.12)
+        floatButton.accessibilityTraits = isOn ? [.button, .selected] : .button
+    }
+
+    /// Opens the Meaning sheet on the whole song.
+    func makeMeaningButton() -> UIButton {
+        makeCornerButton("text.book.closed", label: LyricsMeaningCopy.buttonTitle) { [weak self] in self?.presentMeaning(line: nil) }
     }
 
     /// Shows the Meaning button for a song with sung lines, and only where the model features work.
@@ -124,18 +143,7 @@ extension LyricsViewController {
 
     /// Opens the lyric share sheet on the lines being sung.
     func makeShareButton() -> UIButton {
-        var config = UIButton.Configuration.plain()
-        config.image = UIImage(systemName: "square.and.arrow.up")
-        config.baseForegroundColor = .white.withAlphaComponent(0.7)
-        config.background.backgroundColor = .white.withAlphaComponent(0.12)
-        config.cornerStyle = .capsule
-        config.contentInsets = NSDirectionalEdgeInsets(top: 9, leading: 9, bottom: 9, trailing: 9)
-        let button = UIButton(configuration: config, primaryAction: UIAction { [weak self] _ in
-            self?.presentLyricShare(line: nil)
-        })
-        button.accessibilityLabel = LyricShareCopy.sheetTitle
-        button.isHidden = true
-        return button
+        makeCornerButton("square.and.arrow.up", label: LyricShareCopy.sheetTitle) { [weak self] in self?.presentLyricShare(line: nil) }
     }
 
     func presentLyricShare(line: Int?) {

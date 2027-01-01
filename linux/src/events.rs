@@ -90,6 +90,10 @@ pub enum AppEvent {
     /// Behind the Song was shown or hidden in the side panel.
     BehindTheSongToggled(bool),
     LyricsToggled(bool),
+    /// The person moved the playing song's words by this much, in milliseconds.
+    LyricOffsetChanged(i64),
+    /// How the floating lyrics behave was changed in Preferences.
+    FloatingLyricsChanged,
     QueueChanged,
     Toast(String),
     /// Songs were taken out of a playlist; the toast offers Undo, which puts

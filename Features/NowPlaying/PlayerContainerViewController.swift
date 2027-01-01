@@ -408,6 +408,12 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         expand()
     }
 
+    /// Opens the player on its lyrics, or turns an open one to them.
+    func showLyrics() {
+        guard isPaneMode || state == .full else { return expandShowingLyrics() }
+        npc.setCenterState(.lyrics)
+    }
+
     /// Puts Now Playing out of the way of a place the person asked for: a
     /// player over the library collapses to the mini player, and an iPad's
     /// column spread over the window goes back beside the library.

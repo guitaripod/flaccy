@@ -33,6 +33,7 @@ chrono = "0.4"
 libc = "0.2"
 rand = "0.9"
 async-channel = "2"
+x11rb = { version = "0.13", features = ["shape", "randr", "resource_manager"] }
 gst-plugin-gtk4 = { version = "0.15", features = ["gtk_v4_18", "wayland", "x11egl", "dmabuf"] }
 
 [dev-dependencies]

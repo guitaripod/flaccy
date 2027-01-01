@@ -26,7 +26,7 @@ enum TVDebugDrive {
                 let parts = step.split(separator: ":", maxSplits: 1).map(String.init)
                 await take(parts[0], parts.count > 1 ? parts[1] : "")
                 let player = AudioPlayer.shared
-                MidgarLog.info("TV drive \(step): playing=\(player.isPlaying) at \(Int(player.currentTime)) s, floating=\(TVFloatingLyrics.shared.isOn), processor=\(processorTime.formatted(.number.precision(.fractionLength(1)))) s, drift=\(TVFloatingLyrics.shared.drift.formatted(.number.precision(.fractionLength(3)))), video \(video)", category: .playback)
+                MidgarLog.info("TV drive \(step): playing=\(player.isPlaying) at \(Int(player.currentTime)) s, floating=\(FloatingLyrics.shared.isOn), processor=\(processorTime.formatted(.number.precision(.fractionLength(1)))) s, drift=\(FloatingLyrics.shared.drift.formatted(.number.precision(.fractionLength(3)))), video \(video)", category: .playback)
             }
             MidgarLog.info("TV DRIVE FINISHED", category: .playback)
         }
@@ -64,9 +64,9 @@ enum TVDebugDrive {
         case "play":
             let tracks = Library.shared.allTracks
             TVPlay.start(tracks, at: tracks.firstIndex { $0.title == value } ?? 0, context: nil)
-        case "float": TVFloatingLyrics.shared.toggle()
-        case "pose": TVFloatingLyrics.shared.pose()
-        case "window": TVFloatingLyrics.shared.pressWindow(value)
+        case "float": FloatingLyrics.shared.toggle()
+        case "pose": FloatingLyrics.shared.pose()
+        case "window": FloatingLyrics.shared.pressWindow(value)
         case "seek": AudioPlayer.shared.seek(to: Double(value) ?? 0)
         case "next": AudioPlayer.shared.nextTrack()
         case "pause": TVPlayPause.press()

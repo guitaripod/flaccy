@@ -46,6 +46,17 @@ extension DebugDrive {
         screen.view.window?.undoManager
     }
 
+    /// Scrolls the longest list of a Settings pane down by so many points.
+    static func scrollSettings(_ window: NSWindow?, by distance: Double) {
+        func lists(in view: NSView) -> [NSScrollView] {
+            (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(lists)
+        }
+        let list = window?.contentView.map(lists)?.max { ($0.documentView?.frame.height ?? 0) < ($1.documentView?.frame.height ?? 0) }
+        guard let list, let page = list.documentView else { return }
+        let top = min(distance, max(page.frame.height - list.contentSize.height, 0))
+        page.scroll(NSPoint(x: 0, y: page.isFlipped ? top : page.frame.height - list.contentSize.height - top))
+    }
+
     static func capture(window: NSWindow?, name: String) {
         if let window {
             MidgarLog.info(

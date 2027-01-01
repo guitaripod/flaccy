@@ -50,6 +50,9 @@ final class GeneralSettingsPane: SettingsPane {
     let autoplayCheckbox = NSButton(checkboxWithTitle: String(localized: "Keep the music going when the queue ends"), target: nil, action: nil)
     let loginCheckbox = NSButton(checkboxWithTitle: String(localized: "Open Flaccy at login"), target: nil, action: nil)
     let menuBarCheckbox = NSButton(checkboxWithTitle: String(localized: "Show Flaccy in the menu bar"), target: nil, action: nil)
+    let floatsCheckbox = NSButton(checkboxWithTitle: FloatingLyricsCopy.opensWhenLeaving, target: nil, action: nil)
+    let clicksCheckbox = NSButton(checkboxWithTitle: FloatingLyricsCopy.letsClicksThrough, target: nil, action: nil)
+    let groundSlider = NSSlider(value: 0.9, minValue: 0, maxValue: 1, target: nil, action: nil)
     let launchPopUp = NSPopUpButton()
     var isRestoring = false
 
@@ -89,6 +92,9 @@ final class GeneralSettingsPane: SettingsPane {
         addFullWidth(explanation(String(localized: "Gapless is exact on lossless files. MP3 and AAC files can keep tiny encoder gaps.")))
         formStack.addArrangedSubview(separator())
 
+        addFloatingLyrics()
+        formStack.addArrangedSubview(separator())
+
         formStack.addArrangedSubview(sectionLabel(String(localized: "System")))
         launchPopUp.addItems(withTitles: [HomeCopy.home, HomeCopy.whereYouLeftOff])
         launchPopUp.target = self
@@ -109,6 +115,44 @@ final class GeneralSettingsPane: SettingsPane {
         addFullWidth(explanation(String(localized: "The menu bar player shows the current track with transport and love controls.")))
     }
 
+    /// Whether the words float by themselves, and how much of what is behind them they leave to see and to click.
+    private func addFloatingLyrics() {
+        formStack.addArrangedSubview(sectionLabel(FloatingLyricsCopy.title))
+        floatsCheckbox.target = self
+        floatsCheckbox.action = #selector(floatsToggled)
+        formStack.addArrangedSubview(floatsCheckbox)
+        clicksCheckbox.target = self
+        clicksCheckbox.action = #selector(clicksToggled)
+        formStack.addArrangedSubview(clicksCheckbox)
+        let groundTitle = NSTextField(labelWithString: FloatingLyricsCopy.ground)
+        groundTitle.font = .systemFont(ofSize: 13)
+        groundSlider.target = self
+        groundSlider.action = #selector(groundMoved)
+        groundSlider.setAccessibilityLabel(FloatingLyricsCopy.ground)
+        groundSlider.widthAnchor.constraint(equalToConstant: 180).isActive = true
+        addRow([groundTitle, groundSlider], spacing: 8)
+        addFullWidth(explanation(FloatingLyricsCopy.macExplanation))
+    }
+
+    /// The window's own menu changes these too, while the pane may be open.
+    @objc private func showFloatingLyrics() {
+        floatsCheckbox.state = FloatingLyricsSetting.opensWhenLeaving ? .on : .off
+        clicksCheckbox.state = FloatingLyricsSetting.letsClicksThrough ? .on : .off
+        groundSlider.doubleValue = FloatingLyricsSetting.ground
+    }
+
+    @objc private func floatsToggled() {
+        FloatingLyricsSetting.opensWhenLeaving = floatsCheckbox.state == .on
+    }
+
+    @objc private func clicksToggled() {
+        FloatingLyricsSetting.letsClicksThrough = clicksCheckbox.state == .on
+    }
+
+    @objc private func groundMoved() {
+        FloatingLyricsSetting.ground = groundSlider.doubleValue
+    }
+
     /// The Midgar portal doorway and the cards to write to me and to rate the app under it sit above
     /// everything else in Settings, followed by the same rule that divides every
     /// other section.
@@ -124,9 +168,13 @@ final class GeneralSettingsPane: SettingsPane {
         super.viewWillAppear()
         refreshEntitlement()
         autoplayCheckbox.state = AudioPlayer.shared.autoplaySimilarWhenQueueEnds ? .on : .off
+        showFloatingLyrics()
         launchPopUp.selectItem(at: LaunchSectionSetting.choice() == .home ? 0 : 1)
         loginCheckbox.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menuBarCheckbox.state = MenuBarExtraSetting.isEnabled ? .on : .off
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(showFloatingLyrics), name: FloatingLyricsSetting.didChange, object: nil
+        )
         NotificationCenter.default.addObserver(
             self, selector: #selector(entitlementChanged), name: PurchaseManager.stateDidChange, object: nil
         )

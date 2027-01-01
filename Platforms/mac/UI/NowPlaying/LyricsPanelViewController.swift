@@ -48,6 +48,7 @@ final class LyricsPanelViewController: NSViewController {
     private let timingButton = NSButton()
     private let shareButton = NSButton()
     private let meaningButton = NSButton()
+    private let floatButton = NSButton()
     private var meaningPopover: NSPopover?
     private var shareableLyrics: Lyrics?
     private let timingNoteChip = NSButton()
@@ -187,11 +188,21 @@ final class LyricsPanelViewController: NSViewController {
         meaningButton.isHidden = true
         meaningButton.target = self
         meaningButton.action = #selector(meaningTapped(_:))
+
+        floatButton.imagePosition = .imageOnly
+        floatButton.isBordered = false
+        floatButton.contentTintColor = .flaccyTertiaryLabel
+        floatButton.toolTip = FloatingLyricsCopy.title
+        floatButton.isHidden = true
+        floatButton.target = self
+        floatButton.action = #selector(floatTapped)
+        refreshFloatButton()
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshFloatButton), name: MacFloatingLyrics.didChange, object: nil)
         NotificationCenter.default.addObserver(
             self, selector: #selector(modelRegionDidChange), name: FlaccyModelRegion.didChangeNotification, object: nil
         )
 
-        [meaningButton, shareButton, timingNoteChip, timingButton].forEach(timingControls.addArrangedSubview)
+        [meaningButton, shareButton, floatButton, timingNoteChip, timingButton].forEach(timingControls.addArrangedSubview)
         timingControls.orientation = .horizontal
         timingControls.alignment = .centerY
         timingControls.spacing = 6
@@ -507,6 +518,7 @@ final class LyricsPanelViewController: NSViewController {
             meaningButton.isHidden = !FlaccyModelRegion.modelsAvailable || MeaningPrompt.sungLines(found.document).isEmpty
             document = found.document
             timingButton.isHidden = false
+            floatButton.isHidden = false
             showTimingNote(for: found.document)
             buildLineViews()
             onWordsChange?()
@@ -557,6 +569,15 @@ final class LyricsPanelViewController: NSViewController {
         }
         applyLineStyles(animated: false)
         scrollToTop()
+    }
+
+    @objc private func floatTapped() {
+        MacFloatingLyrics.shared.toggle()
+    }
+
+    @objc private func refreshFloatButton() {
+        let isOn = MacFloatingLyrics.shared.isOn
+        floatButton.image = NSImage(systemSymbolName: isOn ? "pip.exit" : "pip.enter", accessibilityDescription: FloatingLyricsCopy.title)
     }
 
     @objc private func shareLyricsTapped() {
@@ -816,6 +837,7 @@ final class LyricsPanelViewController: NSViewController {
     private func showState(icon: String?, words: LyricsStatusCopy.Words?) {
         retryButton.isHidden = true
         timingButton.isHidden = true
+        floatButton.isHidden = true
         shareButton.isHidden = true
         meaningButton.isHidden = true
         closeMeaningPopover()

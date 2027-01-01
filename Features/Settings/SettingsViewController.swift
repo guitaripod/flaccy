@@ -277,6 +277,7 @@ final class SettingsViewController: UITableViewController {
         case .playback: [
             (.playback, [.gaplessPlayback, .autoplaySimilar]),
             (.interruptions, [.interruptionResume(AudioPlayer.shared.interruptionResume)]),
+            (.floatingLyrics, FloatingLyrics.isSupported ? [.floatsWhenLeaving] : []),
             (.stations, [.libraryRadio, .crateDig]),
             (.playerButtons, [.playerButtons(isCustom: PlayerActionOrderStore.shared.order != .standard)]),
         ]
@@ -428,6 +429,7 @@ final class SettingsViewController: UITableViewController {
             Entry(String(localized: "Gapless Playback"), in: .playback),
             Entry(String(localized: "Autoplay Similar"), in: .playback),
             Entry(InterruptionCopy.title, in: .playback),
+            Entry(FloatingLyricsCopy.title, in: .playback, aliases: [String(localized: "Picture in Picture"), FloatingLyricsCopy.opensWhenLeaving]),
             Entry(String(localized: "Library Radio"), in: .playback),
             Entry(String(localized: "Crate Dig"), in: .playback),
             Entry(String(localized: "Year in Music"), symbolName: "sparkles", tint: .systemIndigo, row: .yearInMusic),
@@ -537,7 +539,7 @@ final class SettingsViewController: UITableViewController {
 
     func isSelectable(_ row: Row) -> Bool {
         switch row {
-        case .appearance, .trialReminders, .gaplessPlayback, .autoplaySimilar, .soundCheck, .interruptionResume, .cleanLibrary,
+        case .appearance, .trialReminders, .gaplessPlayback, .autoplaySimilar, .soundCheck, .interruptionResume, .floatsWhenLeaving, .cleanLibrary,
              .libraryStats, .storage, .appleMusicArtwork, .libraryDebutSummary, .midgarEntry,
              .downloadQuality, .cacheLimit, .cacheUsage, .version, .signalPath, .libraryOverview, .scrobbled:
             return false
@@ -589,7 +591,7 @@ final class SettingsViewController: UITableViewController {
         case .removeLocalMusic:
             impactLight.impactOccurred()
             RemoveLocalMusicViewController.present(from: presenter)
-        case .appearance, .trialReminders, .gaplessPlayback, .autoplaySimilar, .soundCheck, .interruptionResume, .cleanLibrary,
+        case .appearance, .trialReminders, .gaplessPlayback, .autoplaySimilar, .soundCheck, .interruptionResume, .floatsWhenLeaving, .cleanLibrary,
              .libraryStats, .storage, .appleMusicArtwork, .libraryDebutSummary, .midgarEntry,
              .downloadQuality, .cacheLimit, .cacheUsage, .version, .signalPath, .libraryOverview, .scrobbled:
             break

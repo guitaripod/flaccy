@@ -178,7 +178,7 @@ final class TVPlayerViewController: UIViewController {
         ]
         let state: [Notification.Name] = [
             AudioPlayer.playbackStateDidChange, AudioPlayer.shuffleRepeatDidChange, AudioPlayer.sleepTimerDidUpdate, LovedTracksService.didChange,
-            TVFloatingLyrics.didChange,
+            FloatingLyrics.didChange,
         ]
         for (names, isTrack) in [(track, true), (state, false)] {
             for name in names {

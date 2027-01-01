@@ -595,6 +595,7 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
     side_panel.follow("queue", queue_panel.set_active);
     side_panel.follow("notes", notes_panel.set_active);
     install_view_actions(app, &ui, &side_panel);
+    ui::floating_lyrics::install(app, &ui);
     {
         let core = Rc::clone(core);
         core.hub
@@ -1866,6 +1867,7 @@ fn present_shortcuts(window: &adw::ApplicationWindow) {
                 ("Ctrl+Shift+F", "Open or close Now Playing"),
                 ("Ctrl+K", "Show or hide the queue"),
                 ("Ctrl+Shift+L", "Show or hide the lyrics"),
+                ("Ctrl+Alt+L", "Float the lyrics over other apps"),
                 ("Ctrl+Shift+N", "Show or hide Behind the Song"),
             ],
         ),
@@ -2302,6 +2304,12 @@ fn schedule_demo_detail(ui: &Rc<Ui>) {
                 .ok()
                 .and_then(|line| line.parse().ok());
             ui::lyric_share_dialog::present_for_current(&ui, line);
+        });
+    }
+    if std::env::var_os("FLACCY_DEMO_FLOATING_LYRICS").is_some() {
+        let window = ui.window.clone();
+        glib::timeout_add_local_once(std::time::Duration::from_millis(2500), move || {
+            gtk::prelude::WidgetExt::activate_action(&window, ui::floating_lyrics::ACTION, None).ok();
         });
     }
     if let Ok(spec) = std::env::var("FLACCY_DEMO_MEANING") {

@@ -105,6 +105,13 @@ pub struct Config {
     /// Fetch lyrics for every song in the library in the background, not only
     /// the queue and what is played. On unless the person turned it off.
     pub lyrics_whole_library: bool,
+    /// The floating lyrics: whether they open by themselves when Flaccy is
+    /// left, leave clicks to what is behind them, how solid their ground is
+    /// (0 to 1) and where they were left (`window::Place`).
+    pub floating_lyrics_when_away: bool,
+    pub floating_lyrics_click_through: bool,
+    pub floating_lyrics_ground: f64,
+    pub floating_lyrics_place: String,
     /// Sound Check: every song played at the same loudness. Off until the person turns it on.
     pub sound_check: bool,
     /// The OpenAI-compatible model server that explains lyrics; empty means
@@ -308,6 +315,10 @@ impl Default for Config {
             music_video_llm_model: String::new(),
             music_video_align: true,
             lyrics_whole_library: true,
+            floating_lyrics_when_away: false,
+            floating_lyrics_click_through: false,
+            floating_lyrics_ground: 0.9,
+            floating_lyrics_place: String::new(),
             sound_check: false,
             meaning_server: String::new(),
             meaning_model: String::new(),

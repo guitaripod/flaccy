@@ -17,7 +17,7 @@ final class TVPlayerControls: UIView {
         if let track = AudioPlayer.shared.currentTrack { TVTrackMenu.love(track) }
     }
     private lazy var lyrics = TVButton(nil, symbol: "quote.bubble", style: .round(68)) { [weak self] in self?.onPanel?(.lyrics) }
-    private lazy var float = TVButton(nil, symbol: "pip.enter", style: .round(68)) { TVFloatingLyrics.shared.toggle() }
+    private lazy var float = TVButton(nil, symbol: "pip.enter", style: .round(68)) { FloatingLyrics.shared.toggle() }
     private lazy var queue = TVButton(nil, symbol: "list.bullet", style: .round(68)) { [weak self] in self?.onPanel?(.queue) }
     private lazy var sleep = TVButton(nil, symbol: "moon.zzz", style: .round(68))
     private lazy var devices = TVButton(nil, symbol: PlayOnCopy.buttonSymbol, style: .round(68)) { [weak self] in self?.onPanel?(.devices) }
@@ -66,7 +66,7 @@ final class TVPlayerControls: UIView {
         ])
         putName(under: nil)
         for button in [volume, sleep, more] { button.showsMenuAsPrimaryAction = true }
-        float.isHidden = !TVFloatingLyrics.isSupported
+        float.isHidden = !FloatingLyrics.isSupported
         refresh()
     }
 
@@ -120,7 +120,7 @@ final class TVPlayerControls: UIView {
         shuffle.isOn = player.shuffleEnabled
         again.isOn = player.repeatMode != .off
         again.set(nil, symbol: player.repeatMode == .one ? "repeat.1" : "repeat")
-        float.isOn = TVFloatingLyrics.shared.isOn
+        float.isOn = FloatingLyrics.shared.isOn
         float.set(nil, symbol: float.isOn ? "pip.exit" : "pip.enter")
         let isLoved = track.map { LovedTracksService.shared.isLoved(track: $0) } ?? false
         love.isOn = isLoved

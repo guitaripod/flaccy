@@ -119,7 +119,7 @@ fn sections(ui: &Rc<Ui>, dialog: &PrefsDialog) -> Vec<Section> {
             "Lyrics",
             "flaccy-lyrics-symbolic",
             "sound-tint-purple",
-            vec![lyrics_group(ui)],
+            lyrics_groups(ui),
         ),
     ];
     if musicvideo::available() {
@@ -980,6 +980,14 @@ fn music_video_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
     group.add(&turned_off);
 
     group
+}
+
+fn lyrics_groups(ui: &Rc<Ui>) -> Vec<adw::PreferencesGroup> {
+    let mut groups = vec![lyrics_group(ui)];
+    if crate::ui::floating_lyrics::is_available() {
+        groups.push(crate::ui::floating_lyrics::preferences(ui));
+    }
+    groups
 }
 
 /// Lyrics and music videos fetched before they are asked for: what is allowed,

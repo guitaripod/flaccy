@@ -25,6 +25,13 @@ nonisolated struct Lyrics: Sendable {
     }
 }
 
+/// A correction a person has just made to one song's words.
+nonisolated struct LyricsOffsetChange: Sendable {
+    let track: String
+    let artist: String
+    let offsetMs: Int
+}
+
 /// Separates "lrclib has nothing for this track" from "we couldn't ask it",
 /// and says why we couldn't. A miss is remembered (and expires); a failure is
 /// not, so a flaky network leaves a Retry rather than a permanently blank
@@ -125,6 +132,8 @@ nonisolated enum LyricsResolution {
 nonisolated final class LyricsService: Sendable {
 
     static let shared = LyricsService()
+    /// Posted with a `LyricsOffsetChange` once a correction is stored.
+    static let offsetDidChange = Notification.Name("flaccy.lyricsOffsetDidChange")
 
     private let client = LyricsClient()
 
@@ -159,6 +168,7 @@ nonisolated final class LyricsService: Sendable {
     func saveOffset(track: String, artist: String, offsetMs: Int) {
         do {
             try DatabaseManager.shared.saveLyricsOffset(trackTitle: track, artist: artist, offsetMs: offsetMs)
+            NotificationCenter.default.post(name: Self.offsetDidChange, object: LyricsOffsetChange(track: track, artist: artist, offsetMs: offsetMs))
         } catch {
             MidgarLog.error("Saving lyrics offset failed: \(error.localizedDescription)", category: .content)
         }

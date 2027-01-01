@@ -98,6 +98,18 @@ extension SettingsViewController {
         }
     }
 
+    func makeFloatsWhenLeavingSwitch() -> UISwitch {
+        let toggle = UISwitch()
+        toggle.isOn = FloatingLyricsSetting.opensWhenLeaving
+        toggle.accessibilityLabel = FloatingLyricsCopy.opensWhenLeaving
+        toggle.addAction(UIAction { [weak self] action in
+            guard let toggle = action.sender as? UISwitch else { return }
+            self?.selectionFeedback.selectionChanged()
+            FloatingLyricsSetting.opensWhenLeaving = toggle.isOn
+        }, for: .valueChanged)
+        return toggle
+    }
+
     func makeAutoplaySwitch() -> UISwitch {
         let toggle = UISwitch()
         toggle.isOn = AudioPlayer.shared.autoplaySimilarWhenQueueEnds

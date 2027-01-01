@@ -130,6 +130,9 @@ final class MenuBarExtraController: NSObject, NSMenuDelegate {
                 withTitle: loved ? String(localized: "Unlove") : String(localized: "Love"), action: #selector(toggleLove), keyEquivalent: ""
             )
             love.target = self
+            let floating = menu.addItem(withTitle: FloatingLyricsCopy.title, action: #selector(toggleFloatingLyrics), keyEquivalent: "")
+            floating.target = self
+            floating.state = MacFloatingLyrics.shared.isOn ? .on : .off
         }
 
         menu.addItem(.separator())
@@ -174,6 +177,10 @@ final class MenuBarExtraController: NSObject, NSMenuDelegate {
     @objc private func toggleLove() {
         guard let track = AudioPlayer.shared.currentTrack else { return }
         Task { _ = await LovedTracksService.shared.toggleLove(track: track) }
+    }
+
+    @objc private func toggleFloatingLyrics() {
+        MacFloatingLyrics.shared.toggle()
     }
 
     @objc private func openApp() {

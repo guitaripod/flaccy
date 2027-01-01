@@ -117,6 +117,7 @@ enum DebugDrive {
         case player(String)
         case playlistDetail(String)
         case nowPlayingLyrics
+        case floatingLyrics
         case lyricShare
         case lyricMeaning(line: Int?)
         case makePlaylist(request: String?)
@@ -153,6 +154,7 @@ enum DebugDrive {
         if CommandLine.arguments.contains(makePlaylistFlag) { return .makePlaylist(request: makePlaylistRequest) }
         if let state = value(after: "--shot-player") { return .player(state) }
         if CommandLine.arguments.contains("--shot-nowplaying-lyrics") { return .nowPlayingLyrics }
+        if CommandLine.arguments.contains("--shot-floating-lyrics") { return .floatingLyrics }
         if CommandLine.arguments.contains("--shot-nowplaying") { return .nowPlaying }
         if CommandLine.arguments.contains("--shot-behind-the-song") { return .behindTheSong(scene: value(after: "--shot-behind-the-song")) }
         if CommandLine.arguments.contains("--shot-queue-deep") { return .queuePanel(deep: true) }
@@ -355,6 +357,9 @@ enum DebugDrive {
             NotificationCenter.default.post(name: .flaccyToggleQueue, object: nil)
             try? await Task.sleep(for: .seconds(2))
             name = "flaccy-shot-nowplaying-lyrics"
+        case .floatingLyrics:
+            await driveFloatingLyrics()
+            return
         case .lyricShare:
             await driveLyricShare(window: window)
             return
@@ -399,6 +404,9 @@ enum DebugDrive {
             }
             if let text = value(after: "--settings-search") {
                 (settingsWindow?.contentViewController as? SettingsTabViewController)?.debugSearch(text)
+            }
+            if let distance = value(after: "--settings-scroll").flatMap(Double.init) {
+                scrollSettings(settingsWindow, by: distance)
             }
             try? await Task.sleep(for: .seconds(3))
             capture(window: settingsWindow, name: "flaccy-shot-settings-\(paneIndex)")

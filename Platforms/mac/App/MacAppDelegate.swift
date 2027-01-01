@@ -128,6 +128,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         musicOpenedBeforeLaunch = []
         RemoteLaunch.start()
         MacServerSync.shared.start()
+        MacFloatingLyrics.shared.start()
         #if !LEGACY_MAC_HANDOFF
         ShortcutParameterRefresh.shared.start()
         #endif
@@ -790,6 +791,10 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         NotificationCenter.default.post(name: .flaccyToggleLyrics, object: nil)
     }
 
+    @objc func toggleFloatingLyrics(_ sender: Any?) {
+        MacFloatingLyrics.shared.toggle()
+    }
+
     @objc func toggleBehindTheSong(_ sender: Any?) {
         NotificationCenter.default.post(name: .flaccyToggleBehindTheSong, object: nil)
     }
@@ -851,6 +856,9 @@ extension MacAppDelegate: NSMenuItemValidation {
             return AudioPlayer.shared.currentTrack != nil
         case #selector(togglePlayPause(_:)), #selector(nextTrack(_:)), #selector(previousTrack(_:)):
             return PreviewPlayer.shared.current != nil || !AudioPlayer.shared.queue.isEmpty
+        case #selector(toggleFloatingLyrics(_:)):
+            menuItem.state = MacFloatingLyrics.shared.isOn ? .on : .off
+            return MacFloatingLyrics.shared.isOn || AudioPlayer.shared.currentTrack != nil
         case #selector(toggleShuffle(_:)), #selector(cycleRepeatMode(_:)):
             return !AudioPlayer.shared.queue.isEmpty
         default:

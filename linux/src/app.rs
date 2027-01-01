@@ -1822,6 +1822,7 @@ impl AppCore {
     /// bar's hover line follows it.
     pub fn set_lyric_offset_ms(&self, offset_ms: i64) {
         self.lyrics.borrow_mut().offset_ms = offset_ms;
+        self.hub.emit(&AppEvent::LyricOffsetChanged(offset_ms));
     }
 
     /// Mirrors the transport modes the player owns back into the config file so

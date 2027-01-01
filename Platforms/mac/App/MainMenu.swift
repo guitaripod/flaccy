@@ -122,6 +122,8 @@ enum MainMenu {
         menu.addItem(withTitle: String(localized: "Toggle Queue"), action: #selector(MacAppDelegate.toggleQueue(_:)), keyEquivalent: "k")
         let lyrics = menu.addItem(withTitle: String(localized: "Toggle Lyrics"), action: #selector(MacAppDelegate.toggleLyrics(_:)), keyEquivalent: "L")
         lyrics.keyEquivalentModifierMask = [.command, .shift]
+        let floating = menu.addItem(withTitle: FloatingLyricsCopy.title, action: #selector(MacAppDelegate.toggleFloatingLyrics(_:)), keyEquivalent: "l")
+        floating.keyEquivalentModifierMask = [.command, .option]
         let notes = menu.addItem(withTitle: BehindTheSongCopy.sectionTitle, action: #selector(MacAppDelegate.toggleBehindTheSong(_:)), keyEquivalent: "N")
         notes.keyEquivalentModifierMask = [.command, .shift]
         let nowPlaying = menu.addItem(withTitle: String(localized: "Now Playing"), action: #selector(MacAppDelegate.toggleNowPlaying(_:)), keyEquivalent: "F")

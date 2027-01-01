@@ -84,6 +84,7 @@ extension SettingsViewController {
         case listeningGuide
         case playback
         case interruptions
+        case floatingLyrics
         case stations
         case playerButtons
         case lastFM
@@ -104,7 +105,7 @@ extension SettingsViewController {
             case .appearance: .appearance
             case .trial, .recap: .notifications
             case .signalPath, .thisOutput, .soundControls, .listeningGuide: .sound
-            case .playback, .interruptions, .stations, .playerButtons: .playback
+            case .playback, .interruptions, .floatingLyrics, .stations, .playerButtons: .playback
             case .lastFM: .lastFM
             case .servers, .serverCache: .servers
             case .libraryHeadline, .libraryAdd, .libraryOrganize, .libraryDetails, .libraryOverview, .libraryRemove: .library
@@ -116,6 +117,7 @@ extension SettingsViewController {
             switch self {
             case .trial: String(localized: "Trial")
             case .recap: String(localized: "Year in Music")
+            case .floatingLyrics: FloatingLyricsCopy.title
             case .stations: String(localized: "Stations")
             case .thisOutput: String(localized: "About This Output")
             case .serverCache: String(localized: "Server Cache")
@@ -136,6 +138,7 @@ extension SettingsViewController {
             case .aboutLegal: String(localized: "Built with GRDB (SQLite), lyrics from lrclib.net, universal links by flaccy.link, and scrobbling via the Last.fm API.")
             case .playback: String(localized: "Gapless is exact on lossless files. MP3 and AAC files can keep tiny encoder gaps.")
             case .interruptions: InterruptionCopy.footer
+            case .floatingLyrics: FloatingLyricsCopy.phoneFooter
             case .servers: String(localized: "Stream from Flaccy Server, Navidrome or another Subsonic server.")
             case .serverCache: RemoteCopy.cacheFooter + " " + RemoteCopy.downloadQualityFooter
             case .libraryOrganize: LibraryOrganizeCopy.cleanLibraryFooter
@@ -175,6 +178,7 @@ extension SettingsViewController {
         case gaplessPlayback
         case autoplaySimilar
         case interruptionResume(InterruptionResume)
+        case floatsWhenLeaving
         case libraryRadio
         case crateDig
         case watchSync(syncedCount: Int, profile: WatchAudioProfile)

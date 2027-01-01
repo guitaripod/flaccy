@@ -24,6 +24,7 @@ pub mod equalizer;
 pub mod filter_chips;
 pub mod frame_look;
 pub mod flaccy_server;
+pub mod floating_lyrics;
 pub mod flaccy_server_detail;
 pub mod flaccy_server_dialog;
 pub mod flaccy_server_join;

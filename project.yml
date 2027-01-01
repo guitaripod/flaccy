@@ -323,6 +323,10 @@ targets:
           - Library/SuggestedPlaylistService.swift
           - Library/TrackVersion.swift
           - ListeningGuide/ListeningGuideContent.swift
+          - FloatingLyrics/FloatingLyrics.swift
+          - FloatingLyrics/FloatingLyricsCompositor.swift
+          - FloatingLyrics/FloatingLyricsFilm.swift
+          - FloatingLyrics/FloatingLyricsPainter.swift
           - Lyrics/LyricWipe.swift
           - Lyrics/LyricsEdgeFade.swift
           - Lyrics/LyricsLoad.swift
@@ -444,6 +448,8 @@ targets:
           - Wantlist/WantlistDemo.swift
           - Wantlist/WantlistService.swift
           - Wantlist/WantlistViewModel.swift
+      - path: Resources/FloatingGround.mp4
+        buildPhase: resources
       - path: Resources/Localizable.xcstrings
       - path: linux/data/musicbrainz-genres.txt
         buildPhase: resources
@@ -764,6 +770,10 @@ targets:
           - Library/PlaylistListCells.swift
           - ListeningGuide/ListeningGuideViewController.swift
           - LyricShare/LyricShareViewController.swift
+          - FloatingLyrics/FloatingLyrics.swift
+          - FloatingLyrics/FloatingLyricsCompositor.swift
+          - FloatingLyrics/FloatingLyricsDoor.swift
+          - FloatingLyrics/FloatingLyricsExercise.swift
           - Lyrics/LyricCells.swift
           - Lyrics/LyricWipeView.swift
           - Lyrics/LyricsViewController+Delegates.swift

@@ -4,16 +4,26 @@ import FlaccyEngine
 import MidgarCore
 import UIKit
 
+/// What the floating lyrics need from the app around them.
+@MainActor
+protocol FloatingLyricsHost: AnyObject {
+    /// The window whose layer floats.
+    var floatingWindow: UIWindow? { get }
+    func openLyricsPage()
+    func pressPlayPause()
+    func sayFloatingFailed(_ message: String)
+}
+
 /// The lyrics in picture in picture, so a person can go on singing while they look around in other apps.
 ///
 /// An Apple TV floats the layer of a video player and nothing else: one fed with pictures by the app never becomes possible there
-/// (tvOS 18.6 on a real one). So the words are a silent video as long as the song, whose pictures `TVFloatingCompositor` draws,
+/// (tvOS 18.6 on a real one). So the words are a silent video as long as the song, whose pictures `FloatingLyricsCompositor` draws,
 /// kept at the song's own place while the music goes on in the app's player.
 @MainActor
-final class TVFloatingLyrics: NSObject {
+final class FloatingLyrics: NSObject {
 
-    static let shared = TVFloatingLyrics()
-    static let didChange = Notification.Name("flaccy.tv.floatingLyricsDidChange")
+    static let shared = FloatingLyrics()
+    static let didChange = Notification.Name("flaccy.floatingLyricsDidChange")
 
     private final class Stage: UIView {
         override static var layerClass: AnyClass { AVPlayerLayer.self }
@@ -43,6 +53,10 @@ final class TVFloatingLyrics: NSObject {
     private static let settles: Duration = .seconds(1)
     private static let silence: Duration = .milliseconds(400)
     private static let framesPerSecond: CMTimeScale = 60
+    /// A window that only might open is drawn once a second.
+    private static let waitingFramesPerSecond: CMTimeScale = 1
+
+    var host: (any FloatingLyricsHost)?
 
     private let stage = Stage()
     private let video = AVPlayer()
@@ -52,11 +66,7 @@ final class TVFloatingLyrics: NSObject {
     private var starting: Task<Void, Never>?
     private var pausing: Task<Void, Never>?
     private var making: Task<Void, Never>?
-    private var load: LyricsLoad?
-    private var songKey: String?
-    private var film: TVFloatingFilm?
-    private var films = 0
-    private var songs = 0
+    private let reader = FloatingLyricsReader()
     private var length: TimeInterval = 0
     /// What this last told the video to do, so a press in the window is told from it.
     private var plays = false
@@ -68,12 +78,28 @@ final class TVFloatingLyrics: NSObject {
     private var heardAt = ContinuousClock.now
     private var partedAt: ContinuousClock.Instant?
 
+    private var opensWhenLeaving = false
+    private var isStopping = false
+    /// Whether the window came because Flaccy was left, which takes it away again when Flaccy is back.
+    private var cameByItself = false
+
     /// Whether the window is up or on its way.
     private(set) var isOn = false {
-        didSet { if isOn != oldValue { NotificationCenter.default.post(name: Self.didChange, object: nil) } }
+        didSet {
+            guard isOn != oldValue else { return }
+            dress(video.currentItem)
+            NotificationCenter.default.post(name: Self.didChange, object: nil)
+        }
     }
 
-    static var isSupported: Bool { AVPictureInPictureController.isPictureInPictureSupported() }
+    /// An iPhone simulator floats nothing, and says yes all the same so that the layout walks see the button and the setting.
+    static var isSupported: Bool {
+        #if targetEnvironment(simulator) && !os(tvOS)
+        true
+        #else
+        AVPictureInPictureController.isPictureInPictureSupported()
+        #endif
+    }
 
     func toggle() {
         isOn ? stop() : start()
@@ -82,11 +108,13 @@ final class TVFloatingLyrics: NSObject {
     func stop() {
         starting?.cancel()
         guard let controller, controller.isPictureInPictureActive else { return end() }
+        isStopping = true
         controller.stopPictureInPicture()
     }
 
     func start() {
-        guard !isOn, let window = TVRouter.shared.window, AudioPlayer.shared.currentTrack != nil else { return }
+        guard !isOn, let window = host?.floatingWindow, AudioPlayer.shared.currentTrack != nil else { return }
+        cameByItself = false
         isOn = true
         begin(in: window)
         let controller = makeController()
@@ -110,7 +138,7 @@ final class TVFloatingLyrics: NSObject {
     #if DEBUG
     /// Shows the picture over the app at the size the system floats it at, for a simulator, which has no picture in picture.
     func pose() {
-        guard let window = TVRouter.shared.window else { return }
+        guard let window = host?.floatingWindow else { return }
         begin(in: window)
         window.bringSubviewToFront(stage)
         stage.frame.origin = CGPoint(x: 80, y: 60)
@@ -125,9 +153,17 @@ final class TVFloatingLyrics: NSObject {
         }
     }
 
+    /// Whether the system shows the window now.
+    var isInSight: Bool { controller?.isPictureInPictureActive == true }
+
     /// How far the words are from the music, in seconds.
     var drift: TimeInterval { video.currentTime().seconds - AudioPlayer.shared.currentTime }
     #endif
+
+    private override init() {
+        super.init()
+        reader.onFilm = { [weak self] in self?.dress(self?.video.currentItem) }
+    }
 
     private func begin(in window: UIWindow) {
         video.allowsExternalPlayback = false
@@ -146,7 +182,7 @@ final class TVFloatingLyrics: NSObject {
         guard stage.window !== window else { return window.sendSubviewToBack(stage) }
         stage.isUserInteractionEnabled = false
         stage.accessibilityElementsHidden = true
-        let width = window.bounds.width / 4
+        let width = max(window.bounds.width / 4, 160)
         stage.frame = CGRect(x: window.bounds.midX - width / 2, y: window.bounds.midY - width * 9 / 32, width: width, height: width * 9 / 16)
         window.insertSubview(stage, at: 0)
     }
@@ -161,22 +197,65 @@ final class TVFloatingLyrics: NSObject {
 
     private func fail() {
         end()
-        TVRouter.shared.toast(String(localized: "Picture in Picture didn’t start. Try again in a moment."), style: .error)
+        host?.sayFloatingFailed(String(localized: "Picture in Picture didn’t start. Try again in a moment."))
     }
 
     private func end() {
         for task in [starting, following, pausing, making] { task?.cancel() }
         observers.forEach(NotificationCenter.default.removeObserver)
         observers = []
-        load = nil
-        songs += 1
-        songKey = nil
-        film = nil
+        reader.forget()
         length = 0
         plays = false
         video.pause()
         video.replaceCurrentItem(with: nil)
         isOn = false
+        isStopping = false
+        cameByItself = false
+        waitForLeaving()
+    }
+
+    /// Has the words ready behind the app for a person who wants them to float when they leave it, which the system only does
+    /// with a video that plays by then, and takes a window that came that way down again when they are back.
+    func setOpensWhenLeaving(_ opens: Bool) {
+        opensWhenLeaving = opens
+        guard !isOn else { return allowLeaving() }
+        opens ? waitForLeaving() : end()
+    }
+
+    /// Flaccy is in front again.
+    func appCameBack() {
+        if isOn, cameByItself { stop() } else { waitForLeaving() }
+    }
+
+    /// Flaccy is out of sight. Words that did not come along by now will not, so nothing is kept ready for them.
+    func appWasLeft() {
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            guard !isOn, UIApplication.shared.applicationState == .background else { return }
+            end()
+        }
+    }
+
+    /// Gets ready for a person who leaves, when they want that and something is there to sing.
+    func waitForLeaving() {
+        #if !os(tvOS)
+        guard opensWhenLeaving, Self.isSupported, !isOn, following == nil || following?.isCancelled == true, let window = host?.floatingWindow,
+              AudioPlayer.shared.currentTrack != nil, UIApplication.shared.applicationState != .background
+        else { return }
+        begin(in: window)
+        _ = makeController()
+        #endif
+    }
+
+    /// Lets the system float the words by itself over a song that has any.
+    private func allowLeaving() {
+        #if !os(tvOS)
+        let allows = opensWhenLeaving && reader.words == .timed
+        if controller?.canStartPictureInPictureAutomaticallyFromInline != allows {
+            controller?.canStartPictureInPictureAutomaticallyFromInline = allows
+        }
+        #endif
     }
 
     private func observe() {
@@ -185,6 +264,10 @@ final class TVFloatingLyrics: NSObject {
         observers.append(center.addObserver(forName: AVPlayer.rateDidChangeNotification, object: video, queue: .main) { [weak self, key = AVPlayer.rateDidChangeReasonKey] note in
             let wasPressed = note.userInfo?[key] as? AVPlayer.RateDidChangeReason == .setRateCalled
             MainActor.assumeIsolated { if wasPressed { self?.windowPressed() } }
+        })
+        observers.append(center.addObserver(forName: LyricsService.offsetDidChange, object: nil, queue: .main) { [weak self] note in
+            let change = note.object as? LyricsOffsetChange
+            MainActor.assumeIsolated { change.map { self?.take($0) } }
         })
     }
 
@@ -204,18 +287,14 @@ final class TVFloatingLyrics: NSObject {
     private func look() {
         let player = AudioPlayer.shared
         guard let track = player.currentTrack else { return video.pause() }
-        let key = "\(track.fileURL)|\(track.title)|\(track.artist)"
-        if key != songKey {
-            songKey = key
-            length = 0
-            read(track)
-        }
+        if reader.read(track) { length = 0 }
         let wanted = player.duration > 0 && player.duration.isFinite ? player.duration : max(track.duration, 1)
         if abs(wanted - length) > 0.5 {
             length = wanted
             makeVideo()
         }
         keepPace()
+        allowLeaving()
     }
 
     private func keepPace() {
@@ -289,82 +368,25 @@ final class TVFloatingLyrics: NSObject {
 
     /// Gives a video the film it shows. One that is already seen is drawn anew, standing still or not.
     private func dress(_ item: AVPlayerItem?) {
-        guard let item, let film else { return }
+        guard let item, let film = reader.film else { return }
         let composition = AVMutableVideoComposition()
-        composition.customVideoCompositorClass = TVFloatingCompositor.self
-        composition.renderSize = TVFloatingLayout.size
-        composition.frameDuration = CMTime(value: 1, timescale: Self.framesPerSecond)
+        composition.customVideoCompositorClass = FloatingLyricsCompositor.self
+        composition.renderSize = CGSize(width: FloatingLyricsLayout.width, height: FloatingLyricsLayout.videoHeight)
+        composition.frameDuration = CMTime(value: 1, timescale: isOn ? Self.framesPerSecond : Self.waitingFramesPerSecond)
         composition.colorPrimaries = AVVideoColorPrimaries_ITU_R_709_2
         composition.colorTransferFunction = AVVideoTransferFunction_ITU_R_709_2
         composition.colorYCbCrMatrix = AVVideoYCbCrMatrix_ITU_R_709_2
-        composition.instructions = [TVFloatingCompositor.Instruction(film: film, timeRange: CMTimeRange(start: .zero, duration: videoLength))]
+        composition.instructions = [FloatingLyricsCompositor.Instruction(film: film, timeRange: CMTimeRange(start: .zero, duration: videoLength))]
         item.videoComposition = composition
     }
 
-    private func change(_ edit: (inout TVFloatingFilm) -> Void) {
-        guard let film else { return }
-        films += 1
-        var next = TVFloatingFilm(
-            id: films, title: film.title, artist: film.artist, note: film.note, cover: film.cover, lights: film.lights, document: film.document,
-            offset: film.offset
-        )
-        edit(&next)
-        self.film = next
-        dress(video.currentItem)
-    }
-
-    private func read(_ track: Track) {
-        songs += 1
-        films += 1
-        let mine = songs
-        film = TVFloatingFilm(
-            id: films, title: track.title, artist: track.artist, note: LyricsStatusCopy.searching.title,
-            lights: film?.lights ?? Self.lights(of: TVColor.brand)
-        )
-        let updates = LyricsService.shared.lyricsUpdates(
-            track: track.title, artist: track.artist, album: track.albumTitle, fileURL: track.fileURL, duration: track.duration
-        )
-        load = LyricsLoad(Task { [weak self] in
-            for await outcome in updates {
-                guard let self, mine == self.songs else { return }
-                self.change { Self.take(outcome, of: track, into: &$0) }
-            }
-        })
-        AlbumArtworkCache.shared.loadThumbnail(forAlbum: track.albumTitle, artist: track.credit) { [weak self] image in
-            guard let image else { return }
-            let seed = "\(track.albumTitle)\u{0}\(track.credit)"
-            ArtworkPaletteExtractor.palette(for: image, cacheKey: seed, fallbackSeed: seed) { palette in
-                guard let self, mine == self.songs else { return }
-                self.change {
-                    $0.cover = image
-                    $0.lights = Self.lights(of: palette)
-                }
-            }
-        }
-    }
-
-    private static func lights(of palette: ArtworkPalette) -> [UIColor] {
-        let colors = palette.colors
-        return [colors.first, colors.count > 2 ? colors[2] : colors.last].compactMap { $0?.toned() }
-    }
-
-    private static func take(_ outcome: LyricsOutcome, of track: Track, into film: inout TVFloatingFilm) {
-        film.document = nil
-        switch outcome {
-        case .found(let found) where found.document.instrumental: film.note = LyricsStatusCopy.instrumental.title
-        case .found(let found) where found.document.isEmpty: film.note = LyricsStatusCopy.missing(song: track.title).title
-        case .found(let found) where found.document.lines.isEmpty: film.note = String(localized: "These lyrics aren't timed")
-        case .found(let found):
-            film.note = nil
-            film.document = found.document
-            film.offset = found.offsetSeconds
-        case .missing: film.note = LyricsStatusCopy.missing(song: track.title).title
-        case .failed(let failure): film.note = LyricsStatusCopy.failed(failure).title
-        }
+    private func take(_ change: LyricsOffsetChange) {
+        guard let film = reader.film, film.title == change.track, film.artist == change.artist else { return }
+        reader.setOffset(Double(change.offsetMs) / 1000)
     }
 }
 
-extension TVFloatingLyrics {
+extension FloatingLyrics {
 
     /// The window's own play and pause work the video, and the music follows.
     private func windowPressed() {
@@ -374,7 +396,7 @@ extension TVFloatingLyrics {
         pausing?.cancel()
         pausing = nil
         guard !playing else {
-            if !AudioPlayer.shared.isPlaying { TVPlayPause.press() }
+            if !AudioPlayer.shared.isPlaying { host?.pressPlayPause() }
             return
         }
         if let partedAt, .now - partedAt < Self.partingTime { return }
@@ -382,7 +404,7 @@ extension TVFloatingLyrics {
             try? await Task.sleep(for: .milliseconds(250))
             guard !Task.isCancelled else { return }
             pausing = nil
-            if AudioPlayer.shared.isPlaying { TVPlayPause.press() }
+            if AudioPlayer.shared.isPlaying { host?.pressPlayPause() }
         }
     }
 
@@ -406,7 +428,13 @@ extension TVFloatingLyrics {
     }
 }
 
-extension TVFloatingLyrics: @MainActor AVPictureInPictureControllerDelegate {
+extension FloatingLyrics: @MainActor AVPictureInPictureControllerDelegate {
+
+    func pictureInPictureControllerWillStartPictureInPicture(_ controller: AVPictureInPictureController) {
+        guard !isOn else { return }
+        cameByItself = true
+        isOn = true
+    }
 
     func pictureInPictureControllerDidStartPictureInPicture(_ controller: AVPictureInPictureController) {
         MidgarLog.info("Floating lyrics opened", category: .playback)
@@ -430,7 +458,7 @@ extension TVFloatingLyrics: @MainActor AVPictureInPictureControllerDelegate {
     func pictureInPictureController(
         _ controller: AVPictureInPictureController, restoreUserInterfaceForPictureInPictureStopWithCompletionHandler completionHandler: @escaping (Bool) -> Void
     ) {
-        TVRouter.shared.openLyrics()
+        if !isStopping, !cameByItself { host?.openLyricsPage() }
         completionHandler(true)
     }
 }

@@ -19,6 +19,7 @@ final class TVSceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.onPlayPause = { TVPlayPause.press() }
         TVRouter.shared.root = root
         TVRouter.shared.window = window
+        FloatingLyrics.shared.host = TVRouter.shared
         window.makeKeyAndVisible()
         self.window = window
         LibraryGate.shared.whenOpen { [weak self] in self?.startWithLibrary() }

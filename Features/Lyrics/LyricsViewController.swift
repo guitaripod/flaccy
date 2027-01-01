@@ -64,6 +64,7 @@ final class LyricsViewController: UIViewController {
     lazy var timingButton: UIButton = makeTimingButton()
     lazy var shareButton: UIButton = makeShareButton()
     lazy var meaningButton: UIButton = makeMeaningButton()
+    lazy var floatButton: UIButton = makeFloatButton()
     lazy var timingNoteChip: UIButton = makeTimingNoteChip()
     lazy var timingControls: UIStackView = makeTimingControls()
     var timingNoteKind: LyricsTimingNoteKind?
@@ -86,6 +87,7 @@ final class LyricsViewController: UIViewController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(modelRegionDidChange), name: FlaccyModelRegion.didChangeNotification, object: nil
         )
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshFloatButton), name: FloatingLyrics.didChange, object: nil)
         overrideUserInterfaceStyle = .dark
         view.backgroundColor = .clear
         setupContent()
@@ -205,6 +207,7 @@ final class LyricsViewController: UIViewController {
         timingButton.isHidden = true
         shareButton.isHidden = true
         meaningButton.isHidden = true
+        floatButton.isHidden = true
         hideTimingNote()
         document = LyricsDocument()
         lyrics = nil
@@ -317,7 +320,10 @@ final class LyricsViewController: UIViewController {
     /// is followed, when lrclib comes back, by the lyrics themselves, which
     /// replace the message and the button.
     func show(_ outcome: LyricsOutcome) {
-        defer { onWordsChange?() }
+        defer {
+            refreshFloatButton()
+            onWordsChange?()
+        }
         let found: Lyrics
         switch outcome {
         case .found(let result):

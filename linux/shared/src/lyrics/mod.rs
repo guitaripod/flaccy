@@ -7,6 +7,7 @@
 
 mod clock;
 mod document;
+mod floating;
 mod korean_words;
 mod lrc;
 mod lyricsfile;
@@ -19,6 +20,9 @@ mod timing_note;
 pub use clock::{LineProgress, INTERLUDE_BEATS, OVERLAP_LOOKBACK};
 pub use document::{
     Document, Line, LineKind, RawLine, RawWord, Word, MAX_INFERRED_HOLD, MIN_INTERLUDE,
+};
+pub use floating::{
+    FloatingLayout, FloatingMoment, FloatingPresence, FloatingScene, FloatingTimeline, FloatingWords,
 };
 pub use korean_words::korean_words;
 pub use lrc::{parse_lrc, parse_raw_lines, parse_timestamp};

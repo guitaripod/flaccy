@@ -84,6 +84,7 @@ ICONS = {
     "align-center": "text-align-center-bold",
     "align-left": "text-align-left-bold",
     "meaning": "book-open-text-bold",
+    "float": "picture-in-picture-bold",
     "timing": "timer-bold",
     "sleep-timer": "moon-bold",
     "equalizer": "faders-bold",

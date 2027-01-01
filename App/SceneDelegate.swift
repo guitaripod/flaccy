@@ -10,6 +10,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
     private lazy var playerContainer = PlayerContainerViewController()
+    private var floatingLyrics: FloatingLyricsDoor?
     private var tabController: AppTabBarController?
     private var rootController: RootContainerViewController?
     private var deferredPaywallObserver: NSObjectProtocol?
@@ -61,6 +62,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         tabs.library.adoptDebutHost(rootVC.view)
         self.window = window
         installSidebar(root: rootVC, tabs: tabs)
+        floatingLyrics = FloatingLyricsDoor(window: window, player: playerContainer)
         mergePresenter = ServerMergePresenter(window: window)
         movePresenter = ServerMovePresenter(window: window)
         let commands = AppCommandTarget(window: window, tabs: tabs, player: playerContainer, root: rootVC)
@@ -112,6 +114,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         EqualizerExercise.runIfRequested()
         SongVolumeExercise.runIfRequested()
         SeekExercise.runIfRequested()
+        FloatingLyricsExercise.runIfRequested()
         TrackInfoExercise.runIfRequested()
         SmartPlaylistExercise.runIfRequested()
         GenresExercise.runIfRequested()
@@ -402,6 +405,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func sceneDidEnterBackground(_ scene: UIScene) {
         folderPoller.stop()
+        FloatingLyrics.shared.appWasLeft()
         ServerSyncLifecycle.shared.enteredBackground()
         ServerSyncBackgroundRefresh.schedule()
     }
@@ -410,6 +414,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         commandTarget?.becomeCurrent()
         AppTheme.shared.reloadLibrary()
         folderPoller.start()
+        FloatingLyrics.shared.appCameBack()
         TrialRunwayPresenter.refresh(in: window)
         ServerSyncLifecycle.shared.becameActive()
         RemoteLaunch.becameActive()

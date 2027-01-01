@@ -279,10 +279,12 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
     let synced_share = share_button();
     let plain_share = share_button();
     let synced_meaning = meaning_button();
+    let float = crate::ui::floating_lyrics::button();
     let plain_meaning = meaning_button();
     let synced_corner = corner_cluster(&[
         synced_meaning.upcast_ref(),
         synced_share.upcast_ref(),
+        float.upcast_ref(),
         synced_note.button.upcast_ref(),
         timing.button.upcast_ref(),
     ]);
@@ -611,6 +613,7 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
         let synced_share = synced_share.clone();
         let plain_share = plain_share.clone();
         let synced_meaning = synced_meaning.clone();
+        let float = float.clone();
         let plain_meaning = plain_meaning.clone();
         let ui_for_share = Rc::clone(ui);
         let words = words.clone();
@@ -650,6 +653,7 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
                 .is_some_and(|track| is_playing_track(&ui_for_share, track));
             synced_share.set_visible(playing);
             plain_share.set_visible(playing);
+            float.set_visible(playing && crate::ui::floating_lyrics::is_available());
             synced_meaning.set_visible(false);
             plain_meaning.set_visible(false);
             let lyrics = match result {
@@ -952,7 +956,7 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
 /// lyrics, or a failure that outlasted the quiet retries followed later by the
 /// lyrics once lrclib answers (`None` when the track was skipped away from
 /// before the network was used). Raising `stop` ends the lookup.
-fn lookup_channel(
+pub(crate) fn lookup_channel(
     ui: &Rc<Ui>,
     track: &Track,
     pace: Pace,
@@ -1188,7 +1192,6 @@ fn line_menu(
 fn corner_cluster(children: &[&gtk::Widget]) -> gtk::Box {
     let cluster = gtk::Box::builder()
         .orientation(gtk::Orientation::Horizontal)
-        .spacing(4)
         .halign(gtk::Align::End)
         .valign(gtk::Align::Start)
         .margin_top(CORNER_MARGIN)
