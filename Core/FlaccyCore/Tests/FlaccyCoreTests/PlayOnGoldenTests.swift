@@ -146,13 +146,15 @@ final class PlayOnGoldenTests: XCTestCase {
         }
     }
 
-    func testChoosingADeviceDoesTheSame() {
-        for item in cases("choices") {
-            let choice = PlayOn.Choice.of(
-                driven: PlayOn.State(word: item["driven"].string ?? ""), chosen: PlayOn.State(word: item["chosen"].string ?? ""),
-                sameDevice: item["sameDevice"].bool ?? false
-            )
-            XCTAssertEqual(choice.rawValue, item["choice"].string, item.text)
+    func testTheListOffersTheSame() {
+        for item in cases("boards") {
+            let devices = ["a", "b"].map {
+                PlayOn.Device(id: $0, state: PlayOn.State(word: item[$0].string ?? ""), song: nil, positionMs: 0, at: 0, now: nil)
+            }
+            let board = PlayOn.Board(devices: devices, own: PlayOn.State(word: item["own"].string ?? ""), target: item["target"].string)
+            XCTAssertEqual(board.lead.rawValue, item["lead"].string, item.text)
+            XCTAssertEqual(board.places, item["places"].array?.map(\.string), item.text)
+            XCTAssertEqual(board.elsewhere, item["elsewhere"].array?.compactMap(\.string), item.text)
         }
     }
 

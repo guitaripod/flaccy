@@ -128,24 +128,3 @@ extension PlayOn {
         }
     }
 }
-
-extension PlayOn {
-
-    /// What choosing a device in the Play On list does. `driven` is the device whose music the person sees, this one or the one it
-    /// controls, and `chosen` the device they picked: music that plays moves, paused music moves only to a device that has none,
-    /// and otherwise the person takes control of the chosen device as it is. Mirrors `play_on::Choice`.
-    public enum Choice: String, Sendable, Hashable {
-        case move
-        case control
-        case stay
-
-        public static func of(driven: State, chosen: State, sameDevice: Bool) -> Choice {
-            if sameDevice { return .stay }
-            switch driven {
-            case .playing: return .move
-            case .paused where chosen == .idle: return .move
-            default: return .control
-            }
-        }
-    }
-}

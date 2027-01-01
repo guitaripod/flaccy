@@ -44,7 +44,7 @@ pub enum Input {
     /// The names the server keeps for the person's devices.
     Names(Vec<Named>),
     /// The person chose a device in the list, `None` for this computer.
-    Choose(Option<String>),
+    SendTo(Option<String>),
     /// The person took control of a device without moving anything.
     Control(Option<String>),
     /// The person asked a device to move its music here.
@@ -172,7 +172,7 @@ fn handle(engine: &mut Engine, shelf: &mut DbShelf, input: Input) {
         Input::Names(devices) => {
             engine.names(devices.into_iter().map(|device| (device.id, device.name, device.platform, device.current)).collect())
         }
-        Input::Choose(device) => engine.choose(device.as_deref(), shelf),
+        Input::SendTo(device) => engine.send_to(device.as_deref(), shelf),
         Input::Control(device) => engine.control(device.as_deref()),
         Input::BringHere(device) => engine.bring_here(&device),
         Input::DeclineOffer(device) => engine.decline_offer(&device),

@@ -138,7 +138,7 @@ async fn music_moves_between_two_computers_and_every_control_arrives_at_once() {
     assert!(studio.until(Duration::from_secs(3), |_, view| view.devices.iter().any(|device| device.id == kitchen_id)).is_some());
 
     let asked = Instant::now();
-    studio.handle.send(Input::Choose(Some(kitchen_id.clone())));
+    studio.handle.send(Input::SendTo(Some(kitchen_id.clone())));
     let adoption = kitchen.until(Duration::from_secs(5), |output, _| matches!(output, Output::Effect(Effect::Adopt(_))));
     let Some(Output::Effect(Effect::Adopt(adoption))) = adoption else { panic!("the kitchen is asked to take the music") };
     let landed = asked.elapsed();

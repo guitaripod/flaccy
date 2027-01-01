@@ -6,11 +6,14 @@ import MidgarCore
 
 /// A household posed for store captures with no Flaccy Server behind it, from the seeded library: a computer this device
 /// controls, playing the hero album with its volume and the rest of the album up next, a device paused partway into a song,
-/// and one playing another album. Debug builds in the simulator and on the Mac only, where the seeded library is.
+/// and one playing another album. `FLACCY_PLAY_ON_HAND` poses the other things the sheet can say: `here` is this device's own
+/// music in hand (with `FLACCY_NO_QUEUE=1`, none at all) and `alone` no other device online. Debug builds in the simulator and
+/// on the Mac only, where the seeded library is.
 @MainActor
 enum PlayOnStage {
 
     private static let selfID = "stage-self"
+    private static let hand = ProcessInfo.processInfo.environment["FLACCY_PLAY_ON_HAND"]
 
     private struct Member {
         let id: String
@@ -39,7 +42,8 @@ enum PlayOnStage {
             try? await Task.sleep(for: .milliseconds(250))
             tries += 1
         }
-        let members = household(around: PlayOnService.ownKind)
+        let controlling = controlling && (hand ?? "there") == "there"
+        let members = hand == "alone" ? [] : household(around: PlayOnService.ownKind)
         var presences: [PlayOn.Presence] = []
         for member in members {
             guard let presence = await presence(of: member) else { continue }
@@ -72,6 +76,26 @@ enum PlayOnStage {
         case .mac: return [studio, iPhone, iPad]
         case .ipad: return [mac, iPhone, studio]
         default: return [mac, iPad, studio]
+        }
+    }
+
+    /// Answers for a posed device, so that music can be sent to one: it takes a queue a moment later and plays it from where it
+    /// was, as a real one does.
+    static func obey(_ command: PlayOn.Command, by device: String) {
+        guard case .load(let load) = command else { return }
+        let service = PlayOnService.shared
+        Task {
+            try? await Task.sleep(for: .milliseconds(700))
+            guard var now = service.roster[device]?.now else { return }
+            now.queueId = load.transfer
+            now.index = load.index
+            now.count = Int64(load.songs.count)
+            now.next = Array(load.songs.dropFirst(Int(load.index) + 1).prefix(PlayOn.nextLimit))
+            service.pose(PlayOn.Presence(
+                device: device, state: load.play ? .playing : .paused, song: load.songs[Int(load.index)], positionMs: load.positionMs,
+                at: PlayOnService.nowMs, now: now
+            ))
+            service.answered(PlayOn.Ack(transfer: load.transfer, ok: true, reason: nil, missing: 0), from: device)
         }
     }
 

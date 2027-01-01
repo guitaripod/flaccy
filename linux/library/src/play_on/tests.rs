@@ -6,7 +6,7 @@ use super::local::Local;
 use super::remote::View;
 use super::NoticeStyle;
 use crate::library::Track;
-use flaccy_shared::play_on::{Choice, Command, Kind, Place, Repeat, Song, State};
+use flaccy_shared::play_on::{Board, Command, Kind, Lead, Place, Repeat, Song, State};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicI64, Ordering};
@@ -253,6 +253,16 @@ impl Relay {
         device.engine.local(local);
     }
 
+    fn pause(&mut self, id: &str) {
+        let now = self.now();
+        let device = self.device(id);
+        let position = device.player.position(now);
+        device.player.playing = false;
+        device.player.anchor(position, now);
+        let local = device.player.local(now);
+        device.engine.local(local);
+    }
+
     /// Runs every engine until nothing more happens at this moment.
     fn settle(&mut self) {
         for _ in 0..64 {
@@ -467,8 +477,40 @@ fn each_device_sees_what_the_other_plays_and_where() {
     assert_eq!(studio.name, "Studio");
     assert_eq!(studio.state, State::Playing);
     assert_eq!(studio.song.as_ref().map(|song| song.title.as_str()), Some("Song 0001"));
-    assert_eq!(studio.choice, Choice::Control);
-    assert_eq!(relay.view("a").devices[0].choice, Choice::Move);
+    let at_rest = Board { lead: Lead::Start, places: vec![], elsewhere: vec!["a".to_owned()] };
+    assert_eq!(seen.board, at_rest, "music elsewhere is controlled or brought here, never sent");
+    let with_music = Board { lead: Lead::Send, places: vec![Some("b".to_owned())], elsewhere: vec![] };
+    assert_eq!(relay.view("a").board, with_music);
+}
+
+#[test]
+fn sending_replaces_what_the_other_device_plays() {
+    let songs = library(5);
+    let mut relay = Relay::new(&[("a", "Studio", &songs), ("b", "Kitchen", &songs)]);
+    relay.play("a", &songs, 2);
+    relay.play("b", &songs, 4);
+    relay.wait(500);
+    relay.pause("a");
+    relay.wait(500);
+    let device = &mut relay.devices[0];
+    device.engine.send_to(Some("b"), &mut device.shelf);
+    relay.wait(1_000);
+    assert_eq!(relay.devices[1].player.title(), Some("Song 0002"), "paused music is sent too, over what played there");
+    assert_eq!(relay.view("a").target.as_deref(), Some("b"));
+}
+
+#[test]
+fn with_no_music_in_hand_a_quiet_device_is_taken_to_start_on() {
+    let songs = library(3);
+    let mut relay = Relay::new(&[("a", "Studio", &songs), ("b", "Kitchen", &songs)]);
+    relay.wait(500);
+    let device = &mut relay.devices[0];
+    device.engine.send_to(Some("b"), &mut device.shelf);
+    relay.wait(500);
+    let view = relay.view("a");
+    assert_eq!(view.target.as_deref(), Some("b"));
+    assert_eq!(view.moving, None);
+    assert_eq!(view.board.places, vec![None], "this computer is the way back");
 }
 
 #[test]
@@ -478,7 +520,7 @@ fn music_moves_with_its_queue_and_place_and_this_device_then_controls_it() {
     relay.play("a", &songs, 2);
     relay.wait(30_000);
     let device = &mut relay.devices[0];
-    device.engine.choose(Some("b"), &mut device.shelf);
+    device.engine.send_to(Some("b"), &mut device.shelf);
     relay.wait(1_000);
     let kitchen = &relay.devices[1].player;
     assert_eq!(kitchen.title(), Some("Song 0002"));
@@ -504,7 +546,7 @@ fn a_long_queue_arrives_whole_and_in_order_in_parts() {
     relay.play("a", &songs, 1_500);
     relay.wait(500);
     let device = &mut relay.devices[0];
-    device.engine.choose(Some("b"), &mut device.shelf);
+    device.engine.send_to(Some("b"), &mut device.shelf);
     relay.wait(20_000);
     let kitchen = &relay.devices[1].player;
     let arrived: Vec<String> = kitchen.queue.iter().map(|track| track.title.clone()).collect();
@@ -526,7 +568,7 @@ fn the_last_part_of_a_queue_ends_the_wait_even_when_none_of_its_songs_are_here()
     relay.play("a", &songs, 0);
     relay.wait(500);
     let device = &mut relay.devices[0];
-    device.engine.choose(Some("b"), &mut device.shelf);
+    device.engine.send_to(Some("b"), &mut device.shelf);
     relay.wait(300);
     assert!(relay.devices[1].awaits_rest, "more parts are on their way");
     relay.wait(20_000);
@@ -542,7 +584,7 @@ fn songs_the_other_device_lacks_are_left_out_and_named() {
     relay.play("a", &songs, 2);
     relay.wait(10_000);
     let device = &mut relay.devices[0];
-    device.engine.choose(Some("b"), &mut device.shelf);
+    device.engine.send_to(Some("b"), &mut device.shelf);
     relay.wait(1_000);
     let kitchen = &relay.devices[1].player;
     assert_eq!(kitchen.title(), Some("Song 0003"));
@@ -694,13 +736,13 @@ fn a_refused_or_unanswered_move_leaves_the_music_here() {
     relay.play("a", &songs, 0);
     relay.wait(500);
     let device = &mut relay.devices[0];
-    device.engine.choose(Some("b"), &mut device.shelf);
+    device.engine.send_to(Some("b"), &mut device.shelf);
     relay.wait(1_000);
     assert!(relay.devices[0].player.playing);
     assert_eq!(relay.notices("a").last().map(String::as_str), Some("Kitchen doesn't have these songs. The music stays here."));
     relay.device("c").deaf = true;
     let device = &mut relay.devices[0];
-    device.engine.choose(Some("c"), &mut device.shelf);
+    device.engine.send_to(Some("c"), &mut device.shelf);
     relay.wait(9_000);
     assert!(relay.devices[0].player.playing);
     assert_eq!(relay.notices("a").last().map(String::as_str), Some("Attic didn't answer. The music stays here."));
@@ -793,7 +835,7 @@ fn a_move_can_be_asked_of_one_device_for_another() {
     relay.device("a").engine.control(Some("b"));
     relay.wait(300);
     let device = &mut relay.devices[0];
-    device.engine.choose(Some("c"), &mut device.shelf);
+    device.engine.send_to(Some("c"), &mut device.shelf);
     assert_eq!(relay.view("a").moving, Some(("c".to_owned(), Some("b".to_owned()))));
     relay.wait(2_000);
     assert_eq!(relay.devices[2].player.title(), Some("Song 0001"));

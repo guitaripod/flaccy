@@ -42,24 +42,31 @@ final class MacPlayOnMenu: NSObject, NSMenuDelegate {
             menu.addItem(withTitle: PlayOnCopy.emptyTitle, action: nil, keyEquivalent: "").isEnabled = false
             return
         }
-        add(PlayOnCopy.thisDevice, device: nil, symbol: PlayOnCopy.symbol(for: .mac), action: #selector(choose(_:)), to: menu)
-            .state = service.target == nil ? .on : .off
-        for device in devices {
-            let item = add(
-                service.name(of: device.id), device: device.id, symbol: PlayOnCopy.symbol(for: service.kind(of: device.id)),
-                action: #selector(choose(_:)), to: menu
-            )
-            item.state = service.target == device.id ? .on : .off
-            item.toolTip = service.summary(of: device)
+        let board = service.board
+        if !board.places.isEmpty {
+            menu.addItem(.sectionHeader(title: board.lead == .send ? PlayOnCopy.sendTitle : PlayOnCopy.startTitle))
         }
-        let withMusic = devices.filter { service.canPlayHere(from: $0.id) }
-        guard !withMusic.isEmpty else { return }
-        menu.addItem(.separator())
-        for device in withMusic {
+        for device in board.places {
             add(
-                PlayOnCopy.playHere(from: service.name(of: device.id)), device: device.id, symbol: PlayOnCopy.playHereSymbol,
-                action: #selector(playHere(_:)), to: menu
+                device.map(service.name(of:)) ?? PlayOnCopy.thisDevice, device: device,
+                symbol: PlayOnCopy.symbol(for: device.map(service.kind(of:)) ?? .mac), action: #selector(send(_:)), to: menu
             )
+        }
+        guard service.target != nil || !board.elsewhere.isEmpty else { return }
+        if !menu.items.isEmpty { menu.addItem(.separator()) }
+        if service.target != nil {
+            add(PlayOnCopy.stopControlling, device: nil, symbol: "xmark", action: #selector(control(_:)), to: menu)
+        }
+        guard !board.elsewhere.isEmpty else { return }
+        menu.addItem(.sectionHeader(title: PlayOnCopy.elsewhereTitle))
+        for device in devices where board.elsewhere.contains(device.id) {
+            let item = menu.addItem(withTitle: service.name(of: device.id), action: nil, keyEquivalent: "")
+            item.image = NSImage(systemSymbolName: PlayOnCopy.symbol(for: service.kind(of: device.id)), accessibilityDescription: nil)
+            item.toolTip = service.summary(of: device)
+            let choices = NSMenu()
+            add(PlayOnCopy.control, device: device.id, symbol: PlayOnCopy.controlSymbol, action: #selector(control(_:)), to: choices)
+            add(PlayOnCopy.playHere, device: device.id, symbol: PlayOnCopy.playHereSymbol, action: #selector(playHere(_:)), to: choices)
+            item.submenu = choices
         }
     }
 
@@ -72,8 +79,12 @@ final class MacPlayOnMenu: NSObject, NSMenuDelegate {
         return item
     }
 
-    @objc private func choose(_ item: NSMenuItem) {
-        service.choose(item.representedObject as? String)
+    @objc private func send(_ item: NSMenuItem) {
+        service.send(to: item.representedObject as? String)
+    }
+
+    @objc private func control(_ item: NSMenuItem) {
+        service.control(item.representedObject as? String)
     }
 
     @objc private func playHere(_ item: NSMenuItem) {

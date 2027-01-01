@@ -6,11 +6,15 @@ enum PlayOnCopy {
 
     static var title: String { String(localized: "Play On") }
     static var prompt: String { String(localized: "Choose where your music plays.") }
-    static var howItWorks: String {
-        String(localized: "Choosing a device moves what’s playing to it. When nothing is playing, you take control of it as it is.")
+    static var sendTitle: String { String(localized: "Send Music To") }
+    static var throwHint: String { String(localized: "Tap a device, or throw the cover at it.") }
+    static var startTitle: String { String(localized: "Play Music On") }
+    static var startHint: String { String(localized: "Choose a device, then pick something to play.") }
+    static var elsewhereTitle: String { String(localized: "On Your Other Devices") }
+    static var elsewhereHint: String {
+        String(localized: "Control leaves the music where it is. Play Here moves it to this device.")
     }
-    static var thisDeviceSection: String { String(localized: "This Device") }
-    static var otherDevicesSection: String { String(localized: "Your Devices") }
+    static var stopControlling: String { String(localized: "Stop Controlling") }
     static var controlAction: String { String(localized: "Control Without Moving") }
     static var playHere: String { String(localized: "Play Here") }
     static var control: String { String(localized: "Control") }
@@ -40,6 +44,25 @@ enum PlayOnCopy {
 
     static func playingOn(_ device: String) -> String {
         String(localized: "Playing on \(device)")
+    }
+
+    static func pausedOn(_ device: String) -> String {
+        String(localized: "Paused on \(device)")
+    }
+
+    /// Where a song is and whether it plays there, nil for this device. This one goes by its name alone, which does not bend to
+    /// fit inside a sentence in every language.
+    static func place(of device: String?, isPlaying: Bool) -> String {
+        guard let device else { return isPlaying ? thisDevice : [thisDevice, String(localized: "Paused")].joinedByDots() }
+        return isPlaying ? playingOn(device) : pausedOn(device)
+    }
+
+    static func send(to device: String) -> String {
+        String(localized: "Send to \(device)")
+    }
+
+    static func control(_ device: String) -> String {
+        String(localized: "Control \(device)")
     }
 
     static func playHere(from device: String) -> String {

@@ -153,37 +153,3 @@ impl Roster {
         self.clock.reset();
     }
 }
-
-/// What choosing a device in the Play On list does. `driven` is the device whose music the person sees, this one or the one it
-/// controls, and `chosen` the device they picked: music that plays moves, paused music moves only to a device that has none, and
-/// otherwise the person takes control of the chosen device as it is.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Choice {
-    /// Moves the driven device's music to the chosen one.
-    Move,
-    /// Controls the chosen device, leaving the music of both alone.
-    Control,
-    /// The chosen device is the driven one.
-    Stay,
-}
-
-impl Choice {
-    pub fn of(driven: State, chosen: State, same_device: bool) -> Choice {
-        if same_device {
-            return Choice::Stay;
-        }
-        match driven {
-            State::Playing => Choice::Move,
-            State::Paused if chosen == State::Idle => Choice::Move,
-            _ => Choice::Control,
-        }
-    }
-
-    pub fn word(self) -> &'static str {
-        match self {
-            Choice::Move => "move",
-            Choice::Control => "control",
-            Choice::Stay => "stay",
-        }
-    }
-}

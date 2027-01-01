@@ -122,7 +122,7 @@ async fn move_album(ui: &Rc<Ui>) -> Result<(Vec<Track>, Vec<Track>), String> {
     glib::timeout_future(Duration::from_millis(1_500)).await;
     let play_on = play_on(ui)?;
     let target = play_on.view().devices.first().cloned().ok_or("no other device")?;
-    play_on.choose(Some(target.id.clone()));
+    play_on.send_to(Some(target.id.clone()));
     let title = first[0].title.clone();
     let took = wait_for(&format!("the music landing on {}", target.name), Duration::from_secs(15), || {
         play_on.controls_another()

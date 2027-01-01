@@ -243,8 +243,8 @@ impl PlayOn {
         Some(view.name_of(target).map(str::to_owned).unwrap_or_else(|| "Another Device".to_owned()))
     }
 
-    pub fn choose(&self, device: Option<String>) {
-        self.send(Input::Choose(device));
+    pub fn send_to(&self, device: Option<String>) {
+        self.send(Input::SendTo(device));
     }
 
     pub fn control(&self, device: Option<String>) {

@@ -620,8 +620,12 @@ button.top-list-row:hover {
   font-weight: 600;
 }
 
-.play-on-popover .play-on-chosen {
-  background-color: alpha(@accent_bg_color, 0.12);
+.play-on-popover .play-on-place.playing {
+  color: @accent_color;
+}
+
+.play-on-popover .play-on-elsewhere {
+  padding: 12px;
 }
 
 .play-on-popover .play-on-message {

@@ -5,9 +5,10 @@ use std::path::PathBuf;
 
 use serde_json::{json, Value};
 
+use super::board::Board;
 use super::command::{Ack, Command, Load, Place, SleepRequest};
 use super::presence::{presence_frame, Context, Kind, Now, Presence, Repeat, Sleep, State, NEXT_LIMIT};
-use super::roster::{Choice, Clock, Device, Roster};
+use super::roster::{Clock, Device, Roster};
 use super::song::Song;
 use super::window::{chunks, first_window, start_index, LOAD_BUDGET};
 
@@ -331,16 +332,21 @@ fn rosters() -> Value {
     }])
 }
 
-fn choices() -> Value {
+fn boards() -> Value {
     let states = [State::Playing, State::Paused, State::Idle, State::Offline];
+    let named = |id: &str, state| Device { id: id.to_owned(), state, song: None, position_ms: 0, at: 0, now: None };
     let mut cases = Vec::new();
-    for driven in states {
-        for chosen in states {
-            for same in [false, true] {
-                cases.push(json!({
-                    "driven": driven.word(), "chosen": chosen.word(), "sameDevice": same,
-                    "choice": Choice::of(driven, chosen, same).word(),
-                }));
+    for own in [State::Playing, State::Idle] {
+        for first in states {
+            for second in [State::Paused, State::Idle] {
+                for target in [None, Some("a"), Some("gone")] {
+                    let (first, second) = (named("a", first), named("b", second));
+                    let board = Board::of(&[&first, &second], own, target);
+                    cases.push(json!({
+                        "own": own.word(), "target": target, "a": first.state.word(), "b": second.state.word(),
+                        "lead": board.lead.word(), "places": board.places, "elsewhere": board.elsewhere,
+                    }));
+                }
             }
         }
     }
@@ -377,7 +383,7 @@ fn golden() -> String {
         "positions": positions(),
         "clocks": clocks(),
         "rosters": rosters(),
-        "choices": choices(),
+        "boards": boards(),
         "starts": starts(),
     });
     let mut text = serde_json::to_string_pretty(&all).expect("the golden file is plain JSON");

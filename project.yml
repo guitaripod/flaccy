@@ -814,8 +814,14 @@ targets:
           - PlayerBackdrop/PlayerBackdropStore.swift
           - PlayerBackdrop/PlayerBackdropViewController.swift
           - PlayOn/NowPlayingViewController+PlayOn.swift
-          - PlayOn/PlayOnDeviceRow.swift
+          - PlayOn/PlayOnCoverThrow.swift
+          - PlayOn/PlayOnCoverView.swift
+          - PlayOn/PlayOnElsewhereCard.swift
+          - PlayOn/PlayOnHandView.swift
+          - PlayOn/PlayOnLevelBars.swift
+          - PlayOn/PlayOnMessageView.swift
           - PlayOn/PlayOnOfferView.swift
+          - PlayOn/PlayOnPlaceTile.swift
           - PlayOn/PlayOnRouteButton.swift
           - PlayOn/PlayOnViewController.swift
           - ServerSync/ServerJoinAlert.swift

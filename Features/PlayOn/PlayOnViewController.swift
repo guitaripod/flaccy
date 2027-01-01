@@ -1,11 +1,10 @@
-import AVFoundation
-import AVKit
 import FlaccyCore
 import FlaccyEngine
 import UIKit
 
-/// The Play On sheet on iPhone and iPad: this device and the person's others, what each plays, and a tap to move the music or
-/// take control; the level of a device that has its own; and, when Play On cannot work yet, what it needs.
+/// The Play On sheet on iPhone and iPad. The music in hand stands at the top, and under it the places it can go: a tap sends it
+/// there, and so does its cover thrown at one. Music that is on another device has a card of its own, to control it where it is
+/// or to play it here. When Play On cannot work yet, the sheet says what it needs.
 final class PlayOnViewController: UIViewController {
 
     static func present(from presenter: UIViewController, source: UIView?) {
@@ -33,22 +32,39 @@ final class PlayOnViewController: UIViewController {
         sheet.prefersScrollingExpandsWhenScrolledToEdge = false
     }
 
+    /// A place the music can go, as the tiles are told apart.
+    private enum Spot: Hashable {
+        case this
+        case other(String)
+        case airPlay
+
+        init(device: String?) {
+            self = device.map(Spot.other) ?? .this
+        }
+
+        var device: String? {
+            if case .other(let id) = self { id } else { nil }
+        }
+    }
+
     private var service: PlayOnService { .shared }
     private let scroll = DeviceListScrollView()
     private let stack = UIStackView()
-    private let titleLabel = WholeWordLabel()
-    private let promptLabel = UILabel()
-    private let thisSection = UILabel()
-    private let thisRow = PlayOnDeviceRow()
-    private let airPlayRow = PlayOnAirPlayRow()
-    private let othersSection = UILabel()
-    private let othersStack = UIStackView()
-    private var otherRows: [String: PlayOnDeviceRow] = [:]
-    private let volumeCard = UIView()
-    private let volume = VolumeControl(place: .playOnCard)
+    private let hand = PlayOnHandView()
+    private let placesHeading = PlayOnHeading()
+    private let placesGrid = UIStackView()
+    private let airPlay = PlayOnAirPlayTile()
+    private let letGo = WholeWordButton(type: .system)
+    private var tiles: [Spot: PlayOnPlaceTile] = [:]
+    private var laidOut: [Spot] = []
+    private let elsewhereHeading = PlayOnHeading()
+    private let elsewhereStack = UIStackView()
+    private var cards: [String: PlayOnElsewhereCard] = [:]
     private let message = PlayOnMessageView()
-    private let footer = UILabel()
+    private lazy var toss = PlayOnCoverThrow(cover: hand.cover, stage: view)
     private var observers: [NSObjectProtocol] = []
+    /// The place the music is on its way to, from the tap or the throw until it is there. The tiles stand still meanwhile.
+    private var sending: Spot?
     private var closesWhenSettled = false
 
     override func viewDidLoad() {
@@ -65,8 +81,7 @@ final class PlayOnViewController: UIViewController {
         fitPopoverToContent()
     }
 
-    /// A popover as tall as the list in it, up to the room the screen gives, so the volume and the note under the devices
-    /// show without scrolling; a sheet keeps its detents.
+    /// A popover as tall as what is in it, up to the room the screen gives; a sheet keeps its detents.
     private func fitPopoverToContent() {
         guard modalPresentationStyle == .popover, presentingViewController?.traitCollection.horizontalSizeClass == .regular else { return }
         let width = Self.popoverWidth
@@ -80,51 +95,23 @@ final class PlayOnViewController: UIViewController {
     }
 
     private func build() {
-        titleLabel.text = PlayOnCopy.title
-        titleLabel.font = .scaled(.title2, size: 24, weight: .bold)
-        titleLabel.adjustsFontForContentSizeCategory = true
-        titleLabel.numberOfLines = 0
-        titleLabel.accessibilityTraits = .header
-        promptLabel.font = .scaled(.subheadline, size: 15, weight: .regular)
-        promptLabel.textColor = .flaccySecondaryLabel
-        promptLabel.adjustsFontForContentSizeCategory = true
-        promptLabel.numberOfLines = 0
-
-        for (label, text) in [(thisSection, PlayOnCopy.thisDeviceSection), (othersSection, PlayOnCopy.otherDevicesSection)] {
-            label.text = text.localizedUppercase
-            label.font = .scaled(.footnote, size: 13, weight: .semibold)
-            label.textColor = .flaccySecondaryLabel
-            label.adjustsFontForContentSizeCategory = true
-            label.accessibilityTraits = .header
-        }
-
-        thisRow.accessibilityIdentifier = "playOn.device.this"
-        thisRow.addAction(UIAction { [weak self] _ in self?.choose(nil) }, for: .touchUpInside)
-
-        othersStack.axis = .vertical
-        othersStack.spacing = 10
-
-        buildVolumeCard()
-
-        footer.text = PlayOnCopy.howItWorks
-        footer.font = .scaled(.footnote, size: 13, weight: .regular)
-        footer.textColor = .flaccySecondaryLabel
-        footer.adjustsFontForContentSizeCategory = true
-        footer.numberOfLines = 0
-
+        buildLetGo()
+        tiles[.airPlay] = airPlay
+        placesGrid.axis = .vertical
+        placesGrid.spacing = 10
+        placesGrid.distribution = .fillEqually
+        elsewhereHeading.show(PlayOnCopy.elsewhereTitle, PlayOnCopy.elsewhereHint)
+        elsewhereStack.axis = .vertical
+        elsewhereStack.spacing = 10
         message.onAction = { [weak self] in self?.messageActionTapped() }
+        toss.places = { [weak self] in self?.openPlaces() ?? [] }
+        toss.onLand = { [weak self] in self?.coverLanded(on: $0) }
 
         stack.axis = .vertical
-        stack.spacing = 10
+        stack.spacing = 24
         stack.translatesAutoresizingMaskIntoConstraints = false
-        for view in [titleLabel, promptLabel, thisSection, thisRow, airPlayRow, othersSection, othersStack, volumeCard, message, footer] {
-            stack.addArrangedSubview(view)
-        }
-        stack.setCustomSpacing(4, after: titleLabel)
-        stack.setCustomSpacing(22, after: promptLabel)
-        stack.setCustomSpacing(18, after: airPlayRow)
-        stack.setCustomSpacing(18, after: othersStack)
-        stack.setCustomSpacing(18, after: volumeCard)
+        for view in [hand, placesHeading, placesGrid, letGo, elsewhereHeading, elsewhereStack, message] { stack.addArrangedSubview(view) }
+        for heading in [placesHeading, elsewhereHeading] { stack.setCustomSpacing(12, after: heading) }
 
         scroll.alwaysBounceVertical = true
         scroll.translatesAutoresizingMaskIntoConstraints = false
@@ -140,21 +127,24 @@ final class PlayOnViewController: UIViewController {
             stack.leadingAnchor.constraint(equalTo: scroll.frameLayoutGuide.leadingAnchor, constant: 20),
             stack.trailingAnchor.constraint(equalTo: scroll.frameLayoutGuide.trailingAnchor, constant: -20),
         ])
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (sheet: PlayOnViewController, _) in
+            sheet.layOutTiles(sheet.laidOut)
+        }
     }
 
-    private func buildVolumeCard() {
-        volumeCard.backgroundColor = .flaccySecondaryGroupedBackground
-        volumeCard.layer.cornerRadius = 18
-        volumeCard.layer.cornerCurve = .continuous
-        volume.bar.accessibilityIdentifier = "playOn.volume"
-        volume.translatesAutoresizingMaskIntoConstraints = false
-        volumeCard.addSubview(volume)
-        NSLayoutConstraint.activate([
-            volume.leadingAnchor.constraint(equalTo: volumeCard.leadingAnchor, constant: 16),
-            volume.trailingAnchor.constraint(equalTo: volumeCard.trailingAnchor, constant: -16),
-            volume.topAnchor.constraint(equalTo: volumeCard.topAnchor, constant: 4),
-            volume.bottomAnchor.constraint(equalTo: volumeCard.bottomAnchor, constant: -4),
-        ])
+    /// The way to come back to this device and leave the music playing where it is.
+    private func buildLetGo() {
+        var configuration = UIButton.Configuration.gray()
+        configuration.cornerStyle = .capsule
+        configuration.title = PlayOnCopy.stopControlling
+        configuration.image = UIImage(systemName: "xmark")
+        configuration.imagePadding = 8
+        configuration.preferredSymbolConfigurationForImage = .init(pointSize: 12, weight: .bold)
+        configuration.contentInsets = NSDirectionalEdgeInsets(top: 11, leading: 16, bottom: 11, trailing: 16)
+        letGo.titleFont = { .scaled(.subheadline, size: 15, weight: .semibold) }
+        letGo.configuration = configuration
+        letGo.accessibilityIdentifier = "playOn.letGo"
+        letGo.addAction(UIAction { [weak self] _ in self?.take(nil) }, for: .touchUpInside)
     }
 
     private func observe() {
@@ -185,86 +175,166 @@ final class PlayOnViewController: UIViewController {
     }
 
     private func render() {
+        if let sending, service.move == nil {
+            if service.moveLanded { return arrive(at: sending) }
+            self.sending = nil
+        }
+        if sending != nil { return renderTiles() }
         let situation = situation
-        let target = service.target
-        promptLabel.text = prompt()
-        let local = AudioPlayer.local.engine
-        thisRow.apply(PlayOnDeviceRow.Model(
-            name: PlayOnCopy.thisDevice,
-            status: localStatus(),
-            symbol: PlayOnCopy.symbol(for: PlayOnService.ownKind),
-            isChosen: target == nil,
-            isPlaying: local.isPlaying,
-            isMovingHere: service.move?.to == service.selfID
-        ))
-        let reachable = situation == .devices || {
-            if case .alone = situation { return true } else { return false }
-        }()
-        thisSection.isHidden = !reachable
-        thisRow.isHidden = !reachable
-        renderOthers(visible: situation == .devices)
-        renderVolume()
+        let board = situation == .devices ? service.board : PlayOn.Board(devices: [], own: service.localState, target: nil)
+        renderHand(board)
+        renderPlaces(board)
+        renderElsewhere(board)
         renderMessage(situation)
-        footer.isHidden = situation != .devices
         if closesWhenSettled, service.move == nil {
             closesWhenSettled = false
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in self?.dismiss(animated: true) }
+            closeSoon()
         }
     }
 
-    private func prompt() -> String {
-        if let move = service.move {
-            return PlayOnCopy.moving(to: move.to == service.selfID ? PlayOnCopy.thisDevice : service.name(of: move.to))
-        }
-        return service.target.map { PlayOnCopy.playingOn(service.name(of: $0)) } ?? PlayOnCopy.prompt
+    /// The music is where it was sent: its tile says so, and the sheet has done its work.
+    private func arrive(at spot: Spot) {
+        renderTiles(landed: spot)
+        guard !isBeingDismissed else { return }
+        closeSoon()
     }
 
-    private func localStatus() -> String {
+    private func closeSoon() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            guard let self, self.presentingViewController != nil, !self.isBeingDismissed else { return }
+            self.dismiss(animated: true)
+        }
+    }
+
+    private func renderHand(_ board: PlayOn.Board) {
+        let target = service.target
         let engine = AudioPlayer.local.engine
-        guard let track = engine.currentTrack else { return String(localized: "Not playing") }
-        let line = track.artist.isEmpty ? track.title : [track.title, track.artist].joinedByDots()
-        return engine.isPlaying ? line : String(localized: "Paused: \(line)")
+        let track = target == nil ? engine.currentTrack : service.remoteCurrentTrack
+        let isPlaying = target == nil ? engine.isPlaying : service.remotePlaying
+        let device = target.map(service.name(of:)) ?? PlayOnCopy.thisDevice
+        let place = track == nil ? String(localized: "Not playing")
+                : PlayOnCopy.place(of: target.map(service.name(of:)), isPlaying: isPlaying)
+        hand.apply(PlayOnHandView.Model(
+            title: track?.title ?? device, artist: track?.artist ?? "", album: track?.albumTitle ?? "", hasMusic: track != nil,
+            place: place, symbol: PlayOnCopy.symbol(for: target.map(service.kind(of:)) ?? PlayOnService.ownKind),
+            isPlaying: isPlaying, showsVolume: target != nil && service.remoteVolume != nil
+        ))
+        letGo.isHidden = target == nil || board.lead == .start
+        stack.setCustomSpacing(letGo.isHidden ? UIStackView.spacingUseDefault : 10, after: placesGrid)
     }
 
-    private func renderOthers(visible: Bool) {
-        othersSection.isHidden = !visible
-        othersStack.isHidden = !visible
-        let devices = visible ? service.otherDevices : []
-        let ids = devices.map(\.id)
-        for (id, row) in otherRows where !ids.contains(id) {
-            row.removeFromSuperview()
-            otherRows[id] = nil
+    private func renderPlaces(_ board: PlayOn.Board) {
+        var spots = board.places.map(Spot.init(device:))
+        let hasDevices = !spots.isEmpty
+        if service.target == nil { spots.append(.airPlay) }
+        placesHeading.isHidden = !hasDevices
+        placesHeading.show(
+            board.lead == .send ? PlayOnCopy.sendTitle : PlayOnCopy.startTitle,
+            board.lead == .send ? PlayOnCopy.throwHint : PlayOnCopy.startHint
+        )
+        placesGrid.isHidden = spots.isEmpty
+        if spots != laidOut { layOutTiles(spots) }
+        renderTiles()
+        standFirst(board.lead == .start && !board.elsewhere.isEmpty ? elsewhereHeading : placesHeading)
+    }
+
+    /// Music that plays elsewhere comes before the places when there is none in hand, since it is then what there is to take up.
+    private func standFirst(_ heading: PlayOnHeading) {
+        guard stack.arrangedSubviews.firstIndex(of: heading) != 1 else { return }
+        let placesFirst = heading === placesHeading
+        let order: [UIView] = placesFirst
+            ? [placesHeading, placesGrid, letGo, elsewhereHeading, elsewhereStack]
+            : [elsewhereHeading, elsewhereStack, placesHeading, placesGrid, letGo]
+        for (index, view) in order.enumerated() { stack.insertArrangedSubview(view, at: index + 1) }
+    }
+
+    private func renderTiles(landed: Spot? = nil) {
+        for spot in laidOut where spot != .airPlay {
+            tiles[spot]?.apply(model(of: spot, arrival: spot == landed ? .landed : spot == sending ? .coming : .none))
         }
-        for (index, device) in devices.enumerated() {
-            let row = otherRows[device.id] ?? makeRow(for: device.id)
-            if othersStack.arrangedSubviews.firstIndex(of: row) != index {
-                othersStack.insertArrangedSubview(row, at: min(index, othersStack.arrangedSubviews.count))
+    }
+
+    private func model(of spot: Spot, arrival: PlayOnPlaceTile.Model.Arrival) -> PlayOnPlaceTile.Model {
+        let id = spot.device
+        let name = id.map(service.name(of:)) ?? PlayOnCopy.thisDevice
+        let device = service.otherDevices.first { $0.id == id }
+        let state = id == nil ? service.localState : device?.state ?? .idle
+        let song = id == nil ? AudioPlayer.local.engine.currentTrack?.title : device?.song?.title
+        return PlayOnPlaceTile.Model(
+            name: name, detail: state.hasMusic ? song ?? "" : String(localized: "Not playing"),
+            symbol: PlayOnCopy.symbol(for: id.map(service.kind(of:)) ?? PlayOnService.ownKind),
+            isPlaying: state == .playing && arrival == .none, arrival: arrival, spoken: PlayOnCopy.send(to: name)
+        )
+    }
+
+    /// Up to three tiles on a line, each line as full as the others; one tile alone, and every tile at the accessibility text
+    /// sizes, takes a line of its own.
+    private func layOutTiles(_ spots: [Spot]) {
+        laidOut = spots
+        for spot in tiles.keys where spot != .airPlay && !spots.contains(spot) { tiles[spot] = nil }
+        placesGrid.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        let isWide = spots.count == 1 || traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        let columns = isWide ? 1 : spots.count == 2 || spots.count == 4 ? 2 : 3
+        for start in stride(from: 0, to: spots.count, by: columns) {
+            let line = UIStackView()
+            line.spacing = 10
+            line.distribution = .fillEqually
+            for spot in spots[start..<min(start + columns, spots.count)] {
+                let tile = tile(for: spot)
+                tile.stand(wide: isWide)
+                line.addArrangedSubview(tile)
             }
-            let isTarget = service.target == device.id
-            row.apply(PlayOnDeviceRow.Model(
-                name: service.name(of: device.id),
-                status: service.summary(of: device),
-                symbol: PlayOnCopy.symbol(for: service.kind(of: device.id)),
-                isChosen: isTarget,
-                isPlaying: isTarget ? service.remotePlaying : device.state == .playing,
-                isMovingHere: service.move?.to == device.id,
-                canPlayHere: service.canPlayHere(from: device.id)
+            while line.arrangedSubviews.count < columns { line.addArrangedSubview(UIView()) }
+            placesGrid.addArrangedSubview(line)
+        }
+    }
+
+    private func tile(for spot: Spot) -> PlayOnPlaceTile {
+        if let tile = tiles[spot] { return tile }
+        let tile = PlayOnPlaceTile()
+        tile.accessibilityIdentifier = "playOn.device.\(spot.device ?? "this")"
+        tile.addAction(UIAction { [weak self, weak tile] _ in
+            guard let self, let tile, self.service.move == nil, self.sending == nil else { return }
+            if self.service.board.lead == .send {
+                self.toss.fly(to: tile)
+            } else {
+                self.take(spot.device)
+            }
+        }, for: .touchUpInside)
+        tiles[spot] = tile
+        return tile
+    }
+
+    private func renderElsewhere(_ board: PlayOn.Board) {
+        elsewhereHeading.isHidden = board.elsewhere.isEmpty
+        elsewhereStack.isHidden = board.elsewhere.isEmpty
+        for (id, card) in cards where !board.elsewhere.contains(id) {
+            card.removeFromSuperview()
+            cards[id] = nil
+        }
+        for (index, id) in board.elsewhere.enumerated() {
+            guard let device = service.otherDevices.first(where: { $0.id == id }) else { continue }
+            let card = cards[id] ?? makeCard(for: id)
+            if elsewhereStack.arrangedSubviews.firstIndex(of: card) != index {
+                elsewhereStack.insertArrangedSubview(card, at: min(index, elsewhereStack.arrangedSubviews.count))
+            }
+            let track = device.song.map(service.shelf.track(for:))
+            let name = service.name(of: id)
+            card.apply(PlayOnElsewhereCard.Model(
+                title: track?.title ?? name, artist: track?.artist ?? "", album: track?.albumTitle ?? "",
+                place: PlayOnCopy.place(of: name, isPlaying: device.state == .playing),
+                symbol: PlayOnCopy.symbol(for: service.kind(of: id)), isPlaying: device.state == .playing,
+                isComing: service.move.map { $0.from == id } ?? false, canAct: service.move == nil
             ))
         }
     }
 
-    private func makeRow(for device: String) -> PlayOnDeviceRow {
-        let row = PlayOnDeviceRow()
-        row.accessibilityIdentifier = "playOn.device.\(device)"
-        row.addAction(UIAction { [weak self] _ in self?.choose(device) }, for: .touchUpInside)
-        row.onPlayHere = { [weak self] in self?.playHere(from: device) }
-        row.addInteraction(UIContextMenuInteraction(delegate: self))
-        otherRows[device] = row
-        return row
-    }
-
-    private func renderVolume() {
-        volumeCard.isHidden = service.target == nil || service.remoteVolume == nil
+    private func makeCard(for device: String) -> PlayOnElsewhereCard {
+        let card = PlayOnElsewhereCard(device: device)
+        card.onControl = { [weak self] in self?.take(device) }
+        card.onPlayHere = { [weak self] in self?.playHere(from: device) }
+        cards[device] = card
+        return card
     }
 
     private func renderMessage(_ situation: Situation) {
@@ -293,205 +363,67 @@ final class PlayOnViewController: UIViewController {
         }
     }
 
+    /// The tiles the cover can be thrown at: all of them while there is music in hand and none is on its way.
+    private func openPlaces() -> [PlayOnPlaceTile] {
+        guard service.board.lead == .send, service.move == nil, sending == nil else { return [] }
+        return laidOut.compactMap { tiles[$0] }
+    }
+
+    private func coverLanded(on tile: PlayOnPlaceTile) {
+        guard let spot = tiles.first(where: { $0.value === tile })?.key else { return }
+        guard spot != .airPlay else { return airPlay.openPicker() }
+        sending = spot
+        service.send(to: spot.device)
+        render()
+    }
+
+    /// Works `device` from here, nil to come back to this one, and leaves all music where it is.
+    private func take(_ device: String?) {
+        guard service.move == nil else { return }
+        service.control(device)
+        closesWhenSettled = true
+        render()
+    }
+
     private func playHere(from device: String) {
         service.bringHere(from: device)
         closesWhenSettled = true
         render()
     }
-
-    private func choose(_ device: String?) {
-        let choice = service.choice(for: device)
-        service.choose(device)
-        guard choice != .stay else { return }
-        closesWhenSettled = true
-        render()
-    }
 }
 
-extension PlayOnViewController: UIContextMenuInteractionDelegate {
+/// The heading of one half of the Play On sheet, with a line under it that says what can be done there.
+private final class PlayOnHeading: UIStackView {
 
-    func contextMenuInteraction(
-        _ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint
-    ) -> UIContextMenuConfiguration? {
-        guard let row = interaction.view as? PlayOnDeviceRow,
-              let device = otherRows.first(where: { $0.value === row })?.key
-        else { return nil }
-        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
-            guard let self else { return nil }
-            var actions: [UIMenuElement] = []
-            if self.service.canPlayHere(from: device) {
-                actions.append(UIAction(title: PlayOnCopy.playHere, image: UIImage(systemName: PlayOnCopy.playHereSymbol)) { [weak self] _ in
-                    self?.playHere(from: device)
-                })
-            }
-            if self.service.target != device {
-                actions.append(UIAction(title: PlayOnCopy.controlAction, image: UIImage(systemName: PlayOnCopy.controlSymbol)) { [weak self] _ in
-                    self?.service.control(device)
-                    self?.closesWhenSettled = true
-                    self?.render()
-                })
-            }
-            return actions.isEmpty ? nil : UIMenu(children: actions)
+    private let titleLabel = WholeWordLabel()
+    private let hintLabel = UILabel()
+
+    init() {
+        super.init(frame: .zero)
+        axis = .vertical
+        spacing = 3
+        titleLabel.font = .scaled(.title3, size: 20, weight: .bold)
+        titleLabel.accessibilityTraits = .header
+        hintLabel.font = .scaled(.footnote, size: 13, weight: .regular)
+        hintLabel.textColor = .flaccySecondaryLabel
+        for label in [titleLabel, hintLabel] {
+            label.adjustsFontForContentSizeCategory = true
+            label.numberOfLines = 0
+            addArrangedSubview(label)
         }
     }
-}
 
-/// What the sheet says when Play On cannot list devices yet: a title, a sentence, and the one thing to do about it.
-final class PlayOnMessageView: UIView {
+    @available(*, unavailable)
+    required init(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    var onAction: (() -> Void)?
-    private let titleLabel = UILabel()
-    private let bodyLabel = UILabel()
-    private let button = UIButton(type: .system)
-    private let spinner = UIActivityIndicatorView(style: .medium)
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        backgroundColor = .flaccySecondaryGroupedBackground
-        layer.cornerRadius = 18
-        layer.cornerCurve = .continuous
-
-        let symbol = UIImageView(image: UIImage(systemName: PlayOnCopy.buttonSymbol))
-        symbol.tintColor = .tintColor
-        symbol.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 30, weight: .medium)
-        symbol.contentMode = .scaleAspectFit
-
-        titleLabel.font = .scaled(.headline, size: 17, weight: .semibold)
-        titleLabel.adjustsFontForContentSizeCategory = true
-        titleLabel.textAlignment = .center
-        titleLabel.numberOfLines = 0
-        bodyLabel.font = .scaled(.subheadline, size: 15, weight: .regular)
-        bodyLabel.textColor = .flaccySecondaryLabel
-        bodyLabel.adjustsFontForContentSizeCategory = true
-        bodyLabel.textAlignment = .center
-        bodyLabel.numberOfLines = 0
-
-        var configuration = UIButton.Configuration.filled()
-        configuration.cornerStyle = .capsule
-        button.configuration = configuration
-        button.addAction(UIAction { [weak self] _ in self?.onAction?() }, for: .touchUpInside)
-
-        let stack = UIStackView(arrangedSubviews: [symbol, spinner, titleLabel, bodyLabel, button])
-        stack.axis = .vertical
-        stack.alignment = .center
-        stack.spacing = 10
-        stack.setCustomSpacing(16, after: bodyLabel)
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(stack)
-        NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -20),
-            stack.topAnchor.constraint(equalTo: topAnchor, constant: 24),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -24),
-        ])
-    }
-
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    func apply(title: String, body: String?, action: String?, busy: Bool) {
+    func show(_ title: String, _ hint: String) {
         titleLabel.text = title
-        bodyLabel.text = body
-        bodyLabel.isHidden = body == nil
-        button.isHidden = action == nil
-        button.configuration?.title = action
-        if busy { spinner.startAnimating() } else { spinner.stopAnimating() }
-        spinner.isHidden = !busy
+        hintLabel.text = hint
     }
 }
 
-/// AirPlay and Bluetooth inside the Play On sheet, since the button that opens it stands where the AirPlay picker stood: the
-/// output this device plays through, and a tap anywhere on the row opens the system's route picker.
-final class PlayOnAirPlayRow: UIView {
-
-    private let statusLabel = UILabel()
-    private let picker = AVRoutePickerView(frame: .zero)
-    private var observer: NSObjectProtocol?
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        backgroundColor = .flaccySecondaryGroupedBackground
-        layer.cornerRadius = 18
-        layer.cornerCurve = .continuous
-
-        let tile = UIView()
-        tile.backgroundColor = .flaccyTertiaryFill
-        tile.layer.cornerRadius = 12
-        tile.layer.cornerCurve = .continuous
-        let icon = UIImageView(image: UIImage(systemName: "airplay.audio"))
-        icon.tintColor = .label
-        icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 19, weight: .medium)
-        icon.translatesAutoresizingMaskIntoConstraints = false
-        tile.addSubview(icon)
-
-        let nameLabel = UILabel()
-        nameLabel.text = PlayOnCopy.airPlayRow
-        nameLabel.font = .scaled(.body, size: 17, weight: .semibold)
-        nameLabel.adjustsFontForContentSizeCategory = true
-        nameLabel.numberOfLines = 2
-        statusLabel.font = .scaled(.footnote, size: 13, weight: .regular)
-        statusLabel.textColor = .flaccySecondaryLabel
-        statusLabel.adjustsFontForContentSizeCategory = true
-        statusLabel.numberOfLines = 2
-        let labels = UIStackView(arrangedSubviews: [nameLabel, statusLabel])
-        labels.axis = .vertical
-        labels.spacing = 2
-
-        let chevron = UIImageView(image: UIImage(systemName: "chevron.forward"))
-        chevron.tintColor = .flaccySecondaryLabel
-        chevron.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)
-        chevron.keepOwnWidth()
-
-        let row = UIStackView(arrangedSubviews: [tile, labels, chevron])
-        row.spacing = 14
-        row.alignment = .center
-        row.isUserInteractionEnabled = false
-        row.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(row)
-
-        picker.tintColor = .clear
-        picker.activeTintColor = .clear
-        picker.prioritizesVideoDevices = false
-        picker.accessibilityLabel = PlayOnCopy.airPlayRow
-        picker.accessibilityIdentifier = "playOn.airplay"
-        picker.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(picker)
-
-        NSLayoutConstraint.activate([
-            tile.widthAnchor.constraint(equalToConstant: 44),
-            tile.heightAnchor.constraint(equalToConstant: 44),
-            icon.centerXAnchor.constraint(equalTo: tile.centerXAnchor),
-            icon.centerYAnchor.constraint(equalTo: tile.centerYAnchor),
-            row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
-            row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
-            row.topAnchor.constraint(equalTo: topAnchor, constant: 12),
-            row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
-            heightAnchor.constraint(greaterThanOrEqualToConstant: 68),
-            picker.topAnchor.constraint(equalTo: topAnchor),
-            picker.leadingAnchor.constraint(equalTo: leadingAnchor),
-            picker.trailingAnchor.constraint(equalTo: trailingAnchor),
-            picker.bottomAnchor.constraint(equalTo: bottomAnchor),
-        ])
-
-        observer = NotificationCenter.default.addObserver(
-            forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.showRoute() }
-        }
-        showRoute()
-    }
-
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    private func showRoute() {
-        let output = AVAudioSession.sharedInstance().currentRoute.outputs.first?.portName
-        statusLabel.text = output
-        statusLabel.isHidden = output == nil
-        picker.accessibilityValue = output
-    }
-}
-
-/// Hands a touch to the volume bar the moment it lands, where a scroll view first waits to see whether the finger scrolls.
-/// Anywhere else a drag still scrolls, even one that starts on a device.
+/// Hands a touch to the volume bar and to the cover the moment it lands, where a scroll view first waits to see whether the
+/// finger scrolls. Anywhere else a drag still scrolls, even one that starts on a device.
 private final class DeviceListScrollView: UIScrollView {
 
     override init(frame: CGRect) {
@@ -503,6 +435,6 @@ private final class DeviceListScrollView: UIScrollView {
     required init?(coder: NSCoder) { fatalError() }
 
     override func touchesShouldCancel(in view: UIView) -> Bool {
-        !(view is VolumeBar)
+        !(view is VolumeBar || view is PlayOnCoverView)
     }
 }

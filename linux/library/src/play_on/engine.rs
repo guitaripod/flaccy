@@ -10,7 +10,7 @@ use super::outbox::{Outbox, Riding};
 use super::publisher::Publisher;
 use crate::library::Track;
 use crate::logger;
-use flaccy_shared::play_on::{Choice, Command, Context, Kind, Offer, Place, Presence, Received, Repeat, Roster, Song, State};
+use flaccy_shared::play_on::{Board, Command, Context, Kind, Lead, Offer, Place, Presence, Received, Repeat, Roster, Song, State};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
@@ -377,31 +377,27 @@ impl Engine {
         self.local.state
     }
 
-    /// What choosing `device` (`None` for this one) would do, for a list to say so before the person chooses.
-    pub fn choice_for(&self, device: Option<&str>) -> Choice {
-        let state_of = |device: Option<&str>| match device {
-            Some(device) => self.roster.get(device).map(|device| device.state).unwrap_or(State::Offline),
-            None => self.local_state(),
-        };
-        Choice::of(state_of(self.target.as_deref()), state_of(device), self.target.as_deref() == device)
+    /// What a list of the person's devices offers now.
+    pub fn board(&self) -> Board {
+        let others: Vec<_> =
+            self.roster.ordered().into_iter().filter(|device| Some(device.id.as_str()) != self.me.as_deref()).collect();
+        Board::of(&others, self.local_state(), self.target.as_deref())
     }
 
-    /// The person chose `device` in the list, `None` for this one: the music moves there or the person takes control of it.
-    pub fn choose(&mut self, device: Option<&str>, shelf: &mut dyn Shelf) {
-        if self.moving.is_some() {
+    /// Sends the music in hand to `device`, `None` for this one, whatever plays there. With no music in hand the device is
+    /// controlled, and what the person picks next starts there.
+    pub fn send_to(&mut self, device: Option<&str>, shelf: &mut dyn Shelf) {
+        if self.moving.is_some() || self.target.as_deref() == device {
             return;
         }
-        match self.choice_for(device) {
-            Choice::Stay => {}
-            Choice::Control => self.set_target(device.map(str::to_owned)),
-            Choice::Move => match (self.target.clone(), device) {
-                (Some(target), _) => {
-                    let destination = device.map(str::to_owned).or_else(|| self.me.clone()).unwrap_or_default();
-                    self.ask_to_move(&target, &destination);
-                }
-                (None, Some(device)) => self.send_music(device, shelf),
-                (None, None) => {}
-            },
+        match (self.board().lead, self.target.clone(), device) {
+            (Lead::Start, ..) => self.set_target(device.map(str::to_owned)),
+            (Lead::Send, Some(target), _) => {
+                let destination = device.map(str::to_owned).or_else(|| self.me.clone()).unwrap_or_default();
+                self.ask_to_move(&target, &destination);
+            }
+            (Lead::Send, None, Some(device)) => self.send_music(device, shelf),
+            (Lead::Send, None, None) => {}
         }
     }
 

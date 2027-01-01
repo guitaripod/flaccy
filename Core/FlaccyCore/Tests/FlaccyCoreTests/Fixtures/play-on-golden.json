@@ -1,196 +1,629 @@
 {
-  "choices": [
+  "boards": [
     {
-      "choice": "move",
-      "chosen": "playing",
-      "driven": "playing",
-      "sameDevice": false
+      "a": "playing",
+      "b": "paused",
+      "elsewhere": [
+        "a",
+        "b"
+      ],
+      "lead": "send",
+      "own": "playing",
+      "places": [
+        "a",
+        "b"
+      ],
+      "target": null
     },
     {
-      "choice": "stay",
-      "chosen": "playing",
-      "driven": "playing",
-      "sameDevice": true
+      "a": "playing",
+      "b": "paused",
+      "elsewhere": [
+        "b"
+      ],
+      "lead": "send",
+      "own": "playing",
+      "places": [
+        null,
+        "b"
+      ],
+      "target": "a"
     },
     {
-      "choice": "move",
-      "chosen": "paused",
-      "driven": "playing",
-      "sameDevice": false
+      "a": "playing",
+      "b": "paused",
+      "elsewhere": [
+        "a",
+        "b"
+      ],
+      "lead": "start",
+      "own": "playing",
+      "places": [
+        null
+      ],
+      "target": "gone"
     },
     {
-      "choice": "stay",
-      "chosen": "paused",
-      "driven": "playing",
-      "sameDevice": true
+      "a": "playing",
+      "b": "idle",
+      "elsewhere": [
+        "a"
+      ],
+      "lead": "send",
+      "own": "playing",
+      "places": [
+        "a",
+        "b"
+      ],
+      "target": null
     },
     {
-      "choice": "move",
-      "chosen": "idle",
-      "driven": "playing",
-      "sameDevice": false
+      "a": "playing",
+      "b": "idle",
+      "elsewhere": [],
+      "lead": "send",
+      "own": "playing",
+      "places": [
+        null,
+        "b"
+      ],
+      "target": "a"
     },
     {
-      "choice": "stay",
-      "chosen": "idle",
-      "driven": "playing",
-      "sameDevice": true
+      "a": "playing",
+      "b": "idle",
+      "elsewhere": [
+        "a"
+      ],
+      "lead": "start",
+      "own": "playing",
+      "places": [
+        null,
+        "b"
+      ],
+      "target": "gone"
     },
     {
-      "choice": "move",
-      "chosen": "offline",
-      "driven": "playing",
-      "sameDevice": false
+      "a": "paused",
+      "b": "paused",
+      "elsewhere": [
+        "a",
+        "b"
+      ],
+      "lead": "send",
+      "own": "playing",
+      "places": [
+        "a",
+        "b"
+      ],
+      "target": null
     },
     {
-      "choice": "stay",
-      "chosen": "offline",
-      "driven": "playing",
-      "sameDevice": true
+      "a": "paused",
+      "b": "paused",
+      "elsewhere": [
+        "b"
+      ],
+      "lead": "send",
+      "own": "playing",
+      "places": [
+        null,
+        "b"
+      ],
+      "target": "a"
     },
     {
-      "choice": "control",
-      "chosen": "playing",
-      "driven": "paused",
-      "sameDevice": false
+      "a": "paused",
+      "b": "paused",
+      "elsewhere": [
+        "a",
+        "b"
+      ],
+      "lead": "start",
+      "own": "playing",
+      "places": [
+        null
+      ],
+      "target": "gone"
     },
     {
-      "choice": "stay",
-      "chosen": "playing",
-      "driven": "paused",
-      "sameDevice": true
+      "a": "paused",
+      "b": "idle",
+      "elsewhere": [
+        "a"
+      ],
+      "lead": "send",
+      "own": "playing",
+      "places": [
+        "a",
+        "b"
+      ],
+      "target": null
     },
     {
-      "choice": "control",
-      "chosen": "paused",
-      "driven": "paused",
-      "sameDevice": false
+      "a": "paused",
+      "b": "idle",
+      "elsewhere": [],
+      "lead": "send",
+      "own": "playing",
+      "places": [
+        null,
+        "b"
+      ],
+      "target": "a"
     },
     {
-      "choice": "stay",
-      "chosen": "paused",
-      "driven": "paused",
-      "sameDevice": true
+      "a": "paused",
+      "b": "idle",
+      "elsewhere": [
+        "a"
+      ],
+      "lead": "start",
+      "own": "playing",
+      "places": [
+        null,
+        "b"
+      ],
+      "target": "gone"
     },
     {
-      "choice": "move",
-      "chosen": "idle",
-      "driven": "paused",
-      "sameDevice": false
+      "a": "idle",
+      "b": "paused",
+      "elsewhere": [
+        "b"
+      ],
+      "lead": "send",
+      "own": "playing",
+      "places": [
+        "a",
+        "b"
+      ],
+      "target": null
     },
     {
-      "choice": "stay",
-      "chosen": "idle",
-      "driven": "paused",
-      "sameDevice": true
+      "a": "idle",
+      "b": "paused",
+      "elsewhere": [
+        "b"
+      ],
+      "lead": "start",
+      "own": "playing",
+      "places": [
+        null
+      ],
+      "target": "a"
     },
     {
-      "choice": "control",
-      "chosen": "offline",
-      "driven": "paused",
-      "sameDevice": false
+      "a": "idle",
+      "b": "paused",
+      "elsewhere": [
+        "b"
+      ],
+      "lead": "start",
+      "own": "playing",
+      "places": [
+        null,
+        "a"
+      ],
+      "target": "gone"
     },
     {
-      "choice": "stay",
-      "chosen": "offline",
-      "driven": "paused",
-      "sameDevice": true
+      "a": "idle",
+      "b": "idle",
+      "elsewhere": [],
+      "lead": "send",
+      "own": "playing",
+      "places": [
+        "a",
+        "b"
+      ],
+      "target": null
     },
     {
-      "choice": "control",
-      "chosen": "playing",
-      "driven": "idle",
-      "sameDevice": false
+      "a": "idle",
+      "b": "idle",
+      "elsewhere": [],
+      "lead": "start",
+      "own": "playing",
+      "places": [
+        null,
+        "b"
+      ],
+      "target": "a"
     },
     {
-      "choice": "stay",
-      "chosen": "playing",
-      "driven": "idle",
-      "sameDevice": true
+      "a": "idle",
+      "b": "idle",
+      "elsewhere": [],
+      "lead": "start",
+      "own": "playing",
+      "places": [
+        null,
+        "a",
+        "b"
+      ],
+      "target": "gone"
     },
     {
-      "choice": "control",
-      "chosen": "paused",
-      "driven": "idle",
-      "sameDevice": false
+      "a": "offline",
+      "b": "paused",
+      "elsewhere": [
+        "b"
+      ],
+      "lead": "send",
+      "own": "playing",
+      "places": [
+        "b"
+      ],
+      "target": null
     },
     {
-      "choice": "stay",
-      "chosen": "paused",
-      "driven": "idle",
-      "sameDevice": true
+      "a": "offline",
+      "b": "paused",
+      "elsewhere": [
+        "b"
+      ],
+      "lead": "start",
+      "own": "playing",
+      "places": [
+        null
+      ],
+      "target": "a"
     },
     {
-      "choice": "control",
-      "chosen": "idle",
-      "driven": "idle",
-      "sameDevice": false
+      "a": "offline",
+      "b": "paused",
+      "elsewhere": [
+        "b"
+      ],
+      "lead": "start",
+      "own": "playing",
+      "places": [
+        null
+      ],
+      "target": "gone"
     },
     {
-      "choice": "stay",
-      "chosen": "idle",
-      "driven": "idle",
-      "sameDevice": true
+      "a": "offline",
+      "b": "idle",
+      "elsewhere": [],
+      "lead": "send",
+      "own": "playing",
+      "places": [
+        "b"
+      ],
+      "target": null
     },
     {
-      "choice": "control",
-      "chosen": "offline",
-      "driven": "idle",
-      "sameDevice": false
+      "a": "offline",
+      "b": "idle",
+      "elsewhere": [],
+      "lead": "start",
+      "own": "playing",
+      "places": [
+        null,
+        "b"
+      ],
+      "target": "a"
     },
     {
-      "choice": "stay",
-      "chosen": "offline",
-      "driven": "idle",
-      "sameDevice": true
+      "a": "offline",
+      "b": "idle",
+      "elsewhere": [],
+      "lead": "start",
+      "own": "playing",
+      "places": [
+        null,
+        "b"
+      ],
+      "target": "gone"
     },
     {
-      "choice": "control",
-      "chosen": "playing",
-      "driven": "offline",
-      "sameDevice": false
+      "a": "playing",
+      "b": "paused",
+      "elsewhere": [
+        "a",
+        "b"
+      ],
+      "lead": "start",
+      "own": "idle",
+      "places": [],
+      "target": null
     },
     {
-      "choice": "stay",
-      "chosen": "playing",
-      "driven": "offline",
-      "sameDevice": true
+      "a": "playing",
+      "b": "paused",
+      "elsewhere": [
+        "b"
+      ],
+      "lead": "send",
+      "own": "idle",
+      "places": [
+        null,
+        "b"
+      ],
+      "target": "a"
     },
     {
-      "choice": "control",
-      "chosen": "paused",
-      "driven": "offline",
-      "sameDevice": false
+      "a": "playing",
+      "b": "paused",
+      "elsewhere": [
+        "a",
+        "b"
+      ],
+      "lead": "start",
+      "own": "idle",
+      "places": [
+        null
+      ],
+      "target": "gone"
     },
     {
-      "choice": "stay",
-      "chosen": "paused",
-      "driven": "offline",
-      "sameDevice": true
+      "a": "playing",
+      "b": "idle",
+      "elsewhere": [
+        "a"
+      ],
+      "lead": "start",
+      "own": "idle",
+      "places": [
+        "b"
+      ],
+      "target": null
     },
     {
-      "choice": "control",
-      "chosen": "idle",
-      "driven": "offline",
-      "sameDevice": false
+      "a": "playing",
+      "b": "idle",
+      "elsewhere": [],
+      "lead": "send",
+      "own": "idle",
+      "places": [
+        null,
+        "b"
+      ],
+      "target": "a"
     },
     {
-      "choice": "stay",
-      "chosen": "idle",
-      "driven": "offline",
-      "sameDevice": true
+      "a": "playing",
+      "b": "idle",
+      "elsewhere": [
+        "a"
+      ],
+      "lead": "start",
+      "own": "idle",
+      "places": [
+        null,
+        "b"
+      ],
+      "target": "gone"
     },
     {
-      "choice": "control",
-      "chosen": "offline",
-      "driven": "offline",
-      "sameDevice": false
+      "a": "paused",
+      "b": "paused",
+      "elsewhere": [
+        "a",
+        "b"
+      ],
+      "lead": "start",
+      "own": "idle",
+      "places": [],
+      "target": null
     },
     {
-      "choice": "stay",
-      "chosen": "offline",
-      "driven": "offline",
-      "sameDevice": true
+      "a": "paused",
+      "b": "paused",
+      "elsewhere": [
+        "b"
+      ],
+      "lead": "send",
+      "own": "idle",
+      "places": [
+        null,
+        "b"
+      ],
+      "target": "a"
+    },
+    {
+      "a": "paused",
+      "b": "paused",
+      "elsewhere": [
+        "a",
+        "b"
+      ],
+      "lead": "start",
+      "own": "idle",
+      "places": [
+        null
+      ],
+      "target": "gone"
+    },
+    {
+      "a": "paused",
+      "b": "idle",
+      "elsewhere": [
+        "a"
+      ],
+      "lead": "start",
+      "own": "idle",
+      "places": [
+        "b"
+      ],
+      "target": null
+    },
+    {
+      "a": "paused",
+      "b": "idle",
+      "elsewhere": [],
+      "lead": "send",
+      "own": "idle",
+      "places": [
+        null,
+        "b"
+      ],
+      "target": "a"
+    },
+    {
+      "a": "paused",
+      "b": "idle",
+      "elsewhere": [
+        "a"
+      ],
+      "lead": "start",
+      "own": "idle",
+      "places": [
+        null,
+        "b"
+      ],
+      "target": "gone"
+    },
+    {
+      "a": "idle",
+      "b": "paused",
+      "elsewhere": [
+        "b"
+      ],
+      "lead": "start",
+      "own": "idle",
+      "places": [
+        "a"
+      ],
+      "target": null
+    },
+    {
+      "a": "idle",
+      "b": "paused",
+      "elsewhere": [
+        "b"
+      ],
+      "lead": "start",
+      "own": "idle",
+      "places": [
+        null
+      ],
+      "target": "a"
+    },
+    {
+      "a": "idle",
+      "b": "paused",
+      "elsewhere": [
+        "b"
+      ],
+      "lead": "start",
+      "own": "idle",
+      "places": [
+        null,
+        "a"
+      ],
+      "target": "gone"
+    },
+    {
+      "a": "idle",
+      "b": "idle",
+      "elsewhere": [],
+      "lead": "start",
+      "own": "idle",
+      "places": [
+        "a",
+        "b"
+      ],
+      "target": null
+    },
+    {
+      "a": "idle",
+      "b": "idle",
+      "elsewhere": [],
+      "lead": "start",
+      "own": "idle",
+      "places": [
+        null,
+        "b"
+      ],
+      "target": "a"
+    },
+    {
+      "a": "idle",
+      "b": "idle",
+      "elsewhere": [],
+      "lead": "start",
+      "own": "idle",
+      "places": [
+        null,
+        "a",
+        "b"
+      ],
+      "target": "gone"
+    },
+    {
+      "a": "offline",
+      "b": "paused",
+      "elsewhere": [
+        "b"
+      ],
+      "lead": "start",
+      "own": "idle",
+      "places": [],
+      "target": null
+    },
+    {
+      "a": "offline",
+      "b": "paused",
+      "elsewhere": [
+        "b"
+      ],
+      "lead": "start",
+      "own": "idle",
+      "places": [
+        null
+      ],
+      "target": "a"
+    },
+    {
+      "a": "offline",
+      "b": "paused",
+      "elsewhere": [
+        "b"
+      ],
+      "lead": "start",
+      "own": "idle",
+      "places": [
+        null
+      ],
+      "target": "gone"
+    },
+    {
+      "a": "offline",
+      "b": "idle",
+      "elsewhere": [],
+      "lead": "start",
+      "own": "idle",
+      "places": [
+        "b"
+      ],
+      "target": null
+    },
+    {
+      "a": "offline",
+      "b": "idle",
+      "elsewhere": [],
+      "lead": "start",
+      "own": "idle",
+      "places": [
+        null,
+        "b"
+      ],
+      "target": "a"
+    },
+    {
+      "a": "offline",
+      "b": "idle",
+      "elsewhere": [],
+      "lead": "start",
+      "own": "idle",
+      "places": [
+        null,
+        "b"
+      ],
+      "target": "gone"
     }
   ],
   "clocks": [

@@ -2,66 +2,55 @@ import AppKit
 import FlaccyCore
 import FlaccyEngine
 
-/// The Play On popover from the transport bar: this Mac and the person's other devices, what each plays, a click to move the
-/// music or take control, a right-click for the other of the two, the level of a device that has its own, and when Play On
-/// cannot work yet, what it needs.
+/// The Play On popover from the transport bar. The music in hand stands at the top, and under it the places a click sends it.
+/// Music that is on another device stands on its own, to control it where it is or to play it here. When Play On cannot work
+/// yet, the popover says what it needs.
 final class MacPlayOnViewController: NSViewController {
 
-    private static let width: CGFloat = 340
+    private static let width: CGFloat = 356
     private var service: PlayOnService { .shared }
     private let stack = NSStackView()
-    private let promptLabel = NSTextField(wrappingLabelWithString: "")
-    private let thisSection = NSTextField(labelWithString: "")
-    private let thisRow = MacPlayOnDeviceRow()
-    private let othersSection = NSTextField(labelWithString: "")
-    private let othersStack = NSStackView()
-    private var otherRows: [String: MacPlayOnDeviceRow] = [:]
+    private let hand = MacPlayOnSongView(coverSide: 64)
+    private let letGo = NSButton(title: PlayOnCopy.stopControlling, target: nil, action: nil)
+    private let placesHeading = MacPlayOnHeading()
+    private let placesStack = NSStackView()
+    private var placeRows: [String?: MacPlayOnPlaceRow] = [:]
+    private let elsewhereHeading = MacPlayOnHeading()
+    private let elsewhereStack = NSStackView()
+    private var cards: [String: MacPlayOnElsewhereCard] = [:]
     private let volumeRow = NSStackView()
     private let volumeSlider = NSSlider(value: 0, minValue: 0, maxValue: 1, target: nil, action: nil)
     private let message = MacPlayOnMessageView()
-    private let footer = NSTextField(wrappingLabelWithString: PlayOnCopy.howItWorks)
     private var observers: [NSObjectProtocol] = []
+    /// The place the music is on its way to, from the click until it is there. The rows stand still meanwhile.
+    private var sending: String??
     private var closesWhenSettled = false
 
     override func loadView() {
-        let titleLabel = NSTextField(labelWithString: PlayOnCopy.title)
-        titleLabel.font = .systemFont(ofSize: 17, weight: .bold)
-        titleLabel.setAccessibilityRole(.staticText)
-        promptLabel.font = .systemFont(ofSize: 12)
-        promptLabel.textColor = .secondaryLabelColor
-        for (label, text) in [(thisSection, PlayOnCopy.thisDeviceSection), (othersSection, PlayOnCopy.otherDevicesSection)] {
-            label.stringValue = text.localizedUppercase
-            label.font = .systemFont(ofSize: 10, weight: .semibold)
-            label.textColor = .secondaryLabelColor
+        letGo.bezelStyle = .push
+        letGo.controlSize = .large
+        letGo.target = self
+        letGo.action = #selector(letGoPressed)
+        letGo.setAccessibilityIdentifier("playOn.letGo")
+        elsewhereHeading.show(PlayOnCopy.elsewhereTitle, PlayOnCopy.elsewhereHint)
+        for (list, spacing) in [(placesStack, 2), (elsewhereStack, 8)] {
+            list.orientation = .vertical
+            list.alignment = .leading
+            list.spacing = CGFloat(spacing)
         }
-        thisRow.setAccessibilityIdentifier("playOn.device.this")
-        thisRow.onClick = { [weak self] in self?.choose(nil) }
-        othersStack.orientation = .vertical
-        othersStack.alignment = .leading
-        othersStack.spacing = 4
         buildVolumeRow()
         message.onAction = { [weak self] in self?.messageActionPressed() }
-        footer.font = .systemFont(ofSize: 11)
-        footer.textColor = .secondaryLabelColor
-        for label in [promptLabel, footer] {
-            label.preferredMaxLayoutWidth = Self.width - 32
-        }
 
         stack.orientation = .vertical
         stack.alignment = .leading
-        stack.spacing = 6
+        stack.spacing = 18
         stack.edgeInsets = NSEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
-        for view in [titleLabel, promptLabel, thisSection, thisRow, othersSection, othersStack, volumeRow, message, footer] {
+        for view in [hand, volumeRow, placesHeading, placesStack, letGo, elsewhereHeading, elsewhereStack, message] {
             stack.addArrangedSubview(view)
-        }
-        stack.setCustomSpacing(2, after: titleLabel)
-        stack.setCustomSpacing(14, after: promptLabel)
-        stack.setCustomSpacing(12, after: thisRow)
-        stack.setCustomSpacing(12, after: othersStack)
-        stack.setCustomSpacing(12, after: volumeRow)
-        for view in [thisRow, othersStack, volumeRow, message] {
             view.widthAnchor.constraint(equalToConstant: Self.width - 32).isActive = true
         }
+        stack.setCustomSpacing(12, after: hand)
+        for heading in [placesHeading, elsewhereHeading] { stack.setCustomSpacing(8, after: heading) }
         stack.translatesAutoresizingMaskIntoConstraints = false
         let content = NSView()
         content.addSubview(stack)
@@ -124,40 +113,81 @@ final class MacPlayOnViewController: NSViewController {
     }
 
     private func render() {
-        let situation = situation
-        promptLabel.stringValue = prompt()
-        let engine = AudioPlayer.local.engine
-        thisRow.apply(MacPlayOnDeviceRow.Model(
-            name: PlayOnCopy.thisDevice,
-            status: localStatus(),
-            symbol: PlayOnCopy.symbol(for: PlayOnService.ownKind),
-            isChosen: service.target == nil,
-            isPlaying: engine.isPlaying,
-            isMovingHere: service.move?.to == service.selfID
-        ))
-        let reachable: Bool = switch situation {
-        case .devices, .alone: true
-        default: false
+        if sending != nil, service.move == nil {
+            guard !service.moveLanded else { return arrive() }
+            sending = nil
         }
-        thisSection.isHidden = !reachable
-        thisRow.isHidden = !reachable
-        renderOthers(visible: situation == .devices)
+        if sending != nil { return renderRows() }
+        let situation = situation
+        let board = situation == .devices ? service.board : PlayOn.Board(devices: [], own: service.localState, target: nil)
+        renderHand(board)
         renderVolume()
+        renderPlaces(board)
+        renderElsewhere(board)
         renderMessage(situation)
-        footer.isHidden = situation != .devices
         if closesWhenSettled, service.move == nil {
             closesWhenSettled = false
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
-                self?.view.window?.close()
-            }
+            closeSoon()
         }
     }
 
-    private func prompt() -> String {
-        if let move = service.move {
-            return PlayOnCopy.moving(to: move.to == service.selfID ? PlayOnCopy.thisDevice : service.name(of: move.to))
+    /// The music is where it was sent: its row says so, and the popover has done its work.
+    private func arrive() {
+        renderRows(landed: true)
+        closeSoon()
+    }
+
+    private func closeSoon() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
+            self?.view.window?.close()
         }
-        return service.target.map { PlayOnCopy.playingOn(service.name(of: $0)) } ?? PlayOnCopy.prompt
+    }
+
+    private func renderHand(_ board: PlayOn.Board) {
+        let target = service.target
+        let engine = AudioPlayer.local.engine
+        let track = target == nil ? engine.currentTrack : service.remoteCurrentTrack
+        let isPlaying = target == nil ? engine.isPlaying : service.remotePlaying
+        let device = target.map(service.name(of:)) ?? PlayOnCopy.thisDevice
+        hand.apply(MacPlayOnSongView.Model(
+            title: track?.title ?? device, artist: track?.artist ?? "", album: track?.albumTitle ?? "",
+            place: track == nil ? String(localized: "Not playing")
+                : PlayOnCopy.place(of: target.map(service.name(of:)), isPlaying: isPlaying),
+            symbol: PlayOnCopy.symbol(for: target.map(service.kind(of:)) ?? PlayOnService.ownKind), isPlaying: isPlaying
+        ))
+        letGo.isHidden = target == nil || board.lead == .start
+        stack.setCustomSpacing(letGo.isHidden ? NSStackView.useDefaultSpacing : 8, after: placesStack)
+    }
+
+    private func renderPlaces(_ board: PlayOn.Board) {
+        placesHeading.isHidden = board.places.isEmpty
+        placesStack.isHidden = board.places.isEmpty
+        placesHeading.show(
+            board.lead == .send ? PlayOnCopy.sendTitle : PlayOnCopy.startTitle, board.lead == .send ? nil : PlayOnCopy.startHint
+        )
+        for (id, row) in placeRows where !board.places.contains(id) {
+            placesStack.removeArrangedSubview(row)
+            row.removeFromSuperview()
+            placeRows[id] = nil
+        }
+        for (index, id) in board.places.enumerated() { placesStack.place(placeRows[id] ?? makeRow(for: id), at: index) }
+        renderRows()
+        let first = board.lead == .start && !board.elsewhere.isEmpty ? [elsewhereHeading, elsewhereStack] : [placesHeading, placesStack, letGo]
+        for (index, view) in first.enumerated() { stack.place(view, at: index + 2) }
+    }
+
+    private func renderRows(landed: Bool = false) {
+        for (id, row) in placeRows {
+            let isBound = sending == .some(id)
+            let device = service.otherDevices.first { $0.id == id }
+            let name = id.map(service.name(of:)) ?? PlayOnCopy.thisDevice
+            row.apply(MacPlayOnPlaceRow.Model(
+                name: name, status: id == nil ? localStatus() : device.map(service.summary(of:)) ?? String(localized: "Not playing"),
+                symbol: PlayOnCopy.symbol(for: id.map(service.kind(of:)) ?? PlayOnService.ownKind),
+                isPlaying: (id == nil ? service.localState : device?.state) == .playing, isComing: isBound && !landed,
+                hasLanded: isBound && landed, spoken: PlayOnCopy.send(to: name)
+            ))
+        }
     }
 
     private func localStatus() -> String {
@@ -167,87 +197,45 @@ final class MacPlayOnViewController: NSViewController {
         return engine.isPlaying ? line : String(localized: "Paused: \(line)")
     }
 
-    private func renderOthers(visible: Bool) {
-        othersSection.isHidden = !visible
-        othersStack.isHidden = !visible
-        let devices = visible ? service.otherDevices : []
-        let ids = devices.map(\.id)
-        for (id, row) in otherRows where !ids.contains(id) {
-            othersStack.removeArrangedSubview(row)
-            row.removeFromSuperview()
-            otherRows[id] = nil
-        }
-        for (index, device) in devices.enumerated() {
-            let row = otherRows[device.id] ?? makeRow(for: device.id)
-            place(row, at: index)
-            let isTarget = service.target == device.id
-            row.apply(MacPlayOnDeviceRow.Model(
-                name: service.name(of: device.id),
-                status: service.summary(of: device),
-                symbol: PlayOnCopy.symbol(for: service.kind(of: device.id)),
-                isChosen: isTarget,
-                isPlaying: isTarget ? service.remotePlaying : device.state == .playing,
-                isMovingHere: service.move?.to == device.id,
-                canPlayHere: service.canPlayHere(from: device.id)
-            ))
-        }
-    }
-
-    /// Puts a device's row at `index` in the list. AppKit's stack view throws when asked to remove a view it does not
-    /// arrange, which a row made a moment ago is not yet, so only a row already in the list is taken out first.
-    private func place(_ row: MacPlayOnDeviceRow, at index: Int) {
-        let arranged = othersStack.arrangedSubviews
-        guard arranged.firstIndex(of: row) != index else { return }
-        if arranged.contains(row) {
-            othersStack.removeArrangedSubview(row)
-        }
-        othersStack.insertArrangedSubview(row, at: min(index, othersStack.arrangedSubviews.count))
-    }
-
-    private func makeRow(for device: String) -> MacPlayOnDeviceRow {
-        let row = MacPlayOnDeviceRow()
-        row.setAccessibilityIdentifier("playOn.device.\(device)")
-        row.onClick = { [weak self] in self?.choose(device) }
-        row.onPlayHere = { [weak self] in self?.playHere(from: device) }
-        row.onMenu = { [weak self] in self?.menu(for: device) }
+    private func makeRow(for device: String?) -> MacPlayOnPlaceRow {
+        let row = MacPlayOnPlaceRow()
+        row.setAccessibilityIdentifier("playOn.device.\(device ?? "this")")
+        row.onClick = { [weak self] in self?.send(to: device) }
         row.widthAnchor.constraint(equalToConstant: Self.width - 32).isActive = true
-        otherRows[device] = row
+        placeRows[device] = row
         return row
     }
 
-    private func menu(for device: String) -> NSMenu? {
-        let menu = NSMenu()
-        if service.canPlayHere(from: device) {
-            menu.addItem(item(PlayOnCopy.playHere, symbol: PlayOnCopy.playHereSymbol, device: device, action: #selector(playHereChosen(_:))))
+    private func renderElsewhere(_ board: PlayOn.Board) {
+        elsewhereHeading.isHidden = board.elsewhere.isEmpty
+        elsewhereStack.isHidden = board.elsewhere.isEmpty
+        for (id, card) in cards where !board.elsewhere.contains(id) {
+            elsewhereStack.removeArrangedSubview(card)
+            card.removeFromSuperview()
+            cards[id] = nil
         }
-        if service.target != device {
-            menu.addItem(item(PlayOnCopy.controlAction, symbol: PlayOnCopy.controlSymbol, device: device, action: #selector(controlChosen(_:))))
+        for (index, id) in board.elsewhere.enumerated() {
+            guard let device = service.otherDevices.first(where: { $0.id == id }) else { continue }
+            let card = cards[id] ?? makeCard(for: id)
+            elsewhereStack.place(card, at: index)
+            let track = device.song.map(service.shelf.track(for:))
+            let name = service.name(of: id)
+            card.song.apply(MacPlayOnSongView.Model(
+                title: track?.title ?? name, artist: track?.artist ?? "", album: track?.albumTitle ?? "",
+                place: PlayOnCopy.place(of: name, isPlaying: device.state == .playing),
+                symbol: PlayOnCopy.symbol(for: service.kind(of: id)), isPlaying: device.state == .playing
+            ))
+            card.show(isComing: service.move?.from == id, canAct: service.move == nil)
         }
-        return menu.items.isEmpty ? nil : menu
     }
 
-    private func item(_ title: String, symbol: String, device: String, action: Selector) -> NSMenuItem {
-        let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
-        item.target = self
-        item.representedObject = device
-        item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-        return item
-    }
-
-    @objc private func controlChosen(_ item: NSMenuItem) {
-        guard let device = item.representedObject as? String else { return }
-        service.control(device)
-        settle()
-    }
-
-    @objc private func playHereChosen(_ item: NSMenuItem) {
-        guard let device = item.representedObject as? String else { return }
-        playHere(from: device)
-    }
-
-    private func playHere(from device: String) {
-        service.bringHere(from: device)
-        settle()
+    private func makeCard(for device: String) -> MacPlayOnElsewhereCard {
+        let card = MacPlayOnElsewhereCard(device: device)
+        card.onControl = { [weak self] in self?.take(device) }
+        card.onPlayHere = { [weak self] in self?.playHere(from: device) }
+        card.widthAnchor.constraint(equalToConstant: Self.width - 32).isActive = true
+        cards[device] = card
+        return card
     }
 
     private func renderVolume() {
@@ -291,10 +279,27 @@ final class MacPlayOnViewController: NSViewController {
         }
     }
 
-    private func choose(_ device: String?) {
-        let choice = service.choice(for: device)
-        service.choose(device)
-        guard choice != .stay else { return }
+    private func send(to device: String?) {
+        guard service.move == nil, sending == nil else { return }
+        guard service.board.lead == .send else { return take(device) }
+        sending = .some(device)
+        service.send(to: device)
+        render()
+    }
+
+    @objc private func letGoPressed() {
+        take(nil)
+    }
+
+    /// Works `device` from here, nil to come back to this Mac, and leaves all music where it is.
+    private func take(_ device: String?) {
+        guard service.move == nil else { return }
+        service.control(device)
+        settle()
+    }
+
+    private func playHere(from device: String) {
+        service.bringHere(from: device)
         settle()
     }
 
@@ -304,257 +309,43 @@ final class MacPlayOnViewController: NSViewController {
     }
 }
 
-/// One device in the Play On popover: its kind in a tile that fills with the accent when the music is on it, its name, what it
-/// plays, and on the trailing edge moving bars while it plays, a check when it is chosen, or a spinner while the music
-/// moves to it. Hovering lights the row, the way the desktop answers a pointer.
-final class MacPlayOnDeviceRow: NSView {
+extension NSStackView {
 
-    struct Model: Equatable {
-        var name: String
-        var status: String
-        var symbol: String
-        var isChosen: Bool
-        var isPlaying: Bool
-        var isMovingHere: Bool
-        var canPlayHere = false
-    }
-
-    var onClick: (() -> Void)?
-    /// The person wants this device's music on this Mac.
-    var onPlayHere: (() -> Void)?
-    var onMenu: (() -> NSMenu?)?
-    private let tile = NSView()
-    private let icon = NSImageView()
-    private let nameLabel = NSTextField(labelWithString: "")
-    private let statusLabel = NSTextField(labelWithString: "")
-    private let bars = PlayingBarsView()
-    private let check = NSImageView()
-    private let spinner = NSProgressIndicator()
-    private let playHere = NSButton.playHere(controlSize: .small)
-    private var model: Model?
-    private var isHovered = false
-    private var isPressed = false
-
-    override init(frame: NSRect) {
-        super.init(frame: frame)
-        build()
-    }
-
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    private func build() {
-        wantsLayer = true
-        layer?.cornerRadius = 10
-        layer?.cornerCurve = .continuous
-        tile.wantsLayer = true
-        tile.layer?.cornerRadius = 8
-        tile.layer?.cornerCurve = .continuous
-        icon.symbolConfiguration = .init(pointSize: 15, weight: .medium)
-        icon.translatesAutoresizingMaskIntoConstraints = false
-        tile.addSubview(icon)
-
-        nameLabel.font = .systemFont(ofSize: 13, weight: .semibold)
-        nameLabel.lineBreakMode = .byTruncatingTail
-        statusLabel.font = .systemFont(ofSize: 11)
-        statusLabel.textColor = .secondaryLabelColor
-        statusLabel.lineBreakMode = .byTruncatingTail
-        for label in [nameLabel, statusLabel] {
-            label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        }
-        playHere.target = self
-        playHere.action = #selector(playHerePressed)
-        let labels = NSStackView(views: [nameLabel, statusLabel, playHere])
-        labels.orientation = .vertical
-        labels.alignment = .leading
-        labels.spacing = 1
-        labels.setCustomSpacing(6, after: statusLabel)
-        labels.setHuggingPriority(.init(1), for: .horizontal)
-
-        bars.tint = .flaccyAccent
-        check.image = NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: nil)
-        check.symbolConfiguration = .init(pointSize: 16, weight: .semibold)
-        check.contentTintColor = .flaccyAccent
-        spinner.style = .spinning
-        spinner.controlSize = .small
-        spinner.isDisplayedWhenStopped = false
-
-        let row = NSStackView(views: [tile, labels, bars, spinner, check])
-        row.orientation = .horizontal
-        row.spacing = 10
-        row.alignment = .centerY
-        row.setCustomSpacing(8, after: bars)
-        row.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(row)
-        NSLayoutConstraint.activate([
-            tile.widthAnchor.constraint(equalToConstant: 32),
-            tile.heightAnchor.constraint(equalToConstant: 32),
-            icon.centerXAnchor.constraint(equalTo: tile.centerXAnchor),
-            icon.centerYAnchor.constraint(equalTo: tile.centerYAnchor),
-            row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
-            row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -10),
-            row.topAnchor.constraint(equalTo: topAnchor, constant: 7),
-            row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -7),
-        ])
-        setAccessibilityElement(true)
-        setAccessibilityRole(.button)
-        refreshBackground()
-    }
-
-    func apply(_ model: Model) {
-        guard model != self.model else { return }
-        let wasPlaying = self.model?.isPlaying ?? false
-        self.model = model
-        nameLabel.stringValue = model.name
-        statusLabel.stringValue = model.status
-        statusLabel.toolTip = model.status
-        icon.image = NSImage(systemSymbolName: model.symbol, accessibilityDescription: nil)
-        icon.contentTintColor = model.isChosen ? .flaccyOnAccent : .flaccyLabel
-        tile.layer?.backgroundColor = (model.isChosen ? NSColor.flaccyAccent : NSColor.quaternaryLabelColor).cgColor
-        check.isHidden = !model.isChosen || model.isMovingHere
-        bars.isHidden = !model.isPlaying || model.isMovingHere
-        spinner.isHidden = !model.isMovingHere
-        if model.isMovingHere { spinner.startAnimation(nil) } else { spinner.stopAnimation(nil) }
-        if model.isPlaying != wasPlaying { bars.setPlaying(model.isPlaying) }
-        setAccessibilityLabel("\(model.name), \(model.status)")
-        setAccessibilitySelected(model.isChosen)
-        playHere.isHidden = !model.canPlayHere
-        setAccessibilityCustomActions(model.canPlayHere ? [
-            NSAccessibilityCustomAction(name: PlayOnCopy.playHere) { [weak self] in
-                self?.onPlayHere?()
-                return true
-            },
-        ] : nil)
-        refreshBackground()
-    }
-
-    @objc private func playHerePressed() {
-        onPlayHere?()
-    }
-
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        if window != nil { bars.setPlaying(model?.isPlaying ?? false) }
-    }
-
-    private func refreshBackground() {
-        let chosen = model?.isChosen ?? false
-        let fill: NSColor = if isPressed {
-            .labelColor.withAlphaComponent(0.12)
-        } else if chosen {
-            .flaccyAccent.withAlphaComponent(0.14)
-        } else if isHovered {
-            .labelColor.withAlphaComponent(0.06)
-        } else {
-            .clear
-        }
-        layer?.backgroundColor = fill.cgColor
-    }
-
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        trackingAreas.forEach(removeTrackingArea)
-        addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self))
-    }
-
-    override func mouseEntered(with event: NSEvent) {
-        isHovered = true
-        refreshBackground()
-    }
-
-    override func mouseExited(with event: NSEvent) {
-        isHovered = false
-        isPressed = false
-        refreshBackground()
-    }
-
-    override func mouseDown(with event: NSEvent) {
-        isPressed = true
-        refreshBackground()
-    }
-
-    override func mouseUp(with event: NSEvent) {
-        let inside = bounds.contains(convert(event.locationInWindow, from: nil))
-        isPressed = false
-        refreshBackground()
-        guard inside else { return }
-        onClick?()
-    }
-
-    override func rightMouseDown(with event: NSEvent) {
-        guard let menu = onMenu?() else { return super.rightMouseDown(with: event) }
-        NSMenu.popUpContextMenu(menu, with: event, for: self)
-    }
-
-    override func menu(for event: NSEvent) -> NSMenu? {
-        onMenu?()
-    }
-
-    override func accessibilityPerformPress() -> Bool {
-        onClick?()
-        return true
+    /// Puts a view at `index` of the stack. AppKit's stack view throws when asked to remove a view it does not arrange, which
+    /// one made a moment ago is not yet, so only a view already in the stack is taken out first.
+    fileprivate func place(_ view: NSView, at index: Int) {
+        guard arrangedSubviews.firstIndex(of: view) != index else { return }
+        if arrangedSubviews.contains(view) { removeArrangedSubview(view) }
+        insertArrangedSubview(view, at: min(index, arrangedSubviews.count))
     }
 }
 
-/// What the popover says when Play On cannot list devices yet: a title, a sentence, and the one thing to do about it.
-final class MacPlayOnMessageView: NSView {
+/// The heading of one half of the Play On popover, with a line under it where what can be done there needs words.
+private final class MacPlayOnHeading: NSStackView {
 
-    var onAction: (() -> Void)?
     private let titleLabel = NSTextField(wrappingLabelWithString: "")
-    private let bodyLabel = NSTextField(wrappingLabelWithString: "")
-    private let button = NSButton(title: "", target: nil, action: nil)
-    private let spinner = NSProgressIndicator()
+    private let hintLabel = NSTextField(wrappingLabelWithString: "")
 
-    override init(frame: NSRect) {
-        super.init(frame: frame)
-        wantsLayer = true
-        layer?.cornerRadius = 12
-        layer?.cornerCurve = .continuous
-        layer?.backgroundColor = NSColor.quaternaryLabelColor.withAlphaComponent(0.08).cgColor
-
-        let symbol = NSImageView(image: NSImage(systemSymbolName: PlayOnCopy.buttonSymbol, accessibilityDescription: nil) ?? NSImage())
-        symbol.symbolConfiguration = .init(pointSize: 24, weight: .medium)
-        symbol.contentTintColor = .flaccyAccent
-        titleLabel.font = .systemFont(ofSize: 13, weight: .semibold)
-        titleLabel.alignment = .center
-        bodyLabel.font = .systemFont(ofSize: 12)
-        bodyLabel.textColor = .secondaryLabelColor
-        bodyLabel.alignment = .center
-        for label in [titleLabel, bodyLabel] { label.preferredMaxLayoutWidth = 276 }
-        button.bezelStyle = .push
-        button.controlSize = .large
-        button.keyEquivalent = "\r"
-        button.target = self
-        button.action = #selector(pressed)
-        spinner.style = .spinning
-        spinner.controlSize = .small
-        spinner.isDisplayedWhenStopped = false
-
-        let stack = NSStackView(views: [symbol, spinner, titleLabel, bodyLabel, button])
-        stack.orientation = .vertical
-        stack.alignment = .centerX
-        stack.spacing = 8
-        stack.setCustomSpacing(12, after: bodyLabel)
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(stack)
-        NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
-            stack.topAnchor.constraint(equalTo: topAnchor, constant: 18),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -18),
-        ])
+    init() {
+        super.init(frame: .zero)
+        orientation = .vertical
+        alignment = .leading
+        spacing = 2
+        titleLabel.font = .systemFont(ofSize: 14, weight: .bold)
+        hintLabel.font = .systemFont(ofSize: 11)
+        hintLabel.textColor = .secondaryLabelColor
+        for label in [titleLabel, hintLabel] {
+            label.isSelectable = false
+            label.preferredMaxLayoutWidth = 324
+            addArrangedSubview(label)
+        }
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    func apply(title: String, body: String?, action: String?, busy: Bool) {
+    func show(_ title: String, _ hint: String?) {
         titleLabel.stringValue = title
-        bodyLabel.stringValue = body ?? ""
-        bodyLabel.isHidden = body == nil
-        button.title = action ?? ""
-        button.isHidden = action == nil
-        if busy { spinner.startAnimation(nil) } else { spinner.stopAnimation(nil) }
-        spinner.isHidden = !busy
+        hintLabel.stringValue = hint ?? ""
+        hintLabel.isHidden = hint == nil
     }
-
-    @objc private func pressed() { onAction?() }
 }

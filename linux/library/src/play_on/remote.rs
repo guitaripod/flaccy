@@ -3,7 +3,7 @@
 
 use super::engine::{Engine, Moving};
 use super::held::{self, Value};
-use flaccy_shared::play_on::{Choice, Command, Context, Device, Kind, Repeat, Sleep, Song, State};
+use flaccy_shared::play_on::{Board, Command, Context, Device, Kind, Repeat, Sleep, Song, State};
 
 const SEEK_REST_MS: i64 = 150;
 const VOLUME_SPACING_MS: i64 = 250;
@@ -16,8 +16,6 @@ pub struct DeviceView {
     pub kind: Kind,
     pub state: State,
     pub song: Option<Song>,
-    /// What choosing it does.
-    pub choice: Choice,
 }
 
 /// The device this one controls, as the transport shows it.
@@ -83,8 +81,8 @@ pub struct View {
     pub available: bool,
     /// What this device calls itself.
     pub own_name: String,
-    /// What choosing this device does.
-    pub own_choice: Option<Choice>,
+    /// Where the music can go, and what plays elsewhere.
+    pub board: Board,
     /// The other devices that are online, playing first.
     pub devices: Vec<DeviceView>,
     /// The device this one controls.
@@ -305,13 +303,12 @@ impl Engine {
                 kind: self.kind_of(&device.id),
                 state: device.state,
                 song: device.song.clone().filter(|_| device.state != State::Idle),
-                choice: self.choice_for(Some(&device.id)),
             })
             .collect();
         View {
             available: self.is_available(),
             own_name: self.own_name(),
-            own_choice: Some(self.choice_for(None)),
+            board: self.board(),
             devices,
             target: self.target.clone(),
             moving: self.moving.clone().map(|Moving { to, from }| (to, from)),

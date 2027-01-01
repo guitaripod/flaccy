@@ -1,22 +1,30 @@
-//! The Play On button in the transport and its popover: this computer and the person's other devices, what each one plays,
-//! and choosing where the music plays; while this computer controls another device, its level and what it plays next.
+//! The Play On button in the transport and its popover. The music in hand stands at the top with the places a click sends it,
+//! and music on another device stands on its own, to control it there or to play it here. While this computer controls another
+//! device, that device's level and what it plays next are here too.
 
 use super::{summary, PlayOn};
 use crate::events::AppEvent;
 use crate::ui::Ui;
 use adw::prelude::*;
-use flaccy_library::play_on::{DeviceView, View};
-use flaccy_shared::play_on::{Choice, Kind, State};
-use gtk::{gio, glib};
+use flaccy_library::play_on::{DeviceView, RemoteView, View};
+use flaccy_shared::play_on::{Board, Kind, Lead, Song, State};
+use gtk::{glib, pango};
 use std::cell::RefCell;
 use std::rc::Rc;
 
 const TITLE: &str = "Play On";
-const PROMPT: &str = "Choose where your music plays.";
-const HOW_IT_WORKS: &str =
-    "Choosing a device moves what's playing to it. When nothing is playing, you take control of it as it is.";
+const SEND_TITLE: &str = "Send Music To";
+const START_TITLE: &str = "Play Music On";
+const START_HINT: &str = "Choose a device, then pick something to play.";
+const ELSEWHERE_TITLE: &str = "On Your Other Devices";
+const ELSEWHERE_HINT: &str = "Control leaves the music where it is. Play Here moves it to this computer.";
+const STOP_CONTROLLING: &str = "Stop Controlling";
 const THIS_COMPUTER: &str = "This Computer";
-const CONTROL: &str = "Control Without Moving";
+const NOT_PLAYING: &str = "Not playing";
+const CONTROL: &str = "Control";
+const WIDTH: i32 = 340;
+const HAND_COVER: i32 = 72;
+const CARD_COVER: i32 = 48;
 pub const PLAY_HERE: &str = "Play Here";
 const VOLUME: &str = "Volume";
 const UP_NEXT: &str = "Up Next";
@@ -40,8 +48,8 @@ pub fn playing_on(device: &str) -> String {
     format!("Playing on {device}")
 }
 
-fn moving_to(device: &str) -> String {
-    format!("Moving to {device}…")
+fn paused_on(device: &str) -> String {
+    format!("Paused on {device}")
 }
 
 /// The icon of a sort of device.
@@ -60,12 +68,25 @@ pub fn icon_for(kind: Kind) -> &'static str {
 #[derive(PartialEq)]
 struct Drawn {
     situation: String,
-    devices: Vec<(String, String, State, Option<String>, Choice)>,
+    devices: Vec<(String, String, State, Option<String>)>,
+    board: Board,
+    hand: Shown,
     own: String,
     target: Option<String>,
     moving: Option<String>,
     next: Vec<String>,
     has_volume: bool,
+}
+
+/// A song as the popover shows it: what it is, and the device it is on.
+#[derive(Clone, Debug, PartialEq)]
+struct Shown {
+    title: String,
+    artist: String,
+    album: String,
+    place: String,
+    kind: Kind,
+    playing: bool,
 }
 
 thread_local! {
@@ -131,54 +152,33 @@ fn refresh_button(ui: &Rc<Ui>, button: &gtk::MenuButton) {
 }
 
 fn build(ui: &Rc<Ui>) -> gtk::Popover {
-    let content = gtk::Box::new(gtk::Orientation::Vertical, 12);
-    content.add_css_class("play-on");
-    content.set_margin_top(12);
-    content.set_margin_bottom(12);
-    content.set_margin_start(12);
-    content.set_margin_end(12);
-    content.set_width_request(340);
-
-    let title = gtk::Label::builder().label(TITLE).xalign(0.0).build();
-    title.add_css_class("title-3");
-    let prompt = gtk::Label::builder().label(PROMPT).xalign(0.0).wrap(true).build();
-    prompt.add_css_class("dim");
-    let header = gtk::Box::new(gtk::Orientation::Vertical, 2);
-    header.append(&title);
-    header.append(&prompt);
-
-    let body = gtk::Box::new(gtk::Orientation::Vertical, 12);
-    let footer = gtk::Label::builder().label(HOW_IT_WORKS).xalign(0.0).wrap(true).max_width_chars(44).build();
-    footer.add_css_class("dim");
-    footer.add_css_class("caption");
-
+    let body = gtk::Box::new(gtk::Orientation::Vertical, 16);
+    body.add_css_class("play-on");
+    body.set_margin_top(14);
+    body.set_margin_bottom(14);
+    body.set_margin_start(14);
+    body.set_margin_end(14);
+    body.set_width_request(WIDTH);
     let scroller = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Never)
         .propagate_natural_height(true)
-        .max_content_height(520)
+        .max_content_height(620)
         .child(&body)
         .build();
 
-    content.append(&header);
-    content.append(&scroller);
-    content.append(&footer);
-
-    let popover = gtk::Popover::builder().child(&content).build();
+    let popover = gtk::Popover::builder().child(&scroller).build();
     popover.add_css_class("play-on-popover");
-    install_actions(ui, &popover);
 
     let drawn: Rc<RefCell<Option<Drawn>>> = Rc::new(RefCell::new(None));
     let volume = volume_slider(ui);
     let draw = {
         let ui = Rc::clone(ui);
-        let popover = popover.clone();
-        let drawn = Rc::clone(&drawn);
-        let volume = volume.clone();
+        let popover = popover.downgrade();
         move |force: bool| {
-            if !popover.is_visible() && !force {
-                return;
+            let Some(popover) = popover.upgrade() else { return };
+            if popover.is_visible() || force {
+                redraw(&ui, &popover, &body, &volume, &drawn, force);
             }
-            redraw(&ui, &popover, &prompt, &body, &volume, &drawn, force);
         }
     };
     let draw = Rc::new(draw);
@@ -200,34 +200,7 @@ fn build(ui: &Rc<Ui>) -> gtk::Popover {
     popover
 }
 
-fn install_actions(ui: &Rc<Ui>, popover: &gtk::Popover) {
-    let group = gio::SimpleActionGroup::new();
-    let control = gio::SimpleAction::new("control", Some(glib::VariantTy::STRING));
-    control.connect_activate({
-        let ui = Rc::clone(ui);
-        let popover = popover.clone();
-        move |_, parameter| {
-            if let (Some(play_on), Some(device)) = (ui.core.play_on.get(), parameter.and_then(|value| value.get::<String>())) {
-                play_on.control(Some(device));
-                popover.popdown();
-            }
-        }
-    });
-    group.add_action(&control);
-    let bring = gio::SimpleAction::new("bring", Some(glib::VariantTy::STRING));
-    bring.connect_activate({
-        let ui = Rc::clone(ui);
-        move |_, parameter| {
-            if let (Some(play_on), Some(device)) = (ui.core.play_on.get(), parameter.and_then(|value| value.get::<String>())) {
-                play_on.bring_here(device);
-            }
-        }
-    });
-    group.add_action(&bring);
-    popover.insert_action_group("playon", Some(&group));
-}
-
-/// What the popover says before its list, and the message in place of the list when there is none.
+/// Whether the devices can be shown, and what the popover says in their place when they cannot.
 enum Situation {
     NoServer,
     Connecting(String),
@@ -235,56 +208,53 @@ enum Situation {
     Devices,
 }
 
-fn situation(ui: &Rc<Ui>, view: &View) -> Situation {
-    let Some(service) = ui.core.server_sync.get().filter(|service| service.connected()) else {
-        return Situation::NoServer;
-    };
-    if !view.available {
-        return Situation::Connecting(service.name());
+impl Situation {
+    fn of(ui: &Rc<Ui>, view: &View) -> Situation {
+        let Some(service) = ui.core.server_sync.get().filter(|service| service.connected()) else {
+            return Situation::NoServer;
+        };
+        if !view.available {
+            return Situation::Connecting(service.name());
+        }
+        if view.devices.is_empty() && view.target.is_none() {
+            return Situation::Alone(service.name());
+        }
+        Situation::Devices
     }
-    if view.devices.is_empty() && view.target.is_none() {
-        return Situation::Alone(service.name());
+
+    fn word(&self) -> String {
+        match self {
+            Situation::NoServer => "none".to_owned(),
+            Situation::Connecting(server) => format!("connecting {server}"),
+            Situation::Alone(server) => format!("alone {server}"),
+            Situation::Devices => "devices".to_owned(),
+        }
     }
-    Situation::Devices
 }
 
-#[allow(clippy::too_many_arguments)]
-fn redraw(
-    ui: &Rc<Ui>,
-    popover: &gtk::Popover,
-    prompt: &gtk::Label,
-    body: &gtk::Box,
-    volume: &gtk::Scale,
-    drawn: &RefCell<Option<Drawn>>,
-    force: bool,
-) {
+fn redraw(ui: &Rc<Ui>, popover: &gtk::Popover, body: &gtk::Box, volume: &gtk::Scale, drawn: &RefCell<Option<Drawn>>, force: bool) {
     let Some(play_on) = ui.core.play_on.get() else { return };
     let view = play_on.view();
     let remote = play_on.remote();
-    let situation = situation(ui, &view);
-    let own = local_summary(ui);
-    prompt.set_label(&prompt_line(&view, play_on));
+    let situation = Situation::of(ui, &view);
     let next: Vec<String> = remote
         .as_ref()
         .filter(|remote| remote.can_queue)
         .map(|remote| remote.next.iter().take(UP_NEXT_SHOWN).map(|song| summary(State::Playing, Some(song))).collect())
         .unwrap_or_default();
     let signature = Drawn {
-        situation: match &situation {
-            Situation::NoServer => "none".to_owned(),
-            Situation::Connecting(server) => format!("connecting {server}"),
-            Situation::Alone(server) => format!("alone {server}"),
-            Situation::Devices => "devices".to_owned(),
-        },
+        situation: situation.word(),
         devices: view
             .devices
             .iter()
-            .map(|device| (device.id.clone(), device.name.clone(), device.state, device.song.as_ref().map(|song| song.song_key.clone()), device.choice))
+            .map(|device| (device.id.clone(), device.name.clone(), device.state, device.song.as_ref().map(|song| song.song_key.clone())))
             .collect(),
-        own: own.clone(),
+        board: view.board.clone(),
+        hand: in_hand(ui, play_on, remote.as_ref()),
+        own: local_summary(ui),
         target: view.target.clone(),
         moving: view.moving.as_ref().map(|(to, _)| to.clone()),
-        next: next.clone(),
+        next,
         has_volume: remote.as_ref().is_some_and(|remote| remote.volume.is_some()),
     };
     if let Some(level) = remote.as_ref().and_then(|remote| remote.volume) {
@@ -295,45 +265,79 @@ fn redraw(
     if !force && drawn.borrow().as_ref() == Some(&signature) {
         return;
     }
-    *drawn.borrow_mut() = Some(signature);
     while let Some(child) = body.first_child() {
         body.remove(&child);
     }
-    match situation {
+    body.append(&song_view(ui, &signature.hand, HAND_COVER));
+    match &situation {
         Situation::NoServer => body.append(&message(SETUP_TITLE, SETUP_BODY, Some((SETUP_ACTION, ui, popover)))),
-        Situation::Connecting(server) => body.append(&message(&connecting(&server), "", None)),
-        Situation::Alone(server) => {
-            body.append(&device_list(ui, popover, &view, &own));
-            body.append(&message(EMPTY_TITLE, &empty_body(&server), None));
-        }
+        Situation::Connecting(server) => body.append(&message(&connecting(server), "", None)),
+        Situation::Alone(server) => body.append(&message(EMPTY_TITLE, &empty_body(server), None)),
         Situation::Devices => {
-            body.append(&device_list(ui, popover, &view, &own));
-            if let Some(remote) = remote.as_ref() {
-                if remote.volume.is_some() {
-                    body.append(&labelled(VOLUME, volume));
-                }
-                if !next.is_empty() {
-                    body.append(&up_next(ui, &next));
-                }
+            if signature.has_volume {
+                body.append(&volume_row(volume));
+            }
+            append_halves(ui, popover, body, &view, &signature.own);
+            if !signature.next.is_empty() {
+                body.append(&up_next(ui, &signature.next));
             }
         }
     }
+    *drawn.borrow_mut() = Some(signature);
 }
 
-fn prompt_line(view: &View, play_on: &PlayOn) -> String {
-    if let Some((to, _)) = &view.moving {
-        let name = view.name_of(to).map(str::to_owned).unwrap_or_else(|| view.own_name.clone());
-        return moving_to(&name);
+/// The places the music can go and the music that is elsewhere, each under its own heading. With none in hand, the music
+/// elsewhere comes first, since it is then what there is to take up.
+fn append_halves(ui: &Rc<Ui>, popover: &gtk::Popover, body: &gtk::Box, view: &View, own: &str) {
+    let places = places(ui, popover, view, own);
+    let elsewhere = elsewhere(ui, popover, view);
+    let halves = if view.board.lead == Lead::Start { [elsewhere, places] } else { [places, elsewhere] };
+    for half in halves.into_iter().flatten() {
+        body.append(&half);
     }
-    match play_on.target_name() {
-        Some(name) => playing_on(&name),
-        None => PROMPT.to_owned(),
+}
+
+/// The music the transport works: the song of the device controlled, or this computer's own.
+fn in_hand(ui: &Rc<Ui>, play_on: &PlayOn, remote: Option<&RemoteView>) -> Shown {
+    if let Some(name) = play_on.target_name() {
+        let kind = remote.map_or(Kind::Other, |remote| remote.kind);
+        let state = remote.map_or(State::Idle, |remote| remote.state);
+        return shown(&name, kind, state, remote.and_then(|remote| remote.song.as_ref()));
+    }
+    let player = &ui.core.player;
+    let Some(track) = player.current_track() else {
+        return Shown { title: THIS_COMPUTER.to_owned(), artist: String::new(), album: String::new(), place: NOT_PLAYING.to_owned(), kind: Kind::Linux, playing: false };
+    };
+    let playing = player.is_playing();
+    Shown {
+        title: track.title.clone(),
+        artist: track.artist.clone(),
+        album: track.album.clone(),
+        place: if playing { THIS_COMPUTER.to_owned() } else { format!("{THIS_COMPUTER} · Paused") },
+        kind: Kind::Linux,
+        playing,
+    }
+}
+
+/// The song of another device. One that plays nothing is shown by its own name.
+fn shown(name: &str, kind: Kind, state: State, song: Option<&Song>) -> Shown {
+    let Some(song) = song.filter(|_| matches!(state, State::Playing | State::Paused)) else {
+        return Shown { title: name.to_owned(), artist: String::new(), album: String::new(), place: NOT_PLAYING.to_owned(), kind, playing: false };
+    };
+    let playing = state == State::Playing;
+    Shown {
+        title: song.title.clone(),
+        artist: song.artist.clone(),
+        album: song.album.clone(),
+        place: if playing { playing_on(name) } else { paused_on(name) },
+        kind,
+        playing,
     }
 }
 
 fn local_summary(ui: &Rc<Ui>) -> String {
     let player = &ui.core.player;
-    let Some(track) = player.current_track() else { return "Not playing".to_owned() };
+    let Some(track) = player.current_track() else { return NOT_PLAYING.to_owned() };
     let line = if track.artist.is_empty() { track.title.clone() } else { format!("{} · {}", track.title, track.artist) };
     if player.is_playing() {
         line
@@ -342,87 +346,194 @@ fn local_summary(ui: &Rc<Ui>) -> String {
     }
 }
 
-fn device_list(ui: &Rc<Ui>, popover: &gtk::Popover, view: &View, own: &str) -> gtk::ListBox {
+/// A cover with the song's title, its artist, and the device it is on.
+fn song_view(ui: &Rc<Ui>, song: &Shown, side: i32) -> gtk::Box {
+    let row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    row.append(&cover(ui, song, side));
+    let lines = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    lines.set_hexpand(true);
+    lines.set_valign(gtk::Align::Center);
+    let title = line(&song.title);
+    title.add_css_class(if side == HAND_COVER { "title-4" } else { "heading" });
+    lines.append(&title);
+    if !song.artist.is_empty() {
+        let artist = line(&song.artist);
+        artist.add_css_class("dim");
+        lines.append(&artist);
+    }
+    let place = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    place.add_css_class("play-on-place");
+    if song.playing {
+        place.add_css_class("playing");
+    }
+    let icon = gtk::Image::from_icon_name(icon_for(song.kind));
+    icon.set_pixel_size(16);
+    place.append(&icon);
+    let words = line(&song.place);
+    words.add_css_class("caption-heading");
+    place.append(&words);
+    lines.append(&place);
+    row.append(&lines);
+    row
+}
+
+fn cover(ui: &Rc<Ui>, song: &Shown, side: i32) -> gtk::Overlay {
+    let picture = gtk::Picture::builder().width_request(side).height_request(side).content_fit(gtk::ContentFit::Cover).build();
+    picture.set_overflow(gtk::Overflow::Hidden);
+    picture.add_css_class("cover");
+    let frame = gtk::Overlay::builder()
+        .child(&gtk::Box::builder().width_request(side).height_request(side).build())
+        .valign(gtk::Align::Center)
+        .build();
+    frame.add_overlay(&picture);
+    let artwork = &ui.core.artwork;
+    picture.set_paintable(Some(&artwork.placeholder(&format!("{}|{}", song.album, song.artist))));
+    if !song.album.is_empty() {
+        let shown = picture.downgrade();
+        artwork.request_for(&picture, &song.album, &song.artist, side as u32, move |texture, _| {
+            if let (Some(picture), Some(texture)) = (shown.upgrade(), texture) {
+                picture.set_paintable(Some(texture));
+            }
+        });
+    }
+    frame
+}
+
+fn line(text: &str) -> gtk::Label {
+    gtk::Label::builder().label(text).tooltip_text(text).xalign(0.0).ellipsize(pango::EllipsizeMode::End).build()
+}
+
+/// One half of the list: its heading, and a line under it where what can be done there needs words.
+fn half(title: &str, hint: Option<&str>) -> gtk::Box {
+    let column = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    let heading = gtk::Label::builder().label(title).xalign(0.0).wrap(true).build();
+    heading.add_css_class("heading");
+    words.append(&heading);
+    if let Some(hint) = hint {
+        let text = gtk::Label::builder().label(hint).xalign(0.0).wrap(true).max_width_chars(44).build();
+        text.add_css_class("dim");
+        text.add_css_class("caption");
+        words.append(&text);
+    }
+    column.append(&words);
+    column
+}
+
+/// Where a click sends the music in hand, or where the next music starts when there is none, and the way to let go of the
+/// device controlled.
+fn places(ui: &Rc<Ui>, popover: &gtk::Popover, view: &View, own: &str) -> Option<gtk::Box> {
+    let board = &view.board;
+    if board.places.is_empty() {
+        return None;
+    }
+    let sends = board.lead == Lead::Send;
+    let column = if sends { half(SEND_TITLE, None) } else { half(START_TITLE, Some(START_HINT)) };
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).build();
     list.add_css_class("boxed-list");
-    let this = device_row(THIS_COMPUTER, &view.own_name, own, Kind::Linux, view.target.is_none(), false);
-    this.connect_activated({
-        let ui = Rc::clone(ui);
-        let popover = popover.clone();
-        move |_| choose(&ui, &popover, None)
-    });
-    list.append(&this);
-    for device in &view.devices {
-        list.append(&other_row(ui, popover, view, device));
+    for place in &board.places {
+        let device = place.as_ref().and_then(|id| view.devices.iter().find(|device| &device.id == id));
+        let (name, status, kind) = match device {
+            Some(device) => (device.name.as_str(), summary(device.state, device.song.as_ref()), device.kind),
+            None => (THIS_COMPUTER, own.to_owned(), Kind::Linux),
+        };
+        let coming = view.moving.as_ref().is_some_and(|(to, _)| place.as_ref().map_or(view.name_of(to).is_none(), |id| id == to));
+        let row = place_row(name, &status, kind, coming);
+        row.set_sensitive(view.moving.is_none() || coming);
+        row.connect_activated({
+            let ui = Rc::clone(ui);
+            let popover = popover.downgrade();
+            let place = place.clone();
+            move |_| {
+                let Some(play_on) = ui.core.play_on.get() else { return };
+                if sends {
+                    play_on.send_to(place.clone());
+                } else {
+                    take(play_on, &popover, place.clone());
+                }
+            }
+        });
+        list.append(&row);
     }
-    list
-}
-
-fn other_row(ui: &Rc<Ui>, popover: &gtk::Popover, view: &View, device: &DeviceView) -> adw::ActionRow {
-    let chosen = view.target.as_deref() == Some(device.id.as_str());
-    let moving = view.moving.as_ref().is_some_and(|(to, _)| *to == device.id);
-    let row = device_row(&device.name, "", &summary(device.state, device.song.as_ref()), device.kind, chosen, moving);
-    row.connect_activated({
-        let ui = Rc::clone(ui);
-        let popover = popover.clone();
-        let id = device.id.clone();
-        move |_| choose(&ui, &popover, Some(id.clone()))
-    });
-    let menu = gio::Menu::new();
-    let control = gio::MenuItem::new(Some(CONTROL), None);
-    control.set_action_and_target_value(Some("playon.control"), Some(&device.id.to_variant()));
-    menu.append_item(&control);
-    let more = gtk::MenuButton::builder().icon_name("flaccy-more-symbolic").menu_model(&menu).valign(gtk::Align::Center).build();
-    more.add_css_class("flat");
-    more.set_tooltip_text(Some("More"));
-    if device.state != State::Idle && view.moving.is_none() {
-        row.add_suffix(&play_here(&device.name, &device.id));
+    column.append(&list);
+    if sends && view.target.is_some() {
+        let let_go = gtk::Button::with_label(STOP_CONTROLLING);
+        let_go.set_sensitive(view.moving.is_none());
+        let_go.connect_clicked(takes(ui, popover, None));
+        column.append(&let_go);
     }
-    row.add_suffix(&more);
-    row
+    Some(column)
 }
 
-/// Brings the music of a device to this computer, one press from the list.
-fn play_here(name: &str, device: &str) -> gtk::Button {
-    let button = gtk::Button::with_label(PLAY_HERE);
-    button.set_valign(gtk::Align::Center);
-    button.add_css_class("play-on-here");
-    button.set_tooltip_text(Some(&format!("Move the music on {name} to this computer")));
-    button.set_action_target_value(Some(&device.to_variant()));
-    button.set_action_name(Some("playon.bring"));
-    button
-}
-
-fn device_row(name: &str, caption: &str, line: &str, kind: Kind, chosen: bool, moving: bool) -> adw::ActionRow {
-    let row = adw::ActionRow::builder().title(glib::markup_escape_text(name).as_str()).subtitle(glib::markup_escape_text(line).as_str()).activatable(true).build();
+fn place_row(name: &str, status: &str, kind: Kind, coming: bool) -> adw::ActionRow {
+    let row = adw::ActionRow::builder()
+        .title(glib::markup_escape_text(name).as_str())
+        .subtitle(glib::markup_escape_text(status).as_str())
+        .activatable(true)
+        .build();
     row.set_subtitle_lines(1);
-    if !caption.is_empty() {
-        row.set_tooltip_text(Some(caption));
-    }
     let icon = gtk::Image::from_icon_name(icon_for(kind));
     icon.set_pixel_size(24);
+    icon.add_css_class("accent");
     row.add_prefix(&icon);
-    if moving {
-        let spinner = adw::Spinner::new();
-        row.add_suffix(&spinner);
-    } else if chosen {
-        let check = gtk::Image::from_icon_name("flaccy-check-symbolic");
-        check.add_css_class("accent");
-        row.add_suffix(&check);
-        row.add_css_class("play-on-chosen");
+    if coming {
+        row.add_suffix(&adw::Spinner::new());
     }
     row
 }
 
-fn choose(ui: &Rc<Ui>, popover: &gtk::Popover, device: Option<String>) {
-    let Some(play_on) = ui.core.play_on.get() else { return };
-    let view = play_on.view();
-    let choice = match &device {
-        Some(id) => view.devices.iter().find(|shown| &shown.id == id).map(|shown| shown.choice),
-        None => view.own_choice,
-    };
-    play_on.choose(device);
-    if choice == Some(Choice::Control) {
+/// The music on the other devices, each with the two things that can be done with it: control it there, or play it here.
+fn elsewhere(ui: &Rc<Ui>, popover: &gtk::Popover, view: &View) -> Option<gtk::Box> {
+    let devices: Vec<&DeviceView> =
+        view.board.elsewhere.iter().filter_map(|id| view.devices.iter().find(|device| &device.id == id)).collect();
+    if devices.is_empty() {
+        return None;
+    }
+    let column = half(ELSEWHERE_TITLE, Some(ELSEWHERE_HINT));
+    for device in devices {
+        let card = gtk::Box::new(gtk::Orientation::Vertical, 10);
+        card.add_css_class("card");
+        card.add_css_class("play-on-elsewhere");
+        card.append(&song_view(ui, &shown(&device.name, device.kind, device.state, device.song.as_ref()), CARD_COVER));
+        let control = gtk::Button::with_label(CONTROL);
+        control.update_property(&[gtk::accessible::Property::Label(&format!("Control {}", device.name))]);
+        control.connect_clicked(takes(ui, popover, Some(device.id.clone())));
+        let here = gtk::Button::with_label(PLAY_HERE);
+        here.update_property(&[gtk::accessible::Property::Label(&format!("Play Here from {}", device.name))]);
+        here.connect_clicked({
+            let ui = Rc::clone(ui);
+            let device = device.id.clone();
+            move |_| {
+                if let Some(play_on) = ui.core.play_on.get() {
+                    play_on.bring_here(device.clone());
+                }
+            }
+        });
+        let buttons = gtk::Box::builder().spacing(8).homogeneous(true).build();
+        for button in [&control, &here] {
+            button.set_sensitive(view.moving.is_none());
+            buttons.append(button);
+        }
+        card.append(&buttons);
+        column.append(&card);
+    }
+    Some(column)
+}
+
+/// A press that works `device` from here, `None` to come back to this computer, and leaves all music where it is.
+fn takes(ui: &Rc<Ui>, popover: &gtk::Popover, device: Option<String>) -> impl Fn(&gtk::Button) + 'static {
+    let ui = Rc::clone(ui);
+    let popover = popover.downgrade();
+    move |_| {
+        if let Some(play_on) = ui.core.play_on.get() {
+            take(play_on, &popover, device.clone());
+        }
+    }
+}
+
+fn take(play_on: &PlayOn, popover: &glib::WeakRef<gtk::Popover>, device: Option<String>) {
+    play_on.control(device);
+    if let Some(popover) = popover.upgrade() {
         popover.popdown();
     }
 }
@@ -453,18 +564,17 @@ fn volume_slider(ui: &Rc<Ui>) -> gtk::Scale {
     scale
 }
 
-fn labelled(label: &str, child: &impl IsA<gtk::Widget>) -> gtk::Box {
-    let column = gtk::Box::new(gtk::Orientation::Vertical, 4);
-    let heading = gtk::Label::builder().label(label).xalign(0.0).build();
-    heading.add_css_class("heading");
-    column.append(&heading);
-    if let Some(parent) = child.as_ref().parent() {
-        if let Ok(parent) = parent.downcast::<gtk::Box>() {
-            parent.remove(child);
-        }
+/// The level of the device controlled. The slider outlives every drawing of the popover, so it is taken out of the last one.
+fn volume_row(volume: &gtk::Scale) -> gtk::Box {
+    if let Some(last) = volume.parent().and_downcast::<gtk::Box>() {
+        last.remove(volume);
     }
-    column.append(child);
-    column
+    let row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    let icon = gtk::Image::from_icon_name("flaccy-volume-medium-symbolic");
+    icon.add_css_class("dim");
+    row.append(&icon);
+    row.append(volume);
+    row
 }
 
 fn up_next(ui: &Rc<Ui>, lines: &[String]) -> gtk::Box {
@@ -535,9 +645,11 @@ fn message(title: &str, body: &str, action: Option<(&str, &Rc<Ui>, &gtk::Popover
         button.set_halign(gtk::Align::Start);
         button.connect_clicked({
             let ui = Rc::clone(ui);
-            let popover = popover.clone();
+            let popover = popover.downgrade();
             move |_| {
-                popover.popdown();
+                if let Some(popover) = popover.upgrade() {
+                    popover.popdown();
+                }
                 crate::ui::prefs::present_page(&ui, crate::ui::prefs::SERVERS_PAGE);
             }
         });

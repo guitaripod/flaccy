@@ -2,19 +2,28 @@ import FlaccyCore
 import FlaccyEngine
 import UIKit
 
-/// Play On beside the player: this Apple TV and the person's other devices, and the music moves to the one that is pressed.
+/// Play On beside the player: the devices a press sends the music to, and the music that is on another one, to control it where
+/// it is or to play it here.
 final class TVDevicesPanelViewController: TVPlayerPanelViewController, UICollectionViewDelegate {
 
     private nonisolated enum Row: Hashable, Sendable {
-        case this
-        case other(String)
+        case place(String?)
+        case letGo
+        case control(String)
+        case playHere(String)
+    }
+
+    private nonisolated enum Part: Hashable, Sendable {
+        case send
+        case start
+        case elsewhere
     }
 
     private let service = PlayOnService.shared
     private lazy var collection = UICollectionView(frame: .zero, collectionViewLayout: TVLayout.page { _, _ in
-        TVLayout.rows(height: 122, spacing: 18, inset: 24)
+        TVLayout.rows(height: 122, spacing: 18, header: true, inset: 24)
     })
-    private var data: UICollectionViewDiffableDataSource<Int, Row>?
+    private var data: UICollectionViewDiffableDataSource<Part, Row>?
     private var observers: [NSObjectProtocol] = []
 
     override func viewDidLoad() {
@@ -23,6 +32,7 @@ final class TVDevicesPanelViewController: TVPlayerPanelViewController, UICollect
         collection.backgroundColor = .clear
         collection.delegate = self
         collection.register(TVOptionCell.self, forCellWithReuseIdentifier: TVOptionCell.reuseID)
+        collection.register(TVHeaderView.self, forSupplementaryViewOfKind: TVHeaderView.kind, withReuseIdentifier: TVHeaderView.reuseID)
         view.add(top)
         view.insertSubview(collection, at: 0)
         collection.translatesAutoresizingMaskIntoConstraints = false
@@ -39,6 +49,11 @@ final class TVDevicesPanelViewController: TVPlayerPanelViewController, UICollect
             let cell = view.dequeueReusableCell(withReuseIdentifier: TVOptionCell.reuseID, for: index)
             if let content = self?.content(of: row) { (cell as? TVOptionCell)?.show(content) }
             return cell
+        }
+        data?.supplementaryViewProvider = { [weak self] view, kind, index in
+            let header = view.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: TVHeaderView.reuseID, for: index)
+            if let part = self?.data?.sectionIdentifier(for: index.section) { (header as? TVHeaderView)?.show(Self.title(of: part)) }
+            return header
         }
         for name in [
             PlayOnService.didChange, PlaybackEngine.trackDidChange, PlaybackEngine.playbackStateDidChange, PurchaseManager.stateDidChange,
@@ -81,11 +96,19 @@ final class TVDevicesPanelViewController: TVPlayerPanelViewController, UICollect
         top.isHidden = !isReady
         collection.isHidden = !isReady
         note.text = prompt
-        let rows: [Row] = isReady ? [.this] + devices.map { .other($0.id) } : []
+        let board = service.board
         let known = Set(data?.snapshot().itemIdentifiers ?? [])
-        var snapshot = NSDiffableDataSourceSnapshot<Int, Row>()
-        snapshot.appendSections([0])
-        snapshot.appendItems(rows)
+        var snapshot = NSDiffableDataSourceSnapshot<Part, Row>()
+        if isReady {
+            let places = board.places.map(Row.place) + (service.target != nil && board.lead == .send ? [.letGo] : [])
+            let elsewhere = board.elsewhere.flatMap { [Row.control($0), .playHere($0)] }
+            let parts: [(Part, [Row])] = board.lead == .send ? [(.send, places), (.elsewhere, elsewhere)] : [(.elsewhere, elsewhere), (.start, places)]
+            for (part, rows) in parts where !rows.isEmpty {
+                snapshot.appendSections([part])
+                snapshot.appendItems(rows, toSection: part)
+            }
+        }
+        let rows = snapshot.itemIdentifiers
         snapshot.reconfigureItems(rows.filter { known.contains($0) })
         data?.apply(snapshot, animatingDifferences: view.window != nil && isReady && !known.isEmpty)
         if wasReady != isReady { setNeedsFocusUpdate() }
@@ -103,47 +126,54 @@ final class TVDevicesPanelViewController: TVPlayerPanelViewController, UICollect
         return service.target.map { PlayOnCopy.playingOn(service.name(of: $0)) } ?? PlayOnCopy.prompt
     }
 
+    private static func title(of part: Part) -> String {
+        switch part {
+        case .send: PlayOnCopy.sendTitle
+        case .start: PlayOnCopy.startTitle
+        case .elsewhere: PlayOnCopy.elsewhereTitle
+        }
+    }
+
     private func content(of row: Row) -> TVOptionCell.Content? {
         switch row {
-        case .this:
-            let engine = AudioPlayer.local.engine
-            let line = engine.currentTrack.map { $0.artist.isEmpty ? $0.title : [$0.title, $0.artist].joinedByDots() }
-            let status = line.map { engine.isPlaying ? $0 : String(localized: "Paused: \($0)") } ?? String(localized: "Not playing")
+        case .place(let id):
+            let device = service.otherDevices.first { $0.id == id }
             return .init(
-                symbol: PlayOnCopy.symbol(for: .tv), title: PlayOnCopy.thisDevice, detail: status, isChosen: service.target == nil,
-                isBusy: service.move.map { $0.to == service.selfID } ?? false, leadsOn: false
+                symbol: PlayOnCopy.symbol(for: id.map(service.kind(of:)) ?? .tv), title: id.map(service.name(of:)) ?? PlayOnCopy.thisDevice,
+                detail: id == nil ? localStatus : device.map(service.summary(of:)),
+                isBusy: service.move.map { $0.to == id ?? service.selfID } ?? false, leadsOn: false
             )
-        case .other(let id):
+        case .letGo:
+            return .init(symbol: "xmark", title: PlayOnCopy.stopControlling, leadsOn: false)
+        case .control(let id):
             guard let device = service.otherDevices.first(where: { $0.id == id }) else { return nil }
             return .init(
-                symbol: PlayOnCopy.symbol(for: service.kind(of: id)), title: service.name(of: id), detail: service.summary(of: device),
-                isChosen: service.target == id, isBusy: service.move?.to == id, leadsOn: false
+                symbol: PlayOnCopy.controlSymbol, title: PlayOnCopy.control(service.name(of: id)), detail: service.summary(of: device),
+                leadsOn: false
+            )
+        case .playHere(let id):
+            return .init(
+                symbol: PlayOnCopy.playHereSymbol, title: PlayOnCopy.playHere(from: service.name(of: id)),
+                isBusy: service.move?.from == id, leadsOn: false
             )
         }
+    }
+
+    private var localStatus: String {
+        let engine = AudioPlayer.local.engine
+        guard let track = engine.currentTrack else { return String(localized: "Not playing") }
+        let line = track.artist.isEmpty ? track.title : [track.title, track.artist].joinedByDots()
+        return engine.isPlaying ? line : String(localized: "Paused: \(line)")
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         switch data?.itemIdentifier(for: indexPath) {
-        case .this: service.choose(nil)
-        case .other(let id): service.choose(id)
+        case .place(let id): service.send(to: id)
+        case .letGo: service.control(nil)
+        case .control(let id): service.control(id)
+        case .playHere(let id): service.bringHere(from: id)
         case nil: break
         }
         render()
-    }
-
-    func collectionView(
-        _ collectionView: UICollectionView, contextMenuConfigurationForItemsAt indexPaths: [IndexPath], point: CGPoint
-    ) -> UIContextMenuConfiguration? {
-        guard let index = indexPaths.first, case .other(let id)? = data?.itemIdentifier(for: index) else { return nil }
-        let service = service
-        var actions: [UIMenuElement] = []
-        if service.canPlayHere(from: id) {
-            actions.append(UIAction(title: PlayOnCopy.playHere, image: UIImage(systemName: PlayOnCopy.playHereSymbol)) { _ in service.bringHere(from: id) })
-        }
-        if service.target != id {
-            actions.append(UIAction(title: PlayOnCopy.controlAction, image: UIImage(systemName: PlayOnCopy.controlSymbol)) { _ in service.control(id) })
-        }
-        guard !actions.isEmpty else { return nil }
-        return UIContextMenuConfiguration(actionProvider: { _ in UIMenu(title: service.name(of: id), children: actions) })
     }
 }

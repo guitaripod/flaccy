@@ -171,6 +171,12 @@ final class PlayOnService {
     /// Sends one command. A press that comes while the channel is on its way back, as when the app has just been opened
     /// again, waits a moment for it.
     func deliver(_ command: PlayOn.Command, to device: String) async -> Bool {
+        #if DEBUG && (targetEnvironment(simulator) || os(macOS))
+        if stagedSelfID != nil {
+            PlayOnStage.obey(command, by: device)
+            return true
+        }
+        #endif
         if !isOnline { await waitForChannel(within: .seconds(4)) }
         guard isOnline, let channel else { return false }
         return await channel.send(command.frame(to: device))
@@ -324,27 +330,20 @@ final class PlayOnService {
         return device.state == .paused ? String(localized: "Paused: \(line)") : line
     }
 
-    /// What choosing `device` (nil for this one) would do, for the list to say so before the person taps.
-    func choice(for device: String?) -> PlayOn.Choice {
-        let drivenState = target.map { roster[$0]?.state ?? .offline } ?? localState
-        let chosenState = device.map { roster[$0]?.state ?? .offline } ?? localState
-        return PlayOn.Choice.of(driven: drivenState, chosen: chosenState, sameDevice: target == device)
+    /// What a list of the person's devices offers now.
+    var board: PlayOn.Board {
+        PlayOn.Board(devices: otherDevices, own: localState, target: target)
     }
 
-    /// The person chose `device` in a list, nil for this one: the music moves there or the person takes control of it.
-    func choose(_ device: String?) {
-        guard move == nil else { return }
-        switch choice(for: device) {
-        case .stay:
-            return
-        case .control:
-            setTarget(device)
-        case .move:
-            if let target {
-                askToMove(from: target, to: device ?? selfID ?? "")
-            } else if let device {
-                sendMusic(to: device)
-            }
+    /// Sends the music in hand to `device`, nil for this one, whatever plays there. With no music in hand the device is
+    /// controlled, and what the person picks next starts there.
+    func send(to device: String?) {
+        guard move == nil, target != device else { return }
+        switch (board.lead, target, device) {
+        case (.start, _, _): setTarget(device)
+        case (.send, let target?, _): askToMove(from: target, to: device ?? selfID ?? "")
+        case (.send, nil, let device?): sendMusic(to: device)
+        case (.send, nil, nil): return
         }
         AudioPlayer.local.playFeedback(.selection)
     }
@@ -405,6 +404,11 @@ final class PlayOnService {
         target = controlling
         announce()
         remoteDidChange(force: true)
+    }
+
+    /// Hears one posed device say something new.
+    func pose(_ presence: PlayOn.Presence) {
+        arrived(presence)
     }
     #endif
 

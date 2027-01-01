@@ -12,7 +12,7 @@ import UIKit
 /// walks in landscape. `FLACCY_WALK_END` leaves the app on one screen for a capture: `home`,
 /// `albums`, `songs`, `artists`, `album:<title>`, `artist:<name>` (the first one when no name is given; `artist-lacking:<name>`
 /// stands at the records of theirs the library does not have), `home:today`, `search:<query>` (`search-discover:<query>` asks Discover), `recap`, `settings`,
-/// `equalizer`, `paywall`, `player` and `queue` (the full player over whatever is queued, playing nothing),
+/// `equalizer`, `paywall`, `player`, `queue` and `play-on` (the full player over whatever is queued, playing nothing),
 /// `now-playing:<album title>`, which plays that album and opens the full player, `now-playing-background`, the sheet that
 /// changes what is behind it, or one of `DiscoverRoutes`.
 ///
@@ -173,6 +173,8 @@ enum LibraryWalkExercise {
             if !value.isEmpty { editor.debugSearchOnline(value) }
         case "player":
             player.expand()
+        case "play-on":
+            player.expandShowingPlayOn()
         case "queue":
             player.expandShowingQueue()
         case "behind-the-song":

@@ -158,9 +158,9 @@ enum PlayOnExercise {
     private static func movesTheMusic(_ tracks: [Track], to peer: PlayOnPeer, selfID: String) async throws -> PlayOn.Load {
         let engine = AudioPlayer.local.engine
         try await waitFor("this device is heard past 1.5 s") { engine.currentTime >= 1.5 }
-        try expect(service.choice(for: peer.id) == .move, "choosing the other device while playing moves the music")
+        try expect(service.board.lead == .send && service.board.places.contains(peer.id), "the other device is a place to send the music")
         let heardMs = Int64(engine.currentTime * 1000)
-        service.choose(peer.id)
+        service.send(to: peer.id)
         let load = try await peer.command(from: selfID) { if case .load = $0 { true } else { false } }
         guard case .load(let moved) = load else { throw Failure(step: "a load arrived") }
         try expect(moved.songs.map(\.title) == tracks.map(\.title), "the whole queue went in order")
@@ -186,7 +186,7 @@ enum PlayOnExercise {
             player.currentTrack?.fileURL == tracks[1].fileURL && player.isPlaying && player.queue.count == 5
         }
         try expect((5...9).contains(player.currentTime), "the playhead moves on from where the other device said (\(player.currentTime))")
-        try expect(player.queue.map(\.fileURL) == tracks[1...].map(\.fileURL), "Up Next is the other device's")
+        try await waitFor("Up Next is the other device's, from this library") { player.queue.map(\.fileURL) == tracks[1...].map(\.fileURL) }
         step("this device shows \(PlayOnPeer.name)'s song at \(player.currentTime) s")
     }
 
@@ -281,8 +281,8 @@ enum PlayOnExercise {
         peer.shuffle = false
         await peer.presence(state: .playing, song: songs[2], positionMs: 30_000, now: peer.now())
         try await Task.sleep(for: .milliseconds(300))
-        try expect(service.choice(for: nil) == .move, "choosing this device brings the music back")
-        service.choose(nil)
+        try expect(service.board.places.first == .some(nil), "this device is the first place the music can go")
+        service.send(to: nil)
         try await peer.expect(.handoff(to: selfID), from: selfID)
         let transfer = ServerSyncIDs.uuidV7(nowMs: PlayOnService.nowMs)
         let stranger = PlayOnSong(songKey: "00000000000000000000000000000000", title: "Nowhere Song", artist: "Nobody", album: "None")
@@ -375,14 +375,14 @@ enum PlayOnExercise {
 
         await peer.presence(state: .idle, song: nil, positionMs: 0, now: peer.now())
         try await Task.sleep(for: .milliseconds(300))
-        service.choose(peer.id)
+        service.send(to: peer.id)
         let load = try await peer.command(from: selfID) { if case .load = $0 { true } else { false } }
         guard case .load(let moved) = load else { throw Failure(step: "a load arrived") }
         await peer.send(.ack(PlayOn.Ack(transfer: moved.transfer, ok: false, reason: "busy", missing: 0)), to: selfID)
         try await waitFor("a busy device leaves the music here") { service.move == nil }
         try expect(engine.isPlaying && service.target == nil, "the music plays on here after a refusal")
 
-        service.choose(peer.id)
+        service.send(to: peer.id)
         _ = try await peer.command(from: selfID) { if case .load = $0 { true } else { false } }
         try await waitFor("an unanswered move gives up", timeout: 12) { service.move == nil }
         try expect(engine.isPlaying && service.target == nil, "the music plays on here after no answer")
