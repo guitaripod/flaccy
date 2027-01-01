@@ -156,6 +156,9 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     let compactTitleLabel = UILabel()
     let compactArtistLabel = UILabel()
     let stateContentContainer = UIView()
+    /// How much of the gaps between the controls is left, less than all only on a phone on its side that is too short for
+    /// them.
+    var controlGapShare: CGFloat = 1
     private var reportedArtworkSide: CGFloat = 0
 
     /// Logs the room the cover actually took the first time a layout gives it
@@ -349,6 +352,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     func setupBackdrop() {
         backdropView.frame = view.bounds
         view.addSubview(backdropView)
+        applyControlRoom()
         scrimLayer.colors = [
             UIColor.black.withAlphaComponent(0.35).cgColor,
             UIColor.black.withAlphaComponent(0.12).cgColor,

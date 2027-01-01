@@ -143,6 +143,14 @@ nonisolated final class AdaptiveLayoutTests: XCTestCase {
         XCTAssertEqual(AdaptiveLayout.playerLayout(size: CGSize(width: 951, height: 669), horizontalFold: nil, hasFold: true), .portrait)
     }
 
+    /// The heights are those of an iPhone Air and an iPhone XS on their sides.
+    @MainActor func testTheGapsBetweenTheControlsGiveWayOnAShortPhoneOnItsSide() {
+        XCTAssertEqual(AdaptiveLayout.gapShare(rows: 298, gaps: 58, room: 379), 1)
+        XCTAssertEqual(AdaptiveLayout.gapShare(rows: 298, gaps: 58, room: 334), 36.0 / 58, accuracy: 0.001)
+        XCTAssertEqual(AdaptiveLayout.gapShare(rows: 330, gaps: 58, room: 334), AdaptiveLayout.playerClosestGapShare)
+        XCTAssertEqual(AdaptiveLayout.gapShare(rows: 298, gaps: 0, room: 334), 1)
+    }
+
     @MainActor func testAPhoneOnItsSideKeepsThePhonesProportions() {
         XCTAssertEqual(AdaptiveLayout.landscapeSplit(size: CGSize(width: 932, height: 430)), .proportional)
         XCTAssertEqual(AdaptiveLayout.landscapeSplit(size: CGSize(width: 874, height: 402)), .proportional)

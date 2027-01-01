@@ -51,12 +51,19 @@ enum AdaptiveLayout {
     static let playerRoomyPortraitMinimumWidth: CGFloat = 384
     static let playerRoomyLandscapeMinimumHeight: CGFloat = 500
     static let paneQueueMinimumHeight: CGFloat = 150
+    static let playerClosestGapShare: CGFloat = 0.35
     static let badgesBesideTitleMinimumWidth: CGFloat = 300
 
     /// Whether the badges may stand beside a song's title: the line is wide enough to begin with, and once they and its
     /// buttons have taken their part of it, a third is left to the title.
     static func badgesFitBesideTitle(line: CGFloat, taken: CGFloat) -> Bool {
         line >= badgesBesideTitleMinimumWidth && line - taken >= line / 3
+    }
+
+    /// How much of their gaps the player's controls keep in a `room` too short for them, never so little that they touch.
+    static func gapShare(rows: CGFloat, gaps: CGFloat, room: CGFloat) -> CGFloat {
+        guard gaps > 0 else { return 1 }
+        return min(1, max(playerClosestGapShare, (room - rows) / gaps))
     }
 
     static let homeWideMinimumWidth: CGFloat = 760

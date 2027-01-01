@@ -109,8 +109,8 @@ extension NowPlayingViewController {
                 bottomControls.widthAnchor.constraint(lessThanOrEqualToConstant: AdaptiveLayout.playerControlsMaximumWidth),
                 controlsFillRegion,
                 controlsCentered,
-                bottomControls.topAnchor.constraint(greaterThanOrEqualTo: safe.topAnchor, constant: 12),
-                bottomControls.bottomAnchor.constraint(lessThanOrEqualTo: safe.bottomAnchor, constant: -8),
+                bottomControls.topAnchor.constraint(greaterThanOrEqualTo: safe.topAnchor, constant: Self.landscapeControlsTop),
+                bottomControls.bottomAnchor.constraint(lessThanOrEqualTo: safe.bottomAnchor, constant: -Self.landscapeControlsFoot),
                 artworkContainer.heightAnchor.constraint(lessThanOrEqualTo: view.heightAnchor, multiplier: 0.72),
                 artworkGroup.centerYAnchor.constraint(equalTo: centerContainer.centerYAnchor),
                 artworkGroup.topAnchor.constraint(greaterThanOrEqualTo: centerContainer.topAnchor),
@@ -372,6 +372,32 @@ extension NowPlayingViewController {
         view.setNeedsLayout()
     }
 
+    /// Closes the gaps between the controls of a phone on its side, and between the lines of the title over them, by what
+    /// its height lacks. A column too tall for the screen takes all of that from its last row otherwise: on an iPhone XS the
+    /// action row came out half as tall as its buttons, which then hung out of it and took no touch on their lower half.
+    func applyControlRoom() {
+        guard layoutMode == .landscape else { return }
+        let rows = bottomControls.arrangedSubviews.filter { !$0.isHidden }
+        let lines = infoBlock.isHidden ? 0 : infoBlock.arrangedSubviews.filter { !$0.isHidden }.count - 1
+        let gaps = rows.dropLast().reduce(CGFloat.zero) { $0 + gap(after: $1, in: bottomControls) } / controlGapShare
+            + CGFloat(max(lines, 0)) * Self.titleLinesGive
+        let room = view.safeAreaLayoutGuide.layoutFrame.height - Self.landscapeControlsTop - Self.landscapeControlsFoot
+        let share = AdaptiveLayout.gapShare(
+            rows: naturalHeight(of: bottomControls) - gaps * controlGapShare, gaps: gaps, room: room
+        )
+        guard abs(share - controlGapShare) > 0.005 else { return }
+        controlGapShare = share
+        applyControlSpacing(compact: usesCompactControls(in: layoutMode))
+        view.setNeedsLayout()
+    }
+
+    private static let landscapeControlsTop: CGFloat = 12
+    private static let landscapeControlsFoot: CGFloat = 8
+    private static let titleLineGap: CGFloat = 4
+    /// How much closer the lines of the title may come: the buttons beside the first and around the artist are taller than
+    /// what they show, so the lines stand well apart even when those overlap.
+    private static let titleLinesGive: CGFloat = 12
+
     /// The height `view` asks for when nothing is squeezing it: a stack's
     /// visible rows one above the other with the spacing between them, the
     /// tallest of them side by side, and a control's own height. UIKit's own
@@ -485,7 +511,6 @@ extension NowPlayingViewController {
         infoBlock.removeFromSuperview()
         if inControls {
             bottomControls.insertArrangedSubview(infoBlock, at: 0)
-            bottomControls.setCustomSpacing(14, after: infoBlock)
         } else {
             artworkGroup.insertArrangedSubview(infoBlock, at: 1)
         }
@@ -533,10 +558,14 @@ extension NowPlayingViewController {
     /// Tightens the control column in the laptop pose so the queue fits above
     /// it, and restores the roomier spacing everywhere else.
     func applyControlSpacing(compact: Bool) {
-        bottomControls.spacing = compact ? 12 : 22
-        bottomControls.setCustomSpacing(compact ? 14 : 28, after: transportStack)
+        infoBlock.spacing = Self.titleLineGap - Self.titleLinesGive * (1 - controlGapShare)
+        bottomControls.spacing = (compact ? 12 : 22) * controlGapShare
+        bottomControls.setCustomSpacing((compact ? 14 : 28) * controlGapShare, after: transportStack)
+        if infoBlock.superview === bottomControls {
+            bottomControls.setCustomSpacing(14 * controlGapShare, after: infoBlock)
+        }
         if volumeRowView.superview === bottomControls {
-            bottomControls.setCustomSpacing(compact ? 18 : 34, after: volumeRowView)
+            bottomControls.setCustomSpacing((compact ? 18 : 34) * controlGapShare, after: volumeRowView)
         }
     }
 
@@ -574,6 +603,7 @@ extension NowPlayingViewController {
     func applyControlFit(for mode: AdaptiveLayout.PlayerLayout) {
         let compact = usesCompactControls(in: mode)
         compactControlsApplied = compact
+        if mode != .landscape { controlGapShare = 1 }
         artworkPreferredWidth?.priority = mode == .portrait
             ? Self.portraitArtworkWidthPriority
             : (compact ? .init(740) : .init(999))
