@@ -2508,9 +2508,11 @@ impl AppCore {
 }
 
 /// A demo run starts playing on its own, except for the Home states that show
-/// a paused library (`FLACCY_DEMO_HOME` other than `playing`).
+/// a paused library (`FLACCY_DEMO_HOME` other than `playing`) and the Play On
+/// ones that choose their own music, which this would play over.
 fn demo_autoplays() -> bool {
-    matches!(
+    let play_on = std::env::var("FLACCY_DEMO_PLAY_ON").unwrap_or_default();
+    !matches!(play_on.as_str(), "host" | "move" | "drill") && matches!(
         std::env::var("FLACCY_DEMO_HOME").ok().as_deref(),
         None | Some("playing")
     )
