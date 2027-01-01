@@ -84,7 +84,10 @@ extension PlaybackEngine {
 
     /// Where the playing item starts and stops, in seconds; nil stop plays it to its end.
     public var playingWindow: (start: TimeInterval, stop: TimeInterval?) {
-        guard let item = playingItem else { return (0, nil) }
+        playingItem.map(Self.window) ?? (0, nil)
+    }
+
+    static func window(of item: AVPlayerItem) -> (start: TimeInterval, stop: TimeInterval?) {
         let stop = (item as? TrackPlayerItem)?.stopTime ?? .invalid
         return (CMTimeGetSeconds(item.songStartTime), stop.isValid ? CMTimeGetSeconds(stop) : nil)
     }
@@ -128,12 +131,20 @@ extension PlaybackEngine {
         if player.automaticallyWaitsToMinimizeStalling != streams { player.automaticallyWaitsToMinimizeStalling = streams }
     }
 
+    #if DEBUG
+    /// `FLACCY_MUTED=1` in a debug launch's environment, for a measurement on a device in a room with people in it.
+    private static let playsMuted = ProcessInfo.processInfo.environment["FLACCY_MUTED"] == "1"
+    #endif
+
     func makeConfiguredPlayer(with item: AVPlayerItem) -> AVQueuePlayer {
         let player = AVQueuePlayer(items: [item])
         player.automaticallyWaitsToMinimizeStalling = false
         player.actionAtItemEnd = sleepAtEndOfTrack ? .pause : .advance
         #if os(macOS) || os(tvOS)
         player.volume = volume
+        #endif
+        #if DEBUG
+        player.isMuted = Self.playsMuted
         #endif
         installTimeControlObservation(on: player)
         installCurrentItemObservation(on: player)
