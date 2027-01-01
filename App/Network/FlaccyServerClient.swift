@@ -163,6 +163,10 @@ actor FlaccyServerClient: ServerSyncTransport {
     }
 
     func send(_ call: URLRequest) async throws -> Data {
+        try await answer(to: call).data
+    }
+
+    func answer(to call: URLRequest) async throws -> (data: Data, head: HTTPURLResponse) {
         let data: Data
         let response: URLResponse
         do {
@@ -179,7 +183,7 @@ actor FlaccyServerClient: ServerSyncTransport {
                 retryAfterSeconds: retryAfter
             )
         }
-        return data
+        return (data, http)
     }
 
     nonisolated static func failure(of error: URLError) -> Error {

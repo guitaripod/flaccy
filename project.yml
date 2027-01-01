@@ -170,6 +170,7 @@ targets:
           - Network/FlaccyAPIClient.swift
           - Network/FlaccyLinkClient.swift
           - Network/FlaccyServerClient+Join.swift
+          - Network/FlaccyServerClient+Videos.swift
           - Network/FlaccyServerClient.swift
           - Network/FlaccyServerLiveChannel.swift
           - Network/GrokipediaClient.swift
@@ -493,8 +494,11 @@ targets:
         SUPPORTED_PLATFORMS: appletvos appletvsimulator
         SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY: YES
         TARGETED_DEVICE_FAMILY: "3"
+        INTERNAL_FLAGS: ""
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: ["$(inherited)", $(INTERNAL_FLAGS)]
       configs:
         Debug:
+          INTERNAL_FLAGS: FLACCY_MUSIC_VIDEO
           CODE_SIGN_STYLE: Automatic
         Release:
           CODE_SIGN_IDENTITY: *distributionIdentity
@@ -516,6 +520,7 @@ targets:
       - target: flaccyTV
     settings:
       base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: ["$(inherited)", FLACCY_MUSIC_VIDEO]
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: YES
         MARKETING_VERSION: "1.0"

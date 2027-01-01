@@ -25,6 +25,21 @@ final class TVPlayerControls: UIView {
     private lazy var more = TVButton(nil, symbol: "ellipsis", style: .round(68))
     private let name = UILabel.tv(font: TVFont.small, color: TVColor.secondInk, alignment: .center)
 
+    private let rows = UIStackView.tv(.vertical, spacing: 26, alignment: .center, [])
+    private var nameMiddle: NSLayoutConstraint?
+    private lazy var acrossWidth = rows.widthAnchor.constraint(equalTo: widthAnchor)
+
+    /// Whether both rows stand beside each other, the music's buttons first, as wide as the controls are.
+    var isInOneRow = false {
+        didSet {
+            guard isInOneRow != oldValue else { return }
+            rows.axis = isInOneRow ? .horizontal : .vertical
+            rows.distribution = isInOneRow ? .equalSpacing : .fill
+            acrossWidth.isActive = isInOneRow
+            putName(under: names.first { $0.0.isFocused }?.0)
+        }
+    }
+
     private var transport: [TVButton] { [shuffle, previous, play, forward, again] }
     private var extras: [TVButton] { [love, lyrics, float, queue, devices, volume, sleep, more] }
 
@@ -33,11 +48,23 @@ final class TVPlayerControls: UIView {
         let first = UIStackView.tv(.horizontal, spacing: 36, alignment: .center, transport)
         first.semanticContentAttribute = .playback
         let second = UIStackView.tv(.horizontal, spacing: 30, alignment: .center, extras)
-        let column = UIStackView.tv(.vertical, spacing: 26, alignment: .center, [first, second, name])
-        column.setCustomSpacing(18, after: second)
-        addSubview(column)
-        column.pin(to: self)
-        name.heightAnchor.constraint(equalToConstant: 32).isActive = true
+        rows.addArrangedSubview(first)
+        rows.addArrangedSubview(second)
+        add(rows, name)
+        let wide = rows.leadingAnchor.constraint(equalTo: leadingAnchor)
+        wide.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            wide,
+            rows.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor),
+            rows.centerXAnchor.constraint(equalTo: centerXAnchor),
+            rows.topAnchor.constraint(equalTo: topAnchor),
+            name.topAnchor.constraint(equalTo: rows.bottomAnchor, constant: 18),
+            name.bottomAnchor.constraint(equalTo: bottomAnchor),
+            name.heightAnchor.constraint(equalToConstant: 32),
+            name.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor),
+            name.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor),
+        ])
+        putName(under: nil)
         for button in [volume, sleep, more] { button.showsMenuAsPrimaryAction = true }
         float.isHidden = !TVFloatingLyrics.isSupported
         refresh()
@@ -173,8 +200,20 @@ final class TVPlayerControls: UIView {
         nameFocused()
     }
 
+    /// One wide row leaves no middle to read a name in, so there it stands under its own button.
+    private func putName(under button: TVButton?) {
+        let anchor = isInOneRow ? button?.centerXAnchor ?? centerXAnchor : centerXAnchor
+        guard nameMiddle?.secondAnchor != anchor else { return }
+        nameMiddle?.isActive = false
+        nameMiddle = name.centerXAnchor.constraint(equalTo: anchor)
+        nameMiddle?.priority = .defaultHigh
+        nameMiddle?.isActive = true
+    }
+
     private func nameFocused() {
-        name.text = names.first { $0.0.isFocused }?.1 ?? " "
+        let focused = names.first { $0.0.isFocused }
+        name.text = focused?.1 ?? " "
+        putName(under: focused?.0)
     }
 }
 
@@ -182,7 +221,10 @@ extension TVTrackMenu {
 
     /// The player's own menu: where the song leads, and what else can be done with it.
     static func playerMenu(for track: Track) -> UIMenu {
-        let lines = menu(for: track).children
-        return UIMenu(title: track.title, children: Array(lines.dropFirst(3)))
+        var lines = Array(menu(for: track).children.dropFirst(3))
+        #if FLACCY_MUSIC_VIDEO
+        lines += videoSwitch()
+        #endif
+        return UIMenu(title: track.title, children: lines)
     }
 }

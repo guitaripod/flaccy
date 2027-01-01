@@ -11,31 +11,36 @@ final class TVPlayerViewController: UIViewController {
     private static let panelKey = "flaccy.tv.playerShowsLyrics"
 
     /// The player is also a place among the library's tabs, under the bar and over the library's own light.
-    private let isPlace: Bool
+    let isPlace: Bool
     private let backdrop = TVBackdropView()
-    private let column = UIView()
-    private lazy var cover = TVCoverView(side: coverSide, corner: 24, liftsOnFocus: false)
-    private let device = UILabel.tv(font: TVFont.kicker, color: TVColor.accent, alignment: .center)
-    private let titleLabel = UILabel.tv(font: TVFont.title, alignment: .center)
-    private let artistLabel = UILabel.tv(font: TVFont.body, color: TVColor.secondInk, alignment: .center)
-    private let quality = UILabel.tv(font: TVFont.small, color: TVColor.secondInk, alignment: .center)
-    private let scrubber = TVScrubberView()
-    private let controls = TVPlayerControls()
+    let column = UIView()
+    lazy var cover = TVCoverView(side: coverSide, corner: 24, liftsOnFocus: false)
+    let device = UILabel.tv(font: TVFont.kicker, color: TVColor.accent, alignment: .center)
+    let titleLabel = UILabel.tv(font: TVFont.title, alignment: .center)
+    let artistLabel = UILabel.tv(font: TVFont.body, color: TVColor.secondInk, alignment: .center)
+    let quality = UILabel.tv(font: TVFont.small, color: TVColor.secondInk, alignment: .center)
+    let scrubber = TVScrubberView()
+    let controls = TVPlayerControls()
     private let panelHost = UIView()
     private let status = TVStatusView()
-    private lazy var words = UIStackView.tv(.vertical, spacing: 4, alignment: .fill, [device, titleLabel, artistLabel, quality])
+    lazy var words = UIStackView.tv(.vertical, spacing: 4, alignment: .fill, [device, titleLabel, artistLabel, quality])
+    /// What holds the column together in the middle of the screen.
+    private(set) var centred: [NSLayoutConstraint] = []
+    #if FLACCY_MUSIC_VIDEO
+    lazy var film = Film(hasTabs: isPlace)
+    #endif
     private var columnCentre: NSLayoutConstraint?
     private var columnWidth: NSLayoutConstraint?
     private let towardsPanel = UIFocusGuide()
     private let towardsControls = UIFocusGuide()
 
-    private var panel: TVPlayerPanel?
+    var panel: TVPlayerPanel?
     private var panelPage: TVPlayerPanelViewController?
     private var shownTrack: URL?
     private var observers: [NSObjectProtocol] = []
     private var resting: Task<Void, Never>?
     private var ticking: Task<Void, Never>?
-    private var isResting = false
+    private(set) var isResting = false
     private var lastTime: TimeInterval = -1
     private var stillSince: ContinuousClock.Instant?
     private var waitingWords: String?
@@ -72,6 +77,9 @@ final class TVPlayerViewController: UIViewController {
         super.viewWillAppear(animated)
         showTrack(animated: false)
         startTicking()
+        #if FLACCY_MUSIC_VIDEO
+        showFilm()
+        #endif
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -85,6 +93,9 @@ final class TVPlayerViewController: UIViewController {
         ticking?.cancel()
         resting?.cancel()
         wake(animated: false)
+        #if FLACCY_MUSIC_VIDEO
+        leaveFilm()
+        #endif
         UIApplication.shared.isIdleTimerDisabled = false
     }
 
@@ -118,7 +129,7 @@ final class TVPlayerViewController: UIViewController {
         let width = column.widthAnchor.constraint(equalToConstant: Self.wide)
         columnCentre = centre
         columnWidth = width
-        NSLayoutConstraint.activate([
+        centred = [
             centre, width,
             column.topAnchor.constraint(equalTo: view.topAnchor, constant: isPlace ? 150 : 56),
             column.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -30),
@@ -128,11 +139,13 @@ final class TVPlayerViewController: UIViewController {
             words.leadingAnchor.constraint(equalTo: column.leadingAnchor),
             words.trailingAnchor.constraint(equalTo: column.trailingAnchor),
             words.bottomAnchor.constraint(lessThanOrEqualTo: scrubber.topAnchor, constant: -16),
+            controls.centerXAnchor.constraint(equalTo: column.centerXAnchor),
+        ]
+        NSLayoutConstraint.activate(centred + [
             cover.widthAnchor.constraint(equalTo: cover.heightAnchor),
             scrubber.leadingAnchor.constraint(equalTo: column.leadingAnchor),
             scrubber.trailingAnchor.constraint(equalTo: column.trailingAnchor),
             scrubber.bottomAnchor.constraint(equalTo: controls.topAnchor, constant: -14),
-            controls.centerXAnchor.constraint(equalTo: column.centerXAnchor),
             controls.bottomAnchor.constraint(equalTo: column.bottomAnchor),
             panelHost.topAnchor.constraint(equalTo: view.topAnchor, constant: isPlace ? 150 : 76),
             panelHost.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -40),
@@ -150,10 +163,13 @@ final class TVPlayerViewController: UIViewController {
         towardsPanel.isEnabled = false
         towardsControls.isEnabled = false
         towardsControls.preferredFocusEnvironments = [controls.play]
+        #if FLACCY_MUSIC_VIDEO
+        buildFilm()
+        #endif
     }
 
     private static let wide: CGFloat = 1080
-    private static let narrow: CGFloat = 760
+    static let narrow: CGFloat = 760
 
     private func observe() {
         let track: [Notification.Name] = [
@@ -208,7 +224,12 @@ final class TVPlayerViewController: UIViewController {
         }
         cover.show(.album(.init(title: track.albumTitle, artist: track.credit)), crossfades: animated)
         light(track)
-        if shownTrack != track.fileURL { songStopsWaiting() }
+        if shownTrack != track.fileURL {
+            songStopsWaiting()
+            #if FLACCY_MUSIC_VIDEO
+            nameSong()
+            #endif
+        }
         shownTrack = track.fileURL
         panelPage?.songChanged()
         showTime()
@@ -376,6 +397,12 @@ final class TVPlayerViewController: UIViewController {
     private func settle(animated: Bool, along: @escaping () -> Void) {
         columnWidth?.constant = panel == nil ? Self.wide : Self.narrow
         columnCentre?.constant = panel == nil ? 0 : -(960 - 70 - Self.narrow / 2) * (view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? -1 : 1)
+        let along = {
+            along()
+            #if FLACCY_MUSIC_VIDEO
+            self.settleFilm()
+            #endif
+        }
         guard animated, view.window != nil else {
             along()
             view.layoutIfNeeded()
@@ -408,8 +435,12 @@ final class TVPlayerViewController: UIViewController {
     }
 
     /// The Apple TV stays awake for lyrics that are being followed, and may otherwise turn to its screen saver as for any music.
-    private func keepAwake() {
-        UIApplication.shared.isIdleTimerDisabled = view.window != nil && panel == .lyrics && AudioPlayer.shared.isPlaying
+    func keepAwake() {
+        var isWatched = panel == .lyrics
+        #if FLACCY_MUSIC_VIDEO
+        isWatched = isWatched || isFilm
+        #endif
+        UIApplication.shared.isIdleTimerDisabled = view.window != nil && isWatched && AudioPlayer.shared.isPlaying
     }
 
     var placeForMessages: TVToast.Place {
@@ -453,7 +484,7 @@ final class TVPlayerViewController: UIViewController {
 
     /// The controls stay where they are behind a mask that lets nothing through, since a view that is gone or has no alpha
     /// cannot keep the focus, and one that is only very faint still shows on a dark screen.
-    private func setResting(_ rests: Bool, duration: TimeInterval) {
+    func setResting(_ rests: Bool, duration: TimeInterval) {
         let fading: [UIView] = [scrubber, controls]
         for part in fading where part.mask == nil {
             let mask = UIView(frame: part.bounds.insetBy(dx: -400, dy: -400))
@@ -461,6 +492,9 @@ final class TVPlayerViewController: UIViewController {
             mask.alpha = rests ? 1 : 0
             part.mask = mask
         }
+        #if FLACCY_MUSIC_VIDEO
+        if isFilm { return restFilm(rests, duration: duration) }
+        #endif
         let height = view.bounds.height
         let grown: CGFloat = isPlace ? 1.35 : 1.3
         let middle = height / 2 - 60 - column.frame.minY
