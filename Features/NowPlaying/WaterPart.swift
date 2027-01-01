@@ -97,7 +97,7 @@ final class WaterPart {
     /// Says that something moves the views from now on, for so many seconds when that is known. What ends later says so again
     /// when it ends.
     func stir(for seconds: TimeInterval = 0) {
-        if CACurrentMediaTime() >= awaitedUntil { comeBack(gently: false) }
+        if ResonanceTime.now >= awaitedUntil { comeBack(gently: false) }
         rest.stir(for: seconds + wait)
     }
 
@@ -114,7 +114,7 @@ final class WaterPart {
     }
 
     /// In how many seconds the views are in front that are on their way there, and the water has all but let go of them.
-    var wait: TimeInterval { max(backAt - CACurrentMediaTime(), 0) }
+    var wait: TimeInterval { max(backAt - ResonanceTime.now, 0) }
 
     /// Keeps the views in front until ``release(_:after:)``.
     func hold(_ hold: Hold) {
@@ -170,14 +170,14 @@ final class WaterPart {
 
     /// How much later than it should the simulator shows a picture that is new to it.
     #if targetEnvironment(simulator)
-    private static let lateness = 0.045
+    private static let lateness = MidgarFilmPace.appTime(0.045)
     #else
     private static let lateness = 0.0
     #endif
 
     private func sink(after moment: CFTimeInterval) {
         Task { [weak self] in
-            try? await Task.sleep(for: .seconds(max(moment - CACurrentMediaTime(), 0) + 0.05))
+            try? await Task.sleep(for: .seconds(MidgarFilmPace.stretched(max(moment - ResonanceTime.now, 0) + 0.05)))
             guard let self, isLent, lentAt == moment else { return }
             isSunk = true
             onSink?(true)
@@ -206,8 +206,8 @@ final class WaterPart {
     /// Has the views in front again: when something is moving them already as soon as the water can have left their place, and
     /// else once the music has let go of what shows there.
     private func comeBack(gently: Bool) {
-        guard isLent || backAt > CACurrentMediaTime() else { return }
-        let isInFront = CACurrentMediaTime() < lentAt
+        guard isLent || backAt > ResonanceTime.now else { return }
+        let isInFront = ResonanceTime.now < lentAt
         isLent = false
         glimpse = nil
         stopWatching()
@@ -230,14 +230,14 @@ final class WaterPart {
     /// then. An animation that is being made just now has no part in it: they would stay where they are until its end. Both
     /// halves go to the display in one piece, or it could show the views gone before it hears that they are to stay a while.
     private func place(_ depth: CGFloat, at moment: CFTimeInterval) {
-        let layer = host.layer, now = CACurrentMediaTime()
+        let layer = host.layer, now = ResonanceTime.now
         let before = now < held.until ? held.depth : layer.zPosition
         held = (before, moment)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         layer.removeAnimation(forKey: WaterLook.holding)
         layer.zPosition = depth
-        if moment > now { layer.add(Self.holding(at: before, from: layer.convertTime(now, from: nil), for: moment - now), forKey: WaterLook.holding) }
+        if moment > now { layer.add(Self.holding(at: before, from: layer.convertTime(CACurrentMediaTime(), from: nil), for: moment - now), forKey: WaterLook.holding) }
         CATransaction.commit()
     }
 
@@ -274,14 +274,14 @@ final class WaterPart {
     /// The thread goes to sleep dozens of times a second while a song plays, mostly with nothing changed that can be seen, so
     /// the views are looked at ten times a second at most. A turn that is passed over has the thread wake for a look later.
     private func mayGlance() -> Bool {
-        let now = CACurrentMediaTime(), left = glancedAt + Self.glances - now
+        let now = ResonanceTime.now, left = glancedAt + Self.glances - now
         guard left > 0 else {
             glancedAt = now
             return true
         }
         guard nextGlance == nil else { return false }
         nextGlance = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(left))
+            try? await Task.sleep(for: .seconds(MidgarFilmPace.stretched(left)))
             self?.nextGlance = nil
         }
         return false
@@ -308,7 +308,7 @@ final class WaterPart {
         guard isLent, let water = water() else { return }
         guard let contents = contents() else { return giveUp() }
         let looks = contents.pieces.map { WaterLook(of: $0, on: water) }
-        let now = CACurrentMediaTime()
+        let now = ResonanceTime.now
         let isRestless = zip(contents.pieces, looks).contains { piece, look in
             look.isMoving || shown.contains { $0.piece.subject === piece.subject && $0.look != look && now - ($0.changedAt ?? 0) < Self.restless }
         }
@@ -342,16 +342,16 @@ final class Stillness {
 
     /// Says that something moves from now on, for so many seconds when that is known.
     func stir(for seconds: TimeInterval = 0) {
-        restsAt = max(restsAt, CACurrentMediaTime() + seconds + Self.moment)
+        restsAt = max(restsAt, ResonanceTime.now + seconds + Self.moment)
         guard wait == nil else { return }
         wait = Task { [weak self] in
-            while let pause = self?.pause() { try? await Task.sleep(for: .seconds(pause)) }
+            while let pause = self?.pause() { try? await Task.sleep(for: .seconds(MidgarFilmPace.stretched(pause))) }
             self?.wait = nil
         }
     }
 
     private func pause() -> TimeInterval? {
-        let left = restsAt - CACurrentMediaTime()
+        let left = restsAt - ResonanceTime.now
         return left > 0 ? left : settle()
     }
 }

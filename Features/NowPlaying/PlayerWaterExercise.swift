@@ -19,7 +19,8 @@ import UIKit
 /// room quiet, which the water does not mind. With `FLACCY_WATER=on` or `off` it only plays on, for a trace, or for a film
 /// of what `FLACCY_WATER_DRILL` names: `handover` lays a finger on the player and lifts it again, `pages` goes through its
 /// pages and the sizes of its controls, `turn` turns the phone on its side and back, `memory` closes it and opens it again
-/// while the log says what the app holds.
+/// while the log says what the app holds, and `film` leaves it to whoever films it and logs every second where the song is,
+/// so that its sound can be laid under the picture.
 @MainActor
 enum PlayerWaterExercise {
 
@@ -135,10 +136,22 @@ enum PlayerWaterExercise {
                 MidgarLog.info("Player water memory \(second * 2) s: \(footprint()) MB, app \(UIApplication.shared.applicationState.rawValue)", category: .performance)
                 await pause(2)
             }
+        case "film":
+            while !Task.isCancelled {
+                tellWhereTheSongIs(screen)
+                await pause(1)
+            }
         default:
             return MidgarLog.error("No player water drill is called \(drill)", category: .performance)
         }
         MidgarLog.info("Player water drill \(drill) done", category: .performance)
+    }
+
+    /// Logs the second of the song the water shows now, beside the time of day, which is what a film is stamped with.
+    private static func tellWhereTheSongIs(_ screen: NowPlayingViewController) {
+        let moment = CACurrentMediaTime(), time = Date().timeIntervalSince1970
+        guard let second = screen.backdropView.water?.second(at: moment) else { return }
+        MidgarLog.info("Player water film: second \(String(format: "%.3f", second)) at \(String(format: "%.3f", time))", category: .performance)
     }
 
     /// Lets the song play and logs what the part cost; returns the longest wait of the main thread.

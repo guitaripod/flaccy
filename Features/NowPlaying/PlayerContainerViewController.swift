@@ -851,7 +851,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     /// Moves the card to where the spring will be when this frame reaches the screen.
     @objc private func springTick(_ link: CADisplayLink) {
         guard var moving = spring else { return }
-        moving.advance(by: link.targetTimestamp - lastTick)
+        moving.advance(by: MidgarFilmPace.appTime(link.targetTimestamp - lastTick))
         lastTick = link.targetTimestamp
         spring = moving
         guard !moving.isSettled else {
@@ -862,7 +862,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     }
 
     @objc private func linearTick() {
-        let progress = min((CACurrentMediaTime() - linearStart) / MorphTuning.reduceMotionDuration, 1)
+        let progress = min(MidgarFilmPace.appTime(CACurrentMediaTime() - linearStart) / MorphTuning.reduceMotionDuration, 1)
         setProgress(lerp(linearFrom, springTarget, CGFloat(progress)))
         if progress >= 1 { finishSettle(at: springTarget) }
     }

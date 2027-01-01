@@ -81,7 +81,8 @@ final class SwipeMove {
         } completion: { [weak self] _ in
             self?.land(glide)
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + wait + duration * factor + 0.3) { [weak self] in self?.land(glide) }
+        let latest = MidgarFilmPace.stretched(wait + duration * factor + 0.3)
+        DispatchQueue.main.asyncAfter(deadline: .now() + latest) { [weak self] in self?.land(glide) }
     }
 
     /// Ends the move where it was headed without another frame, for something that changes the player under it.

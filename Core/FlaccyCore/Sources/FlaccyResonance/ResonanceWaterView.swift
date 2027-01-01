@@ -86,7 +86,7 @@ public final class ResonanceWaterView: UIView {
         scene.update { $0.score = isPlaying ? score : nil }
         guard isPlaying != self.isPlaying else { return }
         self.isPlaying = isPlaying
-        scene.update { $0.grain.go(to: isPlaying ? 0 : 1, over: 1, at: CACurrentMediaTime()) }
+        scene.update { $0.grain.go(to: isPlaying ? 0 : 1, over: 1, at: ResonanceTime.now) }
         keepMoving(for: Self.afterglow)
     }
 
@@ -107,7 +107,7 @@ public final class ResonanceWaterView: UIView {
         let isFirst = layoutShown == nil || layoutShown?.size != layout.size
         if isFirst, layoutShown != nil { waitForCommit() }
         layoutShown = layout
-        let moment = CACurrentMediaTime()
+        let moment = ResonanceTime.now
         scene.update {
             let share = $0.layoutShare.value(at: moment)
             $0.oldLayout.cover = $0.oldLayout.cover.toward($0.layout.cover, share: share)
@@ -152,7 +152,7 @@ public final class ResonanceWaterView: UIView {
 
     private func wear(_ picture: ResonancePicture?, edition: Int, over seconds: Double) {
         guard edition == coverEdition, let picture else { return }
-        let moment = CACurrentMediaTime()
+        let moment = ResonanceTime.now
         worn = (edition, moment + seconds)
         scene.update { $0.covers.show(picture, over: seconds, at: moment) }
         keepMoving(for: seconds + 0.2)
@@ -166,13 +166,13 @@ public final class ResonanceWaterView: UIView {
 
     /// Whether the water has the same cover as the view that shows it, and nothing of the one before any more.
     public var hasCover: Bool {
-        cover.image != nil && worn.edition == coverEdition && CACurrentMediaTime() > worn.from
+        cover.image != nil && worn.edition == coverEdition && ResonanceTime.now > worn.from
     }
 
     /// Whether a frame is on its way to the screen just now. A stage that is held takes a moment to start again, which this
     /// has it do.
     public var isFlowing: Bool {
-        if scene.latestFrame > CACurrentMediaTime() - 0.05 { return true }
+        if scene.latestFrame > ResonanceTime.now - 0.05 { return true }
         keepMoving(for: 0.5)
         return false
     }
@@ -205,12 +205,12 @@ public final class ResonanceWaterView: UIView {
     /// views to leave at, by the same clock.
     public func take(_ burden: ResonanceBurden, _ load: ResonanceLoad) -> CFTimeInterval {
         returns[burden] = nil
-        let moment = betweenFrames(after: CACurrentMediaTime() + Self.notice)
+        let moment = betweenFrames(after: ResonanceTime.now + Self.notice)
         scene.update {
             $0.loads[burden] = load
             $0.carried[burden, default: ResonanceCarried()].take(at: moment)
         }
-        keepMoving(for: moment - CACurrentMediaTime() + 0.5)
+        keepMoving(for: moment - ResonanceTime.now + 0.5)
         return moment
     }
 
@@ -223,7 +223,7 @@ public final class ResonanceWaterView: UIView {
     /// Lays a part flat, as its views show it, and ends there what ``take(_:_:)`` began. Returns the moment at which it does,
     /// for the views to be back at, by the same clock.
     public func giveBack(_ burden: ResonanceBurden) -> CFTimeInterval {
-        let from = max(CACurrentMediaTime() + Self.onItsWay * frameLength, scene.latestFrame)
+        let from = max(ResonanceTime.now + Self.onItsWay * frameLength, scene.latestFrame)
         scene.update { $0.carried[burden]?.flatten(at: from) }
         return expectViews(of: burden, at: betweenFrames(after: from + (isHolding ? 0 : ResonanceCarried.flattening) + frameLength / 2))
     }
@@ -232,7 +232,7 @@ public final class ResonanceWaterView: UIView {
     /// moment for the views to be back at.
     @discardableResult
     public func leave(_ burden: ResonanceBurden) -> CFTimeInterval {
-        expectViews(of: burden, at: betweenFrames(after: CACurrentMediaTime() + Self.onItsWay * frameLength))
+        expectViews(of: burden, at: betweenFrames(after: ResonanceTime.now + Self.onItsWay * frameLength))
     }
 
     private func expectViews(of burden: ResonanceBurden, at moment: CFTimeInterval) -> CFTimeInterval {
@@ -249,7 +249,7 @@ public final class ResonanceWaterView: UIView {
     /// not be there in time.
     public func letGo(_ burden: ResonanceBurden) {
         guard let moment = returns.removeValue(forKey: burden) else { return }
-        let soonest = betweenFrames(after: CACurrentMediaTime() + Self.onItsWay * frameLength)
+        let soonest = betweenFrames(after: ResonanceTime.now + Self.onItsWay * frameLength)
         scene.leave(burden, at: max(moment, soonest) + frameLength / 2, fadingFor: 2 * frameLength)
     }
 
@@ -267,7 +267,7 @@ public final class ResonanceWaterView: UIView {
     /// How long a frame of the water is on this screen.
     public var frameLength: CFTimeInterval {
         let fastest = Double(window?.screen.maximumFramesPerSecond ?? 60)
-        return 1 / (isCalm ? min(fastest, 60) : fastest)
+        return MidgarFilmPace.appTime(1 / (isCalm ? min(fastest, 60) : fastest))
     }
 
     /// Runs `work` once everything the main thread has changed in this turn has been handed to the display, which Core
@@ -284,13 +284,13 @@ public final class ResonanceWaterView: UIView {
     public func lay(glass: [(area: ResonanceArea, of: ResonanceBurden?)]) {
         scene.update {
             $0.glass = glass
-            $0.glassShown.go(to: 1, over: Self.glassComes, at: CACurrentMediaTime())
+            $0.glassShown.go(to: 1, over: Self.glassComes, at: ResonanceTime.now)
         }
         keepMoving(for: Self.glassComes + 0.05)
     }
 
     public func takeGlassAway() {
-        scene.update { $0.glassShown.go(to: 0, over: Self.glassGoes, at: CACurrentMediaTime()) }
+        scene.update { $0.glassShown.go(to: 0, over: Self.glassGoes, at: ResonanceTime.now) }
         keepMoving(for: Self.glassGoes + 0.05)
     }
 
@@ -308,7 +308,7 @@ public final class ResonanceWaterView: UIView {
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     guard let self, edition == self.pictureEdition, let uploaded else { return }
-                    self.scene.update { $0.pictures.show(uploaded, over: seconds, at: CACurrentMediaTime()) }
+                    self.scene.update { $0.pictures.show(uploaded, over: seconds, at: ResonanceTime.now) }
                     self.keepMoving(for: seconds + 0.1)
                 }
             }
@@ -317,7 +317,7 @@ public final class ResonanceWaterView: UIView {
 
     /// Follows a finger on a strength slider when `seconds` is 0.
     public func setPicture(strength: Float, reflection: Float, over seconds: Double) {
-        let moment = CACurrentMediaTime()
+        let moment = ResonanceTime.now
         scene.update {
             $0.pictureStrength.go(to: strength, over: seconds, at: moment)
             $0.reflection.go(to: reflection, over: seconds, at: moment)
@@ -328,20 +328,20 @@ public final class ResonanceWaterView: UIView {
     /// How far lyrics or the queue have taken the cover's place, from 0 to 1. The waves then come from the small cover above
     /// them, and the water darkens. It follows a finger when `seconds` is 0.
     public func setPage(_ share: Float, over seconds: Double) {
-        scene.update { $0.page.go(to: share, over: seconds, at: CACurrentMediaTime()) }
+        scene.update { $0.page.go(to: share, over: seconds, at: ResonanceTime.now) }
         keepMoving(for: seconds + 0.1)
     }
 
     /// The size the cover is shown at against the one it was laid out at, as when it draws back while the song is paused. It
     /// gets there as a view does that springs with the same `damping`.
     public func setCoverScale(_ scale: Float, over seconds: Double, damping: Double) {
-        scene.update { $0.coverScale.go(to: scale, over: seconds, at: CACurrentMediaTime(), .sprung(damping: damping)) }
+        scene.update { $0.coverScale.go(to: scale, over: seconds, at: ResonanceTime.now, .sprung(damping: damping)) }
         keepMoving(for: seconds + 0.1)
     }
 
     /// Says that the cover has come down on the water, which sends a ring out from under it, or has left it.
     public func setLanded(_ landed: Bool) {
-        scene.update { $0.landed.go(to: landed ? 1 : 0, over: landed ? Self.landing : Self.leaving, at: CACurrentMediaTime()) }
+        scene.update { $0.landed.go(to: landed ? 1 : 0, over: landed ? Self.landing : Self.leaving, at: ResonanceTime.now) }
         keepMoving(for: Self.landing + 0.05)
         guard landed, let cover = layoutShown?.cover else { return }
         touch(at: CGPoint(x: CGFloat(cover.centre.x), y: CGFloat(cover.centre.y)), strength: Self.splash)
@@ -383,7 +383,7 @@ public final class ResonanceWaterView: UIView {
         hold(true)
         scene.rest()
         emptying = Task { [weak self] in
-            try? await Task.sleep(for: Self.keptOutOfSight)
+            try? await Task.sleep(for: MidgarFilmPace.stretched(Self.keptOutOfSight))
             guard !Task.isCancelled else { return }
             self?.empty()
         }
@@ -415,15 +415,15 @@ public final class ResonanceWaterView: UIView {
     /// Lets the frames run while music plays, or for so many seconds more when none does.
     private func keepMoving(for seconds: Double) {
         guard !isOutOfSight else { return }
-        movesUntil = max(movesUntil, CACurrentMediaTime() + seconds)
+        movesUntil = max(movesUntil, ResonanceTime.now + seconds)
         hold(false)
         holding?.cancel()
         guard !isPlaying else { return }
         holding = Task { [weak self] in
             while let self, !Task.isCancelled {
-                let left = self.movesUntil - CACurrentMediaTime()
+                let left = self.movesUntil - ResonanceTime.now
                 guard left > 0 else { return self.hold(true) }
-                try? await Task.sleep(for: .seconds(left))
+                try? await Task.sleep(for: .seconds(MidgarFilmPace.stretched(left)))
             }
         }
     }
@@ -438,6 +438,9 @@ public final class ResonanceWaterView: UIView {
     #if DEBUG
     /// How evenly the frames have come since this was last asked, for a measurement.
     public func takePacing() -> MidgarStagePacing { scene.takePacing() }
+
+    /// The second of the song the water shows at `moment` on the display's clock, for the sound of a film of it.
+    public func second(at moment: CFTimeInterval) -> Double? { scene.second(at: moment) }
     #endif
 
     /// How many pixels the screen has along a point.

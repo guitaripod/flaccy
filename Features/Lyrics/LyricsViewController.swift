@@ -498,7 +498,7 @@ final class LyricsViewController: UIViewController {
         lastFrameTime = now
         let delta = previous == 0
             ? Self.maxFrameDelta
-            : min(max(now - previous, 0), Self.maxFrameDelta)
+            : min(max(MidgarFilmPace.appTime(now - previous), 0), Self.maxFrameDelta)
 
         let playing = AudioPlayer.shared.isPlaying
         if playing || needsLineRefresh {

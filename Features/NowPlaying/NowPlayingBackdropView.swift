@@ -23,7 +23,7 @@ final class NowPlayingBackdropView: UIView {
     private let ambientImageView = UIImageView()
     private var hasPicture = false
     private var look = BackdropLook.automatic
-    private let startTime = CACurrentMediaTime()
+    private let startTime = NowPlayingBackdropView.now
     private var fadeStartTime: CFTimeInterval?
     private var isOutOfSight = false
     private var holdsStill = false
@@ -32,6 +32,8 @@ final class NowPlayingBackdropView: UIView {
     private var colorsFrom: [SIMD4<Float>]
     private var colorsTo: [SIMD4<Float>]
 
+    /// The display's clock, at the pace a recording asked for.
+    private static var now: CFTimeInterval { MidgarFilmPace.appTime(CACurrentMediaTime()) }
     private static let crossfadeDuration: CFTimeInterval = 1.0
     private static let kenBurnsKey = "kenBurns"
 
@@ -61,7 +63,7 @@ final class NowPlayingBackdropView: UIView {
         if animated {
             colorsFrom = currentBlendedColors()
             colorsTo = target
-            fadeStartTime = CACurrentMediaTime()
+            fadeStartTime = Self.now
             applyMotion()
         } else {
             colorsFrom = target
@@ -127,7 +129,7 @@ final class NowPlayingBackdropView: UIView {
     func setHoldsStill(_ still: Bool) {
         guard still != holdsStill else { return }
         holdsStill = still
-        let now = CACurrentMediaTime()
+        let now = Self.now
         if still {
             heldSince = now
         } else if let heldSince {
@@ -275,7 +277,7 @@ final class NowPlayingBackdropView: UIView {
 
     private func currentFadeProgress() -> Float {
         guard let fadeStartTime else { return 1 }
-        return Float(min(1, (CACurrentMediaTime() - fadeStartTime) / Self.crossfadeDuration))
+        return Float(min(1, (Self.now - fadeStartTime) / Self.crossfadeDuration))
     }
 }
 
@@ -303,7 +305,7 @@ extension NowPlayingBackdropView: MTKViewDelegate {
                 colorsFrom[0], colorsFrom[1], colorsFrom[2], colorsFrom[3],
                 colorsTo[0], colorsTo[1], colorsTo[2], colorsTo[3]
             ),
-            time: motionTime(at: CACurrentMediaTime()),
+            time: motionTime(at: Self.now),
             fade: fadeStartTime == nil ? 0 : fade
         )
         encoder.setRenderPipelineState(pipelineState)

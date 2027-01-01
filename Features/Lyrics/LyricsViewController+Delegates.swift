@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarCore
 import UIKit
 
 extension LyricsViewController: UITableViewDataSource {
@@ -94,7 +95,7 @@ extension LyricsViewController: UITableViewDelegate {
             self?.returnToSong()
         }
         scrollResumeWorkItem = workItem
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: workItem)
+        DispatchQueue.main.asyncAfter(deadline: .now() + MidgarFilmPace.stretched(3), execute: workItem)
     }
 
     /// Glides back to the line being sung once the reader has stopped looking around.

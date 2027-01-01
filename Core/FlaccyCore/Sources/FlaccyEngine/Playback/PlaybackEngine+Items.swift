@@ -145,6 +145,7 @@ extension PlaybackEngine {
         #endif
         #if DEBUG
         player.isMuted = Self.playsMuted
+        player.defaultRate = Float(1 / MidgarFilmPace.factor)
         #endif
         installTimeControlObservation(on: player)
         installCurrentItemObservation(on: player)

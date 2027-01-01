@@ -1,5 +1,6 @@
 import Foundation
 import Metal
+import MidgarCore
 import MidgarStage
 import QuartzCore
 import simd
@@ -87,6 +88,11 @@ final class ResonanceScene: MidgarStageScene, @unchecked Sendable {
             return pacing
         }
     }
+
+    /// The second of the song the water shows at `moment` on the display's clock.
+    func second(at moment: Double) -> Double? {
+        lock.withLock { state.score?.clock.second(at: moment) }
+    }
     #endif
 
     /// Ends a part once it has faded from `moment` on, or at once when no frame on its way to the screen has it yet.
@@ -104,7 +110,7 @@ final class ResonanceScene: MidgarStageScene, @unchecked Sendable {
 
     /// Starts a ring where a finger touched the water.
     func touch(_ place: SIMD2<Float>, strength: Float) {
-        let column = CACurrentMediaTime() * Double(ResonanceStretch.columnsPerSecond)
+        let column = ResonanceTime.now * Double(ResonanceStretch.columnsPerSecond)
         lock.withLock { state.rain.touch(place, strength: strength, at: column) }
     }
 
@@ -113,7 +119,7 @@ final class ResonanceScene: MidgarStageScene, @unchecked Sendable {
         lock.withLock {
             state.rain.stop(from: laid.from)
             state.rain.fall(laid.blows, shift: laid.shift)
-            if !laid.isSilence { state.liveliness.go(to: 1, over: Self.awakening, at: CACurrentMediaTime()) }
+            if !laid.isSilence { state.liveliness.go(to: 1, over: Self.awakening, at: ResonanceTime.now) }
         }
     }
 
@@ -129,9 +135,9 @@ final class ResonanceScene: MidgarStageScene, @unchecked Sendable {
     }
 
     func draw(_ tick: MidgarStageTick, to drawable: CAMetalDrawable) {
-        let moment = tick.shownAt
+        let moment = MidgarFilmPace.appTime(tick.shownAt)
         let column = moment * Double(ResonanceStretch.columnsPerSecond)
-        guard let (frame, orders) = lock.withLock({ next(at: moment, column: column) }) else { return }
+        guard let (frame, orders) = lock.withLock({ next(at: moment, column: column, shownAt: tick.shownAt) }) else { return }
         scribe?.follow(orders)
         let pixelsPerPoint = Float(drawable.texture.width) / max(frame.layout.size.x, 1)
         guard let buffer = renderer.draw(frame, tape: tape, into: drawable.texture, pixelsPerPoint: pixelsPerPoint) else { return }
@@ -140,16 +146,17 @@ final class ResonanceScene: MidgarStageScene, @unchecked Sendable {
         lock.withLock {
             shownLast = moment
             #if DEBUG
-            pacing.note(timestamp: moment, rate: state.isCalm ? min(tick.fastestRate, 60) : tick.fastestRate)
+            pacing.note(timestamp: tick.shownAt, rate: state.isCalm ? min(tick.fastestRate, 60) : tick.fastestRate)
             #endif
         }
     }
 
     /// Works out the frame at `moment`, or nothing while there is no picture to mirror yet, and then the plan is not asked
-    /// either: what it wants is asked for once. Called with the lock held.
-    private func next(at moment: Double, column: Double) -> (ResonanceFrame, [ResonancePlan.Order])? {
+    /// either: what it wants is asked for once. The song is asked where it is by the display's own clock. Called with the lock
+    /// held.
+    private func next(at moment: Double, column: Double, shownAt: Double) -> (ResonanceFrame, [ResonancePlan.Order])? {
         guard !state.isWaiting, let (covers, ground, _) = state.covers.blend(at: moment) else { return nil }
-        let second = state.score?.clock.second(at: moment)
+        let second = state.score?.clock.second(at: shownAt)
         let orders = state.plan.orders(at: column, second: second, score: state.score)
         if orders.contains(where: \.isOpening) { state.liveliness.jump(to: 0) }
         let share = state.layoutShare.value(at: moment)

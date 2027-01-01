@@ -18,6 +18,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         ScanBench.prepare()
         #endif
         FlaccyMidgar.configureLogging()
+        MidgarFilmPace.slowWindows()
         #if DEBUG
         ScanBench.start()
         MidgarFrameWatch.shared.startIfRequested()

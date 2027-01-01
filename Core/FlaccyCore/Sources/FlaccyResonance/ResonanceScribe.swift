@@ -88,7 +88,7 @@ final class ResonanceScribe: @unchecked Sendable {
         guard isWanted(job) else { return }
         var stretch = await reader.stretch(of: job.song, first: job.first, columns: job.columns)
         let isSwelling = job.start == .swelling
-        let skipped = isSwelling ? max(Self.column(at: CACurrentMediaTime()) + ResonancePlan.lead - job.at, 0) : 0
+        let skipped = isSwelling ? max(Self.column(at: ResonanceTime.now) + ResonancePlan.lead - job.at, 0) : 0
         if isSwelling { stretch = stretch.swelling(from: skipped, over: Self.swell) }
         let isLaid = lock.withLock {
             guard job.edition == edition else { return false }
@@ -103,7 +103,7 @@ final class ResonanceScribe: @unchecked Sendable {
         lock.withLock { job.edition == edition }
     }
 
-    /// The tape's column a moment on the display's clock falls in.
+    /// The tape's column a moment falls in.
     static func column(at moment: Double) -> Int {
         Int((moment * Double(ResonanceStretch.columnsPerSecond)).rounded(.down))
     }

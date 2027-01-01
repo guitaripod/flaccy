@@ -215,7 +215,7 @@ extension NowPlayingViewController {
             setControlsLevel(.hidden)
         }
         controlsRest = rest
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.controlsRestDelay, execute: rest)
+        DispatchQueue.main.asyncAfter(deadline: .now() + MidgarFilmPace.stretched(Self.controlsRestDelay), execute: rest)
     }
 
     /// The controls only leave timed words that are running, on a screen nobody touches, and never someone who finds

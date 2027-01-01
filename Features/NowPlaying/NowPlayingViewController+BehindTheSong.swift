@@ -179,7 +179,7 @@ extension NowPlayingViewController {
     /// Lands a glide UIKit never reported finished, a moment after it should have: a move that never settles leaves
     /// the notes and the compact header deaf to every touch, with only the grabber left to put the player away.
     private func settleIfGlideHangs(_ move: NotesMove, after duration: TimeInterval) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + duration + 0.3) { [weak self, weak move] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + MidgarFilmPace.stretched(duration + 0.3)) { [weak self, weak move] in
             guard let self, let move, notesMove === move, !move.isHeld else { return }
             MidgarLog.error("Behind the Song glide never reported its end; landed it at once", category: .ui)
             settleNotesMoveAtOnce()

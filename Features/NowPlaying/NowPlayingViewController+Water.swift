@@ -1,4 +1,5 @@
 import FlaccyResonance
+import MidgarCore
 import UIKit
 
 /// The water behind the player and what lies on it. While they lie still, the cover, the words, the buttons and the
@@ -44,7 +45,7 @@ extension NowPlayingViewController {
         clearWater()
         let wait = waterClears
         guard wait > 0 else { return move() }
-        DispatchQueue.main.asyncAfter(deadline: .now() + wait, execute: move)
+        DispatchQueue.main.asyncAfter(deadline: .now() + MidgarFilmPace.stretched(wait), execute: move)
     }
 
     private func waterDidChange() {

@@ -134,7 +134,7 @@ final class MarqueeLabel: UIView {
         }
         guard run == nil else { return }
         let distance = primaryLabel.intrinsicContentSize.width + Self.gap
-        run = Run(began: CACurrentMediaTime() + 2, seconds: TimeInterval(distance / Self.pointsPerSecond) + 1.5, distance: distance)
+        run = Run(began: MidgarFilmPace.appTime(CACurrentMediaTime()) + 2, seconds: TimeInterval(distance / Self.pointsPerSecond) + 1.5, distance: distance)
         showRun()
     }
 
@@ -147,7 +147,7 @@ final class MarqueeLabel: UIView {
         animation.duration = run.seconds
         animation.timingFunction = CAMediaTimingFunction(name: .linear)
         animation.repeatCount = .infinity
-        animation.beginTime = run.began
+        animation.beginTime = scrollContainer.layer.convertTime(MidgarFilmPace.stretched(run.began), from: nil)
         animation.fillMode = .backwards
         scrollContainer.layer.add(animation, forKey: Self.running)
     }
