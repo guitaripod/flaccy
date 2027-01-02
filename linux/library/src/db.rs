@@ -93,6 +93,9 @@ mod beside;
 pub(crate) use album_gains::{clear_album_gain, read_album_gains, write_album_gain};
 pub use album_gains::album_gain_key;
 pub mod discover;
+mod hidden_songs;
+pub(crate) use hidden_songs::{carry_hidden_song, clear_hidden_song, read_hidden_songs, write_hidden_song};
+pub use hidden_songs::{hidden_song_key, HiddenSongs};
 mod library_edit_sync;
 pub(crate) use library_edit_sync::{
     apply_synced_album_details, apply_synced_smart_playlist, apply_synced_song_edit, library_edit_import, SourceSongKeyIndex,
@@ -844,6 +847,12 @@ impl Db {
                 title TEXT NOT NULL,
                 artist TEXT NOT NULL,
                 tenths INTEGER NOT NULL
+            ) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS hiddenSongs (
+                songKey TEXT PRIMARY KEY,
+                title TEXT NOT NULL,
+                artist TEXT NOT NULL,
+                album TEXT NOT NULL
             ) WITHOUT ROWID;
             CREATE TABLE IF NOT EXISTS songTimes (
                 songKey TEXT PRIMARY KEY,
@@ -1688,6 +1697,11 @@ impl Db {
             "SELECT 1 FROM playlistTracks
              WHERE trackFileURL NOT IN (SELECT fileURL FROM tracks) LIMIT 1",
         ) || dangling(&job::ORPHAN_SWEEP_SQL.replacen("DELETE FROM", "SELECT 1 FROM", 1))
+    }
+
+    /// Every song of the library but the ones the person hid.
+    pub fn fetch_shown_tracks(&self) -> Vec<TrackRow> {
+        hidden_songs::without_hidden(self, self.fetch_all_tracks())
     }
 
     pub fn fetch_all_tracks(&self) -> Vec<TrackRow> {

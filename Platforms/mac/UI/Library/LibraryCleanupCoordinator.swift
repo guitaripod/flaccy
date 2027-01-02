@@ -21,9 +21,10 @@ enum LibraryCleanup {
     /// records (with codec/bit-depth for accurate quality ranking). The plan
     /// must see raw edition variants — `Library.shared.albums` is already
     /// display-consolidated by default, which would hide every merge. Songs on a
-    /// server are left out: they have no file to trash and the server owns their tags.
+    /// server are left out: they have no file to trash and the server owns their tags. So are
+    /// hidden ones: a copy nobody sees must not be the one that is kept.
     nonisolated private static func rawLibrarySnapshot() -> (albums: [Album], tracks: [Track]) {
-        guard let records = try? DatabaseManager.shared.fetchAllTracks() else { return ([], []) }
+        guard let records = try? DatabaseManager.shared.fetchShownTracks() else { return ([], []) }
         let tracks = records.filter { $0.remoteServer == nil }.map { Track.from(record: $0, artwork: nil) }
         var order: [String] = []
         var byKey: [String: [Track]] = [:]

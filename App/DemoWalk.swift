@@ -99,6 +99,10 @@ extension DemoRouter {
             guard let track = albums.lazy.flatMap(\.tracks).first(where: { $0.title == ScreenshotSeeder.heroTrack }) else { return }
             TrackContextMenu.presentLyrics(for: track, in: tabs)
         case "song-volumes": presentSettings(pushing: SongVolumesViewController(), from: tabs)
+        case "hidden-songs":
+            let paths = albums.suffix(2).compactMap(\.tracks.last).map { LibraryPaths.relativePath(of: $0.fileURL) }
+            if HiddenSongs.all().isEmpty { _ = try? DatabaseManager.shared.hideSongs(fileURLs: paths) }
+            presentSettings(pushing: HiddenSongsViewController(), from: tabs)
         case "home-today":
             tabs.show(.home)
             Task { await tabs.home.demoShowTodaysAlbum() }

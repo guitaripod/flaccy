@@ -14,6 +14,7 @@ enum DebugPanelDrive {
     enum Panel: String, CaseIterable {
         case addServer = "add-server"
         case removeLocalMusic = "remove-local-music"
+        case hiddenSongs = "hidden-songs"
         case usageCounts = "usage-counts"
         case mergeSummary = "merge-summary"
         case serverDetail = "server-detail"
@@ -53,6 +54,10 @@ enum DebugPanelDrive {
         switch panel {
         case .addServer: return AddServerPanelViewController(servers: RemoteServersViewModel())
         case .removeLocalMusic: return RemoveLocalMusicPanelViewController()
+        case .hiddenSongs:
+            let paths = Library.shared.allTracks.suffix(3).map { LibraryPaths.relativePath(of: $0.fileURL) }
+            if HiddenSongs.all().isEmpty { _ = try? DatabaseManager.shared.hideSongs(fileURLs: paths) }
+            return HiddenSongsPanelViewController()
         case .usageCounts: return MacUsageCountsPanelViewController()
         case .mergeSummary: return ServerMergeSummaryPanelViewController(summary: ServerPose.merged)
         case .serverDetail: return FlaccyServerDetailPanelViewController(record: ServerPose.record)

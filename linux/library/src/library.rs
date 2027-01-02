@@ -916,7 +916,7 @@ pub fn smart_songs(
 
 pub fn load(db: &Db, group_album_editions: bool) -> Library {
     let tracks: Vec<Track> = db
-        .fetch_all_tracks()
+        .fetch_shown_tracks()
         .into_iter()
         .map(|mut track| {
             track.title = crate::keys::display_title(&track.title, track.track_number);

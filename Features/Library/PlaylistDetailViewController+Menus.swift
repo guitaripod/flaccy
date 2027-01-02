@@ -93,7 +93,7 @@ extension PlaylistDetailViewController {
                 self?.remove(entryIds: duplicates)
             })
         }
-        let missing = rows.filter { $0.track == nil }.map(\.entryId)
+        let missing = rows.filter(\.isMissing).map(\.entryId)
         if !missing.isEmpty {
             tidy.append(UIAction(
                 title: String(localized: "Remove \(missing.count) Missing Songs"), image: UIImage(systemName: "questionmark.square.dashed")

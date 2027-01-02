@@ -313,3 +313,26 @@ fn an_albums_volume_pulled_by_an_older_version_is_found_after_the_update() {
     flaccy_library::server_sync::resolve_ghosts(&second.db).unwrap();
     assert_eq!(second.db.album_gains().unwrap().values().copied().collect::<Vec<_>>(), [25]);
 }
+
+#[test]
+fn a_hidden_song_is_hidden_on_every_device_before_and_after_linking_and_comes_back_on_all() {
+    let double = Double::start();
+    let library = songs(3);
+    let mut first = Device::new("a", &library);
+    let mut second = Device::new("b", &library);
+    let early = first.db.hide_songs(&[library[0].path.clone()]).unwrap();
+    first.connect(&double, "marcus");
+    first.sync();
+    let late = first.db.hide_songs(&[library[1].path.clone()]).unwrap();
+    first.sync();
+    second.connect(&double, "marcus");
+    second.sync();
+    let titles = |device: &Device| -> Vec<String> { device.db.fetch_shown_tracks().into_iter().map(|track| track.title).collect() };
+    assert_eq!(titles(&second), ["Song 3"]);
+    assert_eq!(second.db.fetch_all_tracks().len(), 3);
+
+    assert_eq!(second.db.show_hidden_songs(&[early, late].concat()).unwrap(), 2);
+    second.sync();
+    first.sync();
+    assert_eq!(titles(&first), ["Song 1", "Song 2", "Song 3"]);
+}

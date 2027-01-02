@@ -29,7 +29,7 @@ pub fn build(db: &Db, queue: &[Track], now_unix: i64) -> Vec<Ranked> {
         distance.entry(track.rel_path.as_str()).or_insert(index);
     }
     let playing = queue.first();
-    db.fetch_all_tracks()
+    db.fetch_shown_tracks()
         .into_iter()
         .map(|track| {
             let key = track_key(&track.title, &track.artist);

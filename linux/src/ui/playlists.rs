@@ -1839,12 +1839,16 @@ impl DetailView {
         }
         let duration: f64 = found.iter().map(|(_, track)| track.duration).sum();
         let created = created_text(self.created_at);
-        let missing = rows.len() - found.len();
-        let mut info_parts = if found.is_empty() && missing == 0 {
+        let hidden = hidden_entries(ui, &library, &rows);
+        let missing = rows.len() - found.len() - hidden;
+        let mut info_parts = if found.is_empty() && missing == 0 && hidden == 0 {
             vec!["No songs yet".to_string()]
         } else {
             vec![song_count(rows.len()), duration_text(duration)]
         };
+        if hidden > 0 {
+            info_parts.push(format!("{hidden} hidden"));
+        }
         if missing > 0 {
             info_parts.push(format!("{missing} missing"));
         }
@@ -2847,14 +2851,31 @@ pub fn remove_missing(ui: &Rc<Ui>, playlist_id: i64) {
     remove_entries(ui, playlist_id, &missing);
 }
 
-/// The entries whose song the library no longer has.
+/// How many entries name a song the person hid. The hidden songs are looked up
+/// only when the library lacks one of the playlist's.
+fn hidden_entries(ui: &Rc<Ui>, library: &Library, rows: &[PlaylistTrackRow]) -> usize {
+    let lacking: Vec<&str> = rows
+        .iter()
+        .map(|row| row.rel_path.as_str())
+        .filter(|path| library.track_by_rel_path(path).is_none())
+        .collect();
+    if lacking.is_empty() {
+        return 0;
+    }
+    let hidden = crate::ui::hidden_songs::hidden_paths(&ui.core);
+    lacking.into_iter().filter(|path| hidden.contains(*path)).count()
+}
+
+/// The entries whose song the library no longer has. A hidden song is still
+/// there, so it keeps its place.
 fn missing_entries(ui: &Rc<Ui>, playlist_id: i64) -> Vec<i64> {
     let library = ui.core.library.borrow();
+    let hidden = crate::ui::hidden_songs::hidden_paths(&ui.core);
     ui.core
         .db
         .playlist_tracks(playlist_id)
         .into_iter()
-        .filter(|row| library.track_by_rel_path(&row.rel_path).is_none())
+        .filter(|row| library.track_by_rel_path(&row.rel_path).is_none() && !hidden.contains(&row.rel_path))
         .map(|row| row.row_id)
         .collect()
 }

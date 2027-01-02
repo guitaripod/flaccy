@@ -13,6 +13,8 @@ enum MacTrackMenuFactory {
         var includeGoToAlbum = true
         var includeGoToArtist = true
         var includeDelete = true
+        /// The songs Hide Song takes, when more than the one the menu is for are selected.
+        var selection: [Track] = []
         var removeFromPlaylist: (() -> Void)?
         var removeFromQueue: (() -> Void)?
 
@@ -117,8 +119,9 @@ enum MacTrackMenuFactory {
                 removeFromPlaylist()
             })
         }
+        menu.addItem(.separator())
+        menu.addItem(hideItem(for: options.selection.count > 1 ? options.selection : [track], in: window))
         if options.includeDelete, track.fileURL.isFileURL {
-            menu.addItem(.separator())
             menu.addItem(ClosureMenuItem(
                 title: LibraryRoot.shared.isUsingDefaultRoot ? String(localized: "Move to Trash…") : String(localized: "Remove from Library…"),
                 systemImage: "trash"
@@ -127,6 +130,26 @@ enum MacTrackMenuFactory {
             })
         }
         return menu
+    }
+
+    /// Takes songs out of the library and leaves their files where they are. Undo, and Hidden Songs in Settings, bring them back.
+    private static func hideItem(for tracks: [Track], in window: NSWindow?) -> NSMenuItem {
+        ClosureMenuItem(title: HiddenSongsCopy.hide(tracks.count), systemImage: "eye.slash") {
+            Task {
+                do {
+                    guard let change = try await HiddenSongs.hide(tracks) else { return }
+                    MacToast.showAction(change.message, actionTitle: HiddenSongsCopy.undo, in: window) {
+                        Task {
+                            guard await !HiddenSongs.show(keys: change.keys) else { return }
+                            MacToast.show(HiddenSongsCopy.failed, style: .error, in: window)
+                        }
+                    }
+                } catch {
+                    HiddenSongs.noteFailure(error)
+                    MacToast.show(HiddenSongsCopy.failed, style: .error, in: window)
+                }
+            }
+        }
     }
 
     /// What the song playing now offers wherever its cover is shown: everything but playing it and queueing it again.

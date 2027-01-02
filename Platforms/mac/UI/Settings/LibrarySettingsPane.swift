@@ -88,6 +88,13 @@ final class LibrarySettingsPane: SettingsPane {
         cleanUpButton.action = #selector(cleanUpTapped)
         addRow([cleanUpButton], spacing: 12)
         addFullWidth(explanation(String(localized: "Finds duplicate tracks and merges album editions. You\u{2019}ll see exactly what changes before anything happens; removed duplicates go to the Trash.")))
+        let hiddenButton = NSButton(title: HiddenSongsCopy.titleMenu, target: self, action: #selector(hiddenSongsTapped))
+        hiddenButton.bezelStyle = .rounded
+        hiddenButton.image = NSImage(systemSymbolName: "eye.slash", accessibilityDescription: nil)
+        hiddenButton.imagePosition = .imageLeading
+        hiddenButton.setAccessibilityIdentifier("settings.hiddenSongs")
+        addRow([hiddenButton], spacing: 12)
+        addFullWidth(explanation(HiddenSongsCopy.footer))
         formStack.addArrangedSubview(separator())
 
         formStack.addArrangedSubview(sectionLabel(String(localized: "Remove")))
@@ -189,6 +196,10 @@ final class LibrarySettingsPane: SettingsPane {
 
     @objc func removeLocalMusicTapped() {
         presentAsSheet(RemoveLocalMusicPanelViewController())
+    }
+
+    @objc func hiddenSongsTapped() {
+        presentAsSheet(HiddenSongsPanelViewController())
     }
 
     @objc func cleanUpTapped() {

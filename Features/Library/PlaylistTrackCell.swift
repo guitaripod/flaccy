@@ -3,8 +3,8 @@ import UIKit
 
 /// A song on a playlist page: its album's cover, the title with its New mix
 /// and downloaded chips, the artist and album, and the length. The playing
-/// song lights up with moving bars, a song the library no longer has is dimmed
-/// and says so, and a suggestion carries an add button instead of a length.
+/// song lights up with moving bars, a song the library no longer has or the
+/// person hid is dimmed and says so, and a suggestion carries an add button instead of a length.
 final class PlaylistTrackCell: UITableViewCell {
 
     static let reuseID = "PlaylistTrackCell"
@@ -144,8 +144,17 @@ final class PlaylistTrackCell: UITableViewCell {
     /// file name, dimmed, so it can be found and taken out.
     func configureMissing(file: String) {
         let name = (file as NSString).lastPathComponent
-        titleLabel.text = (name as NSString).deletingPathExtension
-        subtitleLabel.text = PlaylistCopy.missingSong
+        configureIdle(title: (name as NSString).deletingPathExtension, note: PlaylistCopy.missingSong, symbol: "questionmark")
+    }
+
+    /// A song the person hid: its title, dimmed, in the place it comes back to.
+    func configureHidden(_ track: Track) {
+        configureIdle(title: track.title, note: PlaylistCopy.hiddenSong, symbol: "eye.slash")
+    }
+
+    private func configureIdle(title: String, note: String, symbol: String) {
+        titleLabel.text = title
+        subtitleLabel.text = note
         titleRow.setNewMix(false)
         titleRow.setDownload(nil)
         durationLabel.text = nil
@@ -158,8 +167,8 @@ final class PlaylistTrackCell: UITableViewCell {
         contentView.alpha = 0.45
         cover.stop()
         artworkView.contentMode = .center
-        artworkView.image = UIImage(systemName: "questionmark")
-        accessibilityLabel = "\(titleLabel.text ?? ""), \(PlaylistCopy.missingSong)"
+        artworkView.image = UIImage(systemName: symbol)
+        accessibilityLabel = "\(title), \(note)"
         accessibilityValue = nil
         accessibilityTraits = .staticText
     }

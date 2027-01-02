@@ -90,6 +90,8 @@ SCREENS = {
     "song-info": {"VIEW": "songs", "TRACK_INFO": "song"},
     "album-info": {"VIEW": "albums", "TRACK_INFO": "album"},
     "song-volume": {"VIEW": "songs", "SONG_VOLUME": "30"},
+    "hidden-songs": {"VIEW": "songs", "HIDDEN_SONGS": "3"},
+    "hidden-songs-none": {"VIEW": "songs", "HIDDEN_SONGS": "0"},
     "album-volume": {"DETAIL": "Parallax Hours", "ALBUM_VOLUME": "-40"},
     "equalizer": {"VIEW": "albums", "EQ_UI": "1"},
     "lyric-share": {"VIEW": "albums", "LYRIC_SHARE": "1"},

@@ -178,6 +178,39 @@ public struct AlbumGainDocument: Equatable, Sendable {
     }
 }
 
+/// A song the person hid, under `pref/hidden/<key>` where the key is the one `HiddenSongTable.key` works out. The document names
+/// the song, because a key cannot be read back and the list of hidden songs shows it on devices that do not hold its file. A
+/// cleared scalar shows the song again. Every Flaccy Server release accepts it, since `pref/` takes any object.
+public struct HiddenSongDocument: Equatable, Sendable {
+
+    public static let scalarPrefix = "pref/hidden/"
+
+    public var title: String
+    public var artist: String
+    public var album: String
+
+    public init(title: String, artist: String, album: String) {
+        self.title = title
+        self.artist = artist
+        self.album = album
+    }
+
+    public static func scalarKey(songKey: String) -> String {
+        scalarPrefix + songKey
+    }
+
+    public var json: ServerJSON {
+        .object(["v": .int(1), "title": .string(title), "artist": .string(artist), "album": .string(album)])
+    }
+
+    public init?(json: ServerJSON) {
+        guard let title = json["title"]?.string, !title.isEmpty, let artist = json["artist"]?.string,
+              let album = json["album"]?.string
+        else { return nil }
+        self.init(title: title, artist: artist, album: album)
+    }
+}
+
 /// An album title and artist a cover is asked for by.
 public struct AlbumCoverName: Hashable, Comparable, Sendable {
 

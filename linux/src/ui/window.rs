@@ -638,6 +638,9 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
             if let AppEvent::PlaylistSongsRemoved { playlist_id, removed } = event {
                 toasts::show(overlay, removed_toast(&toast_core, *playlist_id, removed.clone()));
             }
+            if let AppEvent::SongsHidden { message, keys } = event {
+                toasts::show(overlay, ui::hidden_songs::hidden_toast(&toast_core, message, keys));
+            }
             if let AppEvent::NewMixPlaying { rel_path, title } = event {
                 toasts::show(overlay, new_mix_toast(&toast_core, rel_path, title));
             }
@@ -1293,6 +1296,7 @@ fn register_actions(app: &adw::Application, ui: &Rc<Ui>, search: &gtk::SearchEnt
     add_string_action(ui, "playlist-choose", |ui, rel| {
         ui::playlists::present_add_to_playlist(ui, rel);
     });
+    add_string_action(ui, "track-hide", |ui, rel| ui::hidden_songs::hide(&ui.core, &[rel.to_string()]));
     add_string_action(ui, "track-delete", |ui, rel| {
         let library = ui.core.library.borrow().clone();
         if let Some(track) = library.track_by_rel_path(rel) {
@@ -2288,6 +2292,16 @@ fn schedule_demo_detail(ui: &Rc<Ui>) {
         let ui = Rc::clone(ui);
         glib::timeout_add_local_once(std::time::Duration::from_millis(5000), move || {
             ui::song_versions::present(&ui);
+        });
+    }
+    if let Ok(count) = std::env::var("FLACCY_DEMO_HIDDEN_SONGS") {
+        let ui = Rc::clone(ui);
+        glib::timeout_add_local_once(std::time::Duration::from_millis(1800), move || {
+            let count = count.parse().unwrap_or(3);
+            let paths: Vec<String> =
+                ui.core.library.borrow().tracks.iter().take(count).map(|track| track.rel_path.clone()).collect();
+            ui::hidden_songs::hide(&ui.core, &paths);
+            ui::hidden_songs::present(&ui);
         });
     }
     if let Some(spec) = std::env::var("FLACCY_DEMO_SHARE").ok() {

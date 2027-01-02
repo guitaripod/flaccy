@@ -33,6 +33,7 @@ final class PlaylistDetailViewController: NSViewController {
     private var songs: TrackPageSongs?
     private var rows: [Row] = []
     private var missingIds: [Int64] = []
+    private var hiddenCount = 0
     private let missingBar = NSStackView()
     private let missingLabel = NSTextField(labelWithString: "")
     private let suggestionsView = MacPlaylistSuggestionsView()
@@ -201,17 +202,21 @@ final class PlaylistDetailViewController: NSViewController {
             uniquingKeysWith: { first, _ in first }
         )
         do {
-            let records = try DatabaseManager.shared.fetchPlaylistTracks(playlistId: id)
+            let entries = try DatabaseManager.shared.fetchPlaylistEntries(playlistId: id)
+            let records = entries.map(\.record)
+            let hidden = Set(entries.filter(\.isHidden).compactMap(\.record.id))
             rows = records.compactMap { record in
                 guard let track = tracksByPath[canonicalSyncPath(record.trackFileURL)] else { return nil }
                 return Row(record: record, track: track)
             }
             let kept = Set(rows.compactMap(\.record.id))
-            missingIds = records.compactMap(\.id).filter { !kept.contains($0) }
+            missingIds = records.compactMap(\.id).filter { !kept.contains($0) && !hidden.contains($0) }
+            hiddenCount = hidden.subtracting(kept).count
         } catch {
             MidgarLog.error("Playlist tracks fetch failed: \(error.localizedDescription)", category: .database)
             rows = []
             missingIds = []
+            hiddenCount = 0
         }
         render()
         reloadSuggestionsIfPlaylistChanged()
@@ -223,7 +228,8 @@ final class PlaylistDetailViewController: NSViewController {
     private func render() {
         let totalSeconds = rows.reduce(0.0) { $0 + $1.track.duration }
         summaryLabel.stringValue = PlaylistCopy.summary(
-            songs: rows.count + missingIds.count, seconds: totalSeconds, missing: missingIds.count
+            songs: rows.count + missingIds.count + hiddenCount, seconds: totalSeconds, missing: missingIds.count,
+            hidden: hiddenCount
         )
         missingLabel.stringValue = String(localized: "\(missingIds.count) songs in this playlist are no longer in your library.")
         missingBar.isHidden = missingIds.isEmpty
@@ -232,7 +238,7 @@ final class PlaylistDetailViewController: NSViewController {
         } else {
             mosaic.configure(with: rows.map(\.track), fallbackSeed: playlist.name)
         }
-        emptyLabel.isHidden = !rows.isEmpty || !missingIds.isEmpty
+        emptyLabel.isHidden = !rows.isEmpty || !missingIds.isEmpty || hiddenCount > 0
         let entries = rows.enumerated().map { index, row in
             TrackPageEntry(track: row.track, number: index + 1, rowID: row.record.id)
         }

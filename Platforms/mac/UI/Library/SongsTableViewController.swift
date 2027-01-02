@@ -427,7 +427,9 @@ final class SongsTableViewController: NSViewController {
         if !tableView.selectedRowIndexes.contains(row) {
             tableView.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
         }
-        return MacTrackMenuFactory.menu(for: rows[row].track, anchor: tableView)
+        var options = MacTrackMenuFactory.TrackOptions()
+        options.selection = tableView.selectedRowIndexes.compactMap { rows.indices.contains($0) ? rows[$0].track : nil }
+        return MacTrackMenuFactory.menu(for: rows[row].track, anchor: tableView, options: options)
     }
 
     private func toggleLove(at row: Int) {

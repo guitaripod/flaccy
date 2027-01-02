@@ -387,3 +387,25 @@ fn server_sync_real_server_shares_a_household_playlist_with_another_account() {
     assert_eq!(bob.sync().state, SyncState::UpToDate);
     assert!(!bob.playlists().contains_key("Mix"), "taking it back hides it again");
 }
+
+#[test]
+#[ignore]
+fn server_sync_real_server_hides_a_song_for_one_account_alone() {
+    let mut server = RealServer::new("hidden");
+    server.start();
+    let library = songs(2);
+    let mut alice = Device::new("hidden-a", &library);
+    let mut tablet = Device::new("hidden-b", &library);
+    alice.connect_link(&server.link("alice"));
+    tablet.connect_link(&server.link("alice"));
+    server.cli(&["user", "add", "bob"]);
+    let mut bob = Device::new("hidden-c", &library);
+    bob.connect_link(&server.link("bob"));
+
+    alice.db.hide_songs(&[library[0].path.clone()]).unwrap();
+    for device in [&mut alice, &mut tablet, &mut bob] {
+        assert_eq!(device.sync().state, SyncState::UpToDate);
+    }
+    let shown = |device: &Device| device.db.fetch_shown_tracks().len();
+    assert_eq!((shown(&alice), shown(&tablet), shown(&bob)), (1, 1, 2));
+}

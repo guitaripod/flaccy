@@ -48,7 +48,7 @@ MIRRORED = {"ar": ["-AppleTextDirection", "YES", "-NSForceRightToLeftWritingDire
 LIGHT = ["-NSRequiresAquaSystemAppearance", "YES"]
 DEMO = ["--hide-onboarding", "--seed-screenshots", "--posed-prices"]
 
-PANELS = ("add-server remove-local-music usage-counts merge-summary server-detail server-move server-moving server-moved "
+PANELS = ("add-server remove-local-music hidden-songs usage-counts merge-summary server-detail server-move server-moving server-moved "
           "add-device timing-note equalizer-import equalizer-imported equalizer-quick").split()
 SCREENS = {
     "home": ["--shot-home", "wide"],

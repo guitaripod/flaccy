@@ -338,6 +338,15 @@ extension SettingsViewController {
             cell.accessibilityLabel = LibraryOrganizeCopy.cleanLibraryTitle
             cell.accessibilityHint = LibraryOrganizeCopy.cleanLibraryHint
 
+        case .hiddenSongs(let count):
+            content.image = RowIcon.image(systemName: "eye.slash.fill", tint: .systemIndigo)
+            content.text = HiddenSongsCopy.title
+            content.secondaryText = count == 0 ? String(localized: "None") : count.formatted()
+            cell.accessoryType = .disclosureIndicator
+            cell.accessibilityLabel = HiddenSongsCopy.title
+            cell.accessibilityValue = content.secondaryText
+            cell.accessibilityIdentifier = "settings.row.hiddenSongs"
+
         case .metadataReport(let complete, let gaveUp):
             content.image = RowIcon.image(systemName: "tag.fill", tint: .systemBlue)
             content.text = String(localized: "Metadata")

@@ -253,12 +253,14 @@ extension DatabaseManager {
                 """,
             arguments: [playlistId]
         )
+        let hidden = try HiddenSongIndex(db)
         return try rows.map { row in
             let record = PlaylistTrackRecord(
                 id: row["entryId"], playlistId: row["entryPlaylist"], trackFileURL: row["entryFile"], position: row["entryPosition"]
             )
             let track: TrackRecord? = (row["id"] as Int64?) == nil ? nil : try TrackRecord(row: row)
-            return PlaylistEntry(record: record, track: track)
+            let isHidden = track.map { hidden.holds(title: $0.title, artist: $0.artist, album: $0.albumTitle) } ?? false
+            return PlaylistEntry(record: record, track: track, isHidden: isHidden)
         }
     }
 

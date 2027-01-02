@@ -48,9 +48,9 @@ enum TrackContextMenu {
             sections.append(UIMenu(options: .displayInline, children: [restorePreviousMixAction(for: track, in: host)]))
         }
         sections.append(contentsOf: context.extraSections)
-        if track.remoteSong == nil {
-            sections.append(UIMenu(options: .displayInline, children: [deleteAction(for: track, in: host)]))
-        }
+        var leaving = [hideAction(for: track, in: host)]
+        if track.remoteSong == nil { leaving.append(deleteAction(for: track, in: host)) }
+        sections.append(UIMenu(options: .displayInline, children: leaving))
 
         return UIMenu(title: track.qualityBadge ?? "", children: sections)
     }
@@ -123,6 +123,39 @@ enum TrackContextMenu {
                 }
             }
         }
+    }
+
+    /// Takes the song out of the library and leaves its file where it is. Undo, and Hidden Songs in Settings, bring it back.
+    private static func hideAction(for track: Track, in host: UIViewController) -> UIMenuElement {
+        UIAction(title: HiddenSongsCopy.hide, image: UIImage(systemName: "eye.slash")) { [weak host] _ in
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            let navigation = host?.navigationController
+            Task { @MainActor [weak navigation] in
+                do {
+                    let change = try await HiddenSongs.hide([track])
+                    guard let change, let page = pageInFront(of: navigation, or: host) else { return }
+                    ToastView.showAction(change.message, actionTitle: HiddenSongsCopy.undo, in: page, style: .info) {
+                        Task { @MainActor in
+                            guard await !HiddenSongs.show(keys: change.keys) else { return }
+                            noteHideFailed(in: pageInFront(of: navigation, or: host))
+                        }
+                    }
+                } catch {
+                    HiddenSongs.noteFailure(error)
+                    noteHideFailed(in: pageInFront(of: navigation, or: host))
+                }
+            }
+        }
+    }
+
+    /// The page on show once a song was hidden: an album's page is made anew without the song, or left when it was the last.
+    private static func pageInFront(of navigation: UINavigationController?, or host: UIViewController?) -> UIView? {
+        navigation?.topViewController?.view ?? host?.view
+    }
+
+    private static func noteHideFailed(in page: UIView?) {
+        UINotificationFeedbackGenerator().notificationOccurred(.error)
+        if let page { ToastView.show(HiddenSongsCopy.failed, in: page, style: .error) }
     }
 
     private static func deleteAction(for track: Track, in host: UIViewController) -> UIMenuElement {

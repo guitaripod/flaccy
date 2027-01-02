@@ -21,8 +21,8 @@ const LYRICS_PREFIX: &str = "lyr/";
 const SONG_GAIN_PREFIX: &str = "gain/";
 const PLAYHEAD_PREFIX: &str = flaccy_shared::playlist_playhead::SCALAR_PREFIX;
 use flaccy_shared::library_edit_sync::{
-    AlbumDetailsDocument, AlbumGainDocument, SmartPlaylistDocument, SongEditDocument, ALBUM_COVER_PREFIX, ALBUM_DETAILS_PREFIX,
-    ALBUM_GAIN_PREFIX, SMART_PLAYLIST_PREFIX, SONG_EDIT_PREFIX,
+    AlbumDetailsDocument, AlbumGainDocument, HiddenSongDocument, SmartPlaylistDocument, SongEditDocument, ALBUM_COVER_PREFIX, ALBUM_DETAILS_PREFIX,
+    ALBUM_GAIN_PREFIX, HIDDEN_SONG_PREFIX, SMART_PLAYLIST_PREFIX, SONG_EDIT_PREFIX,
 };
 
 /// A scalar whose visible value was recomputed; `None` means it is deleted.
@@ -113,6 +113,19 @@ pub(crate) fn refresh(
                 Some(value) => {
                     if let Some(document) = AlbumGainDocument::from_json(value) {
                         crate::db::write_album_gain(conn, album_key, &document)?;
+                    }
+                }
+            }
+            continue;
+        }
+        if let Some(song_key) = key.strip_prefix(HIDDEN_SONG_PREFIX) {
+            match &value {
+                None => {
+                    crate::db::clear_hidden_song(conn, song_key)?;
+                }
+                Some(value) => {
+                    if let Some(song) = HiddenSongDocument::from_json(value) {
+                        crate::db::write_hidden_song(conn, song_key, &song)?;
                     }
                 }
             }
@@ -338,7 +351,7 @@ pub(crate) fn caller(conn: &Connection) -> Result<Option<Caller>> {
 
 /// Which version of the matching below last ran: an update that matches synced
 /// changes to songs differently raises it, so they are matched over once.
-const MATCHING_VERSION: u32 = 3;
+const MATCHING_VERSION: u32 = 4;
 
 /// What the library held when synced changes were last matched to its songs.
 fn tracks_signature(conn: &Connection) -> Result<String> {
@@ -379,6 +392,7 @@ pub fn resolve_ghosts(db: &Db) -> Result<Dirty> {
                         || key.starts_with(ALBUM_DETAILS_PREFIX)
                         || key.starts_with(ALBUM_COVER_PREFIX)
                         || key.starts_with(ALBUM_GAIN_PREFIX)
+                        || key.starts_with(HIDDEN_SONG_PREFIX)
                 }),
         );
         refresh(conn, &mut dirty, &caller)?;

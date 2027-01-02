@@ -908,6 +908,7 @@ targets:
           - Settings/SettingsSoundCells.swift
           - Settings/SettingsViewController+Sound.swift
           - Settings/SongVolumesViewController.swift
+          - Settings/HiddenSongsViewController.swift
           - Settings/StatColumn.swift
           - Sharing/SonglinkShareable.swift
           - Sharing/StreamingLinksViewController.swift

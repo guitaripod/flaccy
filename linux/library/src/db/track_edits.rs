@@ -230,6 +230,7 @@ pub(crate) fn apply_edit(
         carry_album_info(conn, &before.values, &after)?;
         carry_song_gain(conn, recorder, &before.values, &after)?;
         carry_song_times(conn, recorder, &before.values, &after)?;
+        super::carry_hidden_song(conn, recorder, &before.values, &after)?;
         paths.push(before.rel_path);
     }
     conn.execute(flaccy_shared::enrichment_job::ORPHAN_SWEEP_SQL, [])?;
@@ -262,6 +263,7 @@ pub(crate) fn apply_revert(
         carry_album_info(conn, &before.values, &after)?;
         carry_song_gain(conn, recorder, &before.values, &after)?;
         carry_song_times(conn, recorder, &before.values, &after)?;
+        super::carry_hidden_song(conn, recorder, &before.values, &after)?;
         paths.push(before.rel_path);
     }
     conn.execute(flaccy_shared::enrichment_job::ORPHAN_SWEEP_SQL, [])?;

@@ -1283,8 +1283,40 @@ fn library_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
     }
     versions_row.add_suffix(&versions);
     group.add(&versions_row);
+    group.add(&hidden_songs_row(ui));
 
     group
+}
+
+/// How many songs are hidden, and the way to the list that shows them again.
+fn hidden_songs_row(ui: &Rc<Ui>) -> adw::ActionRow {
+    let row = adw::ActionRow::builder()
+        .title("Hidden Songs…")
+        .subtitle(crate::ui::hidden_songs::summary(&ui.core))
+        .build();
+    let review = gtk::Button::builder()
+        .child(
+            &adw::ButtonContent::builder()
+                .icon_name("flaccy-hide-symbolic")
+                .label("Review…")
+                .build(),
+        )
+        .valign(gtk::Align::Center)
+        .build();
+    {
+        let ui = Rc::clone(ui);
+        review.connect_clicked(move |_| crate::ui::hidden_songs::present(&ui));
+    }
+    row.add_suffix(&review);
+    {
+        let core = Rc::clone(&ui.core);
+        ui.core.hub.subscribe_widget(&row, move |row, event| {
+            if matches!(event, AppEvent::LibraryReloaded) {
+                row.set_subtitle(&crate::ui::hidden_songs::summary(&core));
+            }
+        });
+    }
+    row
 }
 
 /// What the durable enrichment job is holding, on demand. It reads as a

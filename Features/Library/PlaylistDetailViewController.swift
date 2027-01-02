@@ -24,11 +24,15 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
     }
 
     /// One song of the playlist: its entry, the file it names and the song
-    /// the library has for it, or nil when the library lost it.
+    /// the library has for it, or nil when the library lost it or the person
+    /// hid it. A hidden song keeps its place, and its name in `hidden`.
     struct Row: Equatable {
         let entryId: Int64
         let file: String
         let track: Track?
+        let hidden: Track?
+
+        var isMissing: Bool { track == nil && hidden == nil }
     }
 
     let playlistId: Int64
@@ -181,7 +185,10 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
     private func apply(entries: [PlaylistEntry]) {
         rows = entries.compactMap { entry in
             guard let id = entry.record.id else { return nil }
-            return Row(entryId: id, file: entry.record.trackFileURL, track: entry.track.map { Track.from(record: $0, artwork: nil) })
+            let track = entry.track.map { Track.from(record: $0, artwork: nil) }
+            return Row(
+                entryId: id, file: entry.record.trackFileURL, track: entry.isHidden ? nil : track, hidden: entry.isHidden ? track : nil
+            )
         }
         rowsById = Dictionary(rows.map { ($0.entryId, $0) }, uniquingKeysWith: { first, _ in first })
         refreshShownRows(animated: hasLoadedOnce)
@@ -196,7 +203,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
         let words = LibrarySearch.Query(query)
         if !words.isEmpty {
             shown = shown.filter { row in
-                guard let track = row.track else { return words.matches(fields: [row.file]) }
+                guard let track = row.track ?? row.hidden else { return words.matches(fields: [row.file]) }
                 return words.matches(fields: [track.title, track.artist, track.albumTitle])
             }
         }
@@ -273,6 +280,8 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
             guard let row = rowsById[id] else { return }
             if let track = row.track {
                 cell.configure(with: track, isCurrent: current == track.fileURL, isPlaying: audioPlayer.isPlaying)
+            } else if let hidden = row.hidden {
+                cell.configureHidden(hidden)
             } else {
                 cell.configureMissing(file: row.file)
             }
@@ -373,7 +382,8 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
         nameButton.accessibilityLabel = playlistName
         let available = rows.compactMap(\.track)
         summaryLabel.text = PlaylistCopy.summary(
-            songs: rows.count, seconds: available.reduce(0) { $0 + $1.duration }, missing: rows.count - available.count
+            songs: rows.count, seconds: available.reduce(0) { $0 + $1.duration }, missing: rows.count(where: \.isMissing),
+            hidden: rows.count { $0.hidden != nil }
         )
         sortNoteButton.isHidden = order == .playlist
         sortNoteButton.configuration?.title = PlaylistCopy.sortedBy(order.title)

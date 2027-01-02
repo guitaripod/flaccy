@@ -69,6 +69,7 @@ extension DatabaseManager {
             try carryAlbumInfo(from: before.values, to: after, in: db)
             try carrySongGain(from: before.values, to: after, recorder: recorder, in: db)
             try carrySongTimes(from: before.values, to: after, recorder: recorder, in: db)
+            try carryHiddenSong(from: before.values, to: after, recorder: recorder, in: db)
             paths.append(before.fileURL)
         }
         try sweepOrphanedAlbumEnrichment(in: db)
@@ -117,6 +118,7 @@ extension DatabaseManager {
             try carryAlbumInfo(from: before.values, to: after, in: db)
             try carrySongGain(from: before.values, to: after, recorder: recorder, in: db)
             try carrySongTimes(from: before.values, to: after, recorder: recorder, in: db)
+            try carryHiddenSong(from: before.values, to: after, recorder: recorder, in: db)
             paths.append(before.fileURL)
             restored.append(TrackInfoRestored(fileURL: before.fileURL, fields: changed, source: source))
         }

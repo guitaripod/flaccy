@@ -1343,6 +1343,13 @@ fn install_bulk_actions(ui: &Rc<Ui>, selection: &gtk::MultiSelection) {
     {
         let ui = Rc::clone(ui);
         add(
+            "bulk-hide",
+            Box::new(move |tracks| crate::ui::hidden_songs::hide(&ui.core, &paths_of(&tracks))),
+        );
+    }
+    {
+        let ui = Rc::clone(ui);
+        add(
             "bulk-delete",
             Box::new(move |tracks| crate::ui::delete::present_delete_tracks(&ui, tracks)),
         );
@@ -1391,6 +1398,7 @@ fn bulk_menu(count: usize, has_duplicates: bool, downloads: Option<DownloadStep>
     }
 
     let delete_section = gio::Menu::new();
+    delete_section.append(Some(&format!("Hide {count} Songs")), Some("songs.bulk-hide"));
     delete_section.append(
         Some(&format!("Move {count} Songs to Trash…")),
         Some("songs.bulk-delete"),

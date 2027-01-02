@@ -85,7 +85,10 @@ extension SettingsViewController {
             let songsChanged = libraryChanged || name == SongVolumeStore.didChange
             soundObservers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {
-                    if libraryChanged { self?.refreshLibraryOverview() }
+                    if libraryChanged {
+                        self?.refreshLibraryOverview()
+                        self?.hiddenSongCount = HiddenSongs.all().count
+                    }
                     if songsChanged { self?.refreshSongVolumeCount() }
                     self?.applySnapshot(animated: false)
                 }
@@ -101,6 +104,11 @@ extension SettingsViewController {
     func handleSongVolumesTap() {
         selectionFeedback.selectionChanged()
         navigationController?.pushViewController(SongVolumesViewController(), animated: true)
+    }
+
+    func handleHiddenSongsTap() {
+        selectionFeedback.selectionChanged()
+        navigationController?.pushViewController(HiddenSongsViewController(), animated: true)
     }
 
     func handleThemeTap() {

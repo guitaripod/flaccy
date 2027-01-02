@@ -8,7 +8,7 @@ use super::smart_playlists::SmartPlaylist;
 use super::track_edits::{apply_edit, apply_revert, write_album_details};
 use crate::hygiene::artist_key;
 use crate::server_sync::{self, recorder::Recorder, song_key_of};
-use flaccy_shared::library_edit_sync::{AlbumDetailsDocument, AlbumGainDocument, SmartPlaylistDocument, SongEditDocument};
+use flaccy_shared::library_edit_sync::{AlbumDetailsDocument, AlbumGainDocument, HiddenSongDocument, SmartPlaylistDocument, SongEditDocument};
 use flaccy_shared::smart_playlist::SmartPlaylistRules;
 use flaccy_shared::track_info::{Field, Values};
 use flaccy_server_core::scalar::validate_scalar;
@@ -377,6 +377,9 @@ pub(crate) fn library_edit_import(conn: &Connection) -> rusqlite::Result<Vec<(St
     }
     for (album_key, gain) in super::read_album_gains(conn)? {
         scalars.push((AlbumGainDocument::scalar_key(&album_key), gain.to_json()));
+    }
+    for (song_key, song) in super::read_hidden_songs(conn)? {
+        scalars.push((HiddenSongDocument::scalar_key(&song_key), song.to_json()));
     }
     Ok(scalars)
 }

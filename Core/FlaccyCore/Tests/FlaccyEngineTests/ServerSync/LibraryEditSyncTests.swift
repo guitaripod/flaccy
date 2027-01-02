@@ -209,6 +209,40 @@ final class LibraryEditSyncTests: XCTestCase {
         XCTAssertEqual(Array(try reader.database.albumGains().values), [25])
     }
 
+    /// Pinned in `linux/library/src/db/hidden_songs.rs` as well, so both clients file a hidden song under one key.
+    func testAHiddenSongsKeyIsTheOneTheLinuxClientMakes() throws {
+        let key = try HiddenSongTable.key(of: HiddenSongDocument(title: "Intro", artist: "The xx", album: "xx"))
+        XCTAssertEqual(key, "17dbc07385b538a99d9a2997ad36133e")
+        XCTAssertEqual(key, try HiddenSongTable.key(of: HiddenSongDocument(title: "intro", artist: "The xx", album: "xx (Deluxe Edition)")))
+        XCTAssertNotEqual(key, try HiddenSongTable.key(of: HiddenSongDocument(title: "Intro", artist: "The xx", album: "Coexist")))
+    }
+
+    func testAHiddenSongIsHiddenOnEveryDeviceBeforeAndAfterLinkingAndComesBackOnAll() async throws {
+        let server = FakeFlaccyServer()
+        let author = try makeDevice(server)
+        let reader = try makeDevice(server)
+        server.newCode("SECOND")
+        for title in ["One", "Two", "Three"] {
+            try author.addTrack(title)
+            try reader.addTrack(title, path: "elsewhere/\(title).flac")
+        }
+        let paths = Dictionary(uniqueKeysWithValues: try author.database.fetchAllTracks().map { ($0.title, $0.fileURL) })
+        let early = try author.database.hideSongs(fileURLs: [try XCTUnwrap(paths["One"])])
+        _ = try await author.connect()
+        assertUpToDate(await author.settle())
+        let late = try author.database.hideSongs(fileURLs: [try XCTUnwrap(paths["Two"])])
+        assertUpToDate(await author.settle())
+        _ = try await reader.connect(code: "SECOND")
+        assertUpToDate(await reader.settle())
+        XCTAssertEqual(try reader.database.fetchShownTracks().map(\.title), ["Three"])
+        XCTAssertEqual(try reader.database.fetchAllTracks().count, 3)
+
+        XCTAssertEqual(try reader.database.showHiddenSongs(keys: early + late), 2)
+        assertUpToDate(await reader.settle())
+        assertUpToDate(await author.settle())
+        XCTAssertEqual(try author.database.fetchShownTracks().count, 3)
+    }
+
     func testSmartPlaylistsFollowAcrossDevicesAndADeleteRemovesThemEverywhere() async throws {
         let server = FakeFlaccyServer()
         let author = try makeDevice(server)

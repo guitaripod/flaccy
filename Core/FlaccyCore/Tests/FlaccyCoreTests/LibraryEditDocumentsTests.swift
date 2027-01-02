@@ -46,6 +46,14 @@ final class LibraryEditDocumentsTests: XCTestCase {
         XCTAssertNil(AlbumGainDocument(json: .object(["artist": .string("Artist"), "tenths": .int(5)])))
     }
 
+    func testAHiddenSongNamesItself() throws {
+        let document = HiddenSongDocument(title: "Intro", artist: "Artist", album: "Album")
+        XCTAssertEqual(HiddenSongDocument.scalarKey(songKey: "abc"), "pref/hidden/abc")
+        XCTAssertEqual(HiddenSongDocument(json: try roundTrip(document.json)), document)
+        XCTAssertNil(HiddenSongDocument(json: .object(["title": .string(""), "artist": .string("A"), "album": .string("B")])))
+        XCTAssertNil(HiddenSongDocument(json: .object(["title": .string("T"), "artist": .string("A")])))
+    }
+
     func testAlbumDetailsNameTheirAlbumAndCarryAClearedDetail() throws {
         let document = AlbumDetailsDocument(title: "Album", artist: "Artist", year: "1999", genre: nil)
         XCTAssertEqual(document.json["genre"], .null)

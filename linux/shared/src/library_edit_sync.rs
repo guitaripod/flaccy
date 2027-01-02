@@ -17,8 +17,10 @@
 //!   survives every JSON reader. A cleared scalar means it was deleted.
 //! - `pref/albumgain/<key>`: an album's own volume in tenths of a decibel, with
 //!   the title and artist it was set under. A cleared scalar means 0 dB.
+//! - `pref/hidden/<key>`: a song the person hid from the library, with the title,
+//!   artist and album it was hidden under. A cleared scalar shows it again.
 //!
-//! Every Flaccy Server release accepts all five, but only one that lists
+//! Every Flaccy Server release accepts all six, but only one that lists
 //! `album.covers` in `/hello` keeps the pictures. Mirrors
 //! `Core/FlaccyCore/Sources/FlaccyCore/ServerSync/LibraryEditDocuments.swift`;
 //! the tests assert the same cases.
@@ -32,6 +34,7 @@ pub const SONG_EDIT_PREFIX: &str = "meta/";
 pub const ALBUM_DETAILS_PREFIX: &str = "pref/album/";
 pub const ALBUM_COVER_PREFIX: &str = "pref/cover/";
 pub const ALBUM_GAIN_PREFIX: &str = "pref/albumgain/";
+pub const HIDDEN_SONG_PREFIX: &str = "pref/hidden/";
 pub const SMART_PLAYLIST_PREFIX: &str = "pref/smart/";
 
 /// How many bytes of names a cover document lists, which keeps it well under
@@ -212,6 +215,34 @@ impl AlbumGainDocument {
             title: value.get("title")?.as_str().filter(|title| !title.is_empty())?.to_owned(),
             artist: value.get("artist")?.as_str()?.to_owned(),
             tenths: song_gain::from_server(value.get("tenths")?.as_i64()?),
+        })
+    }
+}
+
+/// A song the person hid, as Flaccy Server carries it. The document names the
+/// song, because a key cannot be read back and the list of hidden songs shows
+/// it on devices that do not hold its file.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HiddenSongDocument {
+    pub title: String,
+    pub artist: String,
+    pub album: String,
+}
+
+impl HiddenSongDocument {
+    pub fn scalar_key(song_key: &str) -> String {
+        format!("{HIDDEN_SONG_PREFIX}{song_key}")
+    }
+
+    pub fn to_json(&self) -> Value {
+        json!({ "v": 1, "title": self.title, "artist": self.artist, "album": self.album })
+    }
+
+    pub fn from_json(value: &Value) -> Option<Self> {
+        Some(Self {
+            title: value.get("title")?.as_str().filter(|title| !title.is_empty())?.to_owned(),
+            artist: value.get("artist")?.as_str()?.to_owned(),
+            album: value.get("album")?.as_str()?.to_owned(),
         })
     }
 }
@@ -456,6 +487,17 @@ mod tests {
         assert_eq!(AlbumGainDocument::from_json(&wide).map(|document| document.tenths), Some(120));
         for broken in [json!({ "title": "", "artist": "A", "tenths": 5 }), json!({ "title": "T", "artist": "A", "tenths": 3.5 })] {
             assert_eq!(AlbumGainDocument::from_json(&broken), None);
+        }
+    }
+
+    #[test]
+    fn a_hidden_song_names_itself() {
+        let document = HiddenSongDocument { title: "Intro".into(), artist: "Artist".into(), album: "Album".into() };
+        assert_eq!(document.to_json(), json!({ "v": 1, "title": "Intro", "artist": "Artist", "album": "Album" }));
+        assert_eq!(HiddenSongDocument::from_json(&document.to_json()), Some(document));
+        assert_eq!(HiddenSongDocument::scalar_key("ab"), "pref/hidden/ab");
+        for broken in [json!({ "title": "", "artist": "A", "album": "B" }), json!({ "title": "T", "artist": "A" })] {
+            assert_eq!(HiddenSongDocument::from_json(&broken), None);
         }
     }
 }

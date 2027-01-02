@@ -278,7 +278,10 @@ impl Service {
             pending.library |= dirty
                 .scalars
                 .iter()
-                .any(|key| key.starts_with(flaccy_shared::library_edit_sync::SMART_PLAYLIST_PREFIX));
+                .any(|key| {
+                    key.starts_with(flaccy_shared::library_edit_sync::SMART_PLAYLIST_PREFIX)
+                        || key.starts_with(flaccy_shared::library_edit_sync::HIDDEN_SONG_PREFIX)
+                });
         }
         if self.refresh_queued.replace(true) {
             return;

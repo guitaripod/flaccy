@@ -47,6 +47,7 @@ final class SettingsViewController: UITableViewController {
     var soundObservers: [NSObjectProtocol] = []
     var libraryOverview = LibraryOverviewSummary.empty
     var songVolumeCount = 0
+    var hiddenSongCount = 0
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -82,6 +83,7 @@ final class SettingsViewController: UITableViewController {
         observeSound()
         refreshLibraryOverview()
         refreshSongVolumeCount()
+        hiddenSongCount = HiddenSongs.all().count
 
         NotificationCenter.default.addObserver(
             self, selector: #selector(purchaseStateChanged),
@@ -381,7 +383,7 @@ final class SettingsViewController: UITableViewController {
         return [
             (.libraryHeadline, [.libraryOverview(libraryOverview)]),
             (.libraryAdd, [.importFiles, .rescanLibrary]),
-            (.libraryOrganize, [.cleanLibrary]),
+            (.libraryOrganize, [.cleanLibrary, .hiddenSongs(count: hiddenSongCount)]),
             (.libraryDetails, details),
             (.libraryOverview, overview),
             (.libraryRemove, [.removeLocalMusic]),
@@ -453,6 +455,7 @@ final class SettingsViewController: UITableViewController {
                 LibraryOrganizeCopy.cleanLibraryTitle, in: .library,
                 aliases: [String(localized: "Hide Duplicate Songs"), String(localized: "Group Album Editions")]
             ),
+            Entry(HiddenSongsCopy.title, in: .library, aliases: [HiddenSongsCopy.hide]),
             Entry(String(localized: "Metadata"), in: .library),
             Entry(String(localized: "Use Apple Music artwork"), in: .library),
             Entry(String(localized: "Storage Used"), in: .library),
@@ -571,6 +574,7 @@ final class SettingsViewController: UITableViewController {
         case .guideCard(let index, _, _): handleGuideCardTap(index)
         case .listeningGuide: handleGuideCardTap(nil)
         case .songVolumes: handleSongVolumesTap()
+        case .hiddenSongs: handleHiddenSongsTap()
         case .homeScreen: handleHomeScreenTap()
         case .theme: handleThemeTap()
         case .playerEffectsBeta: PlayerEffectsBetaViewController.present(from: presenter)

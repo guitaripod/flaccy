@@ -102,6 +102,11 @@ pub enum AppEvent {
         playlist_id: i64,
         removed: Vec<crate::db::RemovedPlaylistEntry>,
     },
+    /// Songs were hidden; the toast offers Undo, which shows them again.
+    SongsHidden {
+        message: String,
+        keys: Vec<String>,
+    },
     /// The Suggested Songs shelf was shown or hidden on every playlist.
     PlaylistSuggestionsToggled,
     QueueToggled(bool),

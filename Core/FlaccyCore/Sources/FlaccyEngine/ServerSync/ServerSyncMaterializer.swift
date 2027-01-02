@@ -7,7 +7,7 @@ enum SyncMaterializer {
 
     static let lyricsPrefix = "lyr/"
     static let songGainPrefix = "gain/"
-    private static let matchingVersion = 3
+    private static let matchingVersion = 4
 
     static func caller(_ db: Database) throws -> CoreCaller? {
         try SyncMeta.link(db).map { CoreCaller(user: $0.user, role: .member, device: $0.device) }
@@ -82,6 +82,15 @@ enum SyncMaterializer {
                 let changed = try document.map { try AlbumGainTable.write(db, albumKey: albumKey, document: $0) }
                     ?? AlbumGainTable.clear(db, albumKey: albumKey)
                 if changed { outcome.changes.albumGains = true }
+                continue
+            }
+            if key.hasPrefix(HiddenSongDocument.scalarPrefix) {
+                let songKey = String(key.dropFirst(HiddenSongDocument.scalarPrefix.count))
+                let song = value.flatMap(HiddenSongDocument.init(json:))
+                if visible == nil || (value != nil && song == nil) { continue }
+                let changed = try song.map { try HiddenSongTable.write(db, key: songKey, song: $0) }
+                    ?? HiddenSongTable.clear(db, key: songKey)
+                if changed { outcome.changes.hiddenSongs = true }
                 continue
             }
             if key.hasPrefix(AlbumCoverDocument.scalarPrefix) {
@@ -173,6 +182,7 @@ enum SyncMaterializer {
         dirty.scalars.formUnion(try SyncBase.ids(db, kind: SyncBase.scalar).filter { key in
             key.hasPrefix(lyricsPrefix) || key.hasPrefix(SongEditDocument.scalarPrefix) || key.hasPrefix(AlbumDetailsDocument.scalarPrefix)
                 || key.hasPrefix(AlbumCoverDocument.scalarPrefix) || key.hasPrefix(AlbumGainDocument.scalarPrefix)
+                || key.hasPrefix(HiddenSongDocument.scalarPrefix)
         })
         let outcome = try refresh(db, dirty: dirty, caller: caller)
         try SyncMeta.set(db, SyncMeta.tracksSignature, signature)

@@ -13,10 +13,10 @@ enum PlaylistCommands {
         PlaybackContext(kind: .playlist, id: String(id), title: name, subtitle: "")
     }
 
-    /// The playlist's songs the library has, in the playlist's order.
+    /// The playlist's songs the library shows, in the playlist's order.
     static func tracks(of id: Int64) -> [Track] {
         ((try? DatabaseManager.shared.fetchPlaylistEntries(playlistId: id)) ?? []).compactMap { entry in
-            entry.track.map { Track.from(record: $0, artwork: nil) }
+            entry.isHidden ? nil : entry.track.map { Track.from(record: $0, artwork: nil) }
         }
     }
 

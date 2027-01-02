@@ -197,6 +197,7 @@ extension SettingsViewController {
         case importFiles
         case rescanLibrary
         case cleanLibrary
+        case hiddenSongs(count: Int)
         case metadataReport(complete: Int, gaveUp: Int)
         case findMissingArtwork(count: Int)
         case appleMusicArtwork(Bool)

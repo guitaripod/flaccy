@@ -545,6 +545,10 @@ extension DatabaseManager {
             try AlbumGainTable.create(db)
         }
 
+        migrator.registerMigration("v47") { db in
+            try HiddenSongTable.create(db)
+        }
+
         return migrator
     }
 }

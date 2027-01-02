@@ -86,13 +86,16 @@ public struct PlaylistSummary: Sendable, Equatable {
 }
 
 /// One song in a playlist: its row, and the library's row for the song, or
-/// nil when the library no longer has it.
+/// nil when the library no longer has it. A song the person hid keeps its place
+/// and its row, and is not played.
 public struct PlaylistEntry: Sendable, Equatable {
     public let record: PlaylistTrackRecord
     public let track: TrackRecord?
+    public let isHidden: Bool
 
-    public init(record: PlaylistTrackRecord, track: TrackRecord?) {
+    public init(record: PlaylistTrackRecord, track: TrackRecord?, isHidden: Bool = false) {
         self.record = record
         self.track = track
+        self.isHidden = isHidden
     }
 }

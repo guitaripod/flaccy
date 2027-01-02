@@ -5,12 +5,13 @@ import Foundation
 enum PlaylistCopy {
 
     /// "24 songs · 1 hr 42 min", with how many songs the library no longer
-    /// has when some are missing.
-    static func summary(songs: Int, seconds: Double, missing: Int) -> String {
+    /// has when some are missing, and how many the person hid.
+    static func summary(songs: Int, seconds: Double, missing: Int, hidden: Int = 0) -> String {
         guard songs > 0 else { return emptyTitle }
         var parts = [HomeCopy.songCount(songs)]
         if seconds > 0 { parts.append(HomeCopy.duration(seconds)) }
         if missing > 0 { parts.append(String(localized: "\(missing) missing")) }
+        if hidden > 0 { parts.append(String(localized: "\(hidden) hidden")) }
         return parts.joinedByDots()
     }
 
@@ -19,6 +20,7 @@ enum PlaylistCopy {
     static var addSongs: String { String(localized: "Add Songs") }
     static var addSongsMenu: String { String(localized: "Add Songs…") }
     static var missingSong: String { String(localized: "Not in your library") }
+    static var hiddenSong: String { String(localized: "Hidden") }
 
     static var renameTitle: String { String(localized: "Rename Playlist") }
     static var renameMenu: String { String(localized: "Rename…") }

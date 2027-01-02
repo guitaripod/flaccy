@@ -31,6 +31,7 @@ pub mod flaccy_server_join;
 pub mod flaccy_server_merge;
 pub mod genres;
 pub mod guide;
+pub mod hidden_songs;
 pub mod home;
 pub mod icons;
 pub mod home_backdrop;

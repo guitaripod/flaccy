@@ -25,7 +25,7 @@ DISCOVER=(discover discover-album discover-wall discover-filters discover-search
 RECAP=(share-cards charts chart-share year)
 SETTINGS=(settings settings-plan settings-appearance settings-notifications settings-sound settings-playback
   settings-library settings-servers settings-lastfm settings-about listening-guide themes recap-notifications enrichment
-  watch-sync watch-help watch-help-pair song-volumes remove-local-music merge-summary server-detail server-move
+  watch-sync watch-help watch-help-pair song-volumes hidden-songs remove-local-music merge-summary server-detail server-move
   server-moving server-moved paywall)
 PLAYER=(now-playing now-playing-background player-effects song-volume album-volume equalizer equalizer-advanced equalizer-presets equalizer-outputs
   equalizer-import equalizer-describe behind-the-song queue lyrics lyric-share play-on play-on-offer lyrics-untimed lyrics-sheet)

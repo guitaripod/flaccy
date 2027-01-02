@@ -285,7 +285,7 @@ final class SongsTableViewModel {
         let derived = self.derived
         loadTask = Task.detached(priority: .userInitiated) { [weak self] in
             guard !Task.isCancelled else { return }
-            let records = (try? DatabaseManager.shared.fetchAllTracks()) ?? []
+            let records = (try? DatabaseManager.shared.fetchShownTracks()) ?? []
             guard !Task.isCancelled else { return }
             let counts = derived.scrobbleCounts(for: .allTime)
             let rows = records.map { record in

@@ -83,16 +83,21 @@ extension DatabaseManager {
         return Self.groupedAlbums(allTracks, albumInfoByKey: albumInfoByKey)
     }
 
-    /// The two reads `fetchAlbumsWithTracksLightweight` groups: every song's light row, and every album's details by
+    /// The two reads `fetchAlbumsWithTracksLightweight` groups: the light row of every song the
+    /// person did not hide, and every album's details by
     /// `title ␀ artist`.
     static func lightweightAlbumRows(_ db: Database) throws -> ([LightTrackRecord], [String: AlbumInfoRecord]) {
-        let allTracks = try LightTrackRecord.fetchAll(db,
+        let hidden = try HiddenSongIndex(db)
+        var allTracks = try LightTrackRecord.fetchAll(db,
             TrackRecord.select(LightTrackRecord.columns)
                 .order(Column("albumTitle").collating(.localizedCaseInsensitiveCompare).asc,
                        Column("artist").collating(.localizedCaseInsensitiveCompare).asc,
                        Column("trackNumber").asc,
                        Column("title").collating(.localizedCaseInsensitiveCompare).asc)
         )
+        if !hidden.isEmpty {
+            allTracks.removeAll { hidden.holds(title: $0.title, artist: $0.artist, album: $0.albumTitle) }
+        }
 
         let allAlbumInfos = try Row.fetchAll(db, sql: """
             SELECT id, title, artist, coverArtURL, musicBrainzID, year, genre, lastFetched

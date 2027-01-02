@@ -57,11 +57,12 @@ pub fn track_menu(rel_path: &str, loved: bool, has_previous: bool) -> gio::Menu 
     }
     menu.append_section(None, &actions_section);
 
+    let remove_section = gio::Menu::new();
+    remove_section.append_item(&item("Hide Song", "win.track-hide", rel_path));
     if !remote {
-        let delete_section = gio::Menu::new();
-        delete_section.append_item(&item("Move to Trash…", "win.track-delete", rel_path));
-        menu.append_section(None, &delete_section);
+        remove_section.append_item(&item("Move to Trash…", "win.track-delete", rel_path));
     }
+    menu.append_section(None, &remove_section);
     menu
 }
 
