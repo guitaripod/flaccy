@@ -1,5 +1,7 @@
 # Flaccy Server 1.11.0
 
+DRAFT: delete this line when the release is approved.
+
 Your server now knows how fast every song is, in which key, and how much energy it has, and can write it into your files.
 
 ## What changed
