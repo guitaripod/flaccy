@@ -21,6 +21,7 @@ final class LibraryDebutSheetController: UIViewController {
         if let sheet = sheetPresentationController {
             sheet.detents = [.large()]
             sheet.prefersGrabberVisible = true
+            sheet.prefersEdgeAttachedInCompactHeight = true
             sheet.preferredCornerRadius = 28
         }
     }

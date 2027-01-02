@@ -26,6 +26,7 @@ final class SongVolumeViewController: UIViewController {
                 min(controller?.fittedHeight() ?? leastHeight, context.maximumDetentValue)
             }, .large()]
             sheet.prefersGrabberVisible = true
+            sheet.prefersEdgeAttachedInCompactHeight = true
             sheet.preferredCornerRadius = 38
         }
         return controller

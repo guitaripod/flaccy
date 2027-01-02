@@ -28,6 +28,7 @@ final class PlayerEffectsBetaViewController: UIViewController {
             min(self?.fittedHeight() ?? context.maximumDetentValue, context.maximumDetentValue)
         }]
         sheet.prefersGrabberVisible = true
+        sheet.prefersEdgeAttachedInCompactHeight = true
     }
 
     override func viewDidLoad() {

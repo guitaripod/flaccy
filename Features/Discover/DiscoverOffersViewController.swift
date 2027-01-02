@@ -29,7 +29,6 @@ final class DiscoverOffersViewController: UITableViewController {
         let sheet = navigation.popoverPresentationController?.adaptiveSheetPresentationController
         sheet?.opensAtHalf()
         sheet?.prefersGrabberVisible = true
-        sheet?.prefersEdgeAttachedInCompactHeight = true
         if host.overrideUserInterfaceStyle != .unspecified {
             navigation.overrideUserInterfaceStyle = host.overrideUserInterfaceStyle
             navigation.popoverPresentationController?.traitOverrides.userInterfaceStyle = host.overrideUserInterfaceStyle

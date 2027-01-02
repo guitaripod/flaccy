@@ -75,6 +75,7 @@ final class PaywallViewController: UIViewController {
         if let sheet = paywall.sheetPresentationController {
             sheet.detents = [.large()]
             sheet.prefersGrabberVisible = true
+            sheet.prefersEdgeAttachedInCompactHeight = true
         }
         presenter.present(paywall, animated: true)
     }

@@ -122,12 +122,15 @@ extension UIButton.Configuration {
 extension UISheetPresentationController {
 
     /// Lets a sheet open over half the screen and be pulled up. At the accessibility text sizes it only stands whole, since
-    /// half a small phone holds its title and little else there; an open sheet follows once its detents are asked again.
+    /// half a small phone holds its title and little else there, and so it does on a phone held sideways, where it keeps to the
+    /// bottom edge and is swiped away as it is upright; an open sheet follows once its detents are asked again.
     func opensAtHalf() {
         let half = Detent.custom(identifier: .init("half")) { context in
             let readsLarge = UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory
-            return readsLarge ? nil : Detent.medium().resolvedValue(in: context)
+            let isLow = context.containerTraitCollection.verticalSizeClass == .compact
+            return readsLarge || isLow ? nil : Detent.medium().resolvedValue(in: context)
         }
         detents = [half, .large()]
+        prefersEdgeAttachedInCompactHeight = true
     }
 }
