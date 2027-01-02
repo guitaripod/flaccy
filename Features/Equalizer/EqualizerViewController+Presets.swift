@@ -40,9 +40,20 @@ extension EqualizerViewController {
         if currentChanged, let card = presetCards[profile.id] {
             lastPresetStyle = style
             view.layoutIfNeeded()
-            let target = card.frame.insetBy(dx: -24, dy: 0)
-            presetsScroll.scrollRectToVisible(target, animated: lastPresetStyle != nil && isViewLoaded && view.window != nil)
+            show(card, animated: lastPresetStyle != nil && isViewLoaded && view.window != nil)
         }
+    }
+
+    private func show(_ card: EqualizerPresetCard, animated: Bool) {
+        presetsScroll.scrollRectToVisible(card.frame.insetBy(dx: -24, dy: 0), animated: animated)
+    }
+
+    /// Brings the preset in force back into view when the row got another width, as it does when the phone is turned.
+    func showPresetInForceWhenResized() {
+        guard !presetsBlock.isHidden, abs(presetsScroll.bounds.width - presetsWidth) >= 1 else { return }
+        presetsBlock.layoutIfNeeded()
+        presetsWidth = presetsScroll.bounds.width
+        if let card = presetCards[profile.id] { show(card, animated: false) }
     }
 
     @objc func handleHold(_ gesture: UILongPressGestureRecognizer) {

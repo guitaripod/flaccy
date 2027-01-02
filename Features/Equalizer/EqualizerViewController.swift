@@ -14,6 +14,7 @@ final class EqualizerViewController: UIViewController {
         if let sheet = nav.sheetPresentationController {
             sheet.detents = [.large()]
             sheet.prefersGrabberVisible = true
+            sheet.prefersEdgeAttachedInCompactHeight = true
             sheet.preferredCornerRadius = 38
         }
         return nav
@@ -23,8 +24,16 @@ final class EqualizerViewController: UIViewController {
     let backdrop = AmbientPaletteBackdropView()
     let scroll = UIScrollView()
     let stack = UIStackView()
-    weak var describeRow: UIView?
+    var describeRow: UIView?
+    var statusRow = UIView()
+    var preampBlock = UIView()
 
+    let header = UIStackView()
+    let closeButton = UIButton(type: .system)
+    lazy var closeCapsule = LiquidGlass.capsule(hosting: closeButton, height: 44)
+    var uprightConstraints: [NSLayoutConstraint] = []
+    var sidewaysConstraints: [NSLayoutConstraint] = []
+    var isSideways = false
     let titleLabel = UILabel()
     let enableSwitch = UISwitch()
     let statusIcon = UIImageView()
@@ -52,6 +61,7 @@ final class EqualizerViewController: UIViewController {
 
     let presetsBlock = UIStackView()
     let presetsRow = UIStackView()
+    let allPresetsButton = UIButton(type: .system)
     lazy var presetsScroll = SidewaysRow(presetsRow)
     let presetsHintLabel = UILabel()
     let hearingPill = EqualizerHearingPill()
@@ -90,6 +100,7 @@ final class EqualizerViewController: UIViewController {
     var selectedIndex = 3
     var scrubStart: (frequency: Double, gain: Double, q: Double)?
     var presetOrder: [String] = []
+    var presetsWidth: CGFloat = 0
     var presetCards: [String: EqualizerPresetCard] = [:]
     var lastPresetStyle: String?
     var advancedSignature = ""
@@ -123,6 +134,11 @@ final class EqualizerViewController: UIViewController {
         refresh(animated: false)
     }
 
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        arrangeForRoom()
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         let share: CGFloat = mode == .simple ? 0.38 : 0.34
@@ -131,6 +147,7 @@ final class EqualizerViewController: UIViewController {
         pinStatusHeight()
         pinCompareWidth()
         fitActionRow()
+        showPresetInForceWhenResized()
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -186,6 +203,7 @@ final class EqualizerViewController: UIViewController {
 
         enableSwitch.setOn(running, animated: animated)
         enableSwitch.onTintColor = accent
+        allPresetsButton.tintColor = accent
         modeControl.selectedSegmentIndex = kind == .graphic ? 0 : 1
         compareButton.isEnabled = engine.isRunning
 
@@ -261,7 +279,7 @@ final class EqualizerViewController: UIViewController {
             color = EqualizerTheme.caution
             symbol = "circle.lefthalf.filled"
         }
-        statusLabel.text = EqualizerCopy.status(status)
+        statusLabel.text = EqualizerCopy.status(status).replacingOccurrences(of: "-", with: "\u{2011}")
         statusLabel.textColor = color
         statusIcon.tintColor = color
         statusIcon.image = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 14, weight: .semibold))

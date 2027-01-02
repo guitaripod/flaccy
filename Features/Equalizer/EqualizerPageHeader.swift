@@ -27,6 +27,25 @@ final class EqualizerPageHeader: UIStackView {
         [Self.arrow(accent, label: backLabel, goBack), titleLabel, end].compactMap { $0 }.forEach(addArrangedSubview)
     }
 
+    /// Puts the header at the top of a page of the sheet, closer to its edge on a phone held sideways, where every line
+    /// of height counts.
+    func keepToTop(of page: UIView) {
+        page.addSubview(self)
+        let top = topAnchor.constraint(equalTo: page.topAnchor, constant: Self.top(in: traitCollection))
+        NSLayoutConstraint.activate([
+            top,
+            leadingAnchor.constraint(equalTo: page.safeAreaLayoutGuide.leadingAnchor, constant: 14),
+            trailingAnchor.constraint(equalTo: page.safeAreaLayoutGuide.trailingAnchor, constant: -20),
+        ])
+        registerForTraitChanges([UITraitVerticalSizeClass.self]) { (header: EqualizerPageHeader, _) in
+            top.constant = Self.top(in: header.traitCollection)
+        }
+    }
+
+    private static func top(in traits: UITraitCollection) -> CGFloat {
+        traits.verticalSizeClass == .compact ? 16 : 30
+    }
+
     @available(*, unavailable)
     required init(coder: NSCoder) { fatalError("init(coder:) is not used") }
 

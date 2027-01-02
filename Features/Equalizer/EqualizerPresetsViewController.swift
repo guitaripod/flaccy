@@ -138,6 +138,42 @@ final class EqualizerPresetsViewController: UIViewController {
         return capsule
     }
 
+    private lazy var uprightConstraints = [
+        tabs.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 14),
+        tabs.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 20),
+        tabs.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -20),
+        tableView.topAnchor.constraint(equalTo: tabs.bottomAnchor, constant: 8),
+        outputsScroll.topAnchor.constraint(equalTo: tabs.bottomAnchor, constant: 12),
+    ]
+    private lazy var sidewaysConstraints = [
+        tabs.widthAnchor.constraint(equalToConstant: 260),
+        tableView.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 8),
+        outputsScroll.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 12),
+    ]
+    private var isSideways: Bool?
+
+    /// On a phone held sideways the switch between presets and outputs stands in the page's top line, so the list keeps
+    /// the height. The accessibility text sizes leave it a line of its own.
+    private func arrangeForRoom() {
+        let sideways = traitCollection.verticalSizeClass == .compact
+            && !traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        guard sideways != isSideways else { return }
+        isSideways = sideways
+        NSLayoutConstraint.deactivate(sideways ? uprightConstraints : sidewaysConstraints)
+        if sideways {
+            header.takeIn(tabs, at: header.arrangedSubviews.count - 1)
+            header.setCustomSpacing(14, after: tabs)
+        } else {
+            view.addSubview(tabs)
+        }
+        NSLayoutConstraint.activate(sideways ? sidewaysConstraints : uprightConstraints)
+    }
+
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        arrangeForRoom()
+    }
+
     private func buildLayout() {
         backdrop.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(backdrop)
@@ -174,25 +210,17 @@ final class EqualizerPresetsViewController: UIViewController {
         outputsStack.translatesAutoresizingMaskIntoConstraints = false
         outputsScroll.addSubview(outputsStack)
 
-        [header, tabs, tableView, outputsScroll].forEach(view.addSubview)
-        let guide = view.layoutMarginsGuide
+        [tabs, tableView, outputsScroll].forEach(view.addSubview)
+        header.keepToTop(of: view)
         NSLayoutConstraint.activate([
             backdrop.topAnchor.constraint(equalTo: view.topAnchor),
             backdrop.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             backdrop.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             backdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            header.topAnchor.constraint(equalTo: view.topAnchor, constant: 30),
-            header.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 14),
-            header.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -20),
-            tabs.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 14),
-            tabs.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 20),
-            tabs.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -20),
             tabs.heightAnchor.constraint(equalToConstant: 36),
-            tableView.topAnchor.constraint(equalTo: tabs.bottomAnchor, constant: 8),
             tableView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
             tableView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            outputsScroll.topAnchor.constraint(equalTo: tabs.bottomAnchor, constant: 12),
             outputsScroll.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
             outputsScroll.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             outputsScroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -201,7 +229,6 @@ final class EqualizerPresetsViewController: UIViewController {
             outputsStack.leadingAnchor.constraint(equalTo: outputsScroll.frameLayoutGuide.leadingAnchor, constant: 20),
             outputsStack.trailingAnchor.constraint(equalTo: outputsScroll.frameLayoutGuide.trailingAnchor, constant: -20),
         ])
-        _ = guide
     }
 
     // MARK: Reload

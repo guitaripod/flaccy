@@ -706,6 +706,7 @@ targets:
           - Equalizer/EqualizerViewController+CurveDelegate.swift
           - Equalizer/EqualizerViewController+Layout.swift
           - Equalizer/EqualizerViewController+Presets.swift
+          - Equalizer/EqualizerViewController+Sideways.swift
           - Equalizer/EqualizerViewController.swift
           - Genres/GenreDetailViewController.swift
           - SongVolume/SongVolumeViewController.swift

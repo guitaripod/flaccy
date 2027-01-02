@@ -21,21 +21,20 @@ extension EqualizerViewController {
             backdrop.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             backdrop.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             backdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scroll.topAnchor.constraint(equalTo: view.topAnchor),
             scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            scroll.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
             scroll.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
-            stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 28),
             stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -40),
             stack.leadingAnchor.constraint(equalTo: scroll.frameLayoutGuide.leadingAnchor, constant: 20),
             stack.trailingAnchor.constraint(equalTo: scroll.frameLayoutGuide.trailingAnchor, constant: -20),
         ])
 
         stack.addArrangedSubview(makeHeader())
-        stack.addArrangedSubview(makeStatusRow())
+        statusRow = makeStatusRow()
+        stack.addArrangedSubview(statusRow)
         stack.addArrangedSubview(makeModeControl())
         stack.addArrangedSubview(makeCurveCard())
-        stack.addArrangedSubview(makePreampBlock())
+        preampBlock = makePreampBlock()
+        stack.addArrangedSubview(preampBlock)
         let describeRow = makeDescribeRow()
         self.describeRow = describeRow
         describeRow.isHidden = !FlaccyModelRegion.modelsAvailable
@@ -43,6 +42,7 @@ extension EqualizerViewController {
         stack.addArrangedSubview(makePresetsBlock())
         stack.addArrangedSubview(makeAdvancedBlock())
         stack.addArrangedSubview(makeActionRow())
+        prepareArrangements()
         pinStatusHeight()
         pinCompareWidth()
     }
@@ -96,9 +96,11 @@ extension EqualizerViewController {
         titleLabel.accessibilityTraits = .header
         enableSwitch.addAction(UIAction { [weak self] _ in self?.toggleEnabled() }, for: .valueChanged)
         enableSwitch.accessibilityLabel = EqualizerCopy.title
-        let row = UIStackView(arrangedSubviews: [titleLabel, UIView(), enableSwitch])
-        row.alignment = .center
-        return row
+        configureCloseButton()
+        [closeCapsule, titleLabel, UIView(), enableSwitch].forEach(header.addArrangedSubview)
+        header.alignment = .center
+        header.spacing = 12
+        return header
     }
 
     func makeStatusRow() -> UIView {
@@ -174,7 +176,6 @@ extension EqualizerViewController {
             curveView.topAnchor.constraint(equalTo: curveCard.topAnchor),
             curveView.leadingAnchor.constraint(equalTo: curveCard.leadingAnchor),
             curveView.trailingAnchor.constraint(equalTo: curveCard.trailingAnchor),
-            curveHeight,
             hintLabel.topAnchor.constraint(equalTo: curveView.bottomAnchor, constant: -4),
             hintLabel.leadingAnchor.constraint(equalTo: curveCard.leadingAnchor, constant: 12),
             hintLabel.trailingAnchor.constraint(equalTo: curveCard.trailingAnchor, constant: -12),
@@ -252,7 +253,6 @@ extension EqualizerViewController {
     }
 
     func makePresetsBlock() -> UIView {
-        let allButton = UIButton(type: .system)
         var configuration = UIButton.Configuration.plain()
         configuration.title = String(localized: "All presets")
         configuration.image = UIImage(systemName: "chevron.forward", withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .bold))
@@ -264,10 +264,9 @@ extension EqualizerViewController {
             outgoing.font = UIFont.scaled(.subheadline, size: 13, weight: .semibold)
             return outgoing
         }
-        allButton.configuration = configuration
-        allButton.tintColor = accent
-        allButton.addAction(UIAction { [weak self] _ in self?.openPresets() }, for: .touchUpInside)
-        allButton.accessibilityIdentifier = "equalizer.allPresets"
+        allPresetsButton.configuration = configuration
+        allPresetsButton.addAction(UIAction { [weak self] _ in self?.openPresets() }, for: .touchUpInside)
+        allPresetsButton.accessibilityIdentifier = "equalizer.allPresets"
 
         presetsHintLabel.text = String(localized: "Hold and slide to hear them")
         presetsHintLabel.font = .scaled(.caption1, size: 11.5, weight: .regular)
@@ -278,7 +277,7 @@ extension EqualizerViewController {
         titles.axis = .vertical
         titles.spacing = 2
 
-        let header = UIStackView(arrangedSubviews: [titles, UIView(), allButton])
+        let header = UIStackView(arrangedSubviews: [titles, UIView(), allPresetsButton])
         header.alignment = .center
         header.isLayoutMarginsRelativeArrangement = true
         header.layoutMargins = UIEdgeInsets(top: 0, left: 4, bottom: 0, right: 4)
