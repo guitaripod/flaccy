@@ -40,7 +40,7 @@ nonisolated final class EqualizerDescriptionService: Sendable {
             sentence, language: LyricsMeaningService.languageName, output: output, device: await Self.device(), inForce: inForce)
         let reply: FlaccyAPIClient.ProxyReply
         do {
-            reply = try await FlaccyMidgar.shared.api.postEqualizer(body)
+            reply = try await Self.reply(to: body)
         } catch {
             MidgarLog.notice("Equalizer sentence request failed: \(error.localizedDescription)", category: .content)
             return .failure(error is URLError ? .unreachable : .unavailable)
@@ -72,6 +72,14 @@ nonisolated final class EqualizerDescriptionService: Sendable {
 }
 
 private extension EqualizerDescriptionService {
+    /// flaccy-api's answer, or in the demo the one recorded for the sentence.
+    static func reply(to body: EqualizerDescriptionRequest) async throws -> FlaccyAPIClient.ProxyReply {
+        #if DEBUG && (targetEnvironment(simulator) || os(macOS))
+        if EqualizerDescribeDemo.isActive { return try await EqualizerDescribeDemo.reply(to: body) }
+        #endif
+        return try await FlaccyMidgar.shared.api.postEqualizer(body)
+    }
+
     /// Whether this is a phone, a tablet or a computer, which decides what "the built-in speaker" can play.
     static func device() async -> String {
         #if os(macOS)

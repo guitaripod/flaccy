@@ -45,4 +45,30 @@ struct EqualizerDescribeTests {
         #expect(EqualizerEngine.freeName("Warm Evening", taken: ["Warm Evening"]) == "Warm Evening 2")
         #expect(EqualizerEngine.freeName("Warm Evening", taken: ["Warm Evening", "Warm Evening 2", "Other"]) == "Warm Evening 3")
     }
+
+    #if targetEnvironment(simulator)
+    private func asked(_ sentence: String, inForce: EqualizerProfile = EqualizerPresets.flat) -> EqualizerDescriptionRequest {
+        EqualizerDescription.request(sentence, language: "English", output: "headphones", device: "phone", inForce: inForce)
+    }
+
+    private func settled(_ recorded: EqualizerDescribeDemo.Recorded) throws -> DescribedEqualizer {
+        let curve = try JSONDecoder().decode(DescribedCurve.self, from: JSONEncoder().encode(recorded.curve))
+        return try #require(EqualizerDescription.settle(curve, fallbackName: "None"))
+    }
+
+    @Test func everyRecordedSentenceOfTheDemoGetsItsOwnCurveWhole() throws {
+        for recorded in EqualizerDescribeDemo.all {
+            let before = try recorded.after.map { name in try settled(#require(EqualizerDescribeDemo.all.first { $0.sentence == name })) }
+            let found = EqualizerDescribeDemo.recorded(for: asked(recorded.sentence.lowercased() + ".", inForce: before?.profile ?? EqualizerPresets.flat))
+            #expect(found?.sentence == recorded.sentence)
+            let made = try settled(recorded)
+            #expect(made.profile.bands.count == recorded.curve.bands.count && !made.reasons.contains(""))
+        }
+    }
+
+    @Test func theDemoNeverAnswersASentenceWithAnothersCurve() {
+        #expect(EqualizerDescribeDemo.recorded(for: asked("Like a concert in a cathedral")) == nil)
+        #expect(EqualizerDescribeDemo.recorded(for: asked("Now bring the bass back")) == nil)
+    }
+    #endif
 }
